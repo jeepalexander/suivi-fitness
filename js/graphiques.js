@@ -667,13 +667,31 @@ function renderCardioChart() {
   }
   const name = select && select.value ? select.value : names[0];
   const unit = cardioUnit(name);
+  // 1.8.112 (co-auteur : Claude) : chaque point = la meilleure série de la séance (règle des records, recordRule) ;
+  // la coupe marque la séance qui détient le record de tout l'historique, tous programmes confondus, si elle est affichée.
+  const rule = recordRule(name, true);
+  const bestOf = h => {
+    const sets = [];
+    (h.exercises || []).forEach(e => { if (sameExercise(e.name, name) && Array.isArray(e.sets)) sets.push(...e.sets.filter(isPerformedCardioSet)); });
+    return sets.length ? recordBest(rule, sets) : 0;
+  };
   const points = [];
   (statsFocusHistory() || statsHistory()).forEach(h => { // 1.8.46–1.8.48 : séance choisie → ses passages seulement
-    const ex = (h.exercises || []).find(e => sameExercise(e.name, name));
-    const set = ex && Array.isArray(ex.sets) ? ex.sets.find(isPerformedCardioSet) : null;
-    if (set && h.date) points.push({ date: h.date, v: cardioMetric(name, set), deload: !!h.isDeload });
+    const v = bestOf(h);
+    if (v > 0 && h.date) points.push({ id: h.id, date: h.date, v, deload: !!h.isDeload });
   });
   points.sort((a, b) => new Date(a.date) - new Date(b.date));
+  let rec = null;   // record de tout l'historique : { id, v } (le plus récent en cas d'égalité)
+  (state.history || []).slice().sort((a, b) => new Date(a.date) - new Date(b.date)).forEach(h => {
+    const v = bestOf(h);
+    if (v > 0 && (!rec || v === rec.v || (rule.lower ? v < rec.v : v > rec.v))) rec = { id: h.id, v };
+  });
+  const recIdx = rec ? points.findIndex(p => p.id === rec.id && p.v === rec.v) : -1;
+  const legend = document.getElementById('cardio-legend');
+  if (legend) {
+    legend.hidden = !rec || !points.length;
+    if (rec) document.getElementById('cardio-legend-rec').innerHTML = escapeHtml(`${unit.fmt(rec.v)} ${unit.suffix}`) + '<span class="ex-legend-mark">' + BADGE_SVG + '</span>';
+  }
   const empty = document.getElementById('cardio-empty');
   if (empty) {
     empty.hidden = points.length > 0;
@@ -699,14 +717,16 @@ function renderCardioChart() {
     },
     options: {
       responsive: true,
+      layout: { padding: { top: 24 } }, // 1.8.112 : place pour la coupe du record
       plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${unit.fmt(c.parsed.y)} ${unit.suffix}` } } },
       scales: {
         x: { ticks: { color: CHART_COLORS.tick, maxTicksLimit: 6, maxRotation: 0, minRotation: 0, autoSkip: true }, grid: { display: false } },
         y: { ticks: { color: CHART_COLORS.tick, maxTicksLimit: 5, callback: v => unit.fmt(v) }, grid: { color: CHART_COLORS.grid }, border: { display: false } }
       }
     },
-    plugins: [deloadMarksPlugin(points.map(p => p.deload), CHART_COLORS.warn)]
+    plugins: [deloadMarksPlugin(points.map(p => p.deload), CHART_COLORS.warn), recordMarksPlugin(recIdx, -1, CHART_COLORS.trophy)]
   });
+  cardioChart.recordIdx = recIdx; // 1.8.112 : pour les tests
 }
 
 function renderCharts() {

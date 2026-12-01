@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.112] - 2026-12-01
+### Progression (co-auteur : Claude)
+- Suivi cardio : chaque point de la courbe est la meilleure série de la séance, et une médaille marque la séance qui détient le record de tout l'historique, tous programmes confondus, quand elle est affichée. Une ligne « Record » sous la courbe donne ce record (ex. « Record 1:56 /500 m »), même s'il a été fait dans un autre programme. Planches 48a à 48d de la maquette.
+
+---
+
 ## [1.8.111] - 2026-11-27
 ### Progression (co-auteur : Claude)
 - Progression par exercice : la courbe ne montre plus que les séances du programme (ou de la séance) choisi. Les records restent calculés sur tout l'historique, tous programmes confondus : la coupe et l'étoile ne se posent que sur une séance qui a battu le record global, et la légende (« Charge max », « 1RM estimé », « Record ») donne le record de tout l'historique. « Tous les programmes » montre toujours toutes les séances.

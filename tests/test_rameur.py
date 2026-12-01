@@ -83,6 +83,17 @@ with Srv() as base, sync_playwright() as p:
     pg.evaluate("switchTab('progression')"); pg.wait_for_timeout(500)
     check('Suivi cardio : graphique présent avec 2 points, allure courante 2:23 /500 m', pg.evaluate("cardioChart && cardioChart.data.datasets[0].data.length") == 2 and pg.inner_text('#cardio-current') == '2:23' and '/500 m' in pg.inner_text('#cardio-unit'), pg.inner_text('#cardio-current'))
     check('Suivi cardio : valeurs = allure aux 500 m (4:15 pour 1 050 m = 121,4 s)', pg.evaluate("cardioChart.data.datasets[0].data[0]") == 121.4, str(pg.evaluate("cardioChart.data.datasets[0].data")))
+    # 1.8.112 : record cardio de tout l'historique (coupe sur la séance qui le détient, ligne « Record » sous la courbe)
+    rc = pg.evaluate("""(()=>{const keep=state.history, ks=statsScope;
+      const r=(id,d,p,sec)=>({id,date:d,type:'A',programId:p,exercises:[{name:'Rameur',cardio:true,sets:[{weight:0,reps:0,seconds:sec,meters:2000}]}]});
+      state.history=[r(1,'2026-09-02','old',472),r(2,'2026-11-04','pNEW',520),r(3,'2026-11-11','pNEW',484)];
+      statsScope='pNEW'; renderCardioChart();
+      const a={n:cardioChart.data.datasets[0].data.length, idx:cardioChart.recordIdx, leg:document.getElementById('cardio-legend').hidden?'':document.getElementById('cardio-legend').innerText};
+      state.history[2].exercises[0].sets[0].seconds=464; renderCardioChart();
+      const b={idx:cardioChart.recordIdx, leg:document.getElementById('cardio-legend').innerText};
+      state.history=keep; statsScope=ks; renderCardioChart(); return {a,b};})()""")
+    check('Record cardio d\'un autre programme : pas de coupe, « Record 1:58 /500 m » sous la courbe (1.8.112)', rc['a']['n'] == 2 and rc['a']['idx'] == -1 and '1:58' in rc['a']['leg'], str(rc['a']))
+    check('Record cardio battu dans le programme choisi : coupe sur sa séance, « Record 1:56 » (1.8.112)', rc['b']['idx'] == 1 and '1:56' in rc['b']['leg'], str(rc['b']))
     pg.evaluate("switchTab('programme'); toggleProgramDetail()"); pg.wait_for_timeout(300)
     check('Programme : plus de mention « Au programme » ni d\'échauffement', 'Au programme' not in pg.inner_text('#tab-programme') and 'Échauffement' not in pg.inner_text('#tab-programme'))
     check('Programme : icône du rameur = fichier rower.webp', pg.evaluate("[...document.querySelectorAll('#tab-programme .ex-tile img')].some(i=>i.getAttribute('src')==='icons/rower.webp')"))
