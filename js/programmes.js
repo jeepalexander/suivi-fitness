@@ -20,6 +20,7 @@
 // view : 'home' (accueil), 'choose' (écran 4), 'editor' (écrans 5, 6, 9, 17, 20)
 let programView = 'home';
 let programDetailOpen = false;
+let programGreetKind = ''; // 1.8.113 : situation du message d'accueil (« faite », « deload »…), lue par le petit bonhomme
 let memListOpen = false; // 1.8.97 : liste « En mémoire » repliée à chaque ouverture de l'app, la flèche la déplie
 // Brouillon de l'éditeur : { id (null = création), kind, name, sessions: [{ key, name, exercises: [{ exId, sets }] }], idx, start }
 let programDraft = null;
@@ -187,7 +188,7 @@ function renderProgramOverview() {
   // 1.7.20 : la catégorie « En mémoire » est toujours là ; vide, elle annonce où iront les autres programmes
   // 1.8.97 : avec des programmes, toute la ligne est un bouton ; la flèche au bout déplie ou replie la liste
   if (others.length) {
-    html += `<h2 class="section-label prog-mem-title"><button type="button" class="mem-toggle" aria-expanded="${memListOpen}" aria-controls="mem-list" aria-label="En mémoire : ${others.length} programme${others.length > 1 ? 's' : ''}" onclick="toggleMemList()"><span class="mem-pause-ico">${ARCHIVE_SVG}</span><span class="mem-toggle-label">En mémoire<span class="mem-count"> · ${others.length}</span></span><span class="mem-chevron">${CHEVRON_SVG}</span></button></h2>`;
+    html += `<h2 class="section-label prog-mem-title${memListOpen ? '' : ' folded'}"><button type="button" class="mem-toggle" aria-expanded="${memListOpen}" aria-controls="mem-list" aria-label="En mémoire : ${others.length} programme${others.length > 1 ? 's' : ''}" onclick="toggleMemList()"><span class="mem-pause-ico">${ARCHIVE_SVG}</span><span class="mem-toggle-label">En mémoire<span class="mem-count"> · ${others.length}</span></span><span class="mem-chevron">${CHEVRON_SVG}</span></button></h2>`;
     html += `<div class="mem-list" id="mem-list"${memListOpen ? '' : ' hidden'}>`;
     others.forEach(p => { html += memTileHtml(p); });
     html += `</div>`;
@@ -234,17 +235,20 @@ function programGreeting(active, now = new Date()) {
   const bilanKey = (typeof bilanPostitKey === 'function') ? bilanPostitKey() : null;
   let line;
   const progs = (typeof getPrograms === 'function') ? getPrograms() : [];
-  if (!progs.length) line = pick(GREET.vide); // 1.8.62 : rien encore créé
-  else if (!active) line = pick(GREET.aucunActif);
-  else if (last === today) line = pick(GREET.faite);
+  let kind;
+  if (!progs.length) { kind = 'vide'; line = pick(GREET.vide); } // 1.8.62 : rien encore créé
+  else if (!active) { kind = 'aucunActif'; line = pick(GREET.aucunActif); }
+  else if (last === today) { kind = 'faite'; line = pick(GREET.faite); }
   else if (bilanKey) {
+    kind = 'bilan';
     const nom = bilanMonthName(bilanKey);
     line = pick(GREET.bilan)({ de: bilanDeMois(bilanKey), Nom: nom.charAt(0).toUpperCase() + nom.slice(1) });
   }
-  else if (daysSince !== null && daysSince >= 10) line = pick(GREET.retour);
-  else if (!isLibre(active) && typeof checkDeloadStatus === 'function' && checkDeloadStatus()) line = pick(GREET.deload);
-  else if (!hist.length) line = pick(GREET.premiere);
-  else line = pick(GREET.motivation);
+  else if (daysSince !== null && daysSince >= 10) { kind = 'retour'; line = pick(GREET.retour); }
+  else if (!isLibre(active) && typeof checkDeloadStatus === 'function' && checkDeloadStatus()) { kind = 'deload'; line = pick(GREET.deload); }
+  else if (!hist.length) { kind = 'premiere'; line = pick(GREET.premiere); }
+  else { kind = 'motivation'; line = pick(GREET.motivation); }
+  programGreetKind = kind;
   const nom = (typeof userName === 'function') ? userName() : '';
   return { hello: nom ? `${hello} ${nom}` : hello, line };
 }
@@ -435,7 +439,7 @@ async function pauseActiveProgram() {
   saveState();
   backupToDrive({ autoReconnect: false });
   programDetailOpen = false;
-  memListOpen = true; // 1.8.97 : on voit où est parti le programme
+  // 1.8.113 : la liste « En mémoire » reste comme elle était (avant, elle s'ouvrait d'elle-même)
   if (started) {
     resetWorkoutTimer();
     if (restTimerInterval) { clearInterval(restTimerInterval); restTimerInterval = null; }

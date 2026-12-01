@@ -8,6 +8,15 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.113] - 2026-12-01
+### Programmes : accueil (co-auteur : Claude)
+- **Petit bonhomme contextuel** : quand le message d'accueil dit que la séance du jour est faite (« Belle séance aujourd'hui. Place à la récup ! » et ses variantes), il dort sur place, et c'est tout : ni marche, ni exercice, ni porte. Il se réveille quand le message change (lendemain). Le message d'accueil expose sa situation dans `programGreetKind` (`js/programmes.js`), lue par `bhMood()` (`js/bonhomme.js`, humeur « Z », `bhSleep()`).
+- **« En mémoire » repliée** : un seul écart de 8 px (`space-2`) entre la ligne « En mémoire » et l'astuce (avant 13 + 13 = 26 px, deux marges additionnées).
+- **Mettre un programme en mémoire n'ouvre plus la liste « En mémoire »** : elle reste comme elle était.
+- Tests : `test_bonhomme.py` (sommeil, réveil), `test_programmes.py` (écart, liste qui reste repliée), `test_pause_actif.py` ajusté ; `test_accueil.py` fixe la date du bilan du mois (il échouait du 1er au 10 du mois).
+
+---
+
 ## [1.8.112] - 2026-12-01
 ### Progression (co-auteur : Claude)
 - Suivi cardio : chaque point de la courbe est la meilleure série de la séance, et une médaille marque la séance qui détient le record de tout l'historique, tous programmes confondus, quand elle est affichée. Une ligne « Record » sous la courbe donne ce record (ex. « Record 1:56 /500 m »), même s'il a été fait dans un autre programme. Planches 48a à 48d de la maquette.

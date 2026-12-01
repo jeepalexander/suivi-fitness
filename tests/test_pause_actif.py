@@ -25,10 +25,12 @@ with Srv() as url, sync_playwright() as p:
         prog = next(x for x in st['programs'] if x['name'] == name)
         ok(tag + "pause sans séance en cours : directement en mémoire, « En pause depuis le … »",
            prog['status'] == 'paused' and prog.get('pausedAt') and pg.evaluate("getActiveProgram()") is None
-           and 'Aucun programme actif' in pg.inner_text('#program-overview') and 'En pause depuis le' in pg.inner_text('.mem-list'))
+           and 'Aucun programme actif' in pg.inner_text('#program-overview') and 'En pause depuis le' in pg.text_content('.mem-list'))
+        ok(tag + "mise en mémoire : la liste « En mémoire » reste repliée (1.8.113)", pg.evaluate("memListOpen") is False)
         pg.screenshot(path=f'/tmp/claude-0/pause_apres_{w}_{theme}.png')
         pg.evaluate("switchTab('seance')"); pg.wait_for_timeout(300)
         pg.evaluate("switchTab('programme')"); pg.wait_for_timeout(200)
+        pg.click('.mem-toggle'); pg.wait_for_timeout(200)  # 1.8.113 : la liste ne s'ouvre plus d'elle-même
         pg.click(f".mem-tile:has-text('{name}') .mem-btn"); pg.wait_for_timeout(300)
         ok(tag + "« Réactiver » : redevient actif", (pg.evaluate("getActiveProgram()") or {}).get('name') == name)
         # séance en cours : confirmation

@@ -1510,4 +1510,7 @@ body[data-tab="programme"][data-pview="aide"] header h1 { display: none; }
 .mem-chevron svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .mem-toggle[aria-expanded="true"] .mem-chevron { transform: rotate(-90deg); }
 .mem-list[hidden] { display: none; }
+/* 1.8.113 : liste repliée, un seul écart de 8 px (space-2) entre la ligne « En mémoire » et l'astuce (avant 13 + 13 px) */
+.prog-mem-title.folded { margin-bottom: 0; }
+.prog-mem-title.folded ~ .prog-hint { margin-top: 8px; }
 .mem-count { font-family: var(--font-display); color: var(--text-muted); } /* nombre de programmes en mémoire, ligne repliée ou non */

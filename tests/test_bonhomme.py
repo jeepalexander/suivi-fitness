@@ -105,6 +105,13 @@ with Srv() as url, sync_playwright() as p:
     b.ok('pendant l\'absence, il ne revient pas', pg.evaluate("bonhomme.mode==='away'&&bonhomme.hidden"))
     pg.evaluate("bonhomme.backAt=0;bhTick();clearTimeout(bonhomme.timer);bonhomme.timer=1")
     b.ok('après l\'absence, une porte s\'ouvre pour son retour', pg.evaluate("bonhomme.mode==='q'&&bonhomme.queue.length>0"))
+    # 1.8.113 : contextuel avec le message d'accueil : séance faite aujourd'hui → il dort, sans marcher ni passer de porte
+    pg.evaluate("(()=>{const h=JSON.parse(JSON.stringify(state.history[0]||{exercises:[]}));h.id='auj';h.date=localDateKey(new Date());state.history.push(h);renderProgramOverview();clearTimeout(bonhomme.timer);bonhomme.timer=1})()")
+    b.ok('séance du jour : message « faite »', pg.evaluate("programGreetKind") == 'faite', pg.evaluate("programGreetKind"))
+    zz = pg.evaluate("(()=>{const B=bonhomme,x=[];for(let i=0;i<60;i++){clearTimeout(B.timer);B.timer=null;bhTick();x.push(B.mode+'|'+B.cx+'|'+B.hidden+'|'+B.door.on)}clearTimeout(B.timer);B.timer=1;return [...new Set(x)]})()")
+    b.ok('séance du jour : il dort sur place, visible, sans porte', len(zz) == 1 and zz[0].startswith('sleep|') and zz[0].endswith('|false|false'), zz)
+    pg.evaluate("(()=>{state.history=state.history.filter(h=>h.id!=='auj');renderProgramOverview();const B=bonhomme;clearTimeout(B.timer);B.timer=null;bhTick();clearTimeout(B.timer);B.timer=1})()")
+    b.ok('sans séance du jour, il se réveille et repart', pg.evaluate("bonhomme.mode") != 'sleep', pg.evaluate("bonhomme.mode"))
     b.ok('post-it au-dessus de la piste, sans débordement (1.8.98 : le post-it penché ne dépasse plus)', not debordements(pg), debordements(pg))
     pg.screenshot(path=f'{OUT}/postit.png')
     b.ok('jamais deux fois la même animation de suite',

@@ -9,6 +9,7 @@
 // - 13 exercices, jamais deux fois le même de suite ; sieste, corde ou curl pendant un déload ; saut de joie, squat ou
 //   soulevé de terre le jour d'un record ;
 // - il arrive et repart par une porte, seulement aux bords de l'écran : bloc plein qui apparaît en fondu, s'ouvre en clair ;
+// - 1.8.113 : contextuel avec le message d'accueil : après la séance du jour (« Place à la récup ! »), il dort, et c'est tout ;
 // - 1.8.103 : de courts trajets entre deux exercices ; il fait deux allers-retours de l'écran avant de repartir par la porte
 //   d'où il est venu, puis reste absent au moins 60 s ;
 // - il fait demi-tour avant le post-it du bilan (la porte n'apparaît alors qu'à gauche) ;
@@ -242,6 +243,7 @@ const BH_MIN = 60;
 
 // ---------- Chorégraphie ----------
 function bhMood() {
+  if (typeof programGreetKind !== 'undefined' && programGreetKind === 'faite') return 'Z'; // 1.8.113 : séance faite aujourd'hui : il dort
   try { if (localStorage.getItem(BONHOMME_RECORD_KEY) === bonhommeToday()) return 'R'; } catch (e) {}
   if (typeof isDeloadActive === 'function') { try { if (isDeloadActive()) return 'D'; } catch (e) {} }
   return 'N';
@@ -348,12 +350,27 @@ function bhPlace() {
   B.cv.style.visibility = B.hidden ? 'hidden' : ''; // 1.8.100 : '' et non 'visible', sinon le bonhomme reste affiché, figé, quand la piste se cache (écran « Ajouter », autres onglets)
   bhDrawRopes();
 }
+// 1.8.113 : il dort sur place, sans marcher ni passer de porte, tant que le message dit que la séance du jour est faite
+function bhSleep() {
+  const B = bonhomme;
+  if (B.mode !== 'sleep') {
+    B.mode = 'sleep'; B.started = true; B.queue = []; B.ropes = null; B.hidden = false;
+    bhFade(false); B.door.open = 0; B.dir = 1; B.fi = 0;
+    B.cx = Math.round((BH_MIN + bhMaxX()) / 2);
+    B.home = -1; B.lastEdge = -1; B.legs = 0;   // au réveil, ses allers-retours repartent de zéro, porte de gauche
+  }
+  const a = BH.ACT['Sieste'];
+  bhDraw(a.f[B.fi++ % a.f.length], a.sp);
+  bhPlace();
+}
 function bhTick() {
   const B = bonhomme;
   B.timer = null;
   if (!bhVisible()) { if (B.lane) B.lane.style.visibility = 'hidden'; B.timer = setTimeout(bhTick, 1000); return; }
   B.lane.style.visibility = 'visible';
   bhResize(); bhColors();
+  if (bhMood() === 'Z') { bhSleep(); B.timer = setTimeout(bhTick, 420); return; }
+  if (B.mode === 'sleep') { B.mode = 'walk'; B.step = 0; B.left = BH_STEPS(); }
   if (!B.started) { B.started = true; B.hidden = true; B.cx = 60; B.queue = []; bhComeBack(); }
   if (B.mode === 'away') {   // 1.8.103 : absent au moins 60 s avant de revenir
     if (Date.now() < B.backAt) { B.timer = setTimeout(bhTick, 1000); return; }

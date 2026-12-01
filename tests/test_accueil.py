@@ -41,7 +41,7 @@ with Srv() as base, sync_playwright() as p:
         check(f"[{w}px] aucune erreur JavaScript", not errs, errs)
         if w == 390:
             today = pg.evaluate("new Date().toISOString().slice(0,10)")
-            def g(d, hist, act='on'): return pg.evaluate(f"([d,h,a]) => ({G})(d,h,a)", [d, hist, act])
+            def g(d, hist, act='on'): return pg.evaluate(f"([d,h,a]) => {{ window.__bilanNow = d; try {{ return ({G})(d,h,a) }} finally {{ delete window.__bilanNow }} }}", [d, hist, act])  # 1.8.113 : bilan du mois à la date simulée (le test échouait du 1er au 10 du mois)
             check("9 h : « Bonjour »", g('2026-11-09T09:00:00', [{'date': '2026-11-07'}]).startswith('Bonjour |'))
             check("20 h : « Bonsoir »", g('2026-11-09T20:00:00', [{'date': '2026-11-07'}]).startswith('Bonsoir |'))
             check("2 h du matin : « Bonsoir »", g('2026-11-09T02:00:00', [{'date': '2026-11-07'}]).startswith('Bonsoir |'))

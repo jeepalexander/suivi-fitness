@@ -139,6 +139,13 @@ with Srv() as base, sync_playwright() as p:
     check('En mémoire (1.8.97) : un appui déplie la liste, flèche vers le haut', pg.get_attribute('.mem-toggle', 'aria-expanded') == 'true' and pg.is_visible('.mem-tile:has-text("Hypertrophie")') and pg.evaluate("getComputedStyle(document.querySelector('.mem-chevron')).transform").startswith('matrix(0, -1'))
     pg.click('.mem-toggle'); pg.wait_for_timeout(300)
     check('En mémoire (1.8.97) : un second appui replie la liste', pg.get_attribute('.mem-toggle', 'aria-expanded') == 'false' and not pg.is_visible('.mem-tile:has-text("Hypertrophie")'))
+    # 1.8.113 : repliée, un seul écart de 8 px (space-2) entre la ligne « En mémoire » et l'astuce
+    gap = pg.evaluate("(()=>{const t=document.querySelector('.prog-mem-title'),h=document.querySelector('.prog-hint');return Math.round(h.getBoundingClientRect().top-t.getBoundingClientRect().bottom)})()")
+    check('En mémoire repliée (1.8.113) : 8 px entre la ligne et l\'astuce', gap == 8, gap)
+    # 1.8.113 : mettre le programme actif en mémoire n'ouvre plus la liste
+    pg.evaluate("(async()=>{window.askSheet=async()=>true; await pauseActiveProgram(getActiveProgram())})()"); pg.wait_for_timeout(400)
+    check('mise en mémoire (1.8.113) : la liste « En mémoire » reste repliée', pg.evaluate("memListOpen") is False and pg.get_attribute('.mem-toggle', 'aria-expanded') == 'false')
+    pg.evaluate("(()=>{const p=getPrograms().find(x=>x.name==='Sèche');p.status='active';saveState()})()")
     pg.evaluate("memListOpen = true; renderProgramOverview()")
 
     # ---------- 5. Séance du programme : poids du corps + lest, cardio km/h, durée ----------
