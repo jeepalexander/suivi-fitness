@@ -8,6 +8,14 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.122] - 2026-12-02
+### Séance (co-auteur : Claude)
+- Saisie rapide : le bouton en bas à gauche du pop-up de saisie n'ouvre plus le clavier du téléphone, mais un pavé numérique qui tient dans le pop-up (cases Charge / Réps, ou Durée / Distance ; touches 0 à 9, virgule, effacer, ± pour le lest ou l'assistance, → pour passer à la case suivante). La case touchée dans la série est choisie d'office ; le premier chiffre tapé remplace la valeur ; une durée se tape en chiffres (1, 3, 0 → 1:30).
+- Avec le pavé, l'icône du bouton devient un haltère : il ramène aux pastilles et haltères en reprenant les valeurs tapées.
+- Le dernier mode de saisie (pastilles ou pavé) est gardé pour chaque exercice, dans la sauvegarde (téléphone et Google Drive).
+
+---
+
 ## [1.8.121] - 2026-12-02
 ### Programmes (co-auteur : Claude)
 - Tuile du programme ou de la séance libre actifs : la ligne « 7 exercices · 22 séries » disparaît (on la retrouve dans « + de détail », avec la durée estimée). La tuile est plus basse : 8 px entre les lignes au lieu de 13.

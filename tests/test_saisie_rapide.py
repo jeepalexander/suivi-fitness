@@ -1,7 +1,7 @@
 """Saisie rapide, volet (1.8.92, co-auteur : Claude) : sur un écran tactile, un appui sur un champ de série de Séance ouvre
 le volet ; chaque mode à 390 et 360 px, en clair et en sombre, sans débordement ; « Remplir la série » remplit sans cocher
 et recopie la charge sur les séries suivantes non cochées ; poids de la barre et poids à vide gardés par exercice ;
-bouton clavier ; tonnage × 2 avec deux haltères. Captures dans /tmp/saisie_rapide."""
+pavé numérique (1.8.122) gardé par exercice ; tonnage × 2 avec deux haltères. Captures dans /tmp/saisie_rapide."""
 import json, os, sys
 from harness import Srv, sync_playwright, DATA, ouvrir, debordements, Bilan, variantes
 
@@ -189,11 +189,41 @@ with Srv() as url, sync_playwright() as p:
     b.ok('cardio : + 5 min et + 500 m reportés (mètres pour le rameur)',
          champ(pg, 'Rameur').input_value() == '%d:%02d' % divmod(s0 + 300, 60) and champ(pg, 'Rameur', 0, 'reps').input_value() == str(round((d0 + 0.5) * 1000)),
          (champ(pg, 'Rameur').input_value(), champ(pg, 'Rameur', 0, 'reps').input_value()))
-    # Bouton clavier : le champ redevient modifiable et prend le focus
+    # Pavé numérique (1.8.122) : remplace le clavier du téléphone, icône haltère pour revenir, choix gardé par exercice
     ouvre(pg, 'Tirage horizontal')
     act(pg, 'kb')
-    b.ok('bouton clavier : champ modifiable et actif', pg.evaluate(
-        "(() => { const a = document.activeElement; return a.classList.contains('weight-input') && !a.readOnly; })()"))
+    pad = lambda: pg.evaluate("!!document.querySelector('#quick-sheet .qs-pad')")
+    b.ok('pavé : affiché dans le volet, aucun champ de série modifiable au clavier', pad() and pg.evaluate(
+        "[...document.querySelectorAll('#exercises-list .set-input')].every(i => i.type === 'hidden' || i.readOnly)"))
+    b.ok('pavé : bouton « Revenir aux pastilles » à la place du clavier', pg.locator('#quick-sheet [data-act="pills"]').count() == 1
+         and pg.locator('#quick-sheet [data-act="kb"]').count() == 0)
+    b.ok('pavé : rien ne déborde', not debordements(pg), debordements(pg))
+    for k in ['4', '2', ',', '5']: act(pg, 'pad-key', k)
+    act(pg, 'pad-key', 'next')
+    for k in ['1', '2']: act(pg, 'pad-key', k)
+    act(pg, 'fill')
+    b.ok('pavé : 42,5 kg × 12 écrits dans la série', champ(pg, 'Tirage horizontal').input_value() == '42.5'
+         and champ(pg, 'Tirage horizontal', 0, 'reps').input_value() == '12', (champ(pg, 'Tirage horizontal').input_value(), champ(pg, 'Tirage horizontal', 0, 'reps').input_value()))
+    b.ok('pavé : charge recopiée sur la série suivante non cochée', champ(pg, 'Tirage horizontal', 1).input_value() == '42.5', champ(pg, 'Tirage horizontal', 1).input_value())
+    ouvre(pg, 'Tirage horizontal', 1, 'reps')
+    b.ok('pavé : rouvert de lui-même pour cet exercice, sur la case touchée (Réps)', pad() and pg.evaluate("QuickInput.state().pad.active") == 'r')
+    act(pg, 'close'); ouvre(pg, 'Curl biceps')
+    b.ok('pavé : pas pour les autres exercices', not pad())
+    act(pg, 'close'); ouvre(pg, 'Tirage horizontal')
+    act(pg, 'pad-key', '3'); act(pg, 'pad-key', '0'); act(pg, 'pills')
+    b.ok('retour aux pastilles : valeur du pavé reprise (30 kg)', not pad() and pg.evaluate("QuickInput.state().weight") == 30, pg.evaluate("QuickInput.state().weight"))
+    act(pg, 'close'); ouvre(pg, 'Tirage horizontal')
+    b.ok('retour aux pastilles gardé pour l\'exercice', not pad())
+    act(pg, 'close')
+    ouvre(pg, 'Tractions'); act(pg, 'kb'); act(pg, 'pad-key', '+-'); act(pg, 'pad-key', '5'); act(pg, 'fill')
+    b.ok('pavé : assistance de 5 kg aux tractions (−5)', champ(pg, 'Tractions').input_value() == '-5', champ(pg, 'Tractions').input_value())
+    ouvre(pg, 'Planche'); act(pg, 'kb')
+    for k in '130': act(pg, 'pad-key', k)
+    b.ok('pavé : virgule et ± grisés pour une durée', pg.evaluate("[',', '+-'].every(v => [...document.querySelectorAll('#quick-sheet [data-act=pad-key]')].find(x => x.dataset.v === v).disabled)"))
+    act(pg, 'fill')
+    b.ok('pavé : 1, 3, 0 → durée 1:30', champ(pg, 'Planche').input_value() == '1:30', champ(pg, 'Planche').input_value())
+    b.ok('pavé : choix rangé dans la mémoire de la sauvegarde', pg.evaluate("JSON.stringify(state.quickMemory.h49_quick_pad)") == '{"Tractions":"pad","Planche":"pad"}',
+         pg.evaluate("JSON.stringify(state.quickMemory.h49_quick_pad)"))
     # Tonnage : × 2 avec deux haltères, × 1 avec un seul
     b.ok('tonnage : × 2 pour Curl biceps, × 1 pour Rowing unilatéral et Développé couché',
          pg.evaluate("[tonnageMultiplier('Curl biceps'), tonnageMultiplier('Rowing unilatéral'), tonnageMultiplier('Développé couché')].join()") == '2,1,1')

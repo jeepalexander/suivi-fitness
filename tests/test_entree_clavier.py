@@ -1,6 +1,6 @@
 """Touche Entrée en saisie manuelle (1.8.109, co-auteur : Claude) : la touche « → » du clavier du téléphone dans un champ
 de série n'envoie plus la séance (plus de fenêtre « Séries non cochées ») ; elle passe de Kg à Réps, puis ferme le clavier.
-Le bouton « Valider & Enregistrer la séance » marche toujours. Sur ordinateur et sur écran tactile (bouton clavier du volet)."""
+Le bouton « Valider & Enregistrer la séance » marche toujours. Sur ordinateur et sur écran tactile (pavé numérique du volet, 1.8.122)."""
 import json, sys
 from harness import Srv, sync_playwright, DATA, Bilan, ouvrir
 
@@ -77,15 +77,17 @@ with Srv() as url, sync_playwright() as p:
          pg.evaluate('window.__asks'))
     b.ok('ordinateur : aucune erreur', not errs, errs)
     ctx.close()
-    # 2. Écran tactile : volet puis bouton clavier (cas de la capture)
+    # 2. Écran tactile : volet puis pavé numérique (1.8.122 : plus de clavier du téléphone)
     ctx, pg, errs = page(br, url, 390, 'dark', touch=True)
     pg.evaluate(HOOK)
     ouvre(pg, 'Presse à cuisses', 1)
     act(pg, 'kb')
-    a = pg.evaluate("document.activeElement.classList.contains('weight-input') && !document.activeElement.readOnly")
-    b.ok('tactile : bouton clavier, champ Kg modifiable', a)
-    pg.keyboard.press('Control+A'); pg.keyboard.type('107'); pg.keyboard.press('Enter'); pg.wait_for_timeout(300)
-    b.ok('tactile : Entrée n\'ouvre aucune fenêtre', pg.evaluate('window.__asks.length') == 0, pg.evaluate('window.__asks'))
+    b.ok('tactile : bouton du volet, pavé numérique affiché, champ Kg toujours en lecture seule',
+         pg.evaluate("!!document.querySelector('#quick-sheet .qs-pad')") and
+         pg.evaluate("document.querySelectorAll('#exercises-list .exercise-item[data-ex=\"Presse à cuisses\"] .set-row')[1].querySelector('.weight-input').readOnly"))
+    for k in '107': act(pg, 'pad-key', k)
+    act(pg, 'fill'); pg.wait_for_timeout(300)
+    b.ok('tactile : « Remplir la série » n\'ouvre aucune fenêtre', pg.evaluate('window.__asks.length') == 0, pg.evaluate('window.__asks'))
     b.ok('tactile : Kg gardé', champ(pg, 'Presse à cuisses', 1).input_value() == '107', champ(pg, 'Presse à cuisses', 1).input_value())
     b.ok('tactile : aucune erreur', not errs, errs)
     ctx.close()

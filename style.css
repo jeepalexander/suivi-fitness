@@ -790,13 +790,13 @@ body[data-tab="programme"][data-pview="detail"] header h1 { display: none; } /* 
    textes alignés sur le nom du programme, trait pointillé de l'icône à « + de détail », boutons en bas */
 .next-card.prog-tile { position: relative; gap: 0; padding: 13px; margin-bottom: 0; } /* 1.7.70 : seul section-gap (28 px) sépare la tuile de « En mémoire », détail ouvert ou fermé */
 .prog-tile-line { position: absolute; left: 34px; top: 57px; bottom: 57px; /* 1.8.91 : marge 13 + icône 44 (nombre d'or) */ border-left: 2px dotted color-mix(in srgb, var(--pill-ink) 40%, transparent); pointer-events: none; }
-.prog-tile-next { display: flex; align-items: center; gap: 13px; min-width: 0; margin-top: 8px; } /* 1.8.121 : 8 px (avant 13), tuile plus basse */
+.prog-tile-next { display: flex; align-items: center; gap: 13px; min-width: 0; margin-top: 8px; } /* 1.8.122 : 8 px (avant 13), tuile plus basse */
 .prog-tile-next .type-pill { position: relative; }
 .type-pill.mid { width: 44px; height: 44px; font-size: 22px; }
 .prog-tile-next-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.prog-tile-session { font-size: 22px; font-weight: 600; line-height: 1.2; /* 1.8.121 : 22 px (avant 17), la plus grande taille du design system qui garde la tuile à 183 px ; 28 px coupe « Presse / Développé » */ color: var(--pill-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prog-tile-session { font-size: 22px; font-weight: 600; line-height: 1.2; /* 1.8.122 : 22 px (avant 17), la plus grande taille du design system qui garde la tuile à 183 px ; 28 px coupe « Presse / Développé » */ color: var(--pill-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .prog-tile-sum { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; min-width: 0; margin-top: 2px; } /* la pastille déload passe à la ligne plutôt que de couper le texte */
-.prog-tile.libre .prog-tile-sum { margin: 0 0 0 57px; } /* 1.8.121 : déload seul, aligné sur le nom (13 + 44) */
+.prog-tile.libre .prog-tile-sum { margin: 0 0 0 57px; } /* 1.8.122 : déload seul, aligné sur le nom (13 + 44) */
 .prog-tile .next-card-count { flex: none; margin: 0; font-size: 15px; color: var(--pill-muted); white-space: nowrap; }
 .prog-tile .deload-pill.deload-inline { flex: none; margin: 0; padding: 5px 13px; font-size: 13px; gap: 8px; }
 .prog-tile .next-card-row.prog-tile-foot { align-items: flex-end; justify-content: space-between; margin-top: 5px; }
@@ -1506,6 +1506,18 @@ body[data-tab="programme"][data-pview="aide"] header h1 { display: none; }
 }
 /* Poids du corps seul */
 .qs-pdc { width: 128px; height: 44px; padding: 0; border: 0; border-radius: 999px; background: var(--qs-key); color: var(--text); font: inherit; font-size: 13px; font-weight: 600; line-height: 1.05; cursor: pointer; }
+/* 1.8.122 (co-auteur : Claude) : pavé numérique du volet. Cases Charge / Réps (case choisie cerclée comme un choix de barre),
+   touches aux couleurs des pastilles, chiffres dans la police des valeurs. */
+.qs-pfs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 13px; }
+.qs-pfs.one { grid-template-columns: minmax(0, 1fr); }
+.qs-pf { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; padding: 13px; border: 0; border-radius: 13px; background: var(--qs-key); color: var(--text); font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.qs-pf.on { box-shadow: 0 0 0 2px var(--text); }
+.qs-pf .qs-w { max-width: 100%; overflow: hidden; }
+.qs-pad { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.qs-key { height: 56px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 13px; background: var(--qs-key); color: var(--text); font-family: 'Saira Semi Condensed', sans-serif; font-weight: 700; font-size: 22px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.qs-key.zero { grid-column: span 3; }
+.qs-key:disabled { opacity: 0.35; cursor: default; }
+.qs-key:not(:disabled):active { transform: scale(0.96); }
 
 /* 1.8.95 (co-auteur : Claude) : nouvelle navigation. La Séance se range sous Programmes (flèche retour #seance-back) ;
    pendant une séance, le bouton vert de la tuile montre sa durée et une flèche ; mise en mémoire = boîte d'archive. */

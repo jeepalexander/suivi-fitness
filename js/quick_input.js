@@ -4,6 +4,8 @@
 // au lieu du clavier. Barre, barre courte, machine chargée de disques, haltères, machine et poulie, poids du corps, répétitions,
 // durée et cardio. « Remplir la série » remplit la ligne sans la cocher et recopie la charge sur les séries suivantes non cochées.
 // Calculs dans js/quick_logic.js ; dessins repris de la maquette (planches 40 à 40j) ; spec : SPEC_SAISIE_RAPIDE.md du projet.
+// Pavé numérique (1.8.122) : le bouton en bas à gauche passe des pastilles à un pavé qui tient dans le volet (plus de clavier
+// du téléphone), puis l'icône haltère ramène aux pastilles ; le dernier choix est gardé par exercice (state.quickMemory).
 const QuickInput = (() => {
   const Q = QuickLogic;
   // Mémoire par exercice (barre, machine à vide, disques) : dans l'état, donc dans la sauvegarde (1.8.107)
@@ -81,6 +83,8 @@ const QuickInput = (() => {
   const ico = d => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const I = {
     kb: ico('<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M7.5 14h9"/>'),
+    db: ico('<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>'),
+    del: ico('<path d="M9 5h10.5A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5H9l-6-7z"/><path d="M11.5 9.5l5 5M16.5 9.5l-5 5"/>'),
     close: ico('<path d="M6 6l12 12M18 6L6 18"/>'), down: ico('<path d="M12 5v14M6 13l6 6 6-6"/>'),
     left: ico('<path d="M15 6l-6 6 6 6"/>'), right: ico('<path d="M9 6l6 6-6 6"/>'),
   };
@@ -118,8 +122,10 @@ const QuickInput = (() => {
     else if (st.mode === 'reps') main = zones(`<div class="qs-zone c">${head('Réps', st.reps)}<div class="qs-row4">${[-5, -1, 1, 5].map(d => rb('reps', d, sign(d) + Math.abs(d), { dis: d < 0 && st.reps <= 0 })).join('')}</div></div>`);
     else if (st.mode === 'time') main = zones(`<div class="qs-zone c">${head('Durée', formatDurationMS(st.sec))}<div class="qs-g2">${[-30, 30, -15, 15, -5, 5].map(d => rb('sec', d, `${sign(d)}${Math.abs(d)} s`, { dis: d < 0 && st.sec <= 0 })).join('')}</div></div>`);
     else main = zones(cardioDur(), cardioDist());
+    if (st.pad) main = padHtml();
+    const sw = st.pad ? rb('pills', 0, I.db, { aria: 'Revenir aux pastilles' }) : rb('kb', 0, I.kb, { aria: 'Passer au pavé numérique' });
     sheet.innerHTML = `<div class="qs-head"><span class="ex-icon-badge">${getIcon(name, true)}</span><b class="qs-name">${escapeHtml(name)}</b></div>${main}
-      <div class="qs-act">${rb('kb', 0, I.kb, { aria: 'Passer au clavier' })}<button type="button" class="btn qs-fill" data-act="fill">Remplir la série</button>${rb('close', 0, I.close, { aria: 'Fermer' })}</div>`;
+      <div class="qs-act">${sw}<button type="button" class="btn qs-fill" data-act="fill">Remplir la série</button>${rb('close', 0, I.close, { aria: 'Fermer' })}</div>`;
     sheet.setAttribute('aria-label', `Saisie rapide : ${name}`);
   }
   function loadHtml() {
@@ -163,6 +169,85 @@ const QuickInput = (() => {
     return `<div class="qs-zone c">${head(floors ? 'Étages' : 'Distance', num, floors ? '' : st.km ? 'm' : 'km')}<div class="qs-g2">${keys.join('')}</div></div>`;
   }
 
+  // ── Pavé numérique (1.8.122) ──────────────────────────────────────────────
+  // Les cases du pavé reprennent le texte des champs de la série (comme le clavier du téléphone le faisait) :
+  // w = champ Kg / Durée, r = champ Réps / Distance. kind : 'dec' (virgule permise), 'int', 'time' (chiffres → m:ss), 'lest'.
+  function padFields() {
+    const m = st.mode;
+    if (m === 'reps') return [{ k: 'r', label: 'Réps', unit: '', kind: 'int' }];
+    if (m === 'time') return [{ k: 'w', label: 'Durée', unit: '', kind: 'time' }];
+    if (m === 'cardio') {
+      const floors = st.info.mode === 'floors';
+      return [{ k: 'w', label: 'Durée', unit: '', kind: 'time' },
+        { k: 'r', label: floors ? 'Étages' : 'Distance', unit: floors ? '' : st.km ? 'm' : 'km', kind: floors || st.km ? 'int' : 'dec' }];
+    }
+    return [{ k: 'w', label: m === 'bw' ? 'Lest' : 'Charge', unit: 'kg', kind: m === 'bw' ? 'lest' : 'dec' },
+      { k: 'r', label: 'Réps', unit: '', kind: 'int' }];
+  }
+  const padField = k => padFields().find(f => f.k === k);
+  // Texte des cases à partir des pastilles (mêmes valeurs que « Remplir la série »)
+  function padFromQuick() {
+    const fs = padFields(), tapped = st.input && st.input.classList.contains('reps-input') ? 'r' : 'w';
+    const v = values(), P = { active: fs.some(f => f.k === tapped) ? tapped : fs[0].k, fresh: true, sign: 1 };
+    const t = x => (x == null ? '' : String(x).replace('.', ','));
+    P.w = t(v.w); P.r = t(v.r);
+    if (st.mode === 'bw') { P.sign = st.lest < 0 ? -1 : 1; P.w = st.lest ? t(Math.abs(st.lest)) : ''; }
+    if (st.mode === 'time' || st.mode === 'cardio') P.w = st.sec > 0 ? String(Math.floor(st.sec / 60)) + String(st.sec % 60).padStart(2, '0') : '';
+    st.pad = P;
+  }
+  const padSec = digits => { const d = String(digits || '').padStart(3, '0'); return parseInt(d.slice(0, -2), 10) * 60 + parseInt(d.slice(-2), 10); };
+  // Texte à écrire dans le champ de la série
+  function padOut(k) {
+    const P = st.pad, f = padField(k), raw = P[k] || '';
+    if (!f) return null;
+    if (f.kind === 'time') return formatDurationMS(padSec(raw));
+    if (f.kind === 'lest') { const n = Q.parseQuickNum(raw); return n > 0 ? (P.sign < 0 ? '-' : '+') + String(n) : ''; }
+    if (f.kind === 'int') return raw.replace(/^0+(?=\d)/, '');
+    if (k === 'w') { const n = Q.parseQuickNum(raw); return n == null ? '' : String(n); }
+    return raw.replace(/,$/, '');                                      // distance en km : virgule gardée, comme « Remplir »
+  }
+  function padShow(f) {
+    const P = st.pad, raw = P[f.k] || '';
+    if (f.kind === 'time') return [formatDurationMS(padSec(raw)), ''];
+    if (f.kind === 'lest') { const n = Q.parseQuickNum(raw); return n > 0 || raw ? [`PDC ${P.sign < 0 ? MINUS : '+'} ${raw || '0'}`, 'kg'] : ['PDC', '']; }
+    return [raw || '0', f.unit];
+  }
+  function padHtml() {
+    const fs = padFields(), P = st.pad;
+    const box = f => { const [n, u] = padShow(f); return `<button type="button" class="qs-pf${P.active === f.k ? ' on' : ''}" data-act="pad-field" data-v="${f.k}" aria-pressed="${P.active === f.k}"><span class="qs-lbl">${f.label}</span><span class="qs-w"><span class="qs-num">${escapeHtml(n)}</span>${u ? `<span class="qs-unit">${u}</span>` : ''}</span></button>`; };
+    const f = padField(P.active), key = (v, label, dis, aria) => `<button type="button" class="qs-key" data-act="pad-key" data-v="${v}"${dis ? ' disabled' : ''}${aria ? ` aria-label="${aria}"` : ''}>${label}</button>`;
+    const digits = [1, 2, 3, 'del', 4, 5, 6, ',', 7, 8, 9, '+-'].map(d => {
+      if (d === 'del') return key('del', I.del, !(P[P.active] || '').length, 'Effacer');
+      if (d === ',') return key(',', ',', f.kind !== 'dec' && f.kind !== 'lest', 'Virgule');
+      if (d === '+-') return key('+-', '±', f.kind !== 'lest', 'Lest ou assistance');
+      return key(d, d);
+    }).join('');
+    const next = fs.length > 1 ? fs[(fs.findIndex(x => x.k === P.active) + 1) % fs.length] : null;
+    return `<div class="qs-pfs${fs.length > 1 ? '' : ' one'}">${fs.map(box).join('')}</div>
+      <div class="qs-pad">${digits}<button type="button" class="qs-key zero" data-act="pad-key" data-v="0">0</button>${key('next', I.right, !next, next ? `Aller à ${next.label}` : 'Champ suivant')}</div>`;
+  }
+  function padKey(v) {
+    const P = st.pad, f = padField(P.active);
+    let t = P.fresh ? '' : (P[P.active] || '');
+    if (v === 'next') { const fs = padFields(); P.active = fs[(fs.findIndex(x => x.k === P.active) + 1) % fs.length].k; P.fresh = true; return; }
+    if (v === '+-') { P.sign = -P.sign; P.fresh = false; return; }
+    if (v === 'del') { t = (P[P.active] || '').slice(0, -1); P[P.active] = t; P.fresh = false; return; }
+    if (v === ',') { if (t.includes(',')) return; t = (t || '0') + ','; }
+    else {
+      const dec = t.split(',')[1];
+      if (dec != null && dec.length >= 2) return;                  // deux chiffres après la virgule au plus
+      const max = f.kind === 'int' ? (st.mode === 'cardio' ? 6 : 3) : 5;
+      if (t.replace(',', '').length >= max) return;
+      t = (t === '0' ? '' : t) + v;
+    }
+    P[P.active] = t; P.fresh = false;
+  }
+  // Retour aux pastilles : le volet repart des valeurs du pavé, comme s'il s'ouvrait sur ces champs
+  function padToQuick() {
+    const w = padOut('w'), r = padOut('r');
+    setup(w != null ? w : st.wText, r != null ? r : st.rText);
+  }
+
   // ── Ouverture ─────────────────────────────────────────────────────────────
   function ensureDom() {
     if ($('quick-overlay')) return;
@@ -181,9 +266,19 @@ const QuickInput = (() => {
     const exName = item.dataset.ex || input.dataset.ex;
     const info = exInfo(exName), mode = Q.quickMode(exName, info);
     const wIn = row.querySelector('.weight-input'), rIn = row.querySelector('.reps-input');
+    st = { row, item, exName, info, mode, input };
+    setup(wIn ? wIn.value : '', rIn ? rIn.value : '');
+    if (Q.padFor(mem, exName)) padFromQuick();                        // dernier mode choisi pour cet exercice (1.8.122)
+    render();
+    $('quick-overlay').classList.add('open');
+    document.body.classList.add('qs-open');
+  }
+  // Valeurs du volet à partir du texte des champs Kg / Réps (ou Durée / Distance)
+  function setup(wText, rText) {
+    const { exName, info, mode } = st;
     const num = v => Q.parseQuickNum(v);
-    st = { row, item, exName, info, mode, chooser: false, reps: Math.max(0, Math.round(num(rIn && rIn.value) || 0)) };
-    const w = Math.max(0, num(wIn && wIn.value) || 0);
+    Object.assign(st, { wText, rText, chooser: false, pad: null, reps: Math.max(0, Math.round(num(rText) || 0)) });
+    const w = Math.max(0, num(wText) || 0);
     if (mode === 'barbell' || mode === 'shortbar' || mode === 'platemachine') {
       st.sides = mode === 'platemachine' ? Q.plateMachineSides(exName) : 2;
       if (mode === 'platemachine') { st.empty = Q.machineEmptyFor(mem, exName); st.base = st.empty || 0; }
@@ -197,18 +292,15 @@ const QuickInput = (() => {
       st.unit = Math.min(Q.DUMBBELL_MAX_KG, w);                       // la série garde le poids d'un haltère
       st.rackStart = Q.computeDumbbellRackStart(st.unit, (state && state.lastWeights || {})[exName]);
     } else if (mode === 'machine') st.weight = w;
-    else if (mode === 'bw') { const l = parseLest(wIn.value); st.lest = Number.isFinite(l) ? l : 0; }
-    else if (mode === 'time') st.sec = Math.max(0, parseDurationInput(wIn.value) || 0);
+    else if (mode === 'bw') { const l = parseLest(wText); st.lest = Number.isFinite(l) ? l : 0; }
+    else if (mode === 'time') st.sec = Math.max(0, parseDurationInput(wText) || 0);
     else if (mode === 'cardio') {
-      st.sec = Math.max(0, parseDurationInput(wIn.value) || 0);
+      st.sec = Math.max(0, parseDurationInput(wText) || 0);
       st.profile = Q.cardioDistanceProfile(exName, info);
-      const a = num(rIn.value) || 0;
+      const a = num(rText) || 0;
       st.km = info.mode !== 'floors' && !distanceInKm(exName);       // champ en mètres : volet en km
       st.dist = st.km ? Math.round(a) / 1000 : a;
     }
-    render();
-    $('quick-overlay').classList.add('open');
-    document.body.classList.add('qs-open');
   }
   function close() {
     const ov = $('quick-overlay');
@@ -257,7 +349,10 @@ const QuickInput = (() => {
       case 'db': st.unit = Math.min(Q.DUMBBELL_MAX_KG, Math.max(0, st.unit + n)); st.rackStart = Q.computeDumbbellRackStart(st.unit); break;
       case 'db-set': st.unit = n; break;
       case 'rack': st.rackStart = Q.shiftDumbbellRackStart(st.rackStart, n); break;
-      case 'kb': return keyboard();
+      case 'kb': padFromQuick(); Q.rememberPad(mem, st.exName, true); break;
+      case 'pills': padToQuick(); Q.rememberPad(mem, st.exName, false); break;
+      case 'pad-field': st.pad.active = v; st.pad.fresh = true; break;
+      case 'pad-key': padKey(v); break;
       case 'close': return close();
       case 'fill': return fill();
       default: return;
@@ -271,21 +366,30 @@ const QuickInput = (() => {
     input.value = value;
     input.dispatchEvent(new Event('input', { bubbles: true }));
   }
-  function fill() {
-    const { row, mode } = st;
-    const wIn = row.querySelector('.weight-input'), rIn = row.querySelector('.reps-input');
-    let w = null;
-    if (mode === 'barbell' || mode === 'shortbar' || mode === 'platemachine') {
-      w = String(loadTotal());
-      if (st.override == null) Q.rememberPlates(mem, st.exName, st.plates);
-    }
+  // Texte des champs de la série pour les valeurs des pastilles (w = Kg / Durée, r = Réps / Distance ; null = champ non touché)
+  function values() {
+    const { mode } = st;
+    let w = null, r = null;
+    if (mode === 'barbell' || mode === 'shortbar' || mode === 'platemachine') w = String(loadTotal());
     else if (mode === 'dumbbell') w = String(st.unit);
     else if (mode === 'machine') w = String(st.weight);
     else if (mode === 'bw') w = st.lest === 0 ? '' : (st.lest > 0 ? '+' : '-') + Math.abs(st.lest);
     else if (mode === 'time' || mode === 'cardio') w = formatDurationMS(st.sec);
+    if (mode === 'cardio') r = String(st.km ? Math.round(st.dist * 1000) : st.dist).replace('.', ',');
+    else if (mode !== 'time') r = String(st.reps);
+    return { w, r };
+  }
+  function fill() {
+    const { row, mode } = st;
+    const wIn = row.querySelector('.weight-input'), rIn = row.querySelector('.reps-input');
+    let w, r;
+    if (st.pad) { w = padOut('w'); r = padOut('r'); }
+    else {
+      ({ w, r } = values());
+      if (['barbell', 'shortbar', 'platemachine'].includes(mode) && st.override == null) Q.rememberPlates(mem, st.exName, st.plates);
+    }
     if (w !== null) setVal(wIn, w);
-    if (mode === 'cardio') setVal(rIn, String(st.km ? Math.round(st.dist * 1000) : st.dist).replace('.', ','));
-    else if (mode !== 'time') setVal(rIn, String(st.reps));
+    if (r !== null) setVal(rIn, r);
     if (w !== null && mode !== 'cardio') {
       let next = row.nextElementSibling;
       for (; next; next = next.nextElementSibling) {
@@ -295,29 +399,19 @@ const QuickInput = (() => {
     }
     close();
   }
-  function keyboard() {
-    const input = st.input;
-    close();
-    if (!input) return;
-    input.readOnly = false;
-    input.dataset.allowKeyboard = '1';
-    input.focus();
-    input.addEventListener('blur', () => { delete input.dataset.allowKeyboard; arm(input); }, { once: true });
-  }
 
   // ── Champs de Séance ──────────────────────────────────────────────────────
   function arm(input) {
-    if (input.type === 'hidden' || input.dataset.allowKeyboard) return;
+    if (input.type === 'hidden') return;
     input.readOnly = true;
     input.setAttribute('aria-haspopup', 'dialog');
   }
   function armAll(root) { if (touch()) (root || document).querySelectorAll('#exercises-list .set-input').forEach(arm); }
   function onTap(e) {
     const input = e.target.closest && e.target.closest('#exercises-list .set-input');
-    if (!input || !touch() || input.dataset.allowKeyboard || input.type === 'hidden') return;
+    if (!input || !touch() || input.type === 'hidden') return;
     e.preventDefault();
     open(input);
-    if (st) st.input = input;
   }
   function init() {
     if (typeof document === 'undefined') return;
@@ -325,7 +419,7 @@ const QuickInput = (() => {
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && st) close();
       const input = e.target.closest && e.target.closest('#exercises-list .set-input');
-      if (input && input.readOnly && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(input); if (st) st.input = input; }
+      if (input && input.readOnly && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(input); }
     });
     const list = $('exercises-list');
     if (list) { armAll(); new MutationObserver(() => armAll()).observe(list, { childList: true, subtree: true }); }

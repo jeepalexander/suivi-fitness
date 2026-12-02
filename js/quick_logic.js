@@ -199,11 +199,21 @@ const QuickLogic = (() => {
     write(store, PLATES_KEY, all);
   }
 
+  // Mode de saisie choisi par exercice (1.8.122) : « pad » = pavé numérique du volet ; absent = pastilles et haltères
+  const PAD_KEY = 'h49_quick_pad';
+  function padFor(store, name) { return read(store, PAD_KEY)[name] === 'pad'; }
+  function rememberPad(store, name, on) {
+    const all = read(store, PAD_KEY);
+    if (!!all[name] === !!on) return;
+    if (on) all[name] = 'pad'; else delete all[name];
+    write(store, PAD_KEY, all);
+  }
+
   // Mémoire de la saisie rapide dans la sauvegarde (1.8.107) : barre choisie, poids à vide des machines et disques
   // posés vont dans state.quickMemory (sauvegarde téléphone et Drive) et sont recopiés dans localStorage.
   // adoptMemory : au démarrage et après une restauration, complète state.quickMemory avec ce que le téléphone
   // savait déjà (anciennes versions, ou sauvegarde qui n'en a pas) et recopie dans le téléphone ce qu'elle apporte.
-  const MEMORY_KEYS = [BAR_KEY, EMPTY_KEY, PLATES_KEY];
+  const MEMORY_KEYS = [BAR_KEY, EMPTY_KEY, PLATES_KEY, PAD_KEY];
   const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
   function adoptMemory(s, store) {
     if (!isObj(s)) return;
@@ -248,7 +258,7 @@ const QuickLogic = (() => {
     DUMBBELL_MAX_KG, computeDumbbellRackStart, shiftDumbbellRackStart, buildDumbbellRack, dumbbellTierFor, dumbbellColorFor,
     toSetWeightValue, fromSetWeightValue, DURATION_STEPS, cardioDistanceProfile,
     BAR_KEY, EMPTY_KEY, barWeightFor, rememberBarWeight, machineEmptyFor, rememberMachineEmpty, baseWeightFor,
-    PLATES_KEY, platesFor, rememberPlates, MEMORY_KEYS, adoptMemory, memoryStore,
+    PLATES_KEY, platesFor, rememberPlates, PAD_KEY, padFor, rememberPad, MEMORY_KEYS, adoptMemory, memoryStore,
   };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = QuickLogic;
