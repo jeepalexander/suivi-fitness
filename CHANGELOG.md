@@ -8,6 +8,17 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.114] - 2026-12-02
+### Programmes : onglet du menu et séance en cours (co-auteur : Claude)
+- **Retour dans la séance en cours** : pendant une séance, toucher Programmes dans le menu depuis Progression, Historique ou Réglages ramène dans la séance (`navProgramme()`, `js/programmes.js`). Depuis l'accueil ou la séance, il ramène à l'accueil comme avant.
+- **Durée dans le menu** : pendant une séance, l'onglet Programmes montre un point vert clignotant (comme celui de « Programme actif ») et la durée de la séance à la place de « Programmes » (`refreshNavSeance()`). La fin ou l'annulation de la séance remet « Programmes ». Le texte ne s'affiche que sur l'onglet allumé, comme les autres ; sur un autre onglet, l'icône et le point clignotant restent visibles.
+- **Icône de poids** : un haltère penché à 45° remplace les traits de l'onglet Programmes du menu et le point devant « Programme actif » / « Séance libre active » (vert sur un cercle vert pâle, mêmes couleurs que l'ancien point ; gris pour « Aucun programme actif »).
+- **Nombre de « En mémoire » en ambre** (`.mem-count`, couleur `--warn`).
+- Correction : revenir dans une séance dont aucune série n'avait encore été touchée remettait sa durée à 0:00 (pas de brouillon, `initWorkoutForm` remettait le chrono à zéro) ; la durée continue désormais.
+- Tests : `test_navigation.py` (durée et point dans le menu, retour dans la séance depuis Réglages et Progression, durée qui continue, « Programmes » qui revient) ; `test_contraste.py` ne mesure pas le témoin vert de « Programme actif » (couleur du point demandée, le texte à côté porte le sens).
+
+---
+
 ## [1.8.113] - 2026-12-01
 ### Programmes : accueil (co-auteur : Claude)
 - **Petit bonhomme contextuel** : quand le message d'accueil dit que la séance du jour est faite (« Belle séance aujourd'hui. Place à la récup ! » et ses variantes), il dort sur place, et c'est tout : ni marche, ni exercice, ni porte. Il se réveille quand le message change (lendemain). Le message d'accueil expose sa situation dans `programGreetKind` (`js/programmes.js`), lue par `bhMood()` (`js/bonhomme.js`, humeur « Z », `bhSleep()`).

@@ -1513,4 +1513,16 @@ body[data-tab="programme"][data-pview="aide"] header h1 { display: none; }
 /* 1.8.113 : liste repliée, un seul écart de 8 px (space-2) entre la ligne « En mémoire » et l'astuce (avant 13 + 13 px) */
 .prog-mem-title.folded { margin-bottom: 0; }
 .prog-mem-title.folded ~ .prog-hint { margin-top: 8px; }
-.mem-count { font-family: var(--font-display); color: var(--text-muted); } /* nombre de programmes en mémoire, ligne repliée ou non */
+.mem-count { font-family: var(--font-display); color: var(--warn); } /* nombre de programmes en mémoire, ligne repliée ou non ; 1.8.114 : en ambre */
+/* 1.8.114 (co-auteur : Claude) : icône de poids devant « Programme actif » à la place du point, mêmes couleurs :
+   vert sur un cercle vert pâle quand un programme est actif, gris sinon */
+.prog-weight { flex: none; position: relative; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; color: var(--neutral); }
+.prog-weight svg { position: relative; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.prog-weight.on { color: var(--live); }
+.prog-weight.on::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: color-mix(in srgb, var(--live) 28%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--live) 28%, transparent); } /* halo de 28 px sans déborder de la case */
+.prog-weight.on svg { filter: drop-shadow(0 0 1.5px var(--live-glow)); }
+/* 1.8.114 : pendant une séance, point vert clignotant et durée à la place de « Programmes » dans le menu */
+.nav-live[hidden] { display: none; }
+.nav-live { flex: none; width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--live) 28%, transparent); }
+.nav-live::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--live); box-shadow: 0 0 3px 1px var(--live-glow); animation: histBlink 1.2s ease-in-out infinite; }
+nav button.live .nav-label { font-variant-numeric: tabular-nums; }

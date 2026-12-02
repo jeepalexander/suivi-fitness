@@ -870,11 +870,22 @@ function switchTab(tabName) {
   if (pageTitle) pageTitle.innerText = PAGE_TITLES[tabName] || '';
   // 1.8.83 (co-auteur : Claude) : en modification d'une séance de l'historique, le formulaire déjà chargé est gardé
   // (sinon il était remplacé par la séance du programme en cours, cas d'un programme en pause)
-  if (tabName === 'seance') { if (editingOriginalId === null) initWorkoutForm(); updateSeancePageTitle(); }
+  if (tabName === 'seance') {
+    if (editingOriginalId === null) {
+      // 1.8.114 (co-auteur : Claude) : retour dans une séance en cours (menu ou tuile) : la durée continue, même si
+      // aucune série n'a encore été touchée (sans brouillon, initWorkoutForm remettait le chrono à zéro)
+      let liveStart = null;
+      try { liveStart = localStorage.getItem('workout_start_time'); } catch (e) { /* ignoré */ }
+      initWorkoutForm();
+      try { if (liveStart && localStorage.getItem('workout_start_time') === null) localStorage.setItem('workout_start_time', liveStart); } catch (e) { /* ignoré */ }
+    }
+    updateSeancePageTitle();
+  }
   if (tabName === 'historique' && pageTitle) pageTitle.innerText = historyTitle(); // 1.7.75
 
   if (tabName === 'programme') renderProgramOverview();
   updateProgramHeader();
+  if (typeof refreshNavSeance === 'function') refreshNavSeance(); // 1.8.114
   if (tabName === 'progression') { populateExerciseSelect(); renderCharts(); }
   if (tabName === 'fond') renderWallpaperGrid();
   if (tabName === 'reglages') {
@@ -987,6 +998,7 @@ async function initApp() {
   }).catch(() => {});
 
   renderProgramOverview();
+  refreshNavSeance(); // 1.8.114 : séance reprise après rechargement → durée dans le menu
   populateExerciseSelect();
   initWorkoutForm();
   renderHistory();

@@ -37,6 +37,8 @@ const CLOUD_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a5 
 const PAUSE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>';
 // 1.8.95 (co-auteur : Claude) : mise en mémoire = boîte d'archive (la pause faisait croire qu'on arrêtait le chrono)
 const ARCHIVE_SVG = '<svg class="archive-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V9"/><path d="M10 13h4"/></svg>';
+// 1.8.114 : haltère penché à 45°, devant « Programme actif » (même dessin que l'onglet Programmes du menu)
+const PROG_WEIGHT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(-45 12 12)" d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>';
 const INFO_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.4"/></svg>';
 const GRID_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg>';
 
@@ -179,11 +181,11 @@ function renderProgramOverview() {
   let html = programGreetingHtml(active) + '<div class="prog-spacer" aria-hidden="true"></div>';
   html += typeof bonhommeZoneHtml === 'function' ? bonhommeZoneHtml(bilanPostitHtml()) : bilanPostitHtml(); // 1.7.50 : post-it du bilan du mois, du 1er au 10 ; 1.8.97 : zone du petit bonhomme autour
   if (active) {
-    html += `<div class="prog-status"><span class="prog-dot-slot"><span class="prog-dot on"></span></span>${isLibre(active) ? 'Séance libre active' : 'Programme actif'}</div>`; // 1.7.75 : « Programme actif » ou « Séance libre active »
+    html += `<div class="prog-status"><span class="prog-dot-slot"><span class="prog-weight on">${PROG_WEIGHT_SVG}</span></span>${isLibre(active) ? 'Séance libre active' : 'Programme actif'}</div>`; // 1.7.75 : « Programme actif » ou « Séance libre active »
     html += activeTileHtml(active);
     if (programDetailOpen) html += activeDetailHtml(active);
   } else {
-    html += `<div class="prog-status"><span class="prog-dot-slot"><span class="prog-dot"></span></span>Aucun programme actif</div>`;
+    html += `<div class="prog-status"><span class="prog-dot-slot"><span class="prog-weight">${PROG_WEIGHT_SVG}</span></span>Aucun programme actif</div>`;
   }
   // 1.7.20 : la catégorie « En mémoire » est toujours là ; vide, elle annonce où iront les autres programmes
   // 1.8.97 : avec des programmes, toute la ligne est un bouton ; la flèche au bout déplie ou replie la liste
@@ -652,6 +654,38 @@ async function removeDraftSession() {
 
 // Bouton « Programmes » de la barre : toujours la page de départ (1.7.27).
 // Depuis l'éditeur, une saisie non enregistrée demande confirmation.
+// 1.8.114 (co-auteur : Claude) : l'onglet Programmes du menu ramène dans la séance en cours quand on revient
+// d'un autre onglet (Progression, Historique, Réglages) ; depuis Programmes ou la séance, il ramène à l'accueil comme avant.
+async function navProgramme() {
+  const tab = document.body.dataset.tab;
+  if (seanceInProgress() && tab !== 'programme' && tab !== 'seance') { startSeance(); return; }
+  return goProgramsHome();
+}
+
+// 1.8.114 (co-auteur : Claude) : pendant une séance, l'onglet Programmes du menu montre un point vert clignotant
+// et la durée de la séance à la place de « Programmes » ; à la fin ou à l'annulation, « Programmes » revient.
+let navSeanceInterval = null;
+function refreshNavSeance() {
+  const btn = document.getElementById('nav-programme');
+  if (!btn) return;
+  const label = btn.querySelector('.nav-label'), dot = btn.querySelector('.nav-live');
+  const live = seanceInProgress();
+  if (live) {
+    const t = seanceElapsedText();
+    if (label && label.textContent !== t) label.textContent = t;
+    if (dot) dot.hidden = false;
+    btn.classList.add('live');
+    btn.setAttribute('aria-label', `Séance en cours, ${t}`);
+    if (!navSeanceInterval) navSeanceInterval = setInterval(refreshNavSeance, 1000);
+  } else {
+    if (label && label.textContent !== 'Programmes') label.textContent = 'Programmes';
+    if (dot) dot.hidden = true;
+    btn.classList.remove('live');
+    btn.setAttribute('aria-label', 'Programmes');
+    if (navSeanceInterval) { clearInterval(navSeanceInterval); navSeanceInterval = null; }
+  }
+}
+
 async function goProgramsHome() {
   if (programView === 'editor' && programDraft && draftSnapshot(programDraft) !== programDraft.start
       && !await askSheet(LEAVE_EDITOR_ASK)) return;

@@ -46,6 +46,24 @@ with Srv() as url, sync_playwright() as p:
         pg.click('#nav-reglages'); pg.wait_for_timeout(300)
         b.ok(tag + 'Réglages : onglet allumé, aucun « Retour »', pg.evaluate(actif) == 'nav-reglages' and not pg.evaluate("!!document.getElementById('settings-back')"))
         pg.screenshot(path=f'{OUT}/{w}_{theme}_4_reglages.png')
+        # 1.8.114 : pendant la séance, le menu montre un point vert clignotant et la durée à la place de « Programmes »
+        lab = pg.inner_text('#nav-programme .nav-label').strip()
+        b.ok(tag + 'séance en cours : durée et point vert dans le menu, à la place de « Programmes »',
+             re.fullmatch(r'\d\d:\d\d', lab) and pg.is_visible('#nav-programme .nav-live')
+             and pg.evaluate("getComputedStyle(document.querySelector('#nav-programme .nav-live'), '::after').animationName") == 'histBlink', lab)
+        b.ok(tag + 'menu sans débordement avec le point vert', not debordements(pg), debordements(pg))
+        pg.evaluate("localStorage.setItem('workout_start_time', String(Date.now() - 754000))")
+        pg.click('#nav-programme'); pg.wait_for_timeout(1200)
+        b.ok(tag + 'depuis Réglages, Programmes ramène dans la séance en cours', pg.evaluate("document.body.dataset.tab") == 'seance' and pg.evaluate(actif) == 'nav-programme')
+        b.ok(tag + 'la durée continue (séance sans série touchée)', pg.inner_text('#workout-duration-display').startswith('12:3')
+             and pg.inner_text('#nav-programme .nav-label').startswith('12:3'), (pg.inner_text('#workout-duration-display'), pg.inner_text('#nav-programme .nav-label')))
+        pg.click('#nav-progression'); pg.wait_for_timeout(300); pg.click('#nav-programme'); pg.wait_for_timeout(400)
+        b.ok(tag + 'depuis Progression aussi', pg.evaluate("document.body.dataset.tab") == 'seance')
+        pg.evaluate("resetWorkoutTimer()"); pg.wait_for_timeout(200)
+        b.ok(tag + 'fin ou annulation de la séance : « Programmes » revient, sans point vert',
+             pg.inner_text('#nav-programme .nav-label').strip() == 'Programmes' and not pg.is_visible('#nav-programme .nav-live'))
+        pg.click('#nav-reglages'); pg.wait_for_timeout(200); pg.click('#nav-programme'); pg.wait_for_timeout(300)
+        b.ok(tag + 'sans séance, Programmes ramène à l\'accueil', pg.evaluate("document.body.dataset.tab") == 'programme' and pg.evaluate("programView") == 'home')
         # Modifier une séance de l'Historique
         pg.click('#nav-historique'); pg.wait_for_timeout(300)
         pg.evaluate("openSessionModal(state.history.length - 1)"); pg.wait_for_timeout(300)

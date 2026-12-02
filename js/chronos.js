@@ -193,6 +193,7 @@ function startWorkoutTimer() {
     tick();
     workoutTimerInterval = setInterval(tick, 1000);
   }
+  if (typeof refreshNavSeance === 'function') refreshNavSeance(); // 1.8.114 : durée dans le menu
 }
 
 function resetWorkoutTimer() {
@@ -204,6 +205,7 @@ function resetWorkoutTimer() {
   localStorage.removeItem('workout_start_time');
   const el = document.getElementById('workout-duration-display');
   if(el) el.innerText = "00:00";
+  if (typeof refreshNavSeance === 'function') refreshNavSeance(); // 1.8.114 : « Programmes » revient dans le menu
 }
 
 function toggleWorkoutTimer() {
