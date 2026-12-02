@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.120] - 2026-12-02
+### Programmes (co-auteur : Claude)
+- Volet « Recevoir un programme » : « Scanner un QR code » en premier, bouton principal noir ; « ou » entre deux traits fins ; puis le champ du lien et « Télécharger le programme » (avant « Voir le programme »), en gris, collé sous le champ. Texte : « Scanne le QR code qu'on t'a envoyé, ou colle son lien et clique pour télécharger. » Sans caméra : le champ, « Télécharger le programme » (noir) et « Annuler », comme avant.
+
+---
+
 ## [1.8.119] - 2026-12-02
 ### Programmes (co-auteur : Claude)
 - Page « détail » du programme : chaque séance affiche sa durée estimée à part, à droite et en grand (« Durée ≈ 1 h 05 »). Calcul identique à « Avec notre aide » : 5 min d'échauffement, environ 30 s d'effort plus le repos de l'exercice par série, 30 s pour changer de poste ; cardio = durée de la dernière fois, sinon 10 min. Arrondie à 5 min.

@@ -1298,6 +1298,10 @@ body.onboarding #app-title, body.onboarding nav, body.onboarding #settings-btn {
 .prog-hint { margin-bottom: 21px; }
 .prog-tile .btn-start { width: auto; height: 56px; padding: 0 21px; border-radius: 999px; background: var(--success); color: var(--on-success); box-shadow: 0 2px 2px rgba(11, 122, 67, 0.45), 0 7px 10px -3px rgba(11, 122, 67, 0.5); font-family: var(--font-body); font-size: 17px; font-weight: 700; }
 .recv-pen + .btn { margin-top: 0; } /* 1.8.62 : une seule marge sous le champ du lien */
+.sheet .recv-pen { margin-bottom: 8px; } /* 1.8.120 : « Télécharger le programme » collé au champ du lien */
+.sheet .recv-scan { margin: 0; } /* 1.8.120 : « Scanner un QR code » en premier, bouton principal */
+.recv-or { display: flex; align-items: center; gap: 13px; margin: 21px 0; font-size: 15px; color: var(--text-muted); } /* 1.8.120 : « ou » entre le scanner et le lien */
+.recv-or::before, .recv-or::after { content: ''; flex: 1; height: 1px; background: var(--border); }
 
 /* 1.8.63 : écran « Ajouter » (choix séance / programme) */
 .choose-head { font-family: var(--font-display); font-weight: 700; font-size: 28px; line-height: 1.05; color: var(--text); }

@@ -180,11 +180,14 @@ function canScanQr() { return !!(navigator.mediaDevices && navigator.mediaDevice
 
 function openReceiveProgram() {
   const scan = canScanQr();
+  // 1.8.120 (co-auteur : Claude) : « Scanner un QR code » d'abord, bouton principal noir, puis « ou », puis le champ du
+  // lien et « Télécharger le programme » (avant « Voir le programme », gris quand le scanner existe) collé dessous
+  const field = `<label class="ed-field recv-pen"><input id="recv-url" type="url" inputmode="url" placeholder="Colle le lien ici" autocomplete="off" aria-label="Lien du programme"><span class="ed-pen">${typeof PEN_SVG === 'string' ? PEN_SVG : ''}</span></label>
+    <button type="button" class="btn${scan ? ' btn-secondary' : ''}" onclick="receiveFromField()">Télécharger le programme</button>`;
   openSheet(`<h3 class="sheet-title">Recevoir un programme</h3>
-    <p class="sheet-text">${scan ? "Colle le lien qu'on t'a envoyé, ou scanne son QR code." : "Colle le lien qu'on t'a envoyé."}</p>
-    <label class="ed-field recv-pen"><input id="recv-url" type="url" inputmode="url" placeholder="Colle le lien ici" autocomplete="off" aria-label="Lien du programme"><span class="ed-pen">${typeof PEN_SVG === 'string' ? PEN_SVG : ''}</span></label>
-    <button type="button" class="btn" onclick="receiveFromField()">Voir le programme</button>
-    ${scan ? '<button type="button" class="btn btn-secondary" onclick="openQrScanner()">Scanner un QR code</button>' : '<button type="button" class="btn btn-secondary" onclick="closeSheet()">Annuler</button>'}`);
+    <p class="sheet-text">${scan ? "Scanne le QR code qu'on t'a envoyé, ou colle son lien et clique pour télécharger." : "Colle le lien qu'on t'a envoyé et clique pour télécharger."}</p>
+    ${scan ? `<button type="button" class="btn recv-scan" onclick="openQrScanner()">Scanner un QR code</button><div class="recv-or" aria-hidden="true">ou</div>${field}`
+      : `${field}<button type="button" class="btn btn-secondary" onclick="closeSheet()">Annuler</button>`}`);
 }
 function receiveFromField() {
   const v = (document.getElementById('recv-url') || {}).value || '';
