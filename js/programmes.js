@@ -292,16 +292,16 @@ function activeTileHtml(p) {
   const def = currentSessionDef();
   const session = def ? def.session : p.sessions[0];
   const libre = isLibre(p);
-  const nEx = (session.exercises || []).length;
-  const nSets = sessionSetCount(session);
   const deload = checkDeloadStatus() ? `<span class="deload-pill deload-inline">${DELOAD_SVG}Déload −20 %</span>` : '';
-  const count = `<span class="next-card-count">${nEx} exercice${nEx > 1 ? 's' : ''} · ${nSets} série${nSets > 1 ? 's' : ''}</span>`;
   // 1.7.25 (planche validée) : pictogramme + nom du programme ; pastille de séance de même taille, nom de la séance
-  // aligné sur celui du programme, exercices · séries dessous (déload au bout, à la ligne si la place manque) ; trait pointillé de l'icône jusqu'à
+  // aligné sur celui du programme (déload dessous) ; trait pointillé de l'icône jusqu'à
   // « + de détail » (programme seulement) ; « + de détail » en bas à gauche, démarrer en bas à droite.
+  // 1.8.121 (co-auteur : Claude) : plus de « 7 exercices · 22 séries » (déjà dans « + de détail », avec la durée estimée) ;
+  // tuile plus basse (écarts de 8 px entre les lignes).
+  const sum = deload ? `<div class="prog-tile-sum">${deload}</div>` : '';
   const middle = libre
-    ? `<div class="prog-tile-sum">${count}${deload}</div>`
-    : `<div class="prog-tile-next">${programPillHtml(p, session.key, 'mid')}<div class="prog-tile-next-text"><span class="prog-tile-session">${escapeHtml(sessionLabel(p, session))}</span><div class="prog-tile-sum">${count}${deload}</div></div></div>`;
+    ? sum
+    : `<div class="prog-tile-next">${programPillHtml(p, session.key, 'mid')}<div class="prog-tile-next-text"><span class="prog-tile-session">${escapeHtml(sessionLabel(p, session))}</span>${sum}</div></div>`;
   return `
     <div class="next-card prog-tile${libre ? ' libre' : ''}" data-lp="${escapeHtml(p.id)}">
       ${libre ? '' : '<span class="prog-tile-line" aria-hidden="true"></span>'}

@@ -8,6 +8,13 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.121] - 2026-12-02
+### Programmes (co-auteur : Claude)
+- Tuile du programme ou de la séance libre actifs : la ligne « 7 exercices · 22 séries » disparaît (on la retrouve dans « + de détail », avec la durée estimée). La tuile est plus basse : 8 px entre les lignes au lieu de 13.
+- Le nom de la séance (« Presse / Développé ») passe de 17 à 22 px, la plus grande taille du design system qui garde la tuile à sa nouvelle hauteur.
+
+---
+
 ## [1.8.120] - 2026-12-02
 ### Programmes (co-auteur : Claude)
 - Volet « Recevoir un programme » : « Scanner un QR code » en premier, bouton principal noir ; « ou » entre deux traits fins ; puis le champ du lien et « Télécharger le programme » (avant « Voir le programme »), en gris, collé sous le champ. Texte : « Scanne le QR code qu'on t'a envoyé, ou colle son lien et clique pour télécharger. » Sans caméra : le champ, « Télécharger le programme » (noir) et « Annuler », comme avant.
