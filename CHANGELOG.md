@@ -8,6 +8,254 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.114] - 2026-12-02
+### Programmes : onglet du menu et séance en cours (co-auteur : Claude)
+- **Retour dans la séance en cours** : pendant une séance, toucher Programmes dans le menu depuis Progression, Historique ou Réglages ramène dans la séance (`navProgramme()`, `js/programmes.js`). Depuis l'accueil ou la séance, il ramène à l'accueil comme avant.
+- **Durée dans le menu** : pendant une séance, l'onglet Programmes montre un point vert clignotant (comme celui de « Programme actif ») et la durée de la séance à la place de « Programmes » (`refreshNavSeance()`). La fin ou l'annulation de la séance remet « Programmes ». Le texte ne s'affiche que sur l'onglet allumé, comme les autres ; sur un autre onglet, l'icône et le point clignotant restent visibles.
+- **Icône de poids** : un haltère penché à 45° remplace les traits de l'onglet Programmes du menu et le point devant « Programme actif » / « Séance libre active » (vert sur un cercle vert pâle, mêmes couleurs que l'ancien point ; gris pour « Aucun programme actif »).
+- **Nombre de « En mémoire » en ambre** (`.mem-count`, couleur `--warn`).
+- Correction : revenir dans une séance dont aucune série n'avait encore été touchée remettait sa durée à 0:00 (pas de brouillon, `initWorkoutForm` remettait le chrono à zéro) ; la durée continue désormais.
+- Tests : `test_navigation.py` (durée et point dans le menu, retour dans la séance depuis Réglages et Progression, durée qui continue, « Programmes » qui revient) ; `test_contraste.py` ne mesure pas le témoin vert de « Programme actif » (couleur du point demandée, le texte à côté porte le sens).
+
+---
+
+## [1.8.113] - 2026-12-01
+### Programmes : accueil (co-auteur : Claude)
+- **Petit bonhomme contextuel** : quand le message d'accueil dit que la séance du jour est faite (« Belle séance aujourd'hui. Place à la récup ! » et ses variantes), il dort sur place, et c'est tout : ni marche, ni exercice, ni porte. Il se réveille quand le message change (lendemain). Le message d'accueil expose sa situation dans `programGreetKind` (`js/programmes.js`), lue par `bhMood()` (`js/bonhomme.js`, humeur « Z », `bhSleep()`).
+- **« En mémoire » repliée** : un seul écart de 8 px (`space-2`) entre la ligne « En mémoire » et l'astuce (avant 13 + 13 = 26 px, deux marges additionnées).
+- **Mettre un programme en mémoire n'ouvre plus la liste « En mémoire »** : elle reste comme elle était.
+- Tests : `test_bonhomme.py` (sommeil, réveil), `test_programmes.py` (écart, liste qui reste repliée), `test_pause_actif.py` ajusté ; `test_accueil.py` fixe la date du bilan du mois (il échouait du 1er au 10 du mois).
+
+---
+
+## [1.8.112] - 2026-12-01
+### Progression (co-auteur : Claude)
+- Suivi cardio : chaque point de la courbe est la meilleure série de la séance, et une médaille marque la séance qui détient le record de tout l'historique, tous programmes confondus, quand elle est affichée. Une ligne « Record » sous la courbe donne ce record (ex. « Record 1:56 /500 m »), même s'il a été fait dans un autre programme. Planches 48a à 48d de la maquette.
+
+---
+
+## [1.8.111] - 2026-11-27
+### Progression (co-auteur : Claude)
+- Progression par exercice : la courbe ne montre plus que les séances du programme (ou de la séance) choisi. Les records restent calculés sur tout l'historique, tous programmes confondus : la coupe et l'étoile ne se posent que sur une séance qui a battu le record global, et la légende (« Charge max », « 1RM estimé », « Record ») donne le record de tout l'historique. « Tous les programmes » montre toujours toutes les séances.
+
+---
+
+## [1.8.110] - 2026-11-27
+### Séance (co-auteur : Claude)
+- Fenêtre de fin de séance : un record battu s'affiche désormais aussi lors de la première séance d'un nouveau programme et pour les exercices au poids du corps (tractions, dips…). Les records sont comparés à tout l'historique, avec les mêmes règles que les graphiques et le bilan du mois (nom d'exercice reconnu même renommé, séries réellement faites seulement).
+
+---
+
+## [1.8.109] - 2026-11-27
+### Séance (co-auteur : Claude)
+- En saisie manuelle, la touche « → » (Entrée) du clavier du téléphone n'enregistre plus la séance : elle ouvrait la fenêtre « Séries non cochées » comme le bouton « Valider & Enregistrer la séance ». Elle passe maintenant de Kg à Réps, puis ferme le clavier (`js/seance.js`). Nouveau test `test_entree_clavier.py`.
+
+---
+
+## [1.8.108] - 2026-11-27
+### Séance (co-auteur : Claude)
+- La coche de validation des séries redevient ronde. Depuis la 1.8.91 (passage de 52 à 56 px), son arrondi de 25 px en faisait un carré arrondi ; elle est maintenant en `border-radius: 50%`.
+
+---
+
+## [1.8.107] - 2026-11-27
+### Séance (co-auteur : Claude)
+- Saisie rapide : la mémoire par exercice (poids de barre choisi, poids à vide des machines, disques posés) va maintenant dans la sauvegarde, sur le téléphone comme sur Google Drive (`state.quickMemory`). Au démarrage, ce que le téléphone savait déjà y est repris ; une sauvegarde restaurée la recopie dans le téléphone, et une ancienne sauvegarde qui n'en a pas garde celle du téléphone.
+- Haltères : vérifié qu'à la réouverture du volet, l'haltère choisi est bien repris (même série et séries suivantes) ; contrôles ajoutés.
+
+---
+
+## [1.8.106] - 2026-11-27
+### Séance (co-auteur : Claude)
+- Saisie rapide : les disques posés à la main sont retrouvés tels quels à la réouverture du volet (10 + 5 + 5 ne redevient plus un disque de 20). L'app retient, pour chaque exercice, les dernières compositions validées par « Remplir la série » ; si la charge du champ correspond à l'une d'elles (même barre ou même poids à vide), elle est reposée, sinon le calcul habituel s'applique. Vaut aussi pour les séries suivantes et après rechargement.
+
+---
+
+## [1.8.105] - 2026-11-27
+### Séance (co-auteur : Claude)
+- **Cardio, série validée : la cadence prend la place du chrono** dans la pastille sous la ligne (Allure pour le rameur, le ski et le tapis, Vitesse pour les vélos, Rythme pour le stair climber), chiffre en grand et unité en petit. Décocher la série fait revenir le chrono.
+- `test_chrono_cardio.py` passe à 30 contrôles (dont la cadence la plus longue, « 12,5 étages/min », sur un écran de 360 px).
+
+---
+
+## [1.8.104] - 2026-11-27
+### Séance (co-auteur : Claude)
+- **Chronomètre des cardios** (rameur, tapis, vélos, ski, stair climber) : la pastille sous la ligne de saisie porte un chrono à lancer au début de l'exercice. Petit cadran dont l'arc et l'aiguille font un tour par minute, temps en grand, icône ▶ pour lancer ou reprendre, ❚❚ pour la pause. Il continue écran éteint ou après un rechargement.
+- **En validant la série (✓), le temps du chrono est reporté dans le champ Durée** (sans chrono lancé, la durée saisie reste).
+- La pastille s'arrête au bord du champ Distance (elle passait sous la coche) ; l'allure n'y est plus affichée (toujours visible dans l'historique et la progression).
+- Nouveau test `test_chrono_cardio.py` (24 contrôles).
+
+---
+
+## [1.8.103] - 2026-11-27
+### Programmes : petit bonhomme (co-auteur : Claude)
+- **Plus de longues marches sans rien faire** : entre deux exercices, il ne parcourt plus que 18 à 36 px ; il ne traverse plus l'écran pour aller faire les battle ropes.
+- **Il reste plus longtemps** : il fait deux allers-retours de l'écran, en s'entraînant tout du long, avant de repartir, et toujours par la porte d'où il est venu.
+- **Il ne revient pas tout de suite** : après son départ, il reste absent au moins 60 s (60 à 90 s).
+- Tests : `test_bonhomme.py` (86 contrôles) vérifie la longueur des trajets, les deux allers-retours, la porte de départ et l'absence.
+
+---
+
+## [1.8.102] - 2026-11-27
+### Mises à jour et installation (co-auteur : Claude)
+- **Mises à jour plus courtes** : seuls les fichiers nouveaux ou modifiés sont téléchargés ; les autres sont repris de la version précédente déjà sur le téléphone (empreinte de chaque fichier dans `sw.js`, écrite par `tools/empreintes.py` à chaque release). Une mise à jour ordinaire passe d'environ 20,8 Mo à quelques centaines de Ko. Cette version-ci est la dernière téléchargée en entier.
+- **Première installation plus rapide** : l'app n'attend plus que l'essentiel (code, styles, polices, fond « Bienvenue », ≈ 1,7 Mo) ; icônes d'exercices et autres fonds se téléchargent ensuite en arrière-plan, pendant le film d'accueil, 4 à la fois pour ne pas gêner le film. La page relance la demande à chaque ouverture tant que tout n'est pas là (hors ligne complet ensuite).
+- **Icônes d'exercices en WebP** : même taille (512 px), même rendu, 16,1 Mo → 2,6 Mo pour les 85 icônes. Total mis en cache : 20,8 Mo → 7,3 Mo.
+- Nouveau test `test_telechargements.py` (serveur qui note chaque fichier demandé) ; `test_mise_a_jour.py` recalcule les empreintes comme une vraie release.
+
+---
+
+## [1.8.101] - 2026-11-27
+### Programmes (co-auteur : Claude)
+- **Petit bonhomme trop bas** : sur téléphone, avec l'interface agrandie (zoom 110 %), il marchait ≈ 20 px trop bas, sur « Programme actif » / « Aucun programme actif ». Sa piste est maintenant placée d'après la mise en page (positions non agrandies), et non d'après les positions à l'écran, que le zoom faussait.
+- Tests : `test_bonhomme.py` force le zoom à 110 % et vérifie que la piste reste au-dessus du titre (l'ancien code la mettait 29 px dedans).
+
+---
+
+## [1.8.100] - 2026-11-27
+### Programmes (co-auteur : Claude)
+- **Petit bonhomme figé** : quand il devait se cacher (écran « Ajouter » du bouton +, éditeur, « Avec notre aide », autres onglets, app en arrière-plan), seule sa piste se cachait ; le dessin, forcé « visible », restait affiché, immobile, par-dessus les cartes ou sur « Aucun programme actif ». Il se cache maintenant avec sa piste, et part tout de suite quand on quitte l'accueil.
+- Tests : `test_bonhomme.py` vérifie désormais que le dessin lui-même est caché (Ajouter, Progression, séance, Réglages), et qu'au retour sur l'accueil la piste reprend sa place au-dessus du titre.
+
+---
+
+## [1.8.99] - 2026-11-26
+### Programmes (co-auteur : Claude)
+- **« En mémoire » repliable** : sur Programmes, la liste des programmes en mémoire est repliée à chaque ouverture de l'app, pour aérer l'écran. Une flèche vers le bas en bout de ligne la déplie (flèche vers le haut une fois ouverte) ; toute la ligne est le bouton.
+- **Nombre de programmes en mémoire** sur la ligne : « En mémoire · 2 ».
+- Quand on met le programme actif en mémoire, la liste s'ouvre d'elle-même pour qu'on le voie arriver.
+- Sans programme en mémoire, rien ne change : pas de flèche, « Tes autres programmes apparaîtront ici ».
+- Tests : 4 nouveaux contrôles dans `test_programmes.py` ; `test_accueil.py` et `test_pastille_1x.py` ouvrent la liste avant leurs contrôles.
+
+---
+
+## [1.8.98] - 2026-11-26
+### Programmes : petit bonhomme (co-auteur : Claude)
+- Les portes du petit bonhomme gardent la marge de la page entre elles et le bord de l'écran (26 px, 20 px sur les petits écrans), au lieu de toucher le bord.
+
+### Programmes : post-it du bilan (co-auteur : Claude)
+- Le post-it penché ne dépasse plus de 3 px de sa ligne : il reste exactement à la même place.
+
+### Tests (co-auteur : Claude)
+- `test_bonhomme.py` : 63 contrôles (place des portes, post-it sans débordement).
+
+---
+
+## [1.8.97] - 2026-11-26
+### Programmes : petit bonhomme pixel (co-auteur : Claude)
+- Un petit sportif en pixels s'entraîne sur l'accueil, entre le message manuscrit et « Programme actif » : squat à la barre, soulevé de terre, curl biceps, rowing haltères, tractions, relevé de buste, traîneau poussé, traîneau tiré en marche arrière, battle ropes sur toute la largeur de l'écran, burpees, pompes, corde à sauter et sieste. Jamais deux fois la même animation de suite.
+- Dessiné d'une seule couleur, celle du texte (noir en clair, blanc en sombre) : tête carrée avec un œil, cou, taille marquée, cuisses, tibias, pieds, bras, avant-bras et mains bien distincts.
+- De temps en temps, il repart par une porte qui apparaît en fondu au bord de l'écran, puis revient par une autre.
+- Il suit l'app : pendant une semaine de déload, il fait la sieste, de la corde ou des curls ; le jour d'un record, il saute de joie avec des étincelles, fait du squat ou du soulevé de terre.
+- Il fait demi-tour avant le post-it du bilan du mois (la porte n'apparaît alors qu'à gauche).
+- Il n'apparaît que sur l'accueil Programmes, jamais pendant la séance ; il ne s'affiche pas si le téléphone demande moins d'animations.
+
+### Réglages (co-auteur : Claude)
+- Nouvelle carte « Petit bonhomme » (Affiché / Masqué), sous « Fond d'écran ». Préférence de l'appareil, hors des données sauvegardées.
+
+### Tests (co-auteur : Claude)
+- Nouveau `test_bonhomme.py` (61 contrôles, 390 et 360 px, clair et sombre) : place, couleur, autres écrans, Réglages, moins d'animations, post-it, humeurs, pas de répétition.
+
+---
+
+## [1.8.96] - 2026-11-26
+### Programmes (co-auteur : Claude)
+- L'icône de boîte d'archive devant « En mémoire » prend la couleur du titre : en doré clair, elle se voyait mal sur fond clair.
+
+---
+
+## [1.8.95] - 2026-11-26
+### Navigation : la séance se range sous Programmes (co-auteur : Claude)
+- Menu du bas : Programmes · Progression · Historique · Réglages. L'onglet Séance disparaît, Réglages arrive en dernier ; la roue dentée en haut des écrans et le « Retour » des Réglages sont retirés. La pastille « mise à jour disponible » passe sur l'onglet Réglages.
+- La séance s'ouvre depuis la tuile du programme (« C'est parti »), et son chrono démarre tout de suite. Une flèche retour ronde, à la place de l'icône du programme, ramène à l'accueil ; la séance continue (chrono qui tourne) et Programmes reste allumé.
+- Pendant une séance, le bouton vert de la tuile affiche la durée et une flèche (« 12:34 → ») et ramène dans la séance.
+- Modifier une ancienne séance depuis l'Historique : Historique reste allumé et la flèche y ramène.
+- Mise en mémoire : une boîte d'archive remplace l'icône de pause (sur le bouton de la tuile et devant « En mémoire »), qui faisait croire qu'on arrêtait le chrono.
+
+### Tests (co-auteur : Claude)
+- Nouveau `test_navigation.py` (52 contrôles, 390 et 360 px, clair et sombre) ; tests des Réglages, des mises à jour, du brouillon, du fond d'écran, des couleurs inversées, du plein écran et des titres de Séance adaptés. Suite complète : tous les tests réussis.
+
+---
+
+## [1.8.94] - 2026-11-26
+### Exercices renommés (co-auteur : Claude)
+- « Développé militaire haltères » devient « Militaire haltères » : l'ancien nom était trop long et passait sur deux lignes dans Séance, l'éditeur et « Ajouter un exercice ». Historique, programmes et dernières charges suivent (depuis « Développé militaire » comme depuis le nom de la 1.8.93).
+
+### Tests (co-auteur : Claude)
+- `test_saisie_logique.py` lit le résultat de node quelle que soit sa version (il signalait un échec sur GitHub alors que les tests passaient).
+
+---
+
+## [1.8.93] - 2026-11-26
+### Exercices renommés (co-auteur : Claude)
+- « Mollets » devient « Mollets machine » : saisie rapide de la machine chargée de disques (disques de chaque côté, poids à vide gardé). Fiche : debout sous les épaulières de la machine.
+- « Développé militaire » devient « Développé militaire haltères » : saisie rapide avec deux haltères (« × 2 », tonnage compté sur les deux). Fiche réécrite pour les haltères, debout.
+- L'historique, les programmes et les dernières charges passent d'eux-mêmes aux nouveaux noms au démarrage : courbes et records continuent sans coupure.
+- « Avec notre aide » : le développé militaire n'est plus compté parmi les exercices à la barre et devient possible avec des haltères à la maison.
+- Tests : `test_chrono.py` aux nouveaux noms ; `test_saisie_rapide.py` vérifie le changement de nom dans l'historique et les deux nouvelles saisies (80 contrôles).
+
+---
+
+## [1.8.92] - 2026-11-26
+### Séance : saisie rapide (co-auteur : Claude)
+- Sur téléphone, un appui sur un champ de série ouvre un volet du bas au lieu du clavier (planches 40 à 40j de la maquette). Sur ordinateur, rien ne change.
+- Un volet adapté au matériel :
+  - barre olympique : demi-barre où l'on pose les disques de chaque côté (1 à 25 kg), poids de la barre au choix (10, 15, 20 ou 25 kg, avec le diamètre du manche), jamais tapé à la main ;
+  - barre courte (Curl barre EZ, Extension triceps couché) : barre droite, EZ, EZ olympique ou triceps, disques de 1 à 15 kg, serre-disque à ressort ;
+  - machine chargée de disques (Presse à cuisses, Hack squat, Mollets assis d'un seul côté) : poids de la machine à vide tapé une fois puis gardé ;
+  - haltères : haltère coloré du vert au rouge selon le poids, « × 2 » pour deux haltères, râtelier de 4 poids ;
+  - machines et poulies, poids du corps (lest, « POIDS DU CORPS SEUL »), répétitions seules, durée, cardio (durée et distance).
+- En tête, le total seul (« 95 kg ») ; le poids de la barre et le poids à vide sont gardés pour chaque exercice.
+- « Remplir la série » remplit la ligne sans la cocher et recopie la charge sur les séries suivantes pas encore cochées.
+- Bouton clavier pour taper la valeur à la main quand on préfère.
+
+### Tonnage : les deux haltères comptent (co-auteur : Claude)
+- Le tonnage compte × 2 les exercices faits avec deux haltères (Développé haltères, Curl biceps, Fentes…), anciennes séances comprises : 12 kg × 10 réps avec deux haltères = 240 kg (120 avant). La série garde le poids d'un haltère : records et courbes de charge ne changent pas.
+
+### Code et tests (co-auteur : Claude)
+- Nouveaux fichiers `js/quick_logic.js` (calculs) et `js/quick_input.js` (volet), ajoutés au cache hors ligne ; styles en fin de `style.css`.
+- Nouveaux tests : `test_saisie_logique.py` (calculs, avec node) et `test_saisie_rapide.py` (77 contrôles : les 10 volets à 390 et 360 px, clair et sombre, remplissage, recopie, mémoire, clavier, tonnage). Suite complète : tous les tests réussis.
+
+---
+
+## [1.8.91] - 2026-11-25
+### Design system : nombre d'or, moins de tailles (co-auteur : Claude)
+- Toutes les tailles suivent des échelles courtes, réglées sur le nombre d'or (φ ≈ 1,618) et la suite de Fibonacci (planches 42a à 43j de la maquette) :
+  - texte : 13 · 15 · 17 · 22 · 28 · 44 · 72 px (×1,27 = √φ de 17 à 28, puis ×φ), plus 18 (nom d'exercice ouvert, éditeur de séances, post-it) et 24 (chiffres de la grille des séries) ; 15 tailles avant ;
+  - espacements : 5 · 8 · 13 · 21 · 34 px (suite de Fibonacci), 1 à 3 px pour les petits décalages, marge de page 26 px inchangée ; 30 valeurs avant ;
+  - boutons, champs et ronds : 36 · 44 · 56 px (rapport √φ) ; 9 hauteurs avant ;
+  - icônes : 16 · 20 · 24 px ; rayons : 8 · 13 · 21 · 25 · 34 px et pilule ; interlignes : 1,05 · 1,35 · 1,6 ; graisses : 400 · 600 · 700.
+- 14 libellés de 15 px passent à 17 parce que cela ne déplace aucun autre élément (essayé sur tous les écrans, à 390 et 360 px) : « Retour », onglet actif du menu, menus déroulants de Progression, boutons de choix (Clair / Sombre / Auto, Séances / A / B / C / Mois, puces d'« Ajouter un exercice »), bouton Déload, « + de détail », « 7 exercices · 22 séries », « 0 / 22 séries », intitulés Série / Kg / Réps, chiffres des Trophées, « 4 séances · 62,5 T », texte de Fond d'écran.
+- Gardés : la position de l'en-tête sous la caméra, les coins de 25 px des champs et des encadrés (pas de forme de gélule), les chiffres des séries à 24 px, « PAUSE ADAPTATIVE » à 13 px.
+- Boutons − / + d'un exercice ouvert à 36 px (40 avant) pour que « Développé militaire » tienne sur une ligne.
+- Trait pointillé de la tuile active recalé sur la nouvelle icône (marge 13 + icône 44).
+- `style.css` réécrit en place (547 valeurs), commentaires et ordre des règles conservés ; design system en ligne (jetons, nouvelle famille « tailles », feuille des aperçus, fiches) et `claude/DESIGN_SYSTEM.md` mis à jour.
+- Tests mis aux nouvelles valeurs : `test_accueil.py`, `test_alignement_titres.py`, `test_couleurs_inversees.py`, `test_ecart_memoire.py`, `test_pause_actif.py`. Suite complète : tous les tests réussis.
+
+---
+
+## [1.8.90] - 2026-11-25
+### Code : découpage en plusieurs fichiers (co-auteur : Claude)
+- Aucun changement visible ni de fonctionnement : neuf sections d'`app.js` sont déplacées telles quelles, ligne pour ligne, dans leurs propres fichiers, chargés juste après `app.js` et dans l'ordre d'origine :
+  - `js/theme.js` : thème clair / sombre / auto et fonds d'écran (ancienne section 3) ;
+  - `js/chronos.js` : chronos de repos et de séance, brouillon de séance (anciennes sections 7 et 8) ;
+  - `js/seance.js` : onglet Séance (séries, exercices, formulaire, enregistrement, fenêtre de fin de séance ; anciennes sections 9 et 10) ;
+  - `js/historique.js` : Historique et modification d'une séance (ancienne section 11) ;
+  - `js/graphiques.js` : Progression, filtres et courbes (ancienne section 12) ;
+  - `js/analyse.js` : analyse mensuelle (ancienne section 13) ;
+  - `js/drive.js` : sauvegarde Google Drive (ancienne section 15b) ;
+  - `js/sauvegarde.js` : sauvegarde, import et réinitialisation (ancienne section 15) ;
+  - `js/mises-a-jour.js` : mises à jour de l'application (ancienne section 16).
+- `app.js` passe de 5 500 à environ 990 lignes : constantes, état, données communes, déload, navigation et démarrage.
+- Contrôles : une fois recollés dans l'ordre d'origine, les fichiers redonnent exactement l'ancien `app.js` (seuls le sommaire et des lignes vides changent) ; aucun nom en double entre les fichiers ; aucun code lu au chargement n'utilise un nom défini dans un fichier chargé plus tard ; le démarrage attend la fin du chargement de la page.
+- `index.html` charge les neuf fichiers ; `sw.js` les met en cache pour l'usage hors ligne ; sommaire d'`app.js` et README mis à jour.
+- Nouveau test `test_decoupage.py`, lancé d'office dès que le code change : chaque script est dans le cache hors ligne, aucun nom global défini dans deux fichiers, ouverture de l'app sans erreur JavaScript (clair et sombre), chaque fonction appelée par un bouton existe. Vérifié en cassant volontairement le découpage : le test le signale.
+- Tests adaptés : choix automatique (`tests/selection.py`) étendu aux nouveaux fichiers ; `test_fenetres.py` cherche aussi les `alert()` / `confirm()` dans ces fichiers ; `test_credits.py` lit la liste des fonds dans `js/theme.js`.
+- `test_sauvegarde_historique.py` réparé : avec son jeton Drive factice, l'app demandait le nom du compte à Google par un vrai appel réseau, bloqué hors connexion (4 contrôles « aucune erreur JS » en échec, déjà avant le découpage). L'API Drive y est maintenant simulée : 35 / 35.
+- Suite complète lancée : 61 tests sur 61 réussis.
+
+---
+
 ## [1.8.89] - 2026-11-24
 ### Programmes › Avec notre aide (co-auteur : Claude)
 - **« Avant de commencer »** (planches 38e et 38f) : à chaque ouverture d'« Avec notre aide », avant la question 1, un avertissement : la proposition est purement informative et ne constitue pas un avis professionnel ; consulter un médecin avant de commencer, surtout en cas d'antécédents ou de douleurs ; usage sous sa seule responsabilité ; arrêter en cas de douleur ou de malaise, progresser doucement, bien s'échauffer. Case « J'ai lu et j'accepte » (carré, coche verte) ; « Continuer » inactif tant qu'elle n'est pas cochée ; « Retour » depuis la question 1 y ramène. L'accord n'est gardé nulle part : l'écran revient à chaque ouverture.

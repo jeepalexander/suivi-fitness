@@ -41,6 +41,7 @@ for(const svg of document.querySelectorAll('svg')){
   const hit=document.elementFromPoint(Math.min(Math.max(r.left+r.width/2,0),innerWidth-1),Math.min(Math.max(r.top+r.height/2,0),innerHeight-1));
   if(!hit||!(hit===svg||svg.contains(hit)||hit.contains(svg)||(hit.closest&&hit.closest('button,a,span,div')&&hit.closest('button,a,span,div').contains(svg))))continue;
   if(svg.closest('#hero, .hero, .progress-hero, [class*=hero]'))continue; // dégradé : non mesurable ici
+  if(svg.closest('.prog-weight'))continue; // 1.8.114 : témoin vert de « Programme actif », couleur du point demandée par elle ; le texte à côté porte le sens
   const shape=svg.querySelector('path,circle,rect,line,polyline,polygon')||svg; const cs=getComputedStyle(shape);
   let col=null; if(cs.stroke&&cs.stroke!=='none'&&parse(cs.stroke))col=parse(cs.stroke); else if(cs.fill&&cs.fill!=='none'&&parse(cs.fill))col=parse(cs.fill);
   if(!col)continue;

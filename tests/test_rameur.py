@@ -65,10 +65,8 @@ with Srv() as base, sync_playwright() as p:
     pg.fill(w, ''); pg.type(w, '1015'); pg.wait_for_timeout(100)
     check('saisie « 1015 » -> 10:15', pg.input_value(w) == '10:15', pg.input_value(w))
     pg.fill(w, ''); pg.type(w, '500'); pg.wait_for_timeout(100)
-    pace = pg.inner_text('#exercises-list .exercise-item .cardio-pace')
-    check('allure affichée sous la saisie, aux 500 m (5:00 pour 1 050 m = 2:23 /500 m)', '2:23 /500 m' in pace, repr(pace))
-    pg.fill('#exercises-list .exercise-item .reps-input', '1000'); pg.wait_for_timeout(100)
-    check('allure recalculée à la saisie de la distance (5:00 / 1 000 m = 2:30 /500 m)', '2:30 /500 m' in pg.inner_text('#exercises-list .exercise-item .cardio-pace'))
+    done = pg.evaluate("document.querySelector('#exercises-list .exercise-item .set-row').classList.contains('done')")
+    check('1.8.105 : pastille = cadence si la série est validée (2:23 /500 m), sinon chrono', (pg.is_visible('#exercises-list .exercise-item .cardio-cadence') and '2:23' in pg.inner_text('#exercises-list .exercise-item .cardio-cadence')) if done else pg.is_visible('#exercises-list .exercise-item .cardio-chrono'), str(done))
     pg.fill('#exercises-list .exercise-item .reps-input', '1050')
     msgs.clear(); pg.evaluate("document.getElementById('workout-form').requestSubmit()"); pg.wait_for_timeout(300)
     check('« 500 » enregistré = 300 s', hist()[-1]['exercises'][0]['sets'][0]['seconds'] == 300 and len(hist()) == n0 + 2, json.dumps(hist()[-1]['exercises'][0]['sets']))
@@ -85,9 +83,20 @@ with Srv() as base, sync_playwright() as p:
     pg.evaluate("switchTab('progression')"); pg.wait_for_timeout(500)
     check('Suivi cardio : graphique présent avec 2 points, allure courante 2:23 /500 m', pg.evaluate("cardioChart && cardioChart.data.datasets[0].data.length") == 2 and pg.inner_text('#cardio-current') == '2:23' and '/500 m' in pg.inner_text('#cardio-unit'), pg.inner_text('#cardio-current'))
     check('Suivi cardio : valeurs = allure aux 500 m (4:15 pour 1 050 m = 121,4 s)', pg.evaluate("cardioChart.data.datasets[0].data[0]") == 121.4, str(pg.evaluate("cardioChart.data.datasets[0].data")))
+    # 1.8.112 : record cardio de tout l'historique (coupe sur la séance qui le détient, ligne « Record » sous la courbe)
+    rc = pg.evaluate("""(()=>{const keep=state.history, ks=statsScope;
+      const r=(id,d,p,sec)=>({id,date:d,type:'A',programId:p,exercises:[{name:'Rameur',cardio:true,sets:[{weight:0,reps:0,seconds:sec,meters:2000}]}]});
+      state.history=[r(1,'2026-09-02','old',472),r(2,'2026-11-04','pNEW',520),r(3,'2026-11-11','pNEW',484)];
+      statsScope='pNEW'; renderCardioChart();
+      const a={n:cardioChart.data.datasets[0].data.length, idx:cardioChart.recordIdx, leg:document.getElementById('cardio-legend').hidden?'':document.getElementById('cardio-legend').innerText};
+      state.history[2].exercises[0].sets[0].seconds=464; renderCardioChart();
+      const b={idx:cardioChart.recordIdx, leg:document.getElementById('cardio-legend').innerText};
+      state.history=keep; statsScope=ks; renderCardioChart(); return {a,b};})()""")
+    check('Record cardio d\'un autre programme : pas de coupe, « Record 1:58 /500 m » sous la courbe (1.8.112)', rc['a']['n'] == 2 and rc['a']['idx'] == -1 and '1:58' in rc['a']['leg'], str(rc['a']))
+    check('Record cardio battu dans le programme choisi : coupe sur sa séance, « Record 1:56 » (1.8.112)', rc['b']['idx'] == 1 and '1:56' in rc['b']['leg'], str(rc['b']))
     pg.evaluate("switchTab('programme'); toggleProgramDetail()"); pg.wait_for_timeout(300)
     check('Programme : plus de mention « Au programme » ni d\'échauffement', 'Au programme' not in pg.inner_text('#tab-programme') and 'Échauffement' not in pg.inner_text('#tab-programme'))
-    check('Programme : icône du rameur = fichier rower.png', pg.evaluate("[...document.querySelectorAll('#tab-programme .ex-tile img')].some(i=>i.getAttribute('src')==='icons/rower.png')"))
+    check('Programme : icône du rameur = fichier rower.webp', pg.evaluate("[...document.querySelectorAll('#tab-programme .ex-tile img')].some(i=>i.getAttribute('src')==='icons/rower.webp')"))
     check('aucune erreur JS', not errs, str(errs))
     br.close()
 

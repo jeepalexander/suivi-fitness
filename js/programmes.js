@@ -20,6 +20,8 @@
 // view : 'home' (accueil), 'choose' (écran 4), 'editor' (écrans 5, 6, 9, 17, 20)
 let programView = 'home';
 let programDetailOpen = false;
+let programGreetKind = ''; // 1.8.113 : situation du message d'accueil (« faite », « deload »…), lue par le petit bonhomme
+let memListOpen = false; // 1.8.97 : liste « En mémoire » repliée à chaque ouverture de l'app, la flèche la déplie
 // Brouillon de l'éditeur : { id (null = création), kind, name, sessions: [{ key, name, exercises: [{ exId, sets }] }], idx, start }
 let programDraft = null;
 
@@ -33,6 +35,10 @@ const CLOSE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 
 const SEARCH_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
 const CLOUD_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19.5 10 4 4 0 0 1 18 18"/><path d="M12 12v8M9 17l3 3 3-3"/></svg>';
 const PAUSE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>';
+// 1.8.95 (co-auteur : Claude) : mise en mémoire = boîte d'archive (la pause faisait croire qu'on arrêtait le chrono)
+const ARCHIVE_SVG = '<svg class="archive-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V9"/><path d="M10 13h4"/></svg>';
+// 1.8.114 : haltère penché à 45°, devant « Programme actif » (même dessin que l'onglet Programmes du menu)
+const PROG_WEIGHT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(-45 12 12)" d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>';
 const INFO_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.4"/></svg>';
 const GRID_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg>';
 
@@ -151,46 +157,53 @@ function programTilesHtml(exercises) {
   }).join('');
 }
 
+// 1.8.100 : en quittant l'accueil (Ajouter, éditeur, « Avec notre aide »), la piste du bonhomme part tout de suite
+function bonhommeLeave() { if (typeof bonhommeAttach === 'function') bonhommeAttach(); }
+
 function renderProgramOverview() {
   const container = document.getElementById('program-overview');
   if (!container || !state) return;
   document.body.dataset.pview = programView;
   updateProgramHeader();
-  if (programView === 'choose') { container.innerHTML = chooserHtml(); return; }
-  if (programView === 'editor' && programDraft) { container.innerHTML = editorHtml(); bindEditor(); return; }
-  if (programView === 'aide' && typeof aideHtml === 'function') { container.innerHTML = aideHtml(); return; } // 1.8.78 : questionnaire « Avec notre aide »
+  if (programView === 'choose') { container.innerHTML = chooserHtml(); bonhommeLeave(); return; }
+  if (programView === 'editor' && programDraft) { container.innerHTML = editorHtml(); bindEditor(); bonhommeLeave(); return; }
+  if (programView === 'aide' && typeof aideHtml === 'function') { container.innerHTML = aideHtml(); bonhommeLeave(); return; } // 1.8.78 : questionnaire « Avec notre aide »
   programView = 'home';
   document.body.dataset.pview = 'home';
   updateProgramHeader();
 
   const programs = getPrograms();
-  if (!programs.length) { container.innerHTML = emptyProgramsHtml(); return; }
+  if (!programs.length) { container.innerHTML = emptyProgramsHtml(); bonhommeLeave(); return; }
 
   const active = getActiveProgram();
   const others = programs.filter(p => p !== active);
   // Les tuiles sont alignées vers le bas de l'écran, au-dessus de la barre de navigation (maquette)
   let html = programGreetingHtml(active) + '<div class="prog-spacer" aria-hidden="true"></div>';
-  html += bilanPostitHtml(); // 1.7.50 : post-it du bilan du mois, du 1er au 10
+  html += typeof bonhommeZoneHtml === 'function' ? bonhommeZoneHtml(bilanPostitHtml()) : bilanPostitHtml(); // 1.7.50 : post-it du bilan du mois, du 1er au 10 ; 1.8.97 : zone du petit bonhomme autour
   if (active) {
-    html += `<div class="prog-status"><span class="prog-dot-slot"><span class="prog-dot on"></span></span>${isLibre(active) ? 'Séance libre active' : 'Programme actif'}</div>`; // 1.7.75 : « Programme actif » ou « Séance libre active »
+    html += `<div class="prog-status"><span class="prog-dot-slot"><span class="prog-weight on">${PROG_WEIGHT_SVG}</span></span>${isLibre(active) ? 'Séance libre active' : 'Programme actif'}</div>`; // 1.7.75 : « Programme actif » ou « Séance libre active »
     html += activeTileHtml(active);
     if (programDetailOpen) html += activeDetailHtml(active);
   } else {
-    html += `<div class="prog-status"><span class="prog-dot-slot"><span class="prog-dot"></span></span>Aucun programme actif</div>`;
+    html += `<div class="prog-status"><span class="prog-dot-slot"><span class="prog-weight">${PROG_WEIGHT_SVG}</span></span>Aucun programme actif</div>`;
   }
   // 1.7.20 : la catégorie « En mémoire » est toujours là ; vide, elle annonce où iront les autres programmes
-  html += `<h2 class="section-label prog-mem-title"><span class="mem-pause-ico">${PAUSE_SVG}</span>En mémoire</h2>`;
+  // 1.8.97 : avec des programmes, toute la ligne est un bouton ; la flèche au bout déplie ou replie la liste
   if (others.length) {
-    html += `<div class="mem-list">`;
+    html += `<h2 class="section-label prog-mem-title${memListOpen ? '' : ' folded'}"><button type="button" class="mem-toggle" aria-expanded="${memListOpen}" aria-controls="mem-list" aria-label="En mémoire : ${others.length} programme${others.length > 1 ? 's' : ''}" onclick="toggleMemList()"><span class="mem-pause-ico">${ARCHIVE_SVG}</span><span class="mem-toggle-label">En mémoire<span class="mem-count"> · ${others.length}</span></span><span class="mem-chevron">${CHEVRON_SVG}</span></button></h2>`;
+    html += `<div class="mem-list" id="mem-list"${memListOpen ? '' : ' hidden'}>`;
     others.forEach(p => { html += memTileHtml(p); });
     html += `</div>`;
   } else {
+    html += `<h2 class="section-label prog-mem-title"><span class="mem-pause-ico">${ARCHIVE_SVG}</span>En mémoire</h2>`;
     html += `<p class="mem-empty">Tes autres programmes apparaîtront ici</p>`;
     html += `<hr class="prog-sep">`;
   }
   html += `<p class="prog-hint"><span class="prog-hint-ico">${INFO_SVG}</span>Astuce : Reste appuyé sur un programme pour entrer en mode édition</p>`; // 1.7.21 : (i) + « Astuce : »
   container.innerHTML = html;
   bindLongPress(container);
+  if (typeof bonhommeAttach === 'function') bonhommeAttach(); // 1.8.97 : petit bonhomme pixel
+  if (!tileTimerInterval && document.querySelector('.prog-tile .btn-start.running')) tileTimerInterval = setInterval(tickTileTimer, 1000);
 }
 
 // Message d'accueil manuscrit (1.7.24, variantes en 1.7.78) : « Bonjour » ou « Bonsoir » selon l'heure, puis une phrase
@@ -224,17 +237,20 @@ function programGreeting(active, now = new Date()) {
   const bilanKey = (typeof bilanPostitKey === 'function') ? bilanPostitKey() : null;
   let line;
   const progs = (typeof getPrograms === 'function') ? getPrograms() : [];
-  if (!progs.length) line = pick(GREET.vide); // 1.8.62 : rien encore créé
-  else if (!active) line = pick(GREET.aucunActif);
-  else if (last === today) line = pick(GREET.faite);
+  let kind;
+  if (!progs.length) { kind = 'vide'; line = pick(GREET.vide); } // 1.8.62 : rien encore créé
+  else if (!active) { kind = 'aucunActif'; line = pick(GREET.aucunActif); }
+  else if (last === today) { kind = 'faite'; line = pick(GREET.faite); }
   else if (bilanKey) {
+    kind = 'bilan';
     const nom = bilanMonthName(bilanKey);
     line = pick(GREET.bilan)({ de: bilanDeMois(bilanKey), Nom: nom.charAt(0).toUpperCase() + nom.slice(1) });
   }
-  else if (daysSince !== null && daysSince >= 10) line = pick(GREET.retour);
-  else if (!isLibre(active) && typeof checkDeloadStatus === 'function' && checkDeloadStatus()) line = pick(GREET.deload);
-  else if (!hist.length) line = pick(GREET.premiere);
-  else line = pick(GREET.motivation);
+  else if (daysSince !== null && daysSince >= 10) { kind = 'retour'; line = pick(GREET.retour); }
+  else if (!isLibre(active) && typeof checkDeloadStatus === 'function' && checkDeloadStatus()) { kind = 'deload'; line = pick(GREET.deload); }
+  else if (!hist.length) { kind = 'premiere'; line = pick(GREET.premiere); }
+  else { kind = 'motivation'; line = pick(GREET.motivation); }
+  programGreetKind = kind;
   const nom = (typeof userName === 'function') ? userName() : '';
   return { hello: nom ? `${hello} ${nom}` : hello, line };
 }
@@ -285,14 +301,38 @@ function activeTileHtml(p) {
       <div class="prog-tile-top">
         ${libre ? '<span class="prog-ico libre">1×</span>' : `<span class="prog-ico">${SWAP_SVG}</span>`}
         <span class="session-name prog-tile-name">${escapeHtml(p.name)}</span>
-        <button type="button" class="prog-pause-btn" aria-label="Mettre « ${escapeHtml(p.name)} » en pause (en mémoire)" title="Mettre en pause" onclick="pauseActiveProgram()">${PAUSE_SVG}</button>
+        <button type="button" class="prog-pause-btn" aria-label="Mettre « ${escapeHtml(p.name)} » en mémoire" title="Mettre en mémoire" onclick="pauseActiveProgram()">${ARCHIVE_SVG}</button>
       </div>
       ${middle}
       <div class="next-card-row prog-tile-foot">
         <button type="button" class="prog-detail-btn" aria-expanded="${programDetailOpen}" onclick="toggleProgramDetail()">${programDetailOpen ? '- de détail' : '+ de détail'}</button>
-        <button type="button" class="btn-start${libre ? ' libre' : ''}" aria-label="Démarrer la séance" onclick="switchTab('seance')">C'est parti</button>
+        ${startButtonHtml(libre)}
       </div>
     </div>`;
+}
+
+// 1.8.95 : pendant une séance, le bouton vert montre sa durée et une flèche, et ramène dans la séance
+function seanceInProgress() {
+  if (editingOriginalId !== null) return false;
+  try { return localStorage.getItem('workout_start_time') !== null; } catch (e) { return false; }
+}
+function seanceElapsedText() {
+  let t = 0;
+  try { t = parseInt(localStorage.getItem('workout_start_time'), 10) || 0; } catch (e) { /* ignoré */ }
+  const sec = t ? Math.max(0, Math.floor((Date.now() - t) / 1000)) : 0;
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
+}
+function startButtonHtml(libre) {
+  const cls = `btn-start${libre ? ' libre' : ''}`;
+  if (seanceInProgress()) return `<button type="button" class="${cls} running" aria-label="Reprendre la séance en cours" onclick="startSeance()"><span class="tile-dur">${seanceElapsedText()}</span>${ARROW_SVG}</button>`;
+  return `<button type="button" class="${cls}" aria-label="Démarrer la séance" onclick="startSeance()">C'est parti</button>`;
+}
+let tileTimerInterval = null;
+function tickTileTimer() {
+  const el = document.querySelector('.prog-tile .btn-start.running .tile-dur');
+  if (!el) { clearInterval(tileTimerInterval); tileTimerInterval = null; return; }
+  el.textContent = seanceElapsedText();
 }
 
 function activeDetailHtml(p) {
@@ -314,6 +354,12 @@ function activeDetailHtml(p) {
       </div>`).join('') + `</div>`;
   }
   return html;
+}
+
+// 1.8.97 : déplier / replier la liste « En mémoire »
+function toggleMemList() {
+  memListOpen = !memListOpen;
+  renderProgramOverview();
 }
 
 function toggleProgramDetail() {
@@ -395,6 +441,7 @@ async function pauseActiveProgram() {
   saveState();
   backupToDrive({ autoReconnect: false });
   programDetailOpen = false;
+  // 1.8.113 : la liste « En mémoire » reste comme elle était (avant, elle s'ouvrait d'elle-même)
   if (started) {
     resetWorkoutTimer();
     if (restTimerInterval) { clearInterval(restTimerInterval); restTimerInterval = null; }
@@ -607,6 +654,38 @@ async function removeDraftSession() {
 
 // Bouton « Programmes » de la barre : toujours la page de départ (1.7.27).
 // Depuis l'éditeur, une saisie non enregistrée demande confirmation.
+// 1.8.114 (co-auteur : Claude) : l'onglet Programmes du menu ramène dans la séance en cours quand on revient
+// d'un autre onglet (Progression, Historique, Réglages) ; depuis Programmes ou la séance, il ramène à l'accueil comme avant.
+async function navProgramme() {
+  const tab = document.body.dataset.tab;
+  if (seanceInProgress() && tab !== 'programme' && tab !== 'seance') { startSeance(); return; }
+  return goProgramsHome();
+}
+
+// 1.8.114 (co-auteur : Claude) : pendant une séance, l'onglet Programmes du menu montre un point vert clignotant
+// et la durée de la séance à la place de « Programmes » ; à la fin ou à l'annulation, « Programmes » revient.
+let navSeanceInterval = null;
+function refreshNavSeance() {
+  const btn = document.getElementById('nav-programme');
+  if (!btn) return;
+  const label = btn.querySelector('.nav-label'), dot = btn.querySelector('.nav-live');
+  const live = seanceInProgress();
+  if (live) {
+    const t = seanceElapsedText();
+    if (label && label.textContent !== t) label.textContent = t;
+    if (dot) dot.hidden = false;
+    btn.classList.add('live');
+    btn.setAttribute('aria-label', `Séance en cours, ${t}`);
+    if (!navSeanceInterval) navSeanceInterval = setInterval(refreshNavSeance, 1000);
+  } else {
+    if (label && label.textContent !== 'Programmes') label.textContent = 'Programmes';
+    if (dot) dot.hidden = true;
+    btn.classList.remove('live');
+    btn.setAttribute('aria-label', 'Programmes');
+    if (navSeanceInterval) { clearInterval(navSeanceInterval); navSeanceInterval = null; }
+  }
+}
+
 async function goProgramsHome() {
   if (programView === 'editor' && programDraft && draftSnapshot(programDraft) !== programDraft.start
       && !await askSheet(LEAVE_EDITOR_ASK)) return;

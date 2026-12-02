@@ -57,7 +57,7 @@
   <link href="css/fonts.css" rel="stylesheet">
 
   <!-- Google Identity Services -->
-  <!-- 1.7.65 : le script de connexion Google est chargé à la demande par app.js (loadGoogleIdentity) -->
+  <!-- 1.7.65 : le script de connexion Google est chargé à la demande par js/drive.js (loadGoogleIdentity) -->
 
   <!-- Liaison CSS externe -->
   <link rel="stylesheet" href="style.css">
@@ -73,6 +73,9 @@
       <p id="app-title" class="app-kicker">MON CARNET DE SALLE</p>
       <div class="page-title-row">
         <button id="fond-back" class="ed-back" type="button" onclick="switchTab('reglages')" aria-label="Retour aux réglages">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <button id="seance-back" class="ed-back" type="button" onclick="leaveSeance()" aria-label="Retour aux programmes"><!-- 1.8.95 : la séance se range sous Programmes -->
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
         </button>
         <span id="seance-prog-ico" class="prog-ico" aria-hidden="true"></span>
@@ -110,14 +113,7 @@
     <button id="add-program-btn" class="hdr-btn hdr-btn-add" type="button" onclick="openProgramChooser()" aria-label="Ajouter un programme ou une séance libre">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
     </button>
-    <button id="settings-btn" class="hdr-btn" type="button" onclick="switchTab('reglages')" aria-label="Réglages">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-    </button>
-    <button id="settings-back" class="hdr-btn hdr-btn-text" type="button" onclick="switchTab(settingsFrom)" aria-label="Retour à l'historique">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-      <span>Retour</span>
-    </button>
-
+    
   </header>
 
   <main id="app-scroll">
@@ -184,6 +180,7 @@
       <select id="cardio-filter" class="filter-select" onchange="renderCardioChart()" aria-label="Exercice cardio"></select>
       <div class="weight-current"><span id="cardio-current" class="weight-value">–</span><span id="cardio-unit" class="weight-unit">/500 m · Rameur</span></div>
       <canvas id="cardioChart" height="150"></canvas>
+      <div id="cardio-legend" class="ex-legend" hidden><span>Record <b id="cardio-legend-rec"></b></span></div>
       <p id="cardio-empty" class="analysis-note">Pas encore de séance avec le rameur.</p>
     </div>
     <div class="card">
@@ -232,6 +229,14 @@
         <svg class="wallpaper-row-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
       </button>
     </div>
+    <div class="card bonhomme-card">
+      <div class="card-title">Petit bonhomme</div>
+      <div class="filter-group seg-group" id="bonhomme-choice" role="radiogroup" aria-label="Petit bonhomme sur l'accueil">
+        <button type="button" class="filter-btn" role="radio" data-bh-choice="on" onclick="setBonhommePreference('on')">Affiché</button>
+        <button type="button" class="filter-btn" role="radio" data-bh-choice="off" onclick="setBonhommePreference('off')">Masqué</button>
+      </div>
+      <p class="theme-hint">Un petit sportif en pixels s'entraîne au-dessus de ton programme. Il ne s'affiche pas si ton téléphone demande moins d'animations.</p>
+    </div>
     <div class="card" id="drive-card">
       <div class="card-title">Sauvegarde Google Drive</div>
       <div class="update-row drive-actions">
@@ -276,13 +281,9 @@
   </main>
 
   <nav>
-    <button onclick="goProgramsHome()" id="nav-programme" aria-label="Programmes" class="active">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
-      Programmes
-    </button>
-    <button onclick="switchTab('seance')" id="nav-seance" aria-label="Séance">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>
-      Séance
+    <button onclick="navProgramme()" id="nav-programme" aria-label="Programmes" class="active"><!-- 1.8.114 : icône de poids ; pendant une séance, point vert clignotant et durée, et retour dans la séance -->
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(-45 12 12)" d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>
+      <span class="nav-live" aria-hidden="true" hidden></span><span class="nav-label">Programmes</span>
     </button>
     <button onclick="switchTab('progression')" id="nav-progression" aria-label="Progression">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>
@@ -292,11 +293,27 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2"/></svg>
       Historique
     </button>
+    <button onclick="switchTab('reglages')" id="nav-reglages" aria-label="Réglages"><!-- 1.8.95 : Réglages dans le menu, à la place de Séance -->
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      Réglages
+    </button>
   </nav>
 
   <script src="js/catalogue.js"></script>
+  <script src="js/quick_logic.js"></script>
   <script src="app.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/chronos.js"></script>
+  <script src="js/seance.js"></script>
+  <script src="js/quick_input.js"></script>
+  <script src="js/historique.js"></script>
+  <script src="js/graphiques.js"></script>
+  <script src="js/analyse.js"></script>
+  <script src="js/drive.js"></script>
+  <script src="js/sauvegarde.js"></script>
+  <script src="js/mises-a-jour.js"></script>
   <script src="js/programmes.js"></script>
+  <script src="js/bonhomme.js"></script>
   <script src="js/bilan.js"></script>
   <script src="js/partage.js"></script>
   <script src="js/aide.js"></script>
@@ -309,6 +326,8 @@
         navigator.serviceWorker.register('./sw.js').catch((err) => {
           console.warn("Échec de l'enregistrement du service worker :", err);
         });
+        // 1.8.102 : icônes et fonds pas encore en cache téléchargés en arrière-plan (voir sw.js)
+        navigator.serviceWorker.ready.then((reg) => { if (reg.active) reg.active.postMessage({ type: 'COMPLETER_CACHE' }); }).catch(() => {});
       });
     }
   </script>
