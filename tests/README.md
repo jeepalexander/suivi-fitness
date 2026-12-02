@@ -76,7 +76,8 @@ Un test seul : `python3 tests/test_validation.py` ou `python3 tests/run_tests.py
 | `test_contraste.py` | 74 | Lisibilité de 18 écrans en clair et en sombre : textes ≥ 4,5:1 (≥ 3:1 en grand), icônes ≥ 3:1 ; exception : « 1× » doré en sombre (choix du 11/11/2026) (1.7.46) |
 | `test_editeur_incomplet.py` | 42 | Éditeur (1.7.28) : « Enregistrer » dès le 1er exercice, volet « Presque prêt » si des séances sont vides ; liens légaux des Réglages |
 | `test_fenetres.py` | 53 | Fenêtres (1.7.29) : tous les volets de l'app au lieu des boîtes système, plus aucun `confirm()` / `alert()` dans le code |
-| `test_pause_actif.py` | 18 | Bouton pause de la tuile active (1.7.30) : passage « En mémoire », confirmation si une séance est en cours |
+| `test_pause_actif.py` | 24 | Bouton pause de la tuile active (1.7.30) : passage « En mémoire », double confirmation si une séance est en cours (1.8.116) |
+| `test_activer_seance.py` | 22 | Activer / Réactiver un programme pendant une séance (1.8.116) : double confirmation, séance perdue seulement après les deux « oui » |
 | `test_poly_1rm.py` | 48 | Filtre « Polyarticulaires » (34 exercices) et 1RM estimé en pointillé, légende et phrase (1.7.34) |
 | `test_poids_du_corps.py` | 39 | Poids du corps (1.7.35) : graphique en répétitions, légende, info-bulle avec le lest, records en répétitions ou en lest ; restauration limitée aux `.json` (1.7.36) |
 | `test_presentation.py` | 32 | Page de présentation publique (1.7.47) : nom exact, description, usage de Drive, liens visibles vers la confidentialité et les conditions, thème clair et sombre, 390 / 360 px et ordinateur |

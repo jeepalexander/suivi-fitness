@@ -404,10 +404,20 @@ function memTileHtml(p) {
 // ============================================================
 // 3. ACTIVATION
 // ============================================================
-// Activer / Réactiver : l'élément devient actif, l'ancien actif passe en pause sans confirmation
-function activateProgram(id) {
+// Activer / Réactiver : l'élément devient actif, l'ancien actif passe en pause sans confirmation.
+// 1.8.116 (co-auteur : Claude) : pendant une séance, double confirmation, car la séance en cours est perdue
+async function activateProgram(id) {
   const p = getProgram(id);
   if (!p) return;
+  const started = seanceInProgress();
+  if (started) {
+    const cur = getActiveProgram();
+    const of = cur && cur !== p ? ` de « ${cur.name} »` : '';
+    if (!await confirmLoseSeance({ title: `Activer « ${p.name} » ?`,
+      text: `Une séance${of} est en cours : elle sera perdue, avec les séries saisies et le chrono.`,
+      ok: 'Activer quand même' })) return;
+    if (!getProgram(id)) return;
+  }
   const now = new Date().toISOString();
   getPrograms().forEach(o => {
     if (o !== p && o.status === 'active') { o.status = 'paused'; o.pausedAt = now; }
@@ -420,9 +430,24 @@ function activateProgram(id) {
   saveState();
   backupToDrive({ autoReconnect: false });
   programDetailOpen = false;
+  if (started) {
+    resetWorkoutTimer();
+    if (restTimerInterval) { clearInterval(restTimerInterval); restTimerInterval = null; }
+    try { localStorage.removeItem('rest_end_time'); } catch (e) { /* ignoré */ }
+    resetRestTimerUi();
+  }
   clearDraft();
   initWorkoutForm();
   renderProgramOverview();
+}
+
+// 1.8.116 (co-auteur : Claude) : double confirmation avant de perdre la séance en cours
+// (activer un autre programme, mettre en mémoire). 1er volet : avertissement ; 2e : confirmer la perte.
+async function confirmLoseSeance({ title, text, ok }) {
+  if (!await askSheet({ tone: 'warn', title, text, ok, cancel: 'Non, revenir à la séance' })) return false;
+  return askSheet({ tone: 'danger', title: 'Perdre la séance en cours ?',
+    text: 'Elle ne sera pas enregistrée dans ton historique. Impossible de revenir en arrière.',
+    ok: 'Oui, perdre la séance', cancel: 'Non, revenir à la séance', danger: true });
 }
 
 // Pause (1.7.30) : bouton en haut à droite de la tuile active ; le programme passe « En mémoire »
@@ -432,8 +457,8 @@ async function pauseActiveProgram() {
   if (!p) return;
   let started = false;
   try { started = localStorage.getItem('workout_start_time') !== null; } catch (e) { /* ignoré */ }
-  if (started && !await askSheet({ tone: 'warn', title: `Mettre en pause « ${p.name} » ?`,
-    text: 'Une séance est en cours : les séries saisies et le chrono seront supprimés.', ok: 'Mettre en pause', cancel: 'Continuer la séance' })) return;
+  if (started && !await confirmLoseSeance({ title: `Mettre en pause « ${p.name} » ?`, // 1.8.116 : double confirmation
+    text: 'Une séance est en cours : elle sera perdue, avec les séries saisies et le chrono.', ok: 'Mettre en pause' })) return;
   if (getActiveProgram() !== p) return;
   p.status = 'paused';
   p.pausedAt = new Date().toISOString();

@@ -8,6 +8,14 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.116] - 2026-12-02
+### Programmes (co-auteur : Claude)
+- Pendant une séance, « Activer » ou « Réactiver » un autre programme dans « En mémoire » demande maintenant une double confirmation (avant, l'activation se faisait sans prévenir). Un premier volet prévient que la séance en cours sera perdue (« Activer quand même » / « Non, revenir à la séance »), un second demande de confirmer la perte (« Oui, perdre la séance » / « Non, revenir à la séance »).
+- La mise en mémoire du programme actif (boîte d'archive) pendant une séance passe aussi par ces deux volets (« Mettre en pause », puis « Oui, perdre la séance »), au lieu d'une seule confirmation.
+- Après les deux « oui », la séance est arrêtée proprement : chrono, pause et brouillon effacés, menu revenu à « Programmes ». Sans séance en cours, rien ne change.
+
+---
+
 ## [1.8.115] - 2026-12-02
 ### Réglages : écran allumé pendant la séance (co-auteur : Claude)
 - **Nouvelle carte « Écran pendant la séance »** (Réglages, sous « Petit bonhomme ») : « Reste allumé » / « Se met en veille », **activée par défaut**. Pendant une séance en cours, l'écran ne s'éteint pas tout seul (Screen Wake Lock API, `navigator.wakeLock`) : plus besoin de déverrouiller le téléphone entre deux séries. Il se remet en veille normalement à la fin ou à l'annulation de la séance.

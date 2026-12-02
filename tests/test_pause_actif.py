@@ -1,4 +1,5 @@
-"""1.7.30 : bouton pause en haut à droite de la tuile active → le programme passe « En mémoire »."""
+"""1.7.30 : bouton pause en haut à droite de la tuile active → le programme passe « En mémoire ».
+1.8.116 : pendant une séance, double confirmation (comme « Activer »)."""
 import json, sys
 from harness import *
 
@@ -40,10 +41,18 @@ with Srv() as url, sync_playwright() as p:
         pg.evaluate("switchTab('programme')"); pg.wait_for_timeout(200)
         pg.click('.prog-tile .prog-pause-btn'); pg.wait_for_timeout(250)
         t = pg.evaluate("(()=>{const o=document.getElementById('ask-overlay');return o&&o.classList.contains('open')?o.innerText:''})()")
-        ok(tag + "séance en cours : volet de confirmation", f'Mettre en pause « {name} » ?' in t and 'Continuer la séance' in t, t)
+        ok(tag + "séance en cours : 1er volet (1.8.116 : « Non, revenir à la séance »)", f'Mettre en pause « {name} » ?' in t and 'sera perdue' in t and 'Non, revenir à la séance' in t, t)
+        pg.screenshot(path=f'/tmp/claude-0/pause_1_{w}_{theme}.png')
         pg.click('#ask-cancel'); pg.wait_for_timeout(200)
-        ok(tag + "« Continuer la séance » : programme toujours actif, chrono gardé", (pg.evaluate("getActiveProgram()") or {}).get('name') == name and pg.evaluate("localStorage.getItem('workout_start_time')!==null"))
+        ok(tag + "« Non, revenir à la séance » : programme toujours actif, chrono gardé", (pg.evaluate("getActiveProgram()") or {}).get('name') == name and pg.evaluate("localStorage.getItem('workout_start_time')!==null"))
         pg.click('.prog-tile .prog-pause-btn'); pg.wait_for_timeout(200); pg.click('#ask-ok'); pg.wait_for_timeout(300)
+        t = pg.evaluate("(()=>{const o=document.getElementById('ask-overlay');return o&&o.classList.contains('open')?o.innerText:''})()")
+        ok(tag + "2e volet (1.8.116) : confirmer la perte de la séance", 'Perdre la séance en cours ?' in t and 'Oui, perdre la séance' in t, t)
+        pg.screenshot(path=f'/tmp/claude-0/pause_2_{w}_{theme}.png')
+        pg.click('#ask-cancel'); pg.wait_for_timeout(250)
+        ok(tag + "2e « Non, revenir à la séance » : toujours actif, chrono gardé", (pg.evaluate("getActiveProgram()") or {}).get('name') == name and pg.evaluate("localStorage.getItem('workout_start_time')!==null"))
+        pg.click('.prog-tile .prog-pause-btn'); pg.wait_for_timeout(200); pg.click('#ask-ok'); pg.wait_for_timeout(300)
+        pg.click('#ask-ok'); pg.wait_for_timeout(300)
         ok(tag + "« Mettre en pause » : en mémoire, chrono remis à zéro", pg.evaluate("getActiveProgram()") is None and pg.evaluate("localStorage.getItem('workout_start_time')===null"))
         pg.evaluate("switchTab('seance')"); pg.wait_for_timeout(300)
         ok(tag + "onglet Séance sans programme actif : pas d'erreur", not errs, errs)
