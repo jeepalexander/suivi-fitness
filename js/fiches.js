@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Jean-Philippe Alexander. Mon Carnet de Salle.
 // SPDX-License-Identifier: PolyForm-Strict-1.0.0 (voir LICENSE et NOTICE)
 // Fiches d'exercice (1.7.84, co-auteur : Claude) : comment bien faire chaque exercice du catalogue.
-// Ouvertes par un appui long sur n'importe quelle image d'exercice. Clé = id du catalogue (js/catalogue.js).
+// Ouvertes par un toucher simple (1.8.118 ; appui long avant) sur n'importe quelle image d'exercice. Clé = id du catalogue (js/catalogue.js).
 //   f : « Bien faire » (étapes, dans l'ordre du mouvement) · e : « À éviter » · m : muscles travaillés
 // Conseils généraux de technique ; ils ne remplacent pas l'avis d'un coach ou d'un professionnel de santé.
 const FICHES = {
@@ -184,7 +184,7 @@ const FICHES = {
         e: ["Laisser le bassin s'affaisser en planche.", "Atterrir jambes tendues."], m: "Tout le corps, cardio." }
 };
 
-// ---------- Fiche d'un exercice : appui long sur n'importe quelle image d'exercice ----------
+// ---------- Fiche d'un exercice : toucher simple (1.8.118) ou appui long sur n'importe quelle image d'exercice ----------
 // Couche à part (au-dessus des volets) : la fiche peut s'ouvrir depuis la liste « Ajouter un exercice » sans la fermer.
 function ficheHtml(e) {
   const fiche = FICHES[e.id] || null;
@@ -226,12 +226,18 @@ function closeFiche() {
   if (overlay) { overlay.classList.remove('open'); overlay.innerHTML = ''; }
 }
 
+// 1.8.118 (co-auteur : Claude) : la fiche ne se zoome pas (pincer à deux doigts, geste iOS) ; le défilement reste
+const ficheOpen = () => { const o = document.getElementById('fiche-overlay'); return !!(o && o.classList.contains('open')); };
+document.addEventListener('touchmove', ev => { if (ev.touches && ev.touches.length > 1 && ficheOpen()) ev.preventDefault(); }, { passive: false });
+['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, ev => { if (ficheOpen()) ev.preventDefault(); }, { passive: false }));
+
 document.addEventListener('keydown', ev => {
   if (ev.key === 'Escape') { const o = document.getElementById('fiche-overlay'); if (o && o.classList.contains('open')) { ev.stopPropagation(); closeFiche(); } }
 }, true);
 
-// Appui long (≈ 0,5 s, comme sur les tuiles de programme) sur une image d'exercice, partout dans l'app.
-// Le toucher simple garde son effet habituel ; après un appui long, le clic qui suit est ignoré.
+// Image d'exercice, partout dans l'app : 1.8.118 (co-auteur : Claude), le toucher simple ouvre la fiche, à la place
+// de l'effet de la ligne (ouvrir l'exercice en séance, cocher dans « Ajouter un exercice »…), que le reste de la
+// ligne garde. L'appui long (≈ 0,5 s) ouvre toujours la fiche ; le clic qui suit est alors ignoré.
 (function bindFicheLongPress() {
   const LONG_MS = 500, MOVE_PX = 10;
   let timer = null, startX = 0, startY = 0, fired = false, firedUp = 0;
@@ -255,6 +261,14 @@ document.addEventListener('keydown', ev => {
   document.addEventListener('pointermove', ev => { if (timer && Math.hypot(ev.clientX - startX, ev.clientY - startY) > MOVE_PX) cancel(); }, true);
   ['pointerup', 'pointercancel', 'scroll'].forEach(t => document.addEventListener(t, ev => { if (fired && t !== 'scroll') firedUp = Date.now(); cancel(); }, true));
   // seul le clic qui suit immédiatement le relâché de l'appui long est ignoré
-  document.addEventListener('click', ev => { if (fired) { const recent = Date.now() - firedUp < 600; fired = false; if (recent) { ev.stopPropagation(); ev.preventDefault(); } } }, true);
+  document.addEventListener('click', ev => {
+    if (fired) { const recent = Date.now() - firedUp < 600; fired = false; if (recent) { ev.stopPropagation(); ev.preventDefault(); return; } }
+    const badge = ev.target.closest && ev.target.closest('.ex-icon-badge');
+    if (!badge || badge.closest('.fiche-sheet')) return;
+    const src = badge.querySelector('[data-ex]');
+    if (!src) return;
+    ev.stopPropagation(); ev.preventDefault(); cancel();
+    openFiche(src.dataset.ex);
+  }, true);
   document.addEventListener('contextmenu', ev => { if (ev.target.closest && ev.target.closest('.ex-icon-badge')) ev.preventDefault(); }, true);
 })();

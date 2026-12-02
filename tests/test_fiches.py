@@ -1,6 +1,7 @@
 """Fiches d'exercice (1.7.84) : appui long sur n'importe quelle image d'exercice → fiche (grande image, groupe,
-séries, « Bien faire », « À éviter », « Muscles », Fermer). Une fiche par exercice du catalogue. Le toucher simple
-garde son effet ; la fiche s'ouvre au-dessus d'un volet (Ajouter un exercice) sans le fermer. 390 et 360 px, clair et sombre."""
+séries, « Bien faire », « À éviter », « Muscles », Fermer). Une fiche par exercice du catalogue. 1.8.118 : le toucher
+simple sur l'image ouvre aussi la fiche (sans ouvrir la ligne ni cocher l'exercice) ; la fiche s'ouvre au-dessus d'un
+volet (Ajouter un exercice) sans le fermer. 390 et 360 px, clair et sombre."""
 import sys
 from harness import Srv, newpage, sync_playwright, OVERFLOW_JS
 
@@ -53,9 +54,15 @@ with Srv() as url, sync_playwright() as p:
             ok(tag + '« Fermer » referme la fiche', not pg.evaluate(FICHE_OPEN))
             long_press(pg, badge); pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
             ok(tag + 'Échap referme la fiche', not pg.evaluate(FICHE_OPEN))
-            # Toucher court : pas de fiche
+            # 1.8.118 : toucher court sur l'image = fiche, la ligne ne s'ouvre pas ; le reste de la ligne l'ouvre toujours
+            open_before = pg.evaluate("[...document.querySelectorAll('#exercises-list .exercise-item.open')].length")
             pg.locator(badge).first.click(); pg.wait_for_timeout(250)
-            ok(tag + 'toucher court : pas de fiche', not pg.evaluate(FICHE_OPEN))
+            ok(tag + 'toucher court sur l\'image (1.8.118) : fiche, ligne ni ouverte ni fermée', pg.evaluate(FICHE_OPEN)
+               and pg.evaluate("[...document.querySelectorAll('#exercises-list .exercise-item.open')].length") == open_before)
+            pg.click('.fiche-sheet .fiche-close-btn'); pg.wait_for_timeout(200)
+            pg.locator('#exercises-list .exercise-item .ex-name').first.click(); pg.wait_for_timeout(250)
+            ok(tag + 'toucher sur le nom : la ligne change, pas de fiche', not pg.evaluate(FICHE_OPEN)
+               and pg.evaluate("[...document.querySelectorAll('#exercises-list .exercise-item.open')].length") != open_before)
             # Volet « Ajouter un exercice » : la fiche s'ouvre au-dessus, le volet reste, rien n'est coché
             pg.evaluate("editProgram(getActiveProgram().id); 0"); pg.wait_for_timeout(300)
             pg.evaluate("openAddExercise(); 0"); pg.wait_for_timeout(300)
@@ -65,6 +72,10 @@ with Srv() as url, sync_playwright() as p:
             ok(tag + 'Ajouter un exercice : l\'appui long ne coche pas l\'exercice', pg.evaluate("addSheet ? addSheet.selected.size : -1") == sel_before)
             # 1.8.17 : pleine page, plus de « à côté » ; la croix ferme la fiche et laisse le volet
             ok(tag + 'fiche en pleine page', pg.evaluate("(()=>{const r=document.querySelector('.fiche-sheet').getBoundingClientRect();return r.top<=1 && Math.abs(r.height-innerHeight)<=1})()"))
+            pg.click('.fiche-close-btn'); pg.wait_for_timeout(200)
+            pg.locator('#sheet-overlay .ex-icon-badge').first.click(); pg.wait_for_timeout(250)
+            ok(tag + 'Ajouter un exercice : toucher court sur l\'image (1.8.118) → fiche, rien de coché', pg.evaluate(FICHE_OPEN)
+               and pg.evaluate("addSheet ? addSheet.selected.size : -1") == sel_before)
             pg.click('.fiche-close-btn'); pg.wait_for_timeout(200)
             ok(tag + 'croix : la fiche se ferme, le volet reste', not pg.evaluate(FICHE_OPEN) and pg.evaluate("document.getElementById('sheet-overlay').classList.contains('open')"))
             ok(tag + 'aucune erreur JavaScript', not errs, errs)
@@ -91,6 +102,14 @@ with Srv() as url, sync_playwright() as p:
     for y in range(690, 350, -20): touch('touchMove', y); pg.wait_for_timeout(16)
     touch('touchEnd', 0); pg.wait_for_timeout(400)
     ok('téléphone : la fiche défile au doigt', pg.evaluate("document.querySelector('.fiche-sheet').scrollTop") > 50, pg.evaluate("document.querySelector('.fiche-sheet').scrollTop"))
+    # 1.8.118 : pas de zoom sur la fiche (touch-action pan-y, pincer à deux doigts bloqué), défilement gardé (ci-dessus)
+    ta = pg.evaluate("[...document.querySelectorAll('.fiche-sheet, .fiche-sheet .ex-icon-badge img, .fiche-sheet .exf-list li')].map(e=>getComputedStyle(e).touchAction)")
+    ok('fiche : touch-action pan-y partout (pas de zoom au pincer ni au double toucher)', ta and all(t == 'pan-y' for t in ta), ta)
+    pinch = pg.evaluate("""(()=>{const el=document.querySelector('.fiche-sheet');const mk=(id,x)=>new Touch({identifier:id,target:el,clientX:x,clientY:400});
+      const two=new TouchEvent('touchmove',{bubbles:true,cancelable:true,touches:[mk(1,100),mk(2,250)]});el.dispatchEvent(two);
+      const one=new TouchEvent('touchmove',{bubbles:true,cancelable:true,touches:[mk(1,100)]});el.dispatchEvent(one);
+      return [two.defaultPrevented, one.defaultPrevented]})()""")
+    ok('fiche : pincer à deux doigts bloqué, un doigt libre', pinch == [True, False], pinch)
     ctx.close()
     # 1.8.22 : sur téléphone, le relâché d'un appui long ne produit pas toujours de clic ; « Fermer » doit marcher au 1er appui
     ctx, pg, errs = newpage(br, w=390)

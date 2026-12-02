@@ -23,9 +23,9 @@ with Srv() as url, sync_playwright() as p:
             r = pg.evaluate("(()=>{const h=document.querySelector('.prog-hint').getBoundingClientRect(),n=document.querySelector('nav').getBoundingClientRect(),s=document.getElementById('app-scroll');return [Math.round(n.top-h.bottom),s.scrollHeight-s.clientHeight]})()")
             ok(f'[{scheme} {w}] 37 px entre l\'astuce et le menu (40 avant le nombre d\'or, 1.8.91), rien ne dépasse', r == [37, 0], r)
             pg.evaluate("programDetailOpen=true; renderProgramOverview(); 0"); pg.wait_for_timeout(200)
-            ok(f'[{scheme} {w}] détail ouvert : 34 px', pg.evaluate(GAP) == 34, pg.evaluate(GAP))
-            g = pg.evaluate("Math.round(document.querySelector('.prog-detail').getBoundingClientRect().top-document.querySelector('.next-card.prog-tile').getBoundingClientRect().bottom)")
-            ok(f'[{scheme} {w}] détail ouvert : 34 px entre la tuile et les exercices', g == 34, g)
+            # 1.8.118 : le détail est une page à part (plus sous la tuile)
+            ok(f'[{scheme} {w}] détail ouvert : page à part, plus de tuile ni d\'astuce', pg.evaluate("document.body.dataset.pview") == 'detail'
+               and not pg.evaluate("!!document.querySelector('.prog-tile, .prog-hint')"))
             ok(f'[{scheme} {w}] aucune erreur JavaScript', not errs, errs)
             ctx.close()
     br.close()

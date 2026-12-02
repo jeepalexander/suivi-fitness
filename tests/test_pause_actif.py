@@ -32,6 +32,13 @@ with Srv() as url, sync_playwright() as p:
         pg.evaluate("switchTab('seance')"); pg.wait_for_timeout(300)
         pg.evaluate("switchTab('programme')"); pg.wait_for_timeout(200)
         pg.click('.mem-toggle'); pg.wait_for_timeout(200)  # 1.8.113 : la liste ne s'ouvre plus d'elle-même
+        if w == 390:
+            # 1.8.118 : dépliée, la liste se replie seule après 8 s sans toucher ; un toucher dans la liste relance le délai
+            pg.wait_for_timeout(5000); pg.dispatch_event('#mem-list', 'pointerdown'); pg.wait_for_timeout(5000)
+            ok(tag + "« En mémoire » : un toucher dans la liste relance le délai (encore ouverte après 10 s)", pg.evaluate("memListOpen") is True and not pg.evaluate("document.getElementById('mem-list').hidden"))
+            pg.wait_for_timeout(3500)
+            ok(tag + "« En mémoire » se replie seule après 8 s sans toucher (1.8.118)", pg.evaluate("memListOpen") is False and pg.evaluate("document.getElementById('mem-list').hidden"))
+            pg.click('.mem-toggle'); pg.wait_for_timeout(200)
         pg.click(f".mem-tile:has-text('{name}') .mem-btn"); pg.wait_for_timeout(300)
         ok(tag + "« Réactiver » : redevient actif", (pg.evaluate("getActiveProgram()") or {}).get('name') == name)
         # séance en cours : confirmation

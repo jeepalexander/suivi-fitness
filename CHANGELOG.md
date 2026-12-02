@@ -8,6 +8,17 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.118] - 2026-12-02
+### Programmes (co-auteur : Claude)
+- « + de détail » ouvre une page à part, comme la fin de « Avec notre aide » : chaque séance avec tous ses exercices (séries, répétitions), un bloc « Origine » (créé par toi, avec notre aide et son objectif, reçu par un lien ou un QR code, récupéré depuis Google Drive, date de modification) et, pour les programmes faits avec notre aide, « Pourquoi ce choix ? » (raisons gardées à partir de cette version).
+- « En mémoire » : dépliée, la liste se replie d'elle-même après 8 s sans la toucher.
+
+### Séance (co-auteur : Claude)
+- Un toucher simple sur l'image d'un exercice ouvre sa fiche (l'appui long n'est plus nécessaire), partout dans l'app.
+- Les fiches d'exercices ne se zooment plus (ni à deux doigts, ni au double toucher).
+
+---
+
 ## [1.8.117] - 2026-12-02
 ### Programmes (co-auteur : Claude)
 - Volet de mise en mémoire pendant une séance : « Mettre en pause « … » ? » et le bouton « Mettre en pause » deviennent « Mettre en mémoire « … » ? » et « Mettre en mémoire », comme la boîte d'archive.

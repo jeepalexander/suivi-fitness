@@ -95,6 +95,9 @@ def run(br, base, scheme, w):
     check(pg.evaluate("Object.keys(localStorage).filter(k => /aide|accept/i.test(k)).length") == 0, 'accord gardé sur le téléphone')
     check(pg.evaluate("getPrograms().length") == nprog + 1, 'non enregistré')
     check(pg.evaluate("getPrograms().slice(-1)[0].goal") == 'masse', 'objectif non gardé')
+    # 1.8.118 : origine et raisons gardées pour la page « détail » du programme
+    check(pg.evaluate("getPrograms().slice(-1)[0].origin") == 'aide', 'origine « aide » non gardée')
+    check(pg.evaluate("(getPrograms().slice(-1)[0].aideReasons || []).length") > 0, 'raisons « Pourquoi ce choix ? » non gardées')
     ctx.close()
 
 def rules(br, base):

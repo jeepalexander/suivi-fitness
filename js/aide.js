@@ -102,7 +102,7 @@ function aideToggleDetail() {
 function aideOpenEditor() {
   if (!aide || !aide.result) return;
   const r = aide.result;
-  startProgramEditor(r.kind, null, { name: r.name, goal: r.goal, sessions: r.sessions.map(s => ({ key: s.key, name: s.name, exercises: s.exercises })) });
+  startProgramEditor(r.kind, null, { name: r.name, goal: r.goal, reasons: r.reasons, sessions: r.sessions.map(s => ({ key: s.key, name: s.name, exercises: s.exercises })) });
 }
 
 function renderAide() {

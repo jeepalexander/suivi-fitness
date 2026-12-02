@@ -145,7 +145,7 @@ function addReceivedProgram() {
   const active = getActiveProgram();
   state.programs.push({
     id: newProgramId(), name, kind: p.kind, status: active ? 'new' : 'active',
-    createdAt: now, activatedAt: active ? null : now, pausedAt: null, savedAt: now, receivedAt: now,
+    createdAt: now, activatedAt: active ? null : now, pausedAt: null, savedAt: now, receivedAt: now, origin: 'recu', // 1.8.118
     nextKey: p.kind === 'libre' ? '' : 'A', sessions: p.sessions, ...(p.goal ? { goal: p.goal } : {})
   });
   normalizePrograms();

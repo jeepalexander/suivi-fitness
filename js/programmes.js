@@ -21,7 +21,7 @@
 let programView = 'home';
 let programDetailOpen = false;
 let programGreetKind = ''; // 1.8.113 : situation du message d'accueil (« faite », « deload »…), lue par le petit bonhomme
-let memListOpen = false; // 1.8.97 : liste « En mémoire » repliée à chaque ouverture de l'app, la flèche la déplie
+let memListOpen = false; // 1.8.97 : liste « En mémoire » repliée à chaque ouverture de l'app, la flèche la déplie ; 1.8.118 : se replie seule (MEM_FOLD_MS)
 // Brouillon de l'éditeur : { id (null = création), kind, name, sessions: [{ key, name, exercises: [{ exId, sets }] }], idx, start }
 let programDraft = null;
 
@@ -138,7 +138,7 @@ function updateProgramHeader() {
   document.body.classList.toggle('onboarding', onb);
   if (onb) forceWelcomeWallpaper();   // 1.8.73 : l'écran du prénom a toujours le fond du film d'accueil
   if (add) {
-    add.style.display = (document.body.dataset.tab || 'programme') === 'programme' && programView === 'home' && !onb ? 'flex' : 'none';
+    add.style.display = (document.body.dataset.tab || 'programme') === 'programme' && programView === 'home' && !onb && document.body.dataset.pview !== 'detail' ? 'flex' : 'none';
     add.classList.toggle('attention', !plusSeen() && !getPrograms().length);
   }
 }
@@ -180,10 +180,17 @@ function renderProgramOverview() {
   // Les tuiles sont alignées vers le bas de l'écran, au-dessus de la barre de navigation (maquette)
   let html = programGreetingHtml(active) + '<div class="prog-spacer" aria-hidden="true"></div>';
   html += typeof bonhommeZoneHtml === 'function' ? bonhommeZoneHtml(bilanPostitHtml()) : bilanPostitHtml(); // 1.7.50 : post-it du bilan du mois, du 1er au 10 ; 1.8.97 : zone du petit bonhomme autour
+  // 1.8.118 : « + de détail » ouvre la page du programme actif (comme la fin de « Avec notre aide »), avec son origine
+  if (active && programDetailOpen) {
+    document.body.dataset.pview = 'detail';
+    updateProgramHeader();
+    container.innerHTML = programDetailHtml(active);
+    bonhommeLeave();
+    return;
+  }
   if (active) {
     html += `<div class="prog-status"><span class="prog-dot-slot"><span class="prog-weight on">${PROG_WEIGHT_SVG}</span></span>${isLibre(active) ? 'Séance libre active' : 'Programme actif'}</div>`; // 1.7.75 : « Programme actif » ou « Séance libre active »
     html += activeTileHtml(active);
-    if (programDetailOpen) html += activeDetailHtml(active);
   } else {
     html += `<div class="prog-status"><span class="prog-dot-slot"><span class="prog-weight">${PROG_WEIGHT_SVG}</span></span>Aucun programme actif</div>`;
   }
@@ -335,36 +342,94 @@ function tickTileTimer() {
   el.textContent = seanceElapsedText();
 }
 
-function activeDetailHtml(p) {
-  const def = currentSessionDef();
-  const session = def ? def.session : p.sessions[0];
-  let html = `<div class="section-block prog-detail"><div class="tile-grid">${programTilesHtml(session.exercises || [])}</div></div>`;
-  if (!isLibre(p) && p.sessions.length > 1) {
-    const start = p.sessions.indexOf(session);
-    const rest = [];
-    for (let i = 1; i < p.sessions.length; i++) rest.push(p.sessions[(start + i) % p.sessions.length]);
-    html += `<div class="section-block"><h2 class="section-label">Ensuite</h2>` + rest.map(s => `
-      <div class="next-row-wrap">
-        <button type="button" class="next-row" aria-expanded="false" onclick="toggleProgramRow(this)">
-          <span class="type-pill type-pill-${s.key} small">${s.key}</span>
-          <span class="next-row-name">${escapeHtml(sessionLabel(p, s))}</span>
-          <span class="next-row-chevron">${CHEVRON_SVG}</span>
-        </button>
-        <div class="tile-grid next-row-panel" hidden>${programTilesHtml(s.exercises || [])}</div>
-      </div>`).join('') + `</div>`;
-  }
-  return html;
-}
-
 // 1.8.97 : déplier / replier la liste « En mémoire »
+// 1.8.118 (co-auteur : Claude) : dépliée, elle se replie d'elle-même après MEM_FOLD_MS sans toucher la liste
+// (chaque toucher dans la liste relance le délai ; pas de repli sous un volet ou une fiche ouverts)
+const MEM_FOLD_MS = 8000;
+let memFoldTimer = null;
 function toggleMemList() {
   memListOpen = !memListOpen;
+  armMemFold();
   renderProgramOverview();
 }
+function armMemFold() {
+  clearTimeout(memFoldTimer); memFoldTimer = null;
+  if (memListOpen) memFoldTimer = setTimeout(foldMemList, MEM_FOLD_MS);
+}
+function foldMemList() {
+  memFoldTimer = null;
+  if (!memListOpen) return;
+  if (document.querySelector('#ask-overlay.open, #sheet-overlay.open, #fiche-overlay.open')) { armMemFold(); return; }
+  memListOpen = false;
+  if (document.body.dataset.tab === 'programme' && programView === 'home') renderProgramOverview();
+}
+document.addEventListener('pointerdown', ev => {
+  if (memListOpen && ev.target.closest && ev.target.closest('#mem-list')) armMemFold();
+}, true);
 
 function toggleProgramDetail() {
   programDetailOpen = !programDetailOpen;
   renderProgramOverview();
+  const scroller = document.getElementById('app-scroll');
+  if (scroller) scroller.scrollTop = 0;
+}
+
+// ---------- 1.8.118 (co-auteur : Claude) : page « détail » du programme actif ----------
+// Même présentation que la proposition de « Avec notre aide » : nom, séances avec tous leurs exercices
+// (toucher une image ouvre sa fiche), origine du programme, et « Pourquoi ce choix ? » s'il vient de « Avec notre aide »
+// et que les raisons ont été gardées (programmes créés à partir de la 1.8.118).
+function programOrigin(p) {
+  if (p.origin === 'aide' || p.origin === 'recu' || p.origin === 'cree') return p.origin;
+  if (p.receivedAt) return 'recu';
+  if (p.goal) return 'aide';   // avant la 1.8.118, seul « Avec notre aide » donnait un objectif
+  return 'cree';
+}
+function longDate(iso) {
+  const d = iso ? new Date(iso) : null;
+  if (!d || isNaN(d)) return '';
+  return `${d.getDate()} ${HISTORY_MONTHS_SHORT[d.getMonth()]} ${d.getFullYear()}`;
+}
+function detailExRowHtml(e, goal) {
+  const info = exInfo(e.exId);
+  let sub;
+  if (info.cardio) sub = 'Cardio';
+  else {
+    const reps = goalPrescription(info, goal).reps;
+    sub = `${e.sets} série${e.sets > 1 ? 's' : ''}${reps ? ` · ${reps}${info.mode === 'time' ? '' : ' reps'}` : ''}`;
+  }
+  return `<div class="ed-row"><span class="ex-icon-badge">${getIcon(e.exId, true)}</span><span class="ed-row-text"><span class="ed-row-name">${escapeHtml(info.name)}</span><span class="ed-row-sub">${escapeHtml(sub)}</span></span></div>`;
+}
+function detailSessionStats(s) {
+  const ne = s.exercises.length;
+  const ns = s.exercises.reduce((t, e) => t + (exInfo(e.exId).cardio ? 0 : (e.sets || 0)), 0);
+  return `${ne} exercice${ne > 1 ? 's' : ''} · ${ns} série${ns > 1 ? 's' : ''}`;
+}
+function programDetailHtml(p) {
+  const libre = isLibre(p);
+  const ico = libre ? '<span class="type-pill type-pill-libre">1×</span>' : `<span class="prog-ico dark">${SWAP_SVG}</span>`;
+  const sub = libre ? `Séance libre · ${detailSessionStats(p.sessions[0] || { exercises: [] })}`
+    : `${p.sessions.length} séance${p.sessions.length > 1 ? 's' : ''} qui tournent en boucle`;
+  const content = libre
+    ? `<div class="ed-list">${(p.sessions[0] ? p.sessions[0].exercises : []).map(e => detailExRowHtml(e, p.goal)).join('')}</div>`
+    : `<div class="aide-sessions"><span class="aide-line" aria-hidden="true"></span>
+      ${p.sessions.map(s => `<div class="aide-sess"><span class="type-pill type-pill-${s.key}">${s.key}</span><span class="aide-sess-t"><b>${escapeHtml(sessionLabel(p, s))}</b><span>${detailSessionStats(s)}</span></span></div>
+        <div class="ed-list aide-sess-ex">${s.exercises.map(e => detailExRowHtml(e, p.goal)).join('')}</div>`).join('')}</div>`;
+  const origin = programOrigin(p);
+  const made = longDate(p.createdAt), saved = longDate(p.savedAt);
+  const ORIGIN_TXT = { aide: 'Créé avec notre aide', cree: 'Créé par toi', recu: 'Reçu par un lien ou un QR code' };
+  const goal = typeof AIDE_GOALS !== 'undefined' && p.goal ? (AIDE_GOALS.find(g => g[0] === p.goal) || [])[1] : '';
+  const lines = [`<p>${ORIGIN_TXT[origin]}${made ? ` le ${made}` : ''}${goal ? `<small>Objectif : ${escapeHtml(goal)}</small>` : ''}</p>`];
+  if (p.restoredAt) lines.push(`<p>Récupéré depuis Google Drive le ${longDate(p.restoredAt)}</p>`);
+  if (saved && saved !== made) lines.push(`<p>Modifié le ${saved}</p>`);
+  const originHtml = `<div class="advice-item advice-info aide-why"><span class="aide-why-h">Origine</span>${lines.join('')}</div>`;
+  const reasons = origin === 'aide' && Array.isArray(p.aideReasons) && p.aideReasons.length
+    ? `<div class="advice-item advice-info aide-why"><span class="aide-why-h">Pourquoi ce choix ?</span>
+      ${p.aideReasons.map(([t, src]) => `<p>${escapeHtml(t)}<small>${escapeHtml(src)}</small></p>`).join('')}</div>` : '';
+  return `<div class="ed-top"><button type="button" class="ed-back" aria-label="Retour" onclick="toggleProgramDetail()">${BACK_SVG}</button><span class="choose-head">${libre ? 'Ta séance libre' : 'Ton programme'}</span></div>
+    <div class="ed-kind">${ico}<div><div class="ed-kind-title">${escapeHtml(p.name)}</div><div class="ed-kind-sub">${escapeHtml(sub)}</div></div></div>
+    ${content}${originHtml}${reasons}
+    <div class="prog-spacer" aria-hidden="true"></div>
+    <div class="aide-nav"><button type="button" class="btn btn-secondary" onclick="toggleProgramDetail()">Retour</button></div>`;
 }
 
 // Déplie / replie la liste des exercices d'une séance dans « Ensuite »
@@ -544,7 +609,8 @@ function startProgramEditor(kind, id, preset) {
     : preset ? JSON.parse(JSON.stringify(preset.sessions))
     : (kind === 'libre' ? [{ key: '', name: '', exercises: [] }] : SESSION_KEYS.slice(0, 3).map(k => ({ key: k, name: '', exercises: [] })));
   programDraft = { id: p ? p.id : null, kind: p ? p.kind : kind, name: p ? p.name : (preset ? preset.name : ''), sessions, idx: 0,
-    goal: p ? (p.goal || null) : (preset ? preset.goal : null), fromAide: !!preset };
+    goal: p ? (p.goal || null) : (preset ? preset.goal : null), fromAide: !!preset,
+    aideReasons: preset && Array.isArray(preset.reasons) ? preset.reasons : null };
   if (p && !isLibre(p)) {
     const i = p.sessions.findIndex(s => s.key === p.nextKey);
     programDraft.idx = i >= 0 ? i : 0;
@@ -797,6 +863,8 @@ function saveProgramDraft() {
       nextKey: libre ? '' : 'A', sessions
     };
     if (PROGRAM_GOALS.includes(d.goal)) p.goal = d.goal; // 1.8.78 : objectif choisi dans « Avec notre aide »
+    p.origin = d.fromAide ? 'aide' : 'cree'; // 1.8.118 : origine montrée dans le détail du programme
+    if (d.fromAide && Array.isArray(d.aideReasons)) p.aideReasons = d.aideReasons;
     state.programs.push(p);
     startNow = libre && !active;
   }
@@ -1086,6 +1154,7 @@ function restoreSelectedPrograms() {
     const copy = JSON.parse(JSON.stringify(p));
     copy.status = 'paused';
     copy.pausedAt = now;
+    copy.restoredAt = now; // 1.8.118 : « Récupéré depuis Google Drive » dans le détail du programme
     state.programs.push(copy);
   });
   normalizePrograms();
