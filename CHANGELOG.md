@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.119] - 2026-12-02
+### Programmes (co-auteur : Claude)
+- Page « détail » du programme : chaque séance affiche sa durée estimée à part, à droite et en grand (« Durée ≈ 1 h 05 »). Calcul identique à « Avec notre aide » : 5 min d'échauffement, environ 30 s d'effort plus le repos de l'exercice par série, 30 s pour changer de poste ; cardio = durée de la dernière fois, sinon 10 min. Arrondie à 5 min.
+
+---
+
 ## [1.8.118] - 2026-12-02
 ### Programmes (co-auteur : Claude)
 - « + de détail » ouvre une page à part, comme la fin de « Avec notre aide » : chaque séance avec tous ses exercices (séries, répétitions), un bloc « Origine » (créé par toi, avec notre aide et son objectif, reçu par un lien ou un QR code, récupéré depuis Google Drive, date de modification) et, pour les programmes faits avec notre aide, « Pourquoi ce choix ? » (raisons gardées à partir de cette version).

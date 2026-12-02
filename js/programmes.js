@@ -399,10 +399,40 @@ function detailExRowHtml(e, goal) {
   }
   return `<div class="ed-row"><span class="ex-icon-badge">${getIcon(e.exId, true)}</span><span class="ed-row-text"><span class="ed-row-name">${escapeHtml(info.name)}</span><span class="ed-row-sub">${escapeHtml(sub)}</span></span></div>`;
 }
+// 1.8.119 (co-auteur : Claude) : durée estimée d'une séance, avec le même calcul que « Avec notre aide » (aideExSeconds :
+// ≈ 30 s d'effort + le repos de l'exercice par série, 30 s pour changer de poste) et 5 min d'échauffement ;
+// cardio = durée de la dernière fois dans l'historique, sinon 10 min. Arrondie à 5 min.
+function cardioSecondsGuess(e) {
+  const name = exInfo(e.exId).name;
+  const hist = state.history || [];
+  for (let i = hist.length - 1; i >= 0; i--) {
+    const ex = (hist[i].exercises || []).find(x => (x.exId && x.exId === e.exId) || canonicalExerciseName(x.name || '') === name);
+    const secs = ex ? (ex.sets || []).reduce((t, st) => t + (Number(st.seconds) || 0), 0) : 0;
+    if (secs > 0) return secs;
+  }
+  return (e.minutes || 10) * 60;
+}
+function sessionEstimateSeconds(s, goal) {
+  return 300 + s.exercises.reduce((t, e) => {
+    const info = exInfo(e.exId), sets = e.sets || info.sets || 3;
+    if (info.cardio) return t + cardioSecondsGuess(e);
+    if (typeof aideExSeconds === 'function') return t + aideExSeconds(e.exId, sets, goal);
+    return t + sets * (30 + (goalPrescription(info, goal).rest || 90)) + 30;
+  }, 0);
+}
+function durationEstimateText(sec) {
+  const min = Math.max(5, Math.round(sec / 300) * 5);
+  return min < 60 ? `≈ ${min} min` : `≈ ${Math.floor(min / 60)} h${min % 60 ? ` ${String(min % 60).padStart(2, '0')}` : ''}`;
+}
 function detailSessionStats(s) {
   const ne = s.exercises.length;
   const ns = s.exercises.reduce((t, e) => t + (exInfo(e.exId).cardio ? 0 : (e.sets || 0)), 0);
   return `${ne} exercice${ne > 1 ? 's' : ''} · ${ns} série${ns > 1 ? 's' : ''}`;
+}
+// Durée estimée à part, en grand, à droite de la séance (à sa demande : « en plus grand et à part »)
+function detailTimeHtml(s, goal) {
+  if (!s || !s.exercises.length) return '';
+  return `<span class="sess-time"><small>Durée</small><b>${durationEstimateText(sessionEstimateSeconds(s, goal))}</b></span>`;
 }
 function programDetailHtml(p) {
   const libre = isLibre(p);
@@ -412,7 +442,7 @@ function programDetailHtml(p) {
   const content = libre
     ? `<div class="ed-list">${(p.sessions[0] ? p.sessions[0].exercises : []).map(e => detailExRowHtml(e, p.goal)).join('')}</div>`
     : `<div class="aide-sessions"><span class="aide-line" aria-hidden="true"></span>
-      ${p.sessions.map(s => `<div class="aide-sess"><span class="type-pill type-pill-${s.key}">${s.key}</span><span class="aide-sess-t"><b>${escapeHtml(sessionLabel(p, s))}</b><span>${detailSessionStats(s)}</span></span></div>
+      ${p.sessions.map(s => `<div class="aide-sess"><span class="type-pill type-pill-${s.key}">${s.key}</span><span class="aide-sess-t"><b>${escapeHtml(sessionLabel(p, s))}</b><span>${detailSessionStats(s)}</span></span>${detailTimeHtml(s, p.goal)}</div>
         <div class="ed-list aide-sess-ex">${s.exercises.map(e => detailExRowHtml(e, p.goal)).join('')}</div>`).join('')}</div>`;
   const origin = programOrigin(p);
   const made = longDate(p.createdAt), saved = longDate(p.savedAt);
@@ -426,7 +456,7 @@ function programDetailHtml(p) {
     ? `<div class="advice-item advice-info aide-why"><span class="aide-why-h">Pourquoi ce choix ?</span>
       ${p.aideReasons.map(([t, src]) => `<p>${escapeHtml(t)}<small>${escapeHtml(src)}</small></p>`).join('')}</div>` : '';
   return `<div class="ed-top"><button type="button" class="ed-back" aria-label="Retour" onclick="toggleProgramDetail()">${BACK_SVG}</button><span class="choose-head">${libre ? 'Ta séance libre' : 'Ton programme'}</span></div>
-    <div class="ed-kind">${ico}<div><div class="ed-kind-title">${escapeHtml(p.name)}</div><div class="ed-kind-sub">${escapeHtml(sub)}</div></div></div>
+    <div class="ed-kind">${ico}<div><div class="ed-kind-title">${escapeHtml(p.name)}</div><div class="ed-kind-sub">${escapeHtml(sub)}</div></div>${libre ? detailTimeHtml(p.sessions[0], p.goal) : ''}</div>
     ${content}${originHtml}${reasons}
     <div class="prog-spacer" aria-hidden="true"></div>
     <div class="aide-nav"><button type="button" class="btn btn-secondary" onclick="toggleProgramDetail()">Retour</button></div>`;
