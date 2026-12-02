@@ -1,7 +1,8 @@
 """Téléchargements plus courts (1.8.102) : avec un vrai service worker et un serveur qui note chaque fichier demandé.
 1. Première installation : l'app est prête avant la fin du téléchargement des icônes (arrière-plan),
    puis tout finit dans le cache (hors ligne complet).
-2. Mise à jour : seuls les fichiers modifiés sont téléchargés, les autres sont repris de l'ancien cache.
+2. Mise à jour : seuls les fichiers modifiés sont téléchargés, les autres sont repris de l'ancien cache ; l'ancien
+   cache est gardé jusqu'à l'accord de l'usager (1.8.125), puis supprimé.
 3. Les empreintes écrites dans sw.js correspondent aux fichiers."""
 import http.server, re, shutil, subprocess, sys, tempfile, threading, time
 from pathlib import Path
@@ -91,8 +92,13 @@ try:
         subprocess.run([sys.executable, str(tmp / 'tools' / 'empreintes.py')], check=True, capture_output=True)
         demandes.clear()
         pg.evaluate("navigator.serviceWorker.getRegistration().then(r=>r.update())")
-        maj = wait_for(pg, "caches.keys().then(k=>k.some(n=>n.endsWith(':9.9.9')) && !k.some(n=>n.endsWith(':%s')))" % version, 30000)
-        check('mise à jour : nouvelle version installée, ancien cache supprimé', maj)
+        # 1.8.125 : l'ancienne version reste servie (et son cache gardé) tant que l'usager n'a pas accepté
+        maj = wait_for(pg, "caches.keys().then(k=>k.some(n=>n.endsWith(':9.9.9')) && k.some(n=>n.endsWith(':%s')))" % version, 30000)
+        check('mise à jour : nouvelle version installée, ancien cache gardé en attendant l\'accord', maj)
+        wait_for(pg, "swAsk('ETAT_MAJ').then(e => !!e && e.version === '9.9.9')", 15000)   # la nouvelle version est active
+        pg.evaluate("swAsk('ACCEPTER')")
+        fini = wait_for(pg, "caches.keys().then(k=>k.some(n=>n.endsWith(':9.9.9')) && !k.some(n=>n.endsWith(':%s')))" % version, 10000)
+        check('mise à jour acceptée : ancien cache supprimé', fini)
         pg.wait_for_timeout(800)
         fichiers = sorted(set(d for d in demandes if d))
         check('mise à jour : seuls sw.js et app.js téléchargés', fichiers == ['app.js', 'sw.js'], fichiers)

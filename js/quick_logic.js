@@ -19,8 +19,10 @@ const QuickLogic = (() => {
     'Développé haltères assis', 'Développé rotatif haltères', 'Élévations latérales', 'Élévations frontales', 'Oiseau', 'Curl biceps',
     'Curl incliné', 'Curl marteau', 'Rowing haltères', 'Shrugs haltères', 'Squat haltères', 'Squat bulgare', 'Fentes', 'Fentes marchées',
     'Mollets haltères', 'Montées sur banc', 'Militaire haltères'];
+  // 1.8.124 (co-auteur : Claude) : un seul haltère, mais les deux côtés (ou bras) sont faits l'un après l'autre : charge et tonnage × 2.
+  const BOTH_SIDES_EXERCISES = ['Rowing unilatéral', 'Curl concentration'];
   const DUMBBELL_EXERCISES = [...SINGLE_DUMBBELL_EXERCISES, ...PAIR_DUMBBELL_EXERCISES];
-  const BARBELL = set(BARBELL_EXERCISES), SHORT = set(SHORT_BAR_EXERCISES), DB = set(DUMBBELL_EXERCISES), DB1 = set(SINGLE_DUMBBELL_EXERCISES);
+  const BARBELL = set(BARBELL_EXERCISES), SHORT = set(SHORT_BAR_EXERCISES), DB = set(DUMBBELL_EXERCISES), DB1 = set(SINGLE_DUMBBELL_EXERCISES), BOTH_SIDES = set(BOTH_SIDES_EXERCISES);
   const SINGLE_WORDS = ['unilat', 'concentration', 'goblet', '1 bras', 'un bras', '1 main', 'une main', 'a deux mains'];
 
   const isShortBarExercise = n => SHORT.has(norm(n));
@@ -40,8 +42,12 @@ const QuickLogic = (() => {
     const k = norm(n);
     return DB1.has(k) || (!DB.has(k) && SINGLE_WORDS.some(w => k.includes(w)));
   };
-  // Nombre d'unités comptées dans la charge de la série : × 2 pour deux haltères, × 1 pour un seul.
-  const weightMultiplierFor = n => (isDumbbellExercise(n) && !isSingleDumbbell(n) ? 2 : 1);
+  // Nombre d'haltères dessinés dans le volet : 2 (le second en quinconce derrière) ou 1.
+  const dumbbellCountFor = n => (isDumbbellExercise(n) && !isSingleDumbbell(n) ? 2 : 1);
+  // Côtés faits avec un seul haltère, l'un après l'autre (Rowing unilatéral) : 2, sinon 1.
+  const bothSidesFor = n => (BOTH_SIDES.has(norm(n)) ? 2 : 1);
+  // Nombre d'unités comptées dans la charge de la série : × 2 pour deux haltères ou deux côtés, × 1 sinon.
+  const weightMultiplierFor = n => (isDumbbellExercise(n) ? Math.max(dumbbellCountFor(n), bothSidesFor(n)) : 1);
 
   // Mode du volet d'après le nom et la fiche du catalogue ({ mode, cardio }).
   function quickMode(name, info) {
@@ -199,11 +205,21 @@ const QuickLogic = (() => {
     write(store, PLATES_KEY, all);
   }
 
+  // Mode de saisie choisi par exercice (1.8.122) : « pad » = pavé numérique du volet ; absent = pastilles et haltères
+  const PAD_KEY = 'h49_quick_pad';
+  function padFor(store, name) { return read(store, PAD_KEY)[name] === 'pad'; }
+  function rememberPad(store, name, on) {
+    const all = read(store, PAD_KEY);
+    if (!!all[name] === !!on) return;
+    if (on) all[name] = 'pad'; else delete all[name];
+    write(store, PAD_KEY, all);
+  }
+
   // Mémoire de la saisie rapide dans la sauvegarde (1.8.107) : barre choisie, poids à vide des machines et disques
   // posés vont dans state.quickMemory (sauvegarde téléphone et Drive) et sont recopiés dans localStorage.
   // adoptMemory : au démarrage et après une restauration, complète state.quickMemory avec ce que le téléphone
   // savait déjà (anciennes versions, ou sauvegarde qui n'en a pas) et recopie dans le téléphone ce qu'elle apporte.
-  const MEMORY_KEYS = [BAR_KEY, EMPTY_KEY, PLATES_KEY];
+  const MEMORY_KEYS = [BAR_KEY, EMPTY_KEY, PLATES_KEY, PAD_KEY];
   const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
   function adoptMemory(s, store) {
     if (!isObj(s)) return;
@@ -241,14 +257,14 @@ const QuickLogic = (() => {
 
   return {
     norm, BARBELL_EXERCISES, SHORT_BAR_EXERCISES, DUMBBELL_EXERCISES, SINGLE_DUMBBELL_EXERCISES,
-    isBarbellExercise, isShortBarExercise, isPlateMachineExercise, plateMachineSides, isDumbbellExercise, isSingleDumbbell,
+    isBarbellExercise, isShortBarExercise, isPlateMachineExercise, plateMachineSides, isDumbbellExercise, isSingleDumbbell, dumbbellCountFor, bothSidesFor,
     weightMultiplierFor, quickMode, LIMITS, clamp, parseQuickNum, step, fmtKg, formatDuration, bwLabel,
     BAR_WEIGHTS, DEFAULT_BAR, SHORT_BARS, DEFAULT_SHORT_BAR, OLYMPIC_RACK, SHORT_RACK, MAX_PLATES, rackFor, shortBar,
     addPlate, removeLastPlate, removePlateAt, sortedPlates, totalFromBarPlates, computeBarbellLoad,
     DUMBBELL_MAX_KG, computeDumbbellRackStart, shiftDumbbellRackStart, buildDumbbellRack, dumbbellTierFor, dumbbellColorFor,
     toSetWeightValue, fromSetWeightValue, DURATION_STEPS, cardioDistanceProfile,
     BAR_KEY, EMPTY_KEY, barWeightFor, rememberBarWeight, machineEmptyFor, rememberMachineEmpty, baseWeightFor,
-    PLATES_KEY, platesFor, rememberPlates, MEMORY_KEYS, adoptMemory, memoryStore,
+    PLATES_KEY, platesFor, rememberPlates, PAD_KEY, padFor, rememberPad, MEMORY_KEYS, adoptMemory, memoryStore,
   };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = QuickLogic;

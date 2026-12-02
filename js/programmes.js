@@ -21,7 +21,7 @@
 let programView = 'home';
 let programDetailOpen = false;
 let programGreetKind = ''; // 1.8.113 : situation du message d'accueil (« faite », « deload »…), lue par le petit bonhomme
-let memListOpen = false; // 1.8.97 : liste « En mémoire » repliée à chaque ouverture de l'app, la flèche la déplie
+let memListOpen = false; // 1.8.97 : liste « En mémoire » repliée à chaque ouverture de l'app, la flèche la déplie ; 1.8.118 : se replie seule (MEM_FOLD_MS)
 // Brouillon de l'éditeur : { id (null = création), kind, name, sessions: [{ key, name, exercises: [{ exId, sets }] }], idx, start }
 let programDraft = null;
 
@@ -138,7 +138,7 @@ function updateProgramHeader() {
   document.body.classList.toggle('onboarding', onb);
   if (onb) forceWelcomeWallpaper();   // 1.8.73 : l'écran du prénom a toujours le fond du film d'accueil
   if (add) {
-    add.style.display = (document.body.dataset.tab || 'programme') === 'programme' && programView === 'home' && !onb ? 'flex' : 'none';
+    add.style.display = (document.body.dataset.tab || 'programme') === 'programme' && programView === 'home' && !onb && document.body.dataset.pview !== 'detail' ? 'flex' : 'none';
     add.classList.toggle('attention', !plusSeen() && !getPrograms().length);
   }
 }
@@ -180,10 +180,17 @@ function renderProgramOverview() {
   // Les tuiles sont alignées vers le bas de l'écran, au-dessus de la barre de navigation (maquette)
   let html = programGreetingHtml(active) + '<div class="prog-spacer" aria-hidden="true"></div>';
   html += typeof bonhommeZoneHtml === 'function' ? bonhommeZoneHtml(bilanPostitHtml()) : bilanPostitHtml(); // 1.7.50 : post-it du bilan du mois, du 1er au 10 ; 1.8.97 : zone du petit bonhomme autour
+  // 1.8.118 : « + de détail » ouvre la page du programme actif (comme la fin de « Avec notre aide »), avec son origine
+  if (active && programDetailOpen) {
+    document.body.dataset.pview = 'detail';
+    updateProgramHeader();
+    container.innerHTML = programDetailHtml(active);
+    bonhommeLeave();
+    return;
+  }
   if (active) {
     html += `<div class="prog-status"><span class="prog-dot-slot"><span class="prog-weight on">${PROG_WEIGHT_SVG}</span></span>${isLibre(active) ? 'Séance libre active' : 'Programme actif'}</div>`; // 1.7.75 : « Programme actif » ou « Séance libre active »
     html += activeTileHtml(active);
-    if (programDetailOpen) html += activeDetailHtml(active);
   } else {
     html += `<div class="prog-status"><span class="prog-dot-slot"><span class="prog-weight">${PROG_WEIGHT_SVG}</span></span>Aucun programme actif</div>`;
   }
@@ -285,16 +292,16 @@ function activeTileHtml(p) {
   const def = currentSessionDef();
   const session = def ? def.session : p.sessions[0];
   const libre = isLibre(p);
-  const nEx = (session.exercises || []).length;
-  const nSets = sessionSetCount(session);
   const deload = checkDeloadStatus() ? `<span class="deload-pill deload-inline">${DELOAD_SVG}Déload −20 %</span>` : '';
-  const count = `<span class="next-card-count">${nEx} exercice${nEx > 1 ? 's' : ''} · ${nSets} série${nSets > 1 ? 's' : ''}</span>`;
   // 1.7.25 (planche validée) : pictogramme + nom du programme ; pastille de séance de même taille, nom de la séance
-  // aligné sur celui du programme, exercices · séries dessous (déload au bout, à la ligne si la place manque) ; trait pointillé de l'icône jusqu'à
+  // aligné sur celui du programme (déload dessous) ; trait pointillé de l'icône jusqu'à
   // « + de détail » (programme seulement) ; « + de détail » en bas à gauche, démarrer en bas à droite.
+  // 1.8.121 (co-auteur : Claude) : plus de « 7 exercices · 22 séries » (déjà dans « + de détail », avec la durée estimée) ;
+  // tuile plus basse (écarts de 8 px entre les lignes).
+  const sum = deload ? `<div class="prog-tile-sum">${deload}</div>` : '';
   const middle = libre
-    ? `<div class="prog-tile-sum">${count}${deload}</div>`
-    : `<div class="prog-tile-next">${programPillHtml(p, session.key, 'mid')}<div class="prog-tile-next-text"><span class="prog-tile-session">${escapeHtml(sessionLabel(p, session))}</span><div class="prog-tile-sum">${count}${deload}</div></div></div>`;
+    ? sum
+    : `<div class="prog-tile-next">${programPillHtml(p, session.key, 'mid')}<div class="prog-tile-next-text"><span class="prog-tile-session">${escapeHtml(sessionLabel(p, session))}</span>${sum}</div></div>`;
   return `
     <div class="next-card prog-tile${libre ? ' libre' : ''}" data-lp="${escapeHtml(p.id)}">
       ${libre ? '' : '<span class="prog-tile-line" aria-hidden="true"></span>'}
@@ -335,36 +342,124 @@ function tickTileTimer() {
   el.textContent = seanceElapsedText();
 }
 
-function activeDetailHtml(p) {
-  const def = currentSessionDef();
-  const session = def ? def.session : p.sessions[0];
-  let html = `<div class="section-block prog-detail"><div class="tile-grid">${programTilesHtml(session.exercises || [])}</div></div>`;
-  if (!isLibre(p) && p.sessions.length > 1) {
-    const start = p.sessions.indexOf(session);
-    const rest = [];
-    for (let i = 1; i < p.sessions.length; i++) rest.push(p.sessions[(start + i) % p.sessions.length]);
-    html += `<div class="section-block"><h2 class="section-label">Ensuite</h2>` + rest.map(s => `
-      <div class="next-row-wrap">
-        <button type="button" class="next-row" aria-expanded="false" onclick="toggleProgramRow(this)">
-          <span class="type-pill type-pill-${s.key} small">${s.key}</span>
-          <span class="next-row-name">${escapeHtml(sessionLabel(p, s))}</span>
-          <span class="next-row-chevron">${CHEVRON_SVG}</span>
-        </button>
-        <div class="tile-grid next-row-panel" hidden>${programTilesHtml(s.exercises || [])}</div>
-      </div>`).join('') + `</div>`;
-  }
-  return html;
-}
-
 // 1.8.97 : déplier / replier la liste « En mémoire »
+// 1.8.118 (co-auteur : Claude) : dépliée, elle se replie d'elle-même après MEM_FOLD_MS sans toucher la liste
+// (chaque toucher dans la liste relance le délai ; pas de repli sous un volet ou une fiche ouverts)
+const MEM_FOLD_MS = 8000;
+let memFoldTimer = null;
 function toggleMemList() {
   memListOpen = !memListOpen;
+  armMemFold();
   renderProgramOverview();
 }
+function armMemFold() {
+  clearTimeout(memFoldTimer); memFoldTimer = null;
+  if (memListOpen) memFoldTimer = setTimeout(foldMemList, MEM_FOLD_MS);
+}
+function foldMemList() {
+  memFoldTimer = null;
+  if (!memListOpen) return;
+  if (document.querySelector('#ask-overlay.open, #sheet-overlay.open, #fiche-overlay.open')) { armMemFold(); return; }
+  memListOpen = false;
+  if (document.body.dataset.tab === 'programme' && programView === 'home') renderProgramOverview();
+}
+document.addEventListener('pointerdown', ev => {
+  if (memListOpen && ev.target.closest && ev.target.closest('#mem-list')) armMemFold();
+}, true);
 
 function toggleProgramDetail() {
   programDetailOpen = !programDetailOpen;
   renderProgramOverview();
+  const scroller = document.getElementById('app-scroll');
+  if (scroller) scroller.scrollTop = 0;
+}
+
+// ---------- 1.8.118 (co-auteur : Claude) : page « détail » du programme actif ----------
+// Même présentation que la proposition de « Avec notre aide » : nom, séances avec tous leurs exercices
+// (toucher une image ouvre sa fiche), origine du programme, et « Pourquoi ce choix ? » s'il vient de « Avec notre aide »
+// et que les raisons ont été gardées (programmes créés à partir de la 1.8.118).
+function programOrigin(p) {
+  if (p.origin === 'aide' || p.origin === 'recu' || p.origin === 'cree') return p.origin;
+  if (p.receivedAt) return 'recu';
+  if (p.goal) return 'aide';   // avant la 1.8.118, seul « Avec notre aide » donnait un objectif
+  return 'cree';
+}
+function longDate(iso) {
+  const d = iso ? new Date(iso) : null;
+  if (!d || isNaN(d)) return '';
+  return `${d.getDate()} ${HISTORY_MONTHS_SHORT[d.getMonth()]} ${d.getFullYear()}`;
+}
+function detailExRowHtml(e, goal) {
+  const info = exInfo(e.exId);
+  let sub;
+  if (info.cardio) sub = 'Cardio';
+  else {
+    const reps = goalPrescription(info, goal).reps;
+    sub = `${e.sets} série${e.sets > 1 ? 's' : ''}${reps ? ` · ${reps}${info.mode === 'time' ? '' : ' reps'}` : ''}`;
+  }
+  return `<div class="ed-row"><span class="ex-icon-badge">${getIcon(e.exId, true)}</span><span class="ed-row-text"><span class="ed-row-name">${escapeHtml(info.name)}</span><span class="ed-row-sub">${escapeHtml(sub)}</span></span></div>`;
+}
+// 1.8.119 (co-auteur : Claude) : durée estimée d'une séance, avec le même calcul que « Avec notre aide » (aideExSeconds :
+// ≈ 30 s d'effort + le repos de l'exercice par série, 30 s pour changer de poste) et 5 min d'échauffement ;
+// cardio = durée de la dernière fois dans l'historique, sinon 10 min. Arrondie à 5 min.
+function cardioSecondsGuess(e) {
+  const name = exInfo(e.exId).name;
+  const hist = state.history || [];
+  for (let i = hist.length - 1; i >= 0; i--) {
+    const ex = (hist[i].exercises || []).find(x => (x.exId && x.exId === e.exId) || canonicalExerciseName(x.name || '') === name);
+    const secs = ex ? (ex.sets || []).reduce((t, st) => t + (Number(st.seconds) || 0), 0) : 0;
+    if (secs > 0) return secs;
+  }
+  return (e.minutes || 10) * 60;
+}
+function sessionEstimateSeconds(s, goal) {
+  return 300 + s.exercises.reduce((t, e) => {
+    const info = exInfo(e.exId), sets = e.sets || info.sets || 3;
+    if (info.cardio) return t + cardioSecondsGuess(e);
+    if (typeof aideExSeconds === 'function') return t + aideExSeconds(e.exId, sets, goal);
+    return t + sets * (30 + (goalPrescription(info, goal).rest || 90)) + 30;
+  }, 0);
+}
+function durationEstimateText(sec) {
+  const min = Math.max(5, Math.round(sec / 300) * 5);
+  return min < 60 ? `≈ ${min} min` : `≈ ${Math.floor(min / 60)} h${min % 60 ? ` ${String(min % 60).padStart(2, '0')}` : ''}`;
+}
+function detailSessionStats(s) {
+  const ne = s.exercises.length;
+  const ns = s.exercises.reduce((t, e) => t + (exInfo(e.exId).cardio ? 0 : (e.sets || 0)), 0);
+  return `${ne} exercice${ne > 1 ? 's' : ''} · ${ns} série${ns > 1 ? 's' : ''}`;
+}
+// Durée estimée à part, en grand, à droite de la séance (à sa demande : « en plus grand et à part »)
+function detailTimeHtml(s, goal) {
+  if (!s || !s.exercises.length) return '';
+  return `<span class="sess-time"><small>Durée</small><b>${durationEstimateText(sessionEstimateSeconds(s, goal))}</b></span>`;
+}
+function programDetailHtml(p) {
+  const libre = isLibre(p);
+  const ico = libre ? '<span class="type-pill type-pill-libre">1×</span>' : `<span class="prog-ico dark">${SWAP_SVG}</span>`;
+  const sub = libre ? `Séance libre · ${detailSessionStats(p.sessions[0] || { exercises: [] })}`
+    : `${p.sessions.length} séance${p.sessions.length > 1 ? 's' : ''} qui tournent en boucle`;
+  const content = libre
+    ? `<div class="ed-list">${(p.sessions[0] ? p.sessions[0].exercises : []).map(e => detailExRowHtml(e, p.goal)).join('')}</div>`
+    : `<div class="aide-sessions"><span class="aide-line" aria-hidden="true"></span>
+      ${p.sessions.map(s => `<div class="aide-sess"><span class="type-pill type-pill-${s.key}">${s.key}</span><span class="aide-sess-t"><b>${escapeHtml(sessionLabel(p, s))}</b><span>${detailSessionStats(s)}</span></span>${detailTimeHtml(s, p.goal)}</div>
+        <div class="ed-list aide-sess-ex">${s.exercises.map(e => detailExRowHtml(e, p.goal)).join('')}</div>`).join('')}</div>`;
+  const origin = programOrigin(p);
+  const made = longDate(p.createdAt), saved = longDate(p.savedAt);
+  const ORIGIN_TXT = { aide: 'Créé avec notre aide', cree: 'Créé par toi', recu: 'Reçu par un lien ou un QR code' };
+  const goal = typeof AIDE_GOALS !== 'undefined' && p.goal ? (AIDE_GOALS.find(g => g[0] === p.goal) || [])[1] : '';
+  const lines = [`<p>${ORIGIN_TXT[origin]}${made ? ` le ${made}` : ''}${goal ? `<small>Objectif : ${escapeHtml(goal)}</small>` : ''}</p>`];
+  if (p.restoredAt) lines.push(`<p>Récupéré depuis Google Drive le ${longDate(p.restoredAt)}</p>`);
+  if (saved && saved !== made) lines.push(`<p>Modifié le ${saved}</p>`);
+  const originHtml = `<div class="advice-item advice-info aide-why"><span class="aide-why-h">Origine</span>${lines.join('')}</div>`;
+  const reasons = origin === 'aide' && Array.isArray(p.aideReasons) && p.aideReasons.length
+    ? `<div class="advice-item advice-info aide-why"><span class="aide-why-h">Pourquoi ce choix ?</span>
+      ${p.aideReasons.map(([t, src]) => `<p>${escapeHtml(t)}<small>${escapeHtml(src)}</small></p>`).join('')}</div>` : '';
+  return `<div class="ed-top"><button type="button" class="ed-back" aria-label="Retour" onclick="toggleProgramDetail()">${BACK_SVG}</button><span class="choose-head">${libre ? 'Ta séance libre' : 'Ton programme'}</span></div>
+    <div class="ed-kind">${ico}<div><div class="ed-kind-title">${escapeHtml(p.name)}</div><div class="ed-kind-sub">${escapeHtml(sub)}</div></div>${libre ? detailTimeHtml(p.sessions[0], p.goal) : ''}</div>
+    ${content}${originHtml}${reasons}
+    <div class="prog-spacer" aria-hidden="true"></div>
+    <div class="aide-nav"><button type="button" class="btn btn-secondary" onclick="toggleProgramDetail()">Retour</button></div>`;
 }
 
 // Déplie / replie la liste des exercices d'une séance dans « Ensuite »
@@ -404,10 +499,20 @@ function memTileHtml(p) {
 // ============================================================
 // 3. ACTIVATION
 // ============================================================
-// Activer / Réactiver : l'élément devient actif, l'ancien actif passe en pause sans confirmation
-function activateProgram(id) {
+// Activer / Réactiver : l'élément devient actif, l'ancien actif passe en pause sans confirmation.
+// 1.8.116 (co-auteur : Claude) : pendant une séance, double confirmation, car la séance en cours est perdue
+async function activateProgram(id) {
   const p = getProgram(id);
   if (!p) return;
+  const started = seanceInProgress();
+  if (started) {
+    const cur = getActiveProgram();
+    const of = cur && cur !== p ? ` de « ${cur.name} »` : '';
+    if (!await confirmLoseSeance({ title: `Activer « ${p.name} » ?`,
+      text: `Une séance${of} est en cours : elle sera perdue, avec les séries saisies et le chrono.`,
+      ok: 'Activer quand même' })) return;
+    if (!getProgram(id)) return;
+  }
   const now = new Date().toISOString();
   getPrograms().forEach(o => {
     if (o !== p && o.status === 'active') { o.status = 'paused'; o.pausedAt = now; }
@@ -420,9 +525,24 @@ function activateProgram(id) {
   saveState();
   backupToDrive({ autoReconnect: false });
   programDetailOpen = false;
+  if (started) {
+    resetWorkoutTimer();
+    if (restTimerInterval) { clearInterval(restTimerInterval); restTimerInterval = null; }
+    try { localStorage.removeItem('rest_end_time'); } catch (e) { /* ignoré */ }
+    resetRestTimerUi();
+  }
   clearDraft();
   initWorkoutForm();
   renderProgramOverview();
+}
+
+// 1.8.116 (co-auteur : Claude) : double confirmation avant de perdre la séance en cours
+// (activer un autre programme, mettre en mémoire). 1er volet : avertissement ; 2e : confirmer la perte.
+async function confirmLoseSeance({ title, text, ok }) {
+  if (!await askSheet({ tone: 'warn', title, text, ok, cancel: 'Non, revenir à la séance' })) return false;
+  return askSheet({ tone: 'danger', title: 'Perdre la séance en cours ?',
+    text: 'Elle ne sera pas enregistrée dans ton historique. Impossible de revenir en arrière.',
+    ok: 'Oui, perdre la séance', cancel: 'Non, revenir à la séance', danger: true });
 }
 
 // Pause (1.7.30) : bouton en haut à droite de la tuile active ; le programme passe « En mémoire »
@@ -432,8 +552,8 @@ async function pauseActiveProgram() {
   if (!p) return;
   let started = false;
   try { started = localStorage.getItem('workout_start_time') !== null; } catch (e) { /* ignoré */ }
-  if (started && !await askSheet({ tone: 'warn', title: `Mettre en pause « ${p.name} » ?`,
-    text: 'Une séance est en cours : les séries saisies et le chrono seront supprimés.', ok: 'Mettre en pause', cancel: 'Continuer la séance' })) return;
+  if (started && !await confirmLoseSeance({ title: `Mettre en mémoire « ${p.name} » ?`, // 1.8.116 : double confirmation ; 1.8.117 : « Mettre en mémoire »
+    text: 'Une séance est en cours : elle sera perdue, avec les séries saisies et le chrono.', ok: 'Mettre en mémoire' })) return;
   if (getActiveProgram() !== p) return;
   p.status = 'paused';
   p.pausedAt = new Date().toISOString();
@@ -519,7 +639,8 @@ function startProgramEditor(kind, id, preset) {
     : preset ? JSON.parse(JSON.stringify(preset.sessions))
     : (kind === 'libre' ? [{ key: '', name: '', exercises: [] }] : SESSION_KEYS.slice(0, 3).map(k => ({ key: k, name: '', exercises: [] })));
   programDraft = { id: p ? p.id : null, kind: p ? p.kind : kind, name: p ? p.name : (preset ? preset.name : ''), sessions, idx: 0,
-    goal: p ? (p.goal || null) : (preset ? preset.goal : null), fromAide: !!preset };
+    goal: p ? (p.goal || null) : (preset ? preset.goal : null), fromAide: !!preset,
+    aideReasons: preset && Array.isArray(preset.reasons) ? preset.reasons : null };
   if (p && !isLibre(p)) {
     const i = p.sessions.findIndex(s => s.key === p.nextKey);
     programDraft.idx = i >= 0 ? i : 0;
@@ -665,6 +786,7 @@ async function navProgramme() {
 // 1.8.114 (co-auteur : Claude) : pendant une séance, l'onglet Programmes du menu montre un point vert clignotant
 // et la durée de la séance à la place de « Programmes » ; à la fin ou à l'annulation, « Programmes » revient.
 let navSeanceInterval = null;
+let navSeanceLive = null; // 1.8.115 : dernier état vu, pour l'écran allumé
 function refreshNavSeance() {
   const btn = document.getElementById('nav-programme');
   if (!btn) return;
@@ -684,6 +806,8 @@ function refreshNavSeance() {
     btn.setAttribute('aria-label', 'Programmes');
     if (navSeanceInterval) { clearInterval(navSeanceInterval); navSeanceInterval = null; }
   }
+  // 1.8.115 : écran allumé pendant la séance (js/chronos.js) ; seulement aux changements, pas à chaque seconde
+  if (live !== navSeanceLive) { navSeanceLive = live; if (typeof syncWakeLock === 'function') syncWakeLock(); }
 }
 
 async function goProgramsHome() {
@@ -769,6 +893,8 @@ function saveProgramDraft() {
       nextKey: libre ? '' : 'A', sessions
     };
     if (PROGRAM_GOALS.includes(d.goal)) p.goal = d.goal; // 1.8.78 : objectif choisi dans « Avec notre aide »
+    p.origin = d.fromAide ? 'aide' : 'cree'; // 1.8.118 : origine montrée dans le détail du programme
+    if (d.fromAide && Array.isArray(d.aideReasons)) p.aideReasons = d.aideReasons;
     state.programs.push(p);
     startNow = libre && !active;
   }
@@ -1058,6 +1184,7 @@ function restoreSelectedPrograms() {
     const copy = JSON.parse(JSON.stringify(p));
     copy.status = 'paused';
     copy.pausedAt = now;
+    copy.restoredAt = now; // 1.8.118 : « Récupéré depuis Google Drive » dans le détail du programme
     state.programs.push(copy);
   });
   normalizePrograms();
@@ -1140,7 +1267,8 @@ function openSheet(html, opts = {}) {
 const WARN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.5v.5"/></svg>';
 let askResolve = null;
 let askCancelValue = false;
-function askSheet({ tone = 'warn', title = '', text = '', ok = 'OK', cancel = null, danger = false, cancelValue = false } = {}) {
+function askSheet({ tone = 'warn', title = '', text = '', ok = 'OK', cancel = null, danger = false, cancelValue = false, list = null, note = '' } = {}) {
+  // 1.8.125 : list = liste à puces sous le texte (nouveautés d'une version, défile si elle est longue) ; note = petit texte sous les boutons
   // 1.7.96 : cancelValue distingue le second bouton d'une fermeture (fond, Échap), qui rend toujours false
   // Point d'accroche des tests automatiques (jamais défini dans l'application)
   if (typeof window.__askHook === 'function') { const r = window.__askHook({ tone, title, text, ok, cancel, danger }); return Promise.resolve(r === 'cancel' ? cancelValue : !!r); }
@@ -1164,8 +1292,10 @@ function askSheet({ tone = 'warn', title = '', text = '', ok = 'OK', cancel = nu
     <div class="sheet-icon ${tone}">${icon}</div>
     <h3 class="sheet-title center" id="ask-title">${escapeHtml(title)}</h3>
     ${paras}
+    ${list && list.length ? `<ul class="exf-list news-list">${list.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>` : ''}
     <button type="button" class="btn${danger ? ' btn-delete' : ''}" id="ask-ok" data-ask="ok">${escapeHtml(ok)}</button>
     ${cancel ? `<button type="button" class="btn btn-secondary" id="ask-cancel" data-ask="cancel">${escapeHtml(cancel)}</button>` : ''}
+    ${note ? `<p class="sheet-text center small">${escapeHtml(note)}</p>` : ''}
   </div>`;
   askCancelValue = cancelValue;
   overlay.classList.add('open');

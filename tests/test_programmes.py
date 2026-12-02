@@ -335,7 +335,37 @@ with Srv() as base, sync_playwright() as p:
         pg.on('dialog', lambda d: d.accept())
         pg.goto(base + 'index.html'); pg.wait_for_timeout(800); pg.evaluate("memListOpen = true; renderProgramOverview()")  # 1.8.97 : liste « En mémoire » dépliée pour les contrôles
         screens = {}
-        pg.evaluate("toggleProgramDetail()"); screens['accueil'] = pg.evaluate(OVERFLOW_JS)
+        screens['accueil'] = pg.evaluate(OVERFLOW_JS)
+        pg.evaluate("toggleProgramDetail()"); screens['détail'] = pg.evaluate(OVERFLOW_JS)  # 1.8.118 : page du programme
+        if w == 390:
+            # 1.8.118 : « + de détail » = page du programme : toutes les séances et leurs exercices, origine, retour
+            d = pg.evaluate("""(()=>{const t=document.getElementById('program-overview').innerText; const p=getActiveProgram();
+              return {pv:document.body.dataset.pview, rows:document.querySelectorAll('#program-overview .ed-row').length,
+                n:p.sessions.reduce((a,s)=>a+s.exercises.length,0), pills:document.querySelectorAll('#program-overview .aide-sess').length,
+                ns:p.sessions.length, orig:t.includes('Origine'), cree:t.includes('Créé par toi'), why:t.includes('Pourquoi ce choix'),
+                add:getComputedStyle(document.getElementById('add-program-btn')).display, h1:getComputedStyle(document.querySelector('header h1')).display}})()""")
+            check('détail (1.8.118) : page à part, toutes les séances et tous leurs exercices', d['pv'] == 'detail' and d['rows'] == d['n'] and d['pills'] == d['ns'], str(d))
+            # 1.8.119 : durée estimée de chaque séance (« ≈ 55 min », « ≈ 1 h 05 »)
+            est = pg.evaluate("""(()=>({lines:[...document.querySelectorAll('#program-overview .aide-sess .sess-time b')].map(e=>e.textContent),
+              fmt:[durationEstimateText(100), durationEstimateText(3290), durationEstimateText(3600), durationEstimateText(3950)],
+              one:sessionEstimateSeconds({exercises:[{exId:'Curl biceps',sets:3}]}, null),
+              cardio:sessionEstimateSeconds({exercises:[{exId:'Rameur',sets:1,minutes:20}]}, null)}))()""")
+            import re as _re
+            check('détail (1.8.119) : chaque séance montre sa durée estimée, à part (.sess-time)', len(est['lines']) == d['ns'] and all(_re.fullmatch(r'≈ (\d+ min|\d h( \d\d)?)', l) for l in est['lines']), str(est['lines']))
+            check('durée estimée : arrondie à 5 min, au moins 5 min, heures écrites « 1 h 05 »', est['fmt'] == ['≈ 5 min', '≈ 55 min', '≈ 1 h', '≈ 1 h 05'], str(est['fmt']))
+            check('durée estimée : 5 min d\'échauffement + séries (30 s + repos) + 30 s de poste', est['one'] == 300 + 3 * (30 + pg.evaluate("exInfo('Curl biceps').rest")) + 30, est['one'])
+            check('durée estimée : cardio = dernière durée de l\'historique, sinon ses minutes', est['cardio'] > 300, est['cardio'])
+            check('détail : origine « Créé par toi », pas de « Pourquoi ce choix ? », ni + ni titre', d['orig'] and d['cree'] and not d['why'] and d['add'] == 'none' and d['h1'] == 'none', str(d))
+            pg.evaluate("""(()=>{const p=getActiveProgram(); p.goal='masse'; p.origin='aide'; p.aideReasons=[['Raison test','Source test']]; renderProgramOverview()})()""")
+            t = pg.inner_text('#program-overview')
+            check('détail : « Créé avec notre aide », objectif et « Pourquoi ce choix ? » gardé', 'Créé avec notre aide' in t and 'Objectif : Prendre de la masse' in t and 'Raison test' in t, t[-300:])
+            pg.evaluate("""(()=>{const p=getActiveProgram(); delete p.goal; delete p.aideReasons; p.origin='recu'; p.restoredAt=new Date().toISOString(); renderProgramOverview()})()""")
+            t = pg.inner_text('#program-overview')
+            check('détail : « Reçu par un lien… » et « Récupéré depuis Google Drive »', 'Reçu par un lien' in t and 'Récupéré depuis Google Drive' in t, t[-300:])
+            pg.click('#program-overview .ed-back'); pg.wait_for_timeout(150)
+            check('détail : la flèche ramène à l\'accueil', pg.evaluate("document.body.dataset.pview") == 'home' and pg.locator('.prog-tile').count() == 1)
+            pg.evaluate("toggleProgramDetail()")
+        pg.evaluate("toggleProgramDetail()")
         pg.click('#add-program-btn'); screens['choix'] = pg.evaluate(OVERFLOW_JS)
         pg.click('.choose-card:not(.libre)'); screens['éditeur'] = pg.evaluate(OVERFLOW_JS)
         pg.click('.ed-add'); pg.wait_for_timeout(150); screens['ajout'] = pg.evaluate(OVERFLOW_JS)

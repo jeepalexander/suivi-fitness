@@ -87,8 +87,9 @@ try:
         sw_prod = pg.evaluate("navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL")
         ok('production : contrôlée par sw.js à la racine', sw_prod == base + 'sw.js', sw_prod)
         keys = pg.evaluate("caches.keys()")
-        prod_c = [k for k in keys if k.startswith('suivi-fitness:/:')]
-        dev_c = [k for k in keys if k.startswith('suivi-fitness:/dev/:')]
+        # 1.8.125 : chaque dossier a aussi son cache « etat » (version acceptée par l'usager), compté à part
+        prod_c = [k for k in keys if k.startswith('suivi-fitness:/:') and not k.endswith(':etat')]
+        dev_c = [k for k in keys if k.startswith('suivi-fitness:/dev/:') and not k.endswith(':etat')]
         ok('deux caches, un par dossier, qui coexistent', len(prod_c) == 1 and len(dev_c) == 1, keys)
         ok('ancien cache sans dossier (avant 1.7.64) supprimé', 'suivi-fitness-1.7.50' not in keys, keys)
         n = pg.evaluate("caches.open(%r).then(c=>c.keys()).then(k=>k.filter(r=>new URL(r.url).pathname.startsWith('/dev/')).length)" % prod_c[0]) if prod_c else -1

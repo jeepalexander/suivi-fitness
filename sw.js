@@ -4,7 +4,7 @@
 // APP_VERSION doit être incrémenté à chaque release (en même temps que
 // manifest.json) : le navigateur ne réinstalle le service worker que si
 // le contenu de ce fichier change.
-const APP_VERSION = '1.8.114';
+const APP_VERSION = '1.8.125';
 // 1.7.64 (co-auteur : Claude) : production (…/suivi-fitness/) et test (…/suivi-fitness/dev/) sont sur le même
 // domaine et partagent le stockage des caches : chaque version nomme ses caches d'après son dossier et ne
 // supprime que les siens (plus les anciens caches sans dossier, d'avant la 1.7.64).
@@ -29,6 +29,7 @@ const ASSETS = [
   './js/mises-a-jour.js',
   './style.css',
   './manifest.json',
+  './nouveautes.json',
   './data.json',
   './js/chart.umd.min.js',
   './js/qrcode.js',
@@ -175,7 +176,7 @@ const ASSETS = [
 ];
 
 // EMPREINTES (écrites par tools/empreintes.py à chaque release : ne pas modifier à la main)
-const EMPREINTES = {"./":"8fe9c39398cc","./index.html":"8fe9c39398cc","./app.js":"18d0ab5c29bb","./js/theme.js":"95fd98894602","./js/chronos.js":"bfc3f33766c1","./js/seance.js":"903572e4a10a","./js/quick_logic.js":"d40331505bbf","./js/quick_input.js":"b2562043ea3c","./js/historique.js":"accdc871e1dd","./js/graphiques.js":"43fe270958a7","./js/analyse.js":"efca1811eea6","./js/drive.js":"d1d893b66caf","./js/sauvegarde.js":"a5dc0861d987","./js/mises-a-jour.js":"dbd1fbbd9c13","./style.css":"764c92095fe4","./manifest.json":"369da175d4fc","./data.json":"0d69ce4d5064","./js/chart.umd.min.js":"74401d738dd3","./js/qrcode.js":"79ec86f82856","./js/security.js":"0131934e36b2","./js/catalogue.js":"d3a8ea258630","./js/programmes.js":"604e787cef7e","./js/bonhomme.js":"7ab4eec28b58","./js/bilan.js":"d52713b56c91","./js/partage.js":"a674bb7a14bc","./js/aide.js":"a726407b3632","./js/jsqr.min.js":"68a525385a7a","./js/fiches.js":"238ddf67dbfd","./css/fonts.css":"1ed3c3946ed0","./fonts/saira-semi-condensed-latin-600-normal.woff2":"2c55a397b6bf","./fonts/saira-semi-condensed-latin-700-normal.woff2":"0a9365135efb","./fonts/figtree-latin-400-normal.woff2":"8f98dd642986","./fonts/figtree-latin-500-normal.woff2":"953a6a4294b1","./fonts/figtree-latin-600-normal.woff2":"367d71328791","./fonts/caveat-latin-600-normal.woff2":"d51e2283010e","./wallpapers/barre.jpg":"60f96f7529e9","./wallpapers/barre-mini.jpg":"b0adee86028e","./wallpapers/halteres.jpg":"501b7dae48e9","./wallpapers/halteres-mini.jpg":"ccb005d6dc05","./wallpapers/kettlebell.jpg":"d9ea8641f89d","./wallpapers/kettlebell-mini.jpg":"0939a3fcbe7e","./wallpapers/bienvenue.jpg":"bd2bfc49b5d5","./wallpapers/bienvenue-mini.jpg":"729ffa37703d","./wallpapers/intro-debut.jpg":"db058243839c","./wallpapers/ratelier.jpg":"53d25e3a6df9","./wallpapers/ratelier-mini.jpg":"9471284822e0","./wallpapers/squat.jpg":"1cc09bdbe2e7","./wallpapers/squat-mini.jpg":"ec9189e4d832","./wallpapers/poigne.jpg":"b2dd15d116b7","./wallpapers/poigne-mini.jpg":"42542eda819d","./wallpapers/disques.jpg":"3d02f2c49804","./wallpapers/disques-mini.jpg":"1a6be18367f1","./wallpapers/geometrie.jpg":"736d7ae41fbe","./wallpapers/geometrie-mini.jpg":"4457c609bd15","./wallpapers/salle.jpg":"e2c721ed99df","./wallpapers/salle-mini.jpg":"20914a614ebf","./wallpapers/cordes.jpg":"16c6c1928003","./wallpapers/cordes-mini.jpg":"27768931c6f6","./wallpapers/fente.jpg":"abd2b4912c6a","./wallpapers/fente-mini.jpg":"81e3308ae1e0","./wallpapers/rack.jpg":"81d6692ff240","./wallpapers/rack-mini.jpg":"5f3ab222d151","./wallpapers/slamball.jpg":"7fd38f1741a6","./wallpapers/slamball-mini.jpg":"05a3d28e4296","./wallpapers/frontsquat.jpg":"4a2e448d6846","./wallpapers/frontsquat-mini.jpg":"bbff2dac36f0","./wallpapers/suspension.jpg":"d2d5c3c43835","./wallpapers/suspension-mini.jpg":"94fb9efad782","./wallpapers/wod.jpg":"fd054bb929bc","./wallpapers/wod-mini.jpg":"6d8ad78e1fca","./icons/icon-192.png":"7eab0ee978b8","./icons/icon-512.png":"26301c889d82","./icons/apple-touch-icon.png":"c0d90c075ea1","./icons/bmc-tasse.png":"bdcfd745fc24","./icons/bench_press.webp":"b65b7047e089","./icons/biceps_curl.webp":"e24ce29437d8","./icons/calf_raise.webp":"067fc6aa2ac9","./icons/deadlift.webp":"1d40b63cfe50","./icons/dips.webp":"ab990a75c22f","./icons/dumbbell_row.webp":"03bde1d0b4a2","./icons/incline_dumbbell_press.webp":"238b13a8548f","./icons/lat_pulldown.webp":"aaa4667040c7","./icons/lateral_raise.webp":"2782668d8d8d","./icons/leg_curl.webp":"de976ff2d257","./icons/leg_extension.webp":"0640063e4735","./icons/leg_press.webp":"8064e5d1f056","./icons/overhead_press.webp":"b81c770f33ce","./icons/pull_up.webp":"5c71de56aa24","./icons/reverse_fly.webp":"f51a98ef88f0","./icons/rower.webp":"34c1ced20c9b","./icons/seated_row.webp":"697db9e05812","./icons/triceps_extension.webp":"3847d3dbcb32","./icons/walking_lunge.webp":"3e5c40bde6ff","./icons/cable_curl.webp":"3e40f7ab5c1b","./icons/dumbbell_triceps_extension.webp":"5e4e767bd721","./icons/cable_crunch.webp":"e08f45ef8518","./icons/decline_bench.webp":"94229325819f","./icons/cable_fly.webp":"3c915abe1029","./icons/incline_curl.webp":"0e63bb6bcadd","./icons/russian_twist.webp":"31d286a5c8e0","./icons/treadmill.webp":"950277a364e8","./icons/side_plank.webp":"2470cc3c18ee","./icons/dumbbell_fly.webp":"6af6adcd00a5","./icons/incline_dumbbell_fly.webp":"5901705fdb63","./icons/weighted_push_ups.webp":"a352c935d099","./icons/bench_dips.webp":"f3db39313d6f","./icons/skull_crusher.webp":"e115bc2e2239","./icons/arnold_press.webp":"89760b7541f5","./icons/machine_shoulder_press.webp":"a277c75d6f01","./icons/upright_row.webp":"50af34737564","./icons/ez_bar_curl.webp":"06dcc2bb65f7","./icons/ab_wheel.webp":"dece74c99020","./icons/barbell_shrugs.webp":"463f4e3eac8e","./icons/pullover.webp":"aaadf81fcd9e","./icons/dumbbell_calf_raise.webp":"e63d46ac7d07","./icons/incline_bench.webp":"ffbbc65ea525","./icons/cable_row.webp":"748c02a823c5","./icons/face_pull.webp":"1d3c933b0ba1","./icons/dumbbell_shrugs.webp":"4072680db639","./icons/assisted_pull_up.webp":"eff6cb6a0fd7","./icons/neutral_grip_pull_up.webp":"7b509c846332","./icons/bent_over_dumbbell_row.webp":"aef97243d93b","./icons/straight_arm_pulldown.webp":"9b94a24c45d7","./icons/hanging_leg_raises.webp":"033635da9abc","./icons/burpees.webp":"6986a5cb0b22","./icons/ski_erg.webp":"478b5b27e0f7","./icons/elliptical.webp":"a54a8f382d15","./icons/stair_climber.webp":"2263f7d40c1b","./icons/barbell_row.webp":"2aa2ab7c747c","./icons/barbell_squat.webp":"352bfc3eabdd","./icons/bulgarian_split_squat.webp":"e49c3f24151d","./icons/cable_pullover.webp":"6eb37af864c5","./icons/concentration_curl.webp":"3cdad0e6edda","./icons/crunch.webp":"5f0f7449feb9","./icons/dumbbell_bench_press.webp":"cac187b52900","./icons/dumbbell_hip_thrust.webp":"e657d9754fbc","./icons/dumbbell_squat.webp":"5598bdbb0005","./icons/front_raises.webp":"fd55b1c11626","./icons/goblet_squat.webp":"13e4718d0507","./icons/hack_squat.webp":"f0d9241918be","./icons/hammer_curl.webp":"bbe5f05f6d76","./icons/hip_abduction.webp":"431b049442d4","./icons/hip_adduction.webp":"04a345b84074","./icons/hip_thrust.webp":"f87e7e5b94cf","./icons/jump_rope.webp":"698cbcb00acc","./icons/lunges.webp":"3dd74f3993d1","./icons/lying_leg_raises.webp":"94859ed27b48","./icons/mountain_climbers.webp":"d577a78524d4","./icons/plank.webp":"4c9d09fb48d6","./icons/push_ups.webp":"28e713d06bca","./icons/romanian_deadlift.webp":"15090873a126","./icons/seated_calf_raise.webp":"2b0b4e2eff01","./icons/seated_dumbbell_press.webp":"118c353fa4c7","./icons/seated_leg_curl.webp":"7136e5b4f799","./icons/single_leg_extension.webp":"1af7d089c1f1","./icons/stationary_bike.webp":"0227d27fdea8","./icons/step_up.webp":"591a75de670e","./icons/stiff_leg_deadlift.webp":"ef60a2dbde4a","./icons/triceps_kickback.webp":"864ff13a19eb"};
+const EMPREINTES = {"./":"bd68be378f9c","./index.html":"bd68be378f9c","./app.js":"5d1e46d90e5b","./js/theme.js":"95fd98894602","./js/chronos.js":"8544a98153b5","./js/seance.js":"903572e4a10a","./js/quick_logic.js":"5f828ce4d2b2","./js/quick_input.js":"8b935f9660f5","./js/historique.js":"accdc871e1dd","./js/graphiques.js":"43fe270958a7","./js/analyse.js":"efca1811eea6","./js/drive.js":"d1d893b66caf","./js/sauvegarde.js":"a5dc0861d987","./js/mises-a-jour.js":"2e54ac947b10","./style.css":"91dea6d1cc39","./manifest.json":"b48667b70295","./nouveautes.json":"fab91b1c0e61","./data.json":"0d69ce4d5064","./js/chart.umd.min.js":"74401d738dd3","./js/qrcode.js":"79ec86f82856","./js/security.js":"0131934e36b2","./js/catalogue.js":"d3a8ea258630","./js/programmes.js":"7597b591133c","./js/bonhomme.js":"7ab4eec28b58","./js/bilan.js":"d52713b56c91","./js/partage.js":"a9557845f6cf","./js/aide.js":"35cbb62a9691","./js/jsqr.min.js":"68a525385a7a","./js/fiches.js":"68d3b7806104","./css/fonts.css":"1ed3c3946ed0","./fonts/saira-semi-condensed-latin-600-normal.woff2":"2c55a397b6bf","./fonts/saira-semi-condensed-latin-700-normal.woff2":"0a9365135efb","./fonts/figtree-latin-400-normal.woff2":"8f98dd642986","./fonts/figtree-latin-500-normal.woff2":"953a6a4294b1","./fonts/figtree-latin-600-normal.woff2":"367d71328791","./fonts/caveat-latin-600-normal.woff2":"d51e2283010e","./wallpapers/barre.jpg":"60f96f7529e9","./wallpapers/barre-mini.jpg":"b0adee86028e","./wallpapers/halteres.jpg":"501b7dae48e9","./wallpapers/halteres-mini.jpg":"ccb005d6dc05","./wallpapers/kettlebell.jpg":"d9ea8641f89d","./wallpapers/kettlebell-mini.jpg":"0939a3fcbe7e","./wallpapers/bienvenue.jpg":"bd2bfc49b5d5","./wallpapers/bienvenue-mini.jpg":"729ffa37703d","./wallpapers/intro-debut.jpg":"db058243839c","./wallpapers/ratelier.jpg":"53d25e3a6df9","./wallpapers/ratelier-mini.jpg":"9471284822e0","./wallpapers/squat.jpg":"1cc09bdbe2e7","./wallpapers/squat-mini.jpg":"ec9189e4d832","./wallpapers/poigne.jpg":"b2dd15d116b7","./wallpapers/poigne-mini.jpg":"42542eda819d","./wallpapers/disques.jpg":"3d02f2c49804","./wallpapers/disques-mini.jpg":"1a6be18367f1","./wallpapers/geometrie.jpg":"736d7ae41fbe","./wallpapers/geometrie-mini.jpg":"4457c609bd15","./wallpapers/salle.jpg":"e2c721ed99df","./wallpapers/salle-mini.jpg":"20914a614ebf","./wallpapers/cordes.jpg":"16c6c1928003","./wallpapers/cordes-mini.jpg":"27768931c6f6","./wallpapers/fente.jpg":"abd2b4912c6a","./wallpapers/fente-mini.jpg":"81e3308ae1e0","./wallpapers/rack.jpg":"81d6692ff240","./wallpapers/rack-mini.jpg":"5f3ab222d151","./wallpapers/slamball.jpg":"7fd38f1741a6","./wallpapers/slamball-mini.jpg":"05a3d28e4296","./wallpapers/frontsquat.jpg":"4a2e448d6846","./wallpapers/frontsquat-mini.jpg":"bbff2dac36f0","./wallpapers/suspension.jpg":"d2d5c3c43835","./wallpapers/suspension-mini.jpg":"94fb9efad782","./wallpapers/wod.jpg":"fd054bb929bc","./wallpapers/wod-mini.jpg":"6d8ad78e1fca","./icons/icon-192.png":"7eab0ee978b8","./icons/icon-512.png":"26301c889d82","./icons/apple-touch-icon.png":"c0d90c075ea1","./icons/bmc-tasse.png":"bdcfd745fc24","./icons/bench_press.webp":"b65b7047e089","./icons/biceps_curl.webp":"e24ce29437d8","./icons/calf_raise.webp":"067fc6aa2ac9","./icons/deadlift.webp":"1d40b63cfe50","./icons/dips.webp":"ab990a75c22f","./icons/dumbbell_row.webp":"03bde1d0b4a2","./icons/incline_dumbbell_press.webp":"238b13a8548f","./icons/lat_pulldown.webp":"aaa4667040c7","./icons/lateral_raise.webp":"2782668d8d8d","./icons/leg_curl.webp":"de976ff2d257","./icons/leg_extension.webp":"0640063e4735","./icons/leg_press.webp":"8064e5d1f056","./icons/overhead_press.webp":"b81c770f33ce","./icons/pull_up.webp":"5c71de56aa24","./icons/reverse_fly.webp":"f51a98ef88f0","./icons/rower.webp":"34c1ced20c9b","./icons/seated_row.webp":"697db9e05812","./icons/triceps_extension.webp":"3847d3dbcb32","./icons/walking_lunge.webp":"3e5c40bde6ff","./icons/cable_curl.webp":"3e40f7ab5c1b","./icons/dumbbell_triceps_extension.webp":"5e4e767bd721","./icons/cable_crunch.webp":"e08f45ef8518","./icons/decline_bench.webp":"94229325819f","./icons/cable_fly.webp":"3c915abe1029","./icons/incline_curl.webp":"0e63bb6bcadd","./icons/russian_twist.webp":"31d286a5c8e0","./icons/treadmill.webp":"950277a364e8","./icons/side_plank.webp":"2470cc3c18ee","./icons/dumbbell_fly.webp":"6af6adcd00a5","./icons/incline_dumbbell_fly.webp":"5901705fdb63","./icons/weighted_push_ups.webp":"a352c935d099","./icons/bench_dips.webp":"f3db39313d6f","./icons/skull_crusher.webp":"e115bc2e2239","./icons/arnold_press.webp":"89760b7541f5","./icons/machine_shoulder_press.webp":"a277c75d6f01","./icons/upright_row.webp":"50af34737564","./icons/ez_bar_curl.webp":"06dcc2bb65f7","./icons/ab_wheel.webp":"dece74c99020","./icons/barbell_shrugs.webp":"463f4e3eac8e","./icons/pullover.webp":"aaadf81fcd9e","./icons/dumbbell_calf_raise.webp":"e63d46ac7d07","./icons/incline_bench.webp":"ffbbc65ea525","./icons/cable_row.webp":"748c02a823c5","./icons/face_pull.webp":"1d3c933b0ba1","./icons/dumbbell_shrugs.webp":"4072680db639","./icons/assisted_pull_up.webp":"eff6cb6a0fd7","./icons/neutral_grip_pull_up.webp":"7b509c846332","./icons/bent_over_dumbbell_row.webp":"aef97243d93b","./icons/straight_arm_pulldown.webp":"9b94a24c45d7","./icons/hanging_leg_raises.webp":"033635da9abc","./icons/burpees.webp":"6986a5cb0b22","./icons/ski_erg.webp":"478b5b27e0f7","./icons/elliptical.webp":"a54a8f382d15","./icons/stair_climber.webp":"2263f7d40c1b","./icons/barbell_row.webp":"2aa2ab7c747c","./icons/barbell_squat.webp":"352bfc3eabdd","./icons/bulgarian_split_squat.webp":"e49c3f24151d","./icons/cable_pullover.webp":"6eb37af864c5","./icons/concentration_curl.webp":"3cdad0e6edda","./icons/crunch.webp":"5f0f7449feb9","./icons/dumbbell_bench_press.webp":"cac187b52900","./icons/dumbbell_hip_thrust.webp":"e657d9754fbc","./icons/dumbbell_squat.webp":"5598bdbb0005","./icons/front_raises.webp":"fd55b1c11626","./icons/goblet_squat.webp":"13e4718d0507","./icons/hack_squat.webp":"f0d9241918be","./icons/hammer_curl.webp":"bbe5f05f6d76","./icons/hip_abduction.webp":"431b049442d4","./icons/hip_adduction.webp":"04a345b84074","./icons/hip_thrust.webp":"f87e7e5b94cf","./icons/jump_rope.webp":"698cbcb00acc","./icons/lunges.webp":"3dd74f3993d1","./icons/lying_leg_raises.webp":"94859ed27b48","./icons/mountain_climbers.webp":"d577a78524d4","./icons/plank.webp":"4c9d09fb48d6","./icons/push_ups.webp":"28e713d06bca","./icons/romanian_deadlift.webp":"15090873a126","./icons/seated_calf_raise.webp":"2b0b4e2eff01","./icons/seated_dumbbell_press.webp":"118c353fa4c7","./icons/seated_leg_curl.webp":"7136e5b4f799","./icons/single_leg_extension.webp":"1af7d089c1f1","./icons/stationary_bike.webp":"0227d27fdea8","./icons/step_up.webp":"591a75de670e","./icons/stiff_leg_deadlift.webp":"ef60a2dbde4a","./icons/triceps_kickback.webp":"864ff13a19eb"};
 // FIN DES EMPREINTES
 
 // 1.8.102 (co-auteur : Claude) : téléchargements plus courts.
@@ -252,23 +253,98 @@ function completerCache() {
   return completion;
 }
 
+// 1.8.125 (co-auteur : Claude) : une nouvelle version attend l'accord de l'usager.
+// Ce service worker s'active tout de suite, mais continue de servir les fichiers de la version ACCEPTÉE
+// (son cache est gardé) tant que l'usager n'a pas touché « Installer maintenant » dans la fenêtre
+// « Nouvelle version » (message ACCEPTER) ; « Plus tard » garde l'ancienne version, même après une fermeture.
+// Le nom du cache accepté est rangé dans le cache « etat ». Sans ce nom (installation neuve, ou téléphone
+// qui vient d'une version d'avant la 1.8.125, dont le code ne sait pas afficher la fenêtre), la nouvelle
+// version est acceptée d'office ; dans ce dernier cas, « depuis » garde l'ancienne version pour que la page
+// montre ensuite ce qui a changé (fenêtre « Nouvelle version installée »).
+const ETAT_CACHE = CACHE_PREFIX + 'etat';
+const ACCEPTEE = './__acceptee__';
+const versionDuCache = (nom) => (nom && nom.startsWith(CACHE_PREFIX) ? nom.slice(CACHE_PREFIX.length) : null);
+let acceptee = null;   // nom du cache servi
+let depuis = null;     // version d'avant une acceptation d'office (à montrer une fois)
+
+async function lireEtat() {
+  try {
+    const r = await (await caches.open(ETAT_CACHE)).match(ACCEPTEE);
+    return r ? await r.json() : null;
+  } catch (e) { return null; }
+}
+async function ecrireEtat(e) {
+  const c = await caches.open(ETAT_CACHE);
+  await c.put(ACCEPTEE, new Response(JSON.stringify(e), { headers: { 'Content-Type': 'application/json' } }));
+}
+async function cacheServi() {
+  if (!acceptee) { const e = await lireEtat(); acceptee = (e && e.cache) || CACHE_NAME; depuis = (e && e.depuis) || null; }
+  if (acceptee !== CACHE_NAME && !(await caches.has(acceptee))) acceptee = CACHE_NAME;
+  return acceptee;
+}
+// Supprime les caches de ce dossier qui ne servent plus (ni la version acceptée, ni la nouvelle, ni l'état)
+// (jamais le cache d'une version plus récente, peut-être en cours d'installation)
+const plusRecenteQue = (v, w) => { const a = String(v).split('.').map(Number), b = String(w).split('.').map(Number); for (let i = 0; i < 3; i++) if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0); return false; };
+async function nettoyer() {
+  const garder = new Set([CACHE_NAME, acceptee, ETAT_CACHE]);
+  const keys = await caches.keys();
+  await Promise.all(keys.filter((k) => !garder.has(k) && (k.startsWith(CACHE_PREFIX) || isLegacyCache(k))
+    && !(/^\d+\.\d+\.\d+$/.test(versionDuCache(k) || '') && plusRecenteQue(versionDuCache(k), APP_VERSION))).map((k) => caches.delete(k)));
+}
+async function accepter() {
+  acceptee = CACHE_NAME;
+  await ecrireEtat({ cache: CACHE_NAME, depuis });
+  await nettoyer();
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(installer().then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME && (k.startsWith(CACHE_PREFIX) || isLegacyCache(k))).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-      .then(() => self.clients.matchAll({ type: 'window' }))
-      .then((clients) => clients.forEach((c) => c.postMessage({ type: 'SW_ACTIVATED', version: APP_VERSION })))
-      .then(() => { completerCache(); }) // sans attendre : la page relance la demande au prochain lancement si besoin
-  );
+  event.waitUntil((async () => {
+    const e = await lireEtat();
+    const keys = await caches.keys();
+    if (e && e.cache && e.cache !== CACHE_NAME && keys.includes(e.cache)) {
+      acceptee = e.cache; depuis = e.depuis || null;          // l'ancienne version reste servie
+    } else {
+      // Acceptée d'office : on note la version d'avant (cache le plus récent de ce dossier) pour la page
+      const num = (v) => v.split('.').map(Number);
+      const plusRecente = (x, y) => { const a = num(x), b = num(y); for (let i = 0; i < 3; i++) if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0) ? x : y; return x; };
+      const avant = e ? null : keys.filter((k) => k !== CACHE_NAME && k !== ETAT_CACHE && k.startsWith(CACHE_PREFIX))
+        .map(versionDuCache).filter((v) => /^\d+\.\d+\.\d+$/.test(v)).reduce((m, v) => (m ? plusRecente(m, v) : v), null);
+      acceptee = CACHE_NAME; depuis = avant || (e && e.cache === CACHE_NAME ? e.depuis || null : null);
+      await ecrireEtat({ cache: CACHE_NAME, depuis });
+    }
+    await nettoyer();
+    await self.clients.claim();
+    const clients = await self.clients.matchAll({ type: 'window' });
+    clients.forEach((c) => c.postMessage({ type: 'SW_ACTIVATED', version: APP_VERSION }));
+    completerCache(); // sans attendre : la page relance la demande au prochain lancement si besoin
+  })());
 });
 
+// Lit les nouveautés de la nouvelle version (son propre cache, même si l'ancienne est encore servie)
+async function nouveautes() {
+  try { const r = await (await caches.open(CACHE_NAME)).match('./nouveautes.json'); return r ? await r.json() : {}; } catch (e) { return {}; }
+}
+
 self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'COMPLETER_CACHE') event.waitUntil(completerCache());
+  const d = event.data || {};
+  const repondre = (m) => { if (event.ports && event.ports[0]) event.ports[0].postMessage(m); };
+  if (d.type === 'COMPLETER_CACHE') event.waitUntil(completerCache());
+  // État des versions : celle de ce service worker, celle servie, la version d'avant une acceptation d'office
+  if (d.type === 'ETAT_MAJ') event.waitUntil((async () => {
+    await cacheServi();
+    repondre({ type: 'ETAT_MAJ', version: APP_VERSION, servie: versionDuCache(acceptee), depuis, nouveautes: await nouveautes() });
+  })());
+  if (d.type === 'ACCEPTER') event.waitUntil(accepter().then(() => repondre({ type: 'ACCEPTEE', version: APP_VERSION })));
+  // La page a montré « Nouvelle version installée » : on oublie la version d'avant
+  if (d.type === 'DEPUIS_VU') event.waitUntil((async () => {
+    await cacheServi(); depuis = null;
+    if (acceptee === CACHE_NAME) await ecrireEtat({ cache: CACHE_NAME, depuis: null });
+    repondre({ type: 'OK' });
+  })());
 });
 
 self.addEventListener('fetch', (event) => {
@@ -282,7 +358,7 @@ self.addEventListener('fetch', (event) => {
     if (u.pathname.endsWith('.mp4')) return;
   } catch (e) { return; }
   event.respondWith(
-    caches.open(CACHE_NAME).then((cache) =>
+    cacheServi().then((nom) => caches.open(nom)).then((cache) =>
       cache.match(event.request).then((cached) => {
         if (cached) return cached;
         return fetch(event.request).then((response) => {

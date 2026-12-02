@@ -413,7 +413,7 @@ const GENERIC_CARDIO_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d=
 const GENERIC_STRENGTH_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>';
 function getIcon(exName, decorative = false) {
   const e = exInfo(exName);
-  // 1.7.84 : data-ex = l'exercice, pour ouvrir sa fiche par un appui long (js/fiches.js)
+  // 1.7.84 : data-ex = l'exercice, pour ouvrir sa fiche d'un toucher (js/fiches.js, 1.8.118)
   const ref = escapeHtml(e.name || String(exName));
   if (e.icon) return `<img src="${e.icon}" alt="${decorative ? '' : escapeHtml(e.name)}" data-ex="${ref}" draggable="false">`;
   const cardio = e.group === 'Cardio';

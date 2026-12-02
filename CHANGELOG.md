@@ -8,6 +8,91 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.125] - 2026-12-02
+### Mises à jour (co-auteur : Claude)
+- Une nouvelle version n'est plus installée d'elle-même au prochain lancement : une fenêtre « Nouvelle version » liste ce qui change, en phrases simples, avec « Installer maintenant » et « Plus tard ». Elle s'ouvre d'elle-même une fois par version, jamais pendant une séance ni au premier lancement.
+- « Plus tard » garde l'ancienne version, même après avoir fermé l'app ; la pastille de Réglages reste, et le bouton « Installer » des Réglages rouvre la fenêtre.
+- Les téléphones qui viennent d'une version précédente reçoivent celle-ci d'office (leur ancien code ne sait pas demander), puis voient une fois « Nouvelle version installée » avec tout ce qui a changé.
+- Nouveautés rangées dans nouveautes.json (phrases simples par version, ajoutées par release.py avec --nouveautes).
+
+---
+
+## [1.8.124] - 2026-12-02
+### Séance (co-auteur : Claude)
+- Saisie rapide : pour les exercices à deux haltères, un second haltère est dessiné en quinconce derrière le premier (« × 2 » gardé dessous).
+- Saisie rapide : la poignée des haltères garde la même taille quel que soit le poids ; seuls les disques grandissent.
+- Rowing unilatéral et Curl concentration : un seul haltère, mais les deux côtés sont faits ; la charge affichée et le tonnage comptent × 2 (« 2 côtés » sous l'haltère), anciennes séances comprises. La série garde le poids de l'haltère.
+
+---
+
+## [1.8.123] - 2026-12-02
+### Séance (co-auteur : Claude)
+- Pavé numérique de la saisie rapide : la virgule marche dans les durées (cardio, planche…) pour séparer minutes et secondes : 15 , 30 → 15:30 ; 20 , → 20:00 ; 1 , 5 → 1:05. Sans virgule, les chiffres tapés à la suite se lisent toujours comme un minuteur (1, 3, 0 → 1:30).
+
+---
+
+## [1.8.122] - 2026-12-02
+### Séance (co-auteur : Claude)
+- Saisie rapide : le bouton en bas à gauche du pop-up de saisie n'ouvre plus le clavier du téléphone, mais un pavé numérique qui tient dans le pop-up (cases Charge / Réps, ou Durée / Distance ; touches 0 à 9, virgule, effacer, ± pour le lest ou l'assistance, → pour passer à la case suivante). La case touchée dans la série est choisie d'office ; le premier chiffre tapé remplace la valeur ; une durée se tape en chiffres (1, 3, 0 → 1:30).
+- Avec le pavé, l'icône du bouton devient un haltère : il ramène aux pastilles et haltères en reprenant les valeurs tapées.
+- Le dernier mode de saisie (pastilles ou pavé) est gardé pour chaque exercice, dans la sauvegarde (téléphone et Google Drive).
+
+---
+
+## [1.8.121] - 2026-12-02
+### Programmes (co-auteur : Claude)
+- Tuile du programme ou de la séance libre actifs : la ligne « 7 exercices · 22 séries » disparaît (on la retrouve dans « + de détail », avec la durée estimée). La tuile est plus basse : 8 px entre les lignes au lieu de 13.
+- Le nom de la séance (« Presse / Développé ») passe de 17 à 22 px, la plus grande taille du design system qui garde la tuile à sa nouvelle hauteur.
+
+---
+
+## [1.8.120] - 2026-12-02
+### Programmes (co-auteur : Claude)
+- Volet « Recevoir un programme » : « Scanner un QR code » en premier, bouton principal noir ; « ou » entre deux traits fins ; puis le champ du lien et « Télécharger le programme » (avant « Voir le programme »), en gris, collé sous le champ. Texte : « Scanne le QR code qu'on t'a envoyé, ou colle son lien et clique pour télécharger. » Sans caméra : le champ, « Télécharger le programme » (noir) et « Annuler », comme avant.
+
+---
+
+## [1.8.119] - 2026-12-02
+### Programmes (co-auteur : Claude)
+- Page « détail » du programme : chaque séance affiche sa durée estimée à part, à droite et en grand (« Durée ≈ 1 h 05 »). Calcul identique à « Avec notre aide » : 5 min d'échauffement, environ 30 s d'effort plus le repos de l'exercice par série, 30 s pour changer de poste ; cardio = durée de la dernière fois, sinon 10 min. Arrondie à 5 min.
+
+---
+
+## [1.8.118] - 2026-12-02
+### Programmes (co-auteur : Claude)
+- « + de détail » ouvre une page à part, comme la fin de « Avec notre aide » : chaque séance avec tous ses exercices (séries, répétitions), un bloc « Origine » (créé par toi, avec notre aide et son objectif, reçu par un lien ou un QR code, récupéré depuis Google Drive, date de modification) et, pour les programmes faits avec notre aide, « Pourquoi ce choix ? » (raisons gardées à partir de cette version).
+- « En mémoire » : dépliée, la liste se replie d'elle-même après 8 s sans la toucher.
+
+### Séance (co-auteur : Claude)
+- Un toucher simple sur l'image d'un exercice ouvre sa fiche (l'appui long n'est plus nécessaire), partout dans l'app.
+- Les fiches d'exercices ne se zooment plus (ni à deux doigts, ni au double toucher).
+
+---
+
+## [1.8.117] - 2026-12-02
+### Programmes (co-auteur : Claude)
+- Volet de mise en mémoire pendant une séance : « Mettre en pause « … » ? » et le bouton « Mettre en pause » deviennent « Mettre en mémoire « … » ? » et « Mettre en mémoire », comme la boîte d'archive.
+
+---
+
+## [1.8.116] - 2026-12-02
+### Programmes (co-auteur : Claude)
+- Pendant une séance, « Activer » ou « Réactiver » un autre programme dans « En mémoire » demande maintenant une double confirmation (avant, l'activation se faisait sans prévenir). Un premier volet prévient que la séance en cours sera perdue (« Activer quand même » / « Non, revenir à la séance »), un second demande de confirmer la perte (« Oui, perdre la séance » / « Non, revenir à la séance »).
+- La mise en mémoire du programme actif (boîte d'archive) pendant une séance passe aussi par ces deux volets (« Mettre en pause », puis « Oui, perdre la séance »), au lieu d'une seule confirmation.
+- Après les deux « oui », la séance est arrêtée proprement : chrono, pause et brouillon effacés, menu revenu à « Programmes ». Sans séance en cours, rien ne change.
+
+---
+
+## [1.8.115] - 2026-12-02
+### Réglages : écran allumé pendant la séance (co-auteur : Claude)
+- **Nouvelle carte « Écran pendant la séance »** (Réglages, sous « Petit bonhomme ») : « Reste allumé » / « Se met en veille », **activée par défaut**. Pendant une séance en cours, l'écran ne s'éteint pas tout seul (Screen Wake Lock API, `navigator.wakeLock`) : plus besoin de déverrouiller le téléphone entre deux séries. Il se remet en veille normalement à la fin ou à l'annulation de la séance.
+- Le verrou est relâché par le navigateur quand l'app passe en arrière-plan et repris au retour (`visibilitychange`). Réglage de l'appareil (`localStorage` `h49_wakelock`, `'off'` = veille), pas dans la sauvegarde, comme le petit bonhomme.
+- Code : `syncWakeLock()`, `setWakeLockPreference()`, `syncWakeLockChoice()` dans `js/chronos.js` ; appelée par `refreshNavSeance()` (`js/programmes.js`) seulement quand la séance commence ou finit.
+- Navigateur sans wakeLock : boutons grisés et message « Ton navigateur ne permet pas de garder l'écran allumé ».
+- Tests : `test_ecran_allume.py` (71 contrôles, faux verrou qui compte les demandes).
+
+---
+
 ## [1.8.114] - 2026-12-02
 ### Programmes : onglet du menu et séance en cours (co-auteur : Claude)
 - **Retour dans la séance en cours** : pendant une séance, toucher Programmes dans le menu depuis Progression, Historique ou Réglages ramène dans la séance (`navProgramme()`, `js/programmes.js`). Depuis l'accueil ou la séance, il ramène à l'accueil comme avant.

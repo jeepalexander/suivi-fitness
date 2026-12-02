@@ -770,7 +770,8 @@ button.ed-add { background: none; color: var(--text); text-shadow: 0 1px 2px rgb
 .hdr-btn-add { background: var(--primary-strong); color: var(--on-strong); box-shadow: var(--sh-btn); } /* noir (1.7.18) */
 .hdr-btn-add svg { stroke-width: 2.6; }
 body[data-tab="programme"][data-pview="editor"] header h1,
-body[data-tab="programme"][data-pview="choose"] header h1 { display: none; }
+body[data-tab="programme"][data-pview="choose"] header h1,
+body[data-tab="programme"][data-pview="detail"] header h1 { display: none; } /* 1.8.118 : détail du programme, comme l'éditeur */
 
 /* Icône générique (exercice sans image) */
 .ex-generic { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--fill); color: var(--text-muted); }
@@ -789,13 +790,13 @@ body[data-tab="programme"][data-pview="choose"] header h1 { display: none; }
    textes alignés sur le nom du programme, trait pointillé de l'icône à « + de détail », boutons en bas */
 .next-card.prog-tile { position: relative; gap: 0; padding: 13px; margin-bottom: 0; } /* 1.7.70 : seul section-gap (28 px) sépare la tuile de « En mémoire », détail ouvert ou fermé */
 .prog-tile-line { position: absolute; left: 34px; top: 57px; bottom: 57px; /* 1.8.91 : marge 13 + icône 44 (nombre d'or) */ border-left: 2px dotted color-mix(in srgb, var(--pill-ink) 40%, transparent); pointer-events: none; }
-.prog-tile-next { display: flex; align-items: center; gap: 13px; min-width: 0; margin-top: 13px; }
+.prog-tile-next { display: flex; align-items: center; gap: 13px; min-width: 0; margin-top: 8px; } /* 1.8.122 : 8 px (avant 13), tuile plus basse */
 .prog-tile-next .type-pill { position: relative; }
 .type-pill.mid { width: 44px; height: 44px; font-size: 22px; }
 .prog-tile-next-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.prog-tile-session { font-size: 17px; font-weight: 600; line-height: 1.35; color: var(--pill-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prog-tile-session { font-size: 22px; font-weight: 600; line-height: 1.2; /* 1.8.122 : 22 px (avant 17), la plus grande taille du design system qui garde la tuile à 183 px ; 28 px coupe « Presse / Développé » */ color: var(--pill-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .prog-tile-sum { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; min-width: 0; margin-top: 2px; } /* la pastille déload passe à la ligne plutôt que de couper le texte */
-.prog-tile.libre .prog-tile-sum { margin: 2px 0 0 52px; }
+.prog-tile.libre .prog-tile-sum { margin: 0 0 0 57px; } /* 1.8.122 : déload seul, aligné sur le nom (13 + 44) */
 .prog-tile .next-card-count { flex: none; margin: 0; font-size: 15px; color: var(--pill-muted); white-space: nowrap; }
 .prog-tile .deload-pill.deload-inline { flex: none; margin: 0; padding: 5px 13px; font-size: 13px; gap: 8px; }
 .prog-tile .next-card-row.prog-tile-foot { align-items: flex-end; justify-content: space-between; margin-top: 5px; }
@@ -1037,7 +1038,7 @@ body[data-pview="choose"] .prog-spacer { min-height: 0; }
 /* Voile (1.7.12, valeurs de la planche, écrans 31 et 32) — Programmes : 95/82/15/60/88 % à 0/22/42/72/100 % de la hauteur ;
    autres onglets (1.7.13) et éditeur de programme (1.7.15) : 100/95/76/100 % à 0/30/72/100 %. Mêmes opacités en noir pour le thème sombre. */
 body:not([data-tab="programme"]) #app-wallpaper::after, body[data-pview="editor"] #app-wallpaper::after,
-body[data-pview="aide"] #app-wallpaper::after { background: var(--veil-page); } /* 1.8.85 : « Avec notre aide » comme l'éditeur (sous-textes gris lisibles en clair) */
+body[data-pview="aide"] #app-wallpaper::after, body[data-pview="detail"] #app-wallpaper::after { background: var(--veil-page); } /* 1.8.85 : « Avec notre aide » comme l'éditeur (sous-textes gris lisibles en clair) */
 :root[data-wallpaper] #app-wallpaper { display: block; }
 :root[data-wallpaper="barre"] #app-wallpaper { background-image: url('wallpapers/barre.jpg'); background-position: center 55%; }
 :root[data-wallpaper="halteres"] #app-wallpaper { background-image: url('wallpapers/halteres.jpg'); background-position: center 45%; }
@@ -1189,6 +1190,9 @@ body[data-tab="seance"] #page-title { overflow-wrap: anywhere; }
 .ask-sheet { max-width: 600px; }
 .ask-sheet .sheet-text + .sheet-text { margin-top: -5px; }
 .ask-sheet #ask-ok { margin-top: 8px; }
+/* 1.8.125 (co-auteur : Claude) : fenêtre « Nouvelle version » : la liste des nouveautés défile, les boutons restent entiers */
+.ask-sheet:has(.news-list) > * { flex: none; }
+.ask-sheet .news-list { flex: 0 1 auto; min-height: 0; overflow-y: auto; margin-bottom: 13px; }
 .sheet-icon.warn { background: var(--warn-icon-bg); color: var(--warn-icon); }
 .sheet-icon.info { background: var(--info-icon-bg); color: var(--info); }
 
@@ -1250,6 +1254,7 @@ body[data-tab="seance"] #page-title { overflow-wrap: anywhere; }
 /* 1.7.84 : fiche d'un exercice (appui long sur son image) — au-dessus des volets, mêmes styles de volet */
 .fiche-overlay { z-index: var(--z-ask); }
 .sheet.tall.fiche-sheet { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; } /* 1.7.86 : la fiche défile au doigt (.sheet.tall la bloquait) */
+.fiche-overlay, .fiche-overlay * { touch-action: pan-y; } /* 1.8.118 : pas de zoom à deux doigts ni de double toucher sur la fiche, seul le défilement vertical reste */
 .fiche-sheet > * { flex-shrink: 0; }
 .sheet.tall.fiche-sheet { position: relative; }
 .fiche-close { position: absolute; top: 16px; right: var(--gutter); z-index: var(--z-raised); } /* 1.7.87 : croix en haut à droite, défile avec la fiche */
@@ -1296,6 +1301,10 @@ body.onboarding #app-title, body.onboarding nav, body.onboarding #settings-btn {
 .prog-hint { margin-bottom: 21px; }
 .prog-tile .btn-start { width: auto; height: 56px; padding: 0 21px; border-radius: 999px; background: var(--success); color: var(--on-success); box-shadow: 0 2px 2px rgba(11, 122, 67, 0.45), 0 7px 10px -3px rgba(11, 122, 67, 0.5); font-family: var(--font-body); font-size: 17px; font-weight: 700; }
 .recv-pen + .btn { margin-top: 0; } /* 1.8.62 : une seule marge sous le champ du lien */
+.sheet .recv-pen { margin-bottom: 8px; } /* 1.8.120 : « Télécharger le programme » collé au champ du lien */
+.sheet .recv-scan { margin: 0; } /* 1.8.120 : « Scanner un QR code » en premier, bouton principal */
+.recv-or { display: flex; align-items: center; gap: 13px; margin: 21px 0; font-size: 15px; color: var(--text-muted); } /* 1.8.120 : « ou » entre le scanner et le lien */
+.recv-or::before, .recv-or::after { content: ''; flex: 1; height: 1px; background: var(--border); }
 
 /* 1.8.63 : écran « Ajouter » (choix séance / programme) */
 .choose-head { font-family: var(--font-display); font-weight: 700; font-size: 28px; line-height: 1.05; color: var(--text); }
@@ -1424,6 +1433,11 @@ body[data-tab="programme"][data-pview="aide"] header h1 { display: none; }
 .aide-sess-t b { font-size: 17px; font-weight: 600; }
 .aide-sess-t span { font-size: 13px; color: var(--text-muted); }
 .aide-sess-ex { padding-left: 56px; margin: 0 0 8px; }
+/* 1.8.119 : durée estimée d'une séance dans le détail du programme, à droite, en grand (comme la cadence cardio) */
+.aide-sess-t { min-width: 0; }
+.sess-time { margin-left: auto; flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
+.sess-time small { font-size: 13px; color: var(--text-muted); }
+.sess-time b { color: var(--text); font-family: var(--font-display); font-weight: 700; font-variant-numeric: tabular-nums; font-size: 22px; white-space: nowrap; }
 .aide-detail-btn { align-self: flex-start; position: relative; z-index: 1; height: 44px; margin-top: 5px; padding: 0 21px; border: none; border-radius: 999px; background: var(--fill); color: var(--text); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
 /* 1.8.89 : « Avant de commencer » et phrase de rappel sous la proposition */
 .aide-disc p { margin: 0 0 13px; font-size: 15px; line-height: 1.6; color: var(--text); }
@@ -1495,6 +1509,18 @@ body[data-tab="programme"][data-pview="aide"] header h1 { display: none; }
 }
 /* Poids du corps seul */
 .qs-pdc { width: 128px; height: 44px; padding: 0; border: 0; border-radius: 999px; background: var(--qs-key); color: var(--text); font: inherit; font-size: 13px; font-weight: 600; line-height: 1.05; cursor: pointer; }
+/* 1.8.122 (co-auteur : Claude) : pavé numérique du volet. Cases Charge / Réps (case choisie cerclée comme un choix de barre),
+   touches aux couleurs des pastilles, chiffres dans la police des valeurs. */
+.qs-pfs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 13px; }
+.qs-pfs.one { grid-template-columns: minmax(0, 1fr); }
+.qs-pf { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; padding: 13px; border: 0; border-radius: 13px; background: var(--qs-key); color: var(--text); font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.qs-pf.on { box-shadow: 0 0 0 2px var(--text); }
+.qs-pf .qs-w { max-width: 100%; overflow: hidden; }
+.qs-pad { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.qs-key { height: 56px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 13px; background: var(--qs-key); color: var(--text); font-family: 'Saira Semi Condensed', sans-serif; font-weight: 700; font-size: 22px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.qs-key.zero { grid-column: span 3; }
+.qs-key:disabled { opacity: 0.35; cursor: default; }
+.qs-key:not(:disabled):active { transform: scale(0.96); }
 
 /* 1.8.95 (co-auteur : Claude) : nouvelle navigation. La Séance se range sous Programmes (flèche retour #seance-back) ;
    pendant une séance, le bouton vert de la tuile montre sa durée et une flèche ; mise en mémoire = boîte d'archive. */

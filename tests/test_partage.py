@@ -75,7 +75,13 @@ def run(br, base, scheme):
       navigator.mediaDevices.getUserMedia = async () => { const c = document.createElement('canvas'); c.width = 64; c.height = 64; c.getContext('2d').fillRect(0,0,64,64);
         const s = c.captureStream(5); s.getTracks().forEach(t => { const o = t.stop.bind(t); t.stop = () => { window.__stopped++; o(); }; }); return s; }; }""", url)
     pg.evaluate("openReceiveProgram()"); pg.wait_for_timeout(200)
-    check(pg.locator('.sheet .btn-secondary').inner_text() == 'Scanner un QR code', 'bouton Scanner absent'); pg.click('.sheet .btn-secondary'); pg.wait_for_timeout(600)
+    # 1.8.120 : « Scanner un QR code » en premier (bouton principal noir), « ou », puis le champ et « Télécharger le programme » (gris) à 8 px dessous
+    lay = pg.evaluate("""(()=>{const q=s=>document.querySelector(s), r=s=>q(s).getBoundingClientRect(); const sc=r('.sheet .recv-scan'), o=r('.sheet .recv-or'), f=r('.sheet .recv-pen'), b=r('.sheet .recv-pen + .btn');
+      return [sc.bottom < o.top && o.bottom < f.top, Math.round(b.top-f.bottom), q('.sheet .recv-pen + .btn').textContent, q('.sheet .recv-or').textContent,
+        q('.sheet .recv-scan').classList.contains('btn-secondary'), q('.sheet .recv-pen + .btn').classList.contains('btn-secondary'), q('.sheet .sheet-text').textContent]})()""")
+    check(lay[:6] == [True, 8, 'Télécharger le programme', 'ou', False, True] and lay[6].endswith('colle son lien et clique pour télécharger.'), f'volet Recevoir : {lay}')
+    check(pg.locator('.sheet').get_by_text('Voir le programme').count() == 0, '« Voir le programme » encore là')
+    check(pg.locator('.sheet .recv-scan').inner_text() == 'Scanner un QR code', 'bouton Scanner absent'); pg.click('.sheet .recv-scan'); pg.wait_for_timeout(600)
     check(pg.locator('#qr-video').count() == 1, 'vidéo absente')
     if scheme == 'dark': pg.screenshot(path='/tmp/partage/t_scan.png')
     pg.evaluate("window.__seen = true"); pg.wait_for_timeout(700)

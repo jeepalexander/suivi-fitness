@@ -208,6 +208,56 @@ function resetWorkoutTimer() {
   if (typeof refreshNavSeance === 'function') refreshNavSeance(); // 1.8.114 : « Programmes » revient dans le menu
 }
 
+// 1.8.115 (co-auteur : Claude) : écran allumé pendant une séance en cours (Screen Wake Lock API).
+// Réglage de l'appareil (comme le petit bonhomme), pas dans les données exportées ; activé par défaut (son choix).
+// syncWakeLock() est appelée par refreshNavSeance() (js/programmes.js), donc au début, à la fin ou à
+// l'annulation d'une séance et au démarrage ; le navigateur relâche le verrou quand l'app passe en arrière-plan,
+// il est repris au retour (visibilitychange).
+const WAKELOCK_KEY = 'h49_wakelock';             // 'off' = l'écran se met en veille ; sinon il reste allumé pendant la séance
+let wakeLockSentinel = null;
+let wakeLockPending = false;
+function wakeLockSupported() { return !!(navigator.wakeLock && navigator.wakeLock.request); }
+function wakeLockEnabled() {
+  try { return localStorage.getItem(WAKELOCK_KEY) !== 'off'; } catch (e) { return true; }
+}
+function wakeLockActive() { return !!(wakeLockSentinel && !wakeLockSentinel.released); }
+async function syncWakeLock() {
+  if (!wakeLockSupported()) return;
+  const live = typeof seanceInProgress === 'function' && seanceInProgress();
+  const want = wakeLockEnabled() && live && !document.hidden;
+  if (want && !wakeLockActive() && !wakeLockPending) {
+    wakeLockPending = true;
+    try {
+      wakeLockSentinel = await navigator.wakeLock.request('screen');
+      wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+    } catch (e) { wakeLockSentinel = null; /* refusé (batterie faible…) : l'écran se met en veille comme avant */ }
+    wakeLockPending = false;
+    // Séance terminée ou réglage changé pendant la demande : relâcher aussitôt
+    if (!(wakeLockEnabled() && seanceInProgress() && !document.hidden)) syncWakeLock();
+  } else if (!want && wakeLockActive()) {
+    const s = wakeLockSentinel; wakeLockSentinel = null;
+    try { await s.release(); } catch (e) { /* déjà relâché */ }
+  }
+}
+function syncWakeLockChoice() {
+  const on = wakeLockEnabled(), ok = wakeLockSupported();
+  document.querySelectorAll('#wakelock-choice [data-wl-choice]').forEach(btn => {
+    const sel = (btn.dataset.wlChoice === 'on') === on;
+    btn.classList.toggle('active', sel);
+    btn.setAttribute('aria-checked', sel ? 'true' : 'false');
+    btn.disabled = !ok;
+  });
+  const hint = document.getElementById('wakelock-hint');
+  if (hint && !ok) hint.textContent = "Ton navigateur ne permet pas de garder l'écran allumé : il se met en veille comme d'habitude.";
+}
+function setWakeLockPreference(v) {
+  try { localStorage.setItem(WAKELOCK_KEY, v === 'on' ? 'on' : 'off'); } catch (e) {}
+  syncWakeLockChoice();
+  syncWakeLock();
+}
+document.addEventListener('visibilitychange', () => { syncWakeLock(); });
+syncWakeLockChoice();
+
 function toggleWorkoutTimer() {
   if (workoutTimerInterval) {
     clearInterval(workoutTimerInterval);

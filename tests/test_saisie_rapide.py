@@ -1,16 +1,17 @@
 """Saisie rapide, volet (1.8.92, co-auteur : Claude) : sur un écran tactile, un appui sur un champ de série de Séance ouvre
 le volet ; chaque mode à 390 et 360 px, en clair et en sombre, sans débordement ; « Remplir la série » remplit sans cocher
 et recopie la charge sur les séries suivantes non cochées ; poids de la barre et poids à vide gardés par exercice ;
-bouton clavier ; tonnage × 2 avec deux haltères. Captures dans /tmp/saisie_rapide."""
+pavé numérique (1.8.122) gardé par exercice ; tonnage × 2 avec deux haltères ou deux côtés (Rowing unilatéral, Curl concentration, 1.8.124) ;
+haltère de derrière en quinconce, poignée de taille fixe (1.8.124). Captures dans /tmp/saisie_rapide."""
 import json, os, sys
 from harness import Srv, sync_playwright, DATA, ouvrir, debordements, Bilan, variantes
 
 OUT = '/tmp/saisie_rapide'
 os.makedirs(OUT, exist_ok=True)
-EXOS = ['Développé couché', 'Curl barre EZ', 'Presse à cuisses', 'Mollets assis', 'Curl biceps', 'Tirage horizontal',
+EXOS = ['Développé couché', 'Curl barre EZ', 'Presse à cuisses', 'Mollets assis', 'Curl biceps', 'Rowing unilatéral', 'Tirage horizontal',
         'Tractions', 'Pompes', 'Planche', 'Rameur']
 MODES = {'Développé couché': 'barbell', 'Curl barre EZ': 'shortbar', 'Presse à cuisses': 'platemachine', 'Mollets assis': 'platemachine',
-         'Curl biceps': 'dumbbell', 'Tirage horizontal': 'machine', 'Tractions': 'bw', 'Pompes': 'reps', 'Planche': 'time', 'Rameur': 'cardio'}
+         'Curl biceps': 'dumbbell', 'Rowing unilatéral': 'dumbbell', 'Tirage horizontal': 'machine', 'Tractions': 'bw', 'Pompes': 'reps', 'Planche': 'time', 'Rameur': 'cardio'}
 SEANCE = """(names => {
   const s = state.programs[0].sessions[0];
   s.exercises = names.map(n => ({ exId: CATALOGUE_BY_NAME[n].id, sets: 3 }));
@@ -146,6 +147,17 @@ with Srv() as url, sync_playwright() as p:
     if pg.evaluate("QuickInput.state().unit") != 12:
         pg.evaluate("(() => { const s = QuickInput.state(); s.unit = 12; s.rackStart = 10; })()"); act(pg, 'rack', 1); act(pg, 'rack', -1); act(pg, 'db-set', 12)
     b.ok('haltères : « × 2 » affiché et 24 kg en tête', pg.locator('#quick-sheet .qs-x2').count() == 1 and entete(pg) == '24kg', entete(pg))
+    # 1.8.124 : deux haltères dessinés (le second en quinconce derrière) ; poignée et dessin de même taille quel que soit le poids
+    dessin = "(() => { const s = document.querySelector('#quick-sheet .qs-db-svg'); const r = s.querySelector('g rect'); return [s.querySelectorAll('g').length, s.getAttribute('width'), s.getAttribute('height'), r.getAttribute('width'), s.querySelectorAll('g')[s.querySelectorAll('g').length - 1].querySelectorAll('rect')[4].getAttribute('height')].join() })()"
+    d12 = pg.evaluate(dessin).split(',')
+    b.ok('haltères : deux haltères dessinés (quinconce)', d12[0] == '2', d12)
+    pg.evaluate("(() => { const s = QuickInput.state(); s.unit = 4; s.rackStart = 2; })()"); act(pg, 'rack', 1); act(pg, 'rack', -1)
+    d4 = pg.evaluate(dessin).split(',')
+    pg.evaluate("(() => { const s = QuickInput.state(); s.unit = 30; s.rackStart = 28; })()"); act(pg, 'rack', 1); act(pg, 'rack', -1)
+    d30 = pg.evaluate(dessin).split(',')
+    b.ok('haltères : dessin et poignée de même taille à 4, 12 et 30 kg', d4[1:4] == d12[1:4] == d30[1:4], (d4, d12, d30))
+    b.ok('haltères : seuls les disques grandissent avec le poids', float(d4[4]) < float(d12[4]) <= float(d30[4]), (d4[4], d12[4], d30[4]))
+    pg.evaluate("(() => { const s = QuickInput.state(); s.unit = 12; s.rackStart = 10; })()"); act(pg, 'rack', 1); act(pg, 'rack', -1); act(pg, 'db-set', 12)
     act(pg, 'fill')
     b.ok('haltères : la série garde le poids d\'un haltère (12)', champ(pg, 'Curl biceps').input_value() == '12', champ(pg, 'Curl biceps').input_value())
     ouvre(pg, 'Curl biceps')
@@ -154,6 +166,14 @@ with Srv() as url, sync_playwright() as p:
     ouvre(pg, 'Curl biceps', 1)
     b.ok('haltères : série suivante sur le même haltère', pg.evaluate("QuickInput.state().unit") == 12, pg.evaluate("QuickInput.state().unit"))
     act(pg, 'close')
+    # 1.8.124 : Rowing unilatéral, un seul haltère dessiné, « 2 côtés », charge × 2 en tête, la série garde le poids de l'haltère
+    ouvre(pg, 'Rowing unilatéral')
+    pg.evaluate("(() => { const s = QuickInput.state(); s.unit = 12; s.rackStart = 10; })()"); act(pg, 'rack', 1); act(pg, 'rack', -1); act(pg, 'db-set', 12)
+    b.ok('rowing unilatéral : un haltère, « 2 côtés », 24 kg en tête',
+         pg.evaluate("document.querySelectorAll('#quick-sheet .qs-db-svg g').length") == 1 and pg.locator('#quick-sheet .qs-x2').inner_text() == '2 côtés' and entete(pg) == '24kg',
+         (pg.evaluate("document.querySelectorAll('#quick-sheet .qs-db-svg g').length"), entete(pg)))
+    act(pg, 'fill')
+    b.ok('rowing unilatéral : la série garde le poids de l\'haltère (12)', champ(pg, 'Rowing unilatéral').input_value() == '12', champ(pg, 'Rowing unilatéral').input_value())
     # Machine chargée de disques : poids à vide gardé, inclus dans le total ; Mollets assis d'un seul côté
     ouvre(pg, 'Presse à cuisses')
     while pg.locator('#quick-sheet [data-act="unplate"]:not([disabled])').count():
@@ -189,14 +209,57 @@ with Srv() as url, sync_playwright() as p:
     b.ok('cardio : + 5 min et + 500 m reportés (mètres pour le rameur)',
          champ(pg, 'Rameur').input_value() == '%d:%02d' % divmod(s0 + 300, 60) and champ(pg, 'Rameur', 0, 'reps').input_value() == str(round((d0 + 0.5) * 1000)),
          (champ(pg, 'Rameur').input_value(), champ(pg, 'Rameur', 0, 'reps').input_value()))
-    # Bouton clavier : le champ redevient modifiable et prend le focus
+    # Pavé numérique (1.8.122) : remplace le clavier du téléphone, icône haltère pour revenir, choix gardé par exercice
     ouvre(pg, 'Tirage horizontal')
     act(pg, 'kb')
-    b.ok('bouton clavier : champ modifiable et actif', pg.evaluate(
-        "(() => { const a = document.activeElement; return a.classList.contains('weight-input') && !a.readOnly; })()"))
-    # Tonnage : × 2 avec deux haltères, × 1 avec un seul
-    b.ok('tonnage : × 2 pour Curl biceps, × 1 pour Rowing unilatéral et Développé couché',
-         pg.evaluate("[tonnageMultiplier('Curl biceps'), tonnageMultiplier('Rowing unilatéral'), tonnageMultiplier('Développé couché')].join()") == '2,1,1')
+    pad = lambda: pg.evaluate("!!document.querySelector('#quick-sheet .qs-pad')")
+    b.ok('pavé : affiché dans le volet, aucun champ de série modifiable au clavier', pad() and pg.evaluate(
+        "[...document.querySelectorAll('#exercises-list .set-input')].every(i => i.type === 'hidden' || i.readOnly)"))
+    b.ok('pavé : bouton « Revenir aux pastilles » à la place du clavier', pg.locator('#quick-sheet [data-act="pills"]').count() == 1
+         and pg.locator('#quick-sheet [data-act="kb"]').count() == 0)
+    b.ok('pavé : rien ne déborde', not debordements(pg), debordements(pg))
+    for k in ['4', '2', ',', '5']: act(pg, 'pad-key', k)
+    act(pg, 'pad-key', 'next')
+    for k in ['1', '2']: act(pg, 'pad-key', k)
+    act(pg, 'fill')
+    b.ok('pavé : 42,5 kg × 12 écrits dans la série', champ(pg, 'Tirage horizontal').input_value() == '42.5'
+         and champ(pg, 'Tirage horizontal', 0, 'reps').input_value() == '12', (champ(pg, 'Tirage horizontal').input_value(), champ(pg, 'Tirage horizontal', 0, 'reps').input_value()))
+    b.ok('pavé : charge recopiée sur la série suivante non cochée', champ(pg, 'Tirage horizontal', 1).input_value() == '42.5', champ(pg, 'Tirage horizontal', 1).input_value())
+    ouvre(pg, 'Tirage horizontal', 1, 'reps')
+    b.ok('pavé : rouvert de lui-même pour cet exercice, sur la case touchée (Réps)', pad() and pg.evaluate("QuickInput.state().pad.active") == 'r')
+    act(pg, 'close'); ouvre(pg, 'Curl biceps')
+    b.ok('pavé : pas pour les autres exercices', not pad())
+    act(pg, 'close'); ouvre(pg, 'Tirage horizontal')
+    act(pg, 'pad-key', '3'); act(pg, 'pad-key', '0'); act(pg, 'pills')
+    b.ok('retour aux pastilles : valeur du pavé reprise (30 kg)', not pad() and pg.evaluate("QuickInput.state().weight") == 30, pg.evaluate("QuickInput.state().weight"))
+    act(pg, 'close'); ouvre(pg, 'Tirage horizontal')
+    b.ok('retour aux pastilles gardé pour l\'exercice', not pad())
+    act(pg, 'close')
+    ouvre(pg, 'Tractions'); act(pg, 'kb'); act(pg, 'pad-key', '+-'); act(pg, 'pad-key', '5'); act(pg, 'fill')
+    b.ok('pavé : assistance de 5 kg aux tractions (−5)', champ(pg, 'Tractions').input_value() == '-5', champ(pg, 'Tractions').input_value())
+    ouvre(pg, 'Planche'); act(pg, 'kb')
+    for k in '130': act(pg, 'pad-key', k)
+    b.ok('pavé : ± grisé pour une durée, virgule permise (minutes, puis secondes)', pg.evaluate("(() => { const k = v => [...document.querySelectorAll('#quick-sheet [data-act=pad-key]')].find(x => x.dataset.v === v); return k('+-').disabled && !k(',').disabled; })()"))
+    act(pg, 'fill')
+    b.ok('pavé : 1, 3, 0 → durée 1:30', champ(pg, 'Planche').input_value() == '1:30', champ(pg, 'Planche').input_value())
+    ouvre(pg, 'Rameur'); act(pg, 'kb')
+    for k in ['1', '5', ',', '3']: act(pg, 'pad-key', k)
+    vu = pg.evaluate("document.querySelector('#quick-sheet .qs-pf.on .qs-num').textContent")
+    act(pg, 'pad-key', '0'); act(pg, 'fill')
+    b.ok('pavé : 15,30 affiché « 15:3 » en cours de frappe, puis 15:30 dans la série', vu == '15:3' and champ(pg, 'Rameur').input_value() == '15:30', (vu, champ(pg, 'Rameur').input_value()))
+    ouvre(pg, 'Rameur')
+    for k in ['2', '0', ',']: act(pg, 'pad-key', k)
+    act(pg, 'fill')
+    b.ok('pavé : 20, → 20:00', champ(pg, 'Rameur').input_value() == '20:00', champ(pg, 'Rameur').input_value())
+    ouvre(pg, 'Rameur')
+    for k in ['1', ',', '5']: act(pg, 'pad-key', k)
+    act(pg, 'fill')
+    b.ok('pavé : 1,5 → 1:05 (secondes, pas une fraction de minute)', champ(pg, 'Rameur').input_value() == '1:05', champ(pg, 'Rameur').input_value())
+    b.ok('pavé : choix rangé dans la mémoire de la sauvegarde', pg.evaluate("JSON.stringify(state.quickMemory.h49_quick_pad)") == '{"Tractions":"pad","Planche":"pad","Rameur":"pad"}',
+         pg.evaluate("JSON.stringify(state.quickMemory.h49_quick_pad)"))
+    # Tonnage : × 2 avec deux haltères ou deux côtés (Rowing unilatéral, Curl concentration, 1.8.124), × 1 sinon
+    b.ok('tonnage : × 2 pour Curl biceps, Rowing unilatéral et Curl concentration, × 1 pour Squat goblet et Développé couché',
+         pg.evaluate("[tonnageMultiplier('Curl biceps'), tonnageMultiplier('Rowing unilatéral'), tonnageMultiplier('Curl concentration'), tonnageMultiplier('Squat goblet'), tonnageMultiplier('Développé couché')].join()") == '2,2,2,1,1')
     t = pg.evaluate("""(() => { state.history.push({ id: 'qs', date: new Date().toISOString(), exercises: [{ name: 'Curl biceps', sets: [{ weight: 12, reps: 10 }] }] });
         recalculateHistoryTonnages(); const h = state.history.find(x => x.id === 'qs'); state.history = state.history.filter(x => x.id !== 'qs'); return h.tonnage; })()""")
     b.ok('tonnage recalculé : 12 kg × 10 réps avec deux haltères = 240 kg', t == 240, t)
