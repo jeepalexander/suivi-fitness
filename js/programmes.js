@@ -1267,7 +1267,8 @@ function openSheet(html, opts = {}) {
 const WARN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.5v.5"/></svg>';
 let askResolve = null;
 let askCancelValue = false;
-function askSheet({ tone = 'warn', title = '', text = '', ok = 'OK', cancel = null, danger = false, cancelValue = false } = {}) {
+function askSheet({ tone = 'warn', title = '', text = '', ok = 'OK', cancel = null, danger = false, cancelValue = false, list = null, note = '' } = {}) {
+  // 1.8.125 : list = liste à puces sous le texte (nouveautés d'une version, défile si elle est longue) ; note = petit texte sous les boutons
   // 1.7.96 : cancelValue distingue le second bouton d'une fermeture (fond, Échap), qui rend toujours false
   // Point d'accroche des tests automatiques (jamais défini dans l'application)
   if (typeof window.__askHook === 'function') { const r = window.__askHook({ tone, title, text, ok, cancel, danger }); return Promise.resolve(r === 'cancel' ? cancelValue : !!r); }
@@ -1291,8 +1292,10 @@ function askSheet({ tone = 'warn', title = '', text = '', ok = 'OK', cancel = nu
     <div class="sheet-icon ${tone}">${icon}</div>
     <h3 class="sheet-title center" id="ask-title">${escapeHtml(title)}</h3>
     ${paras}
+    ${list && list.length ? `<ul class="exf-list news-list">${list.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>` : ''}
     <button type="button" class="btn${danger ? ' btn-delete' : ''}" id="ask-ok" data-ask="ok">${escapeHtml(ok)}</button>
     ${cancel ? `<button type="button" class="btn btn-secondary" id="ask-cancel" data-ask="cancel">${escapeHtml(cancel)}</button>` : ''}
+    ${note ? `<p class="sheet-text center small">${escapeHtml(note)}</p>` : ''}
   </div>`;
   askCancelValue = cancelValue;
   overlay.classList.add('open');

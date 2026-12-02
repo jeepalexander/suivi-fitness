@@ -1190,6 +1190,9 @@ body[data-tab="seance"] #page-title { overflow-wrap: anywhere; }
 .ask-sheet { max-width: 600px; }
 .ask-sheet .sheet-text + .sheet-text { margin-top: -5px; }
 .ask-sheet #ask-ok { margin-top: 8px; }
+/* 1.8.125 (co-auteur : Claude) : fenêtre « Nouvelle version » : la liste des nouveautés défile, les boutons restent entiers */
+.ask-sheet:has(.news-list) > * { flex: none; }
+.ask-sheet .news-list { flex: 0 1 auto; min-height: 0; overflow-y: auto; margin-bottom: 13px; }
 .sheet-icon.warn { background: var(--warn-icon-bg); color: var(--warn-icon); }
 .sheet-icon.info { background: var(--info-icon-bg); color: var(--info); }
 

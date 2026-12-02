@@ -8,6 +8,15 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.125] - 2026-12-02
+### Mises à jour (co-auteur : Claude)
+- Une nouvelle version n'est plus installée d'elle-même au prochain lancement : une fenêtre « Nouvelle version » liste ce qui change, en phrases simples, avec « Installer maintenant » et « Plus tard ». Elle s'ouvre d'elle-même une fois par version, jamais pendant une séance ni au premier lancement.
+- « Plus tard » garde l'ancienne version, même après avoir fermé l'app ; la pastille de Réglages reste, et le bouton « Installer » des Réglages rouvre la fenêtre.
+- Les téléphones qui viennent d'une version précédente reçoivent celle-ci d'office (leur ancien code ne sait pas demander), puis voient une fois « Nouvelle version installée » avec tout ce qui a changé.
+- Nouveautés rangées dans nouveautes.json (phrases simples par version, ajoutées par release.py avec --nouveautes).
+
+---
+
 ## [1.8.124] - 2026-12-02
 ### Séance (co-auteur : Claude)
 - Saisie rapide : pour les exercices à deux haltères, un second haltère est dessiné en quinconce derrière le premier (« × 2 » gardé dessous).

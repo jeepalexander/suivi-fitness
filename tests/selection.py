@@ -67,6 +67,7 @@ FICHIERS = [
     ('index.html', ['style', 'test_reglages.py', 'test_ecran_allume.py']),
     ('sw.js', ['test_mise_a_jour.py', 'test_telechargements.py', 'test_fond_ecran.py', 'test_scanner_jsqr.py']),
     ('manifest.json', ['test_prod_test.py']),
+    ('nouveautes.json', ['test_mise_a_jour.py']),
     ('conditions.html', ['test_soutien.py', 'test_credits.py', 'test_editeur_incomplet.py']),
     ('confidentialite.html', ['test_credits.py', 'test_editeur_incomplet.py']),
     ('credits.html', ['test_credits.py']), ('NOTICE', ['test_credits.py']),

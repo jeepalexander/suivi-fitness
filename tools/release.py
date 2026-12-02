@@ -17,6 +17,11 @@ Options : --essai (montre sans rien écrire ni envoyer), --sans-envoi (commit lo
 --coauteur "Claude Opus 5.5 <noreply@anthropic.com>", -j 3 (tests en parallèle).
 
 Le fichier de notes est du Markdown : des lignes « - … », éventuellement sous des rubriques « ### Séance ».
+
+Nouveautés (1.8.125) : --nouveautes fichier.txt = phrases simples montrées à l'usager dans la fenêtre « Nouvelle version »
+(une par ligne, au tutoiement, relues par elle avant la publication) ; --sans-nouveautes pour une version sans rien de
+visible (la fenêtre dira « Petites corrections et améliorations. »). L'une des deux est obligatoire ; elles vont dans
+nouveautes.json sous le numéro de la nouvelle version.
 """
 import argparse, datetime, json, os, re, subprocess, sys, time
 from pathlib import Path
@@ -127,6 +132,14 @@ def ecrire_versions(nouvelle, ancienne, notes_md, rubrique):
     print('  ' + empreintes_sw())  # manifest.json vient de changer
 
 
+def ecrire_nouveautes(version, phrases):
+    p = REPO / 'nouveautes.json'
+    d = json.loads(p.read_text(encoding='utf-8')) if p.exists() else {}
+    d[version] = phrases
+    p.write_text('{\n' + ',\n'.join(f'  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}' for k, v in d.items()) + '\n}\n', encoding='utf-8')
+    print(f'  nouveautes.json : {len(phrases)} phrase(s) pour {version}')
+
+
 def empreintes_sw():
     sys.path.insert(0, str(REPO / 'tools'))
     import empreintes
@@ -209,6 +222,7 @@ def main():
     ap.add_argument('--essai', action='store_true'); ap.add_argument('--sans-envoi', action='store_true')
     ap.add_argument('--etat', action='store_true')
     ap.add_argument('--production', action='store_true'); ap.add_argument('--confirme', action='store_true')
+    ap.add_argument('--nouveautes'); ap.add_argument('--sans-nouveautes', action='store_true')
     args = ap.parse_args()
     if args.etat:
         return etat()
@@ -217,6 +231,9 @@ def main():
     if not args.titre or not args.notes:
         ap.error('--titre et --notes sont nécessaires (voir --help)')
     notes = Path(args.notes).read_text(encoding='utf-8')
+    if not args.nouveautes and not args.sans_nouveautes:
+        ap.error('--nouveautes fichier.txt (phrases simples pour l\'usager, relues par elle) ou --sans-nouveautes est nécessaire')
+    phrases = [l.strip().lstrip('-• ').strip() for l in Path(args.nouveautes).read_text(encoding='utf-8').splitlines() if l.strip()] if args.nouveautes else []
 
     etape('Récupération de dev sur GitHub')
     if git('rev-parse', '--abbrev-ref', 'HEAD') != 'dev':
@@ -242,7 +259,9 @@ def main():
     etape('Versions et CHANGELOG')
     if args.essai:
         print(entree_changelog(vstr(nouvelle), notes, args.rubrique))
+        print('Nouveautés pour l\'usager :', phrases or '(aucune : « Petites corrections et améliorations. »)')
         print('Essai seulement : rien n\'a été écrit ni envoyé.'); return 0
+    ecrire_nouveautes(vstr(nouvelle), phrases)
     ecrire_versions(nouvelle, ancienne, notes, args.rubrique)
 
     etape('Commit')
