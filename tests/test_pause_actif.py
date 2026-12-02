@@ -41,7 +41,7 @@ with Srv() as url, sync_playwright() as p:
         pg.evaluate("switchTab('programme')"); pg.wait_for_timeout(200)
         pg.click('.prog-tile .prog-pause-btn'); pg.wait_for_timeout(250)
         t = pg.evaluate("(()=>{const o=document.getElementById('ask-overlay');return o&&o.classList.contains('open')?o.innerText:''})()")
-        ok(tag + "séance en cours : 1er volet (1.8.116 : « Non, revenir à la séance »)", f'Mettre en pause « {name} » ?' in t and 'sera perdue' in t and 'Non, revenir à la séance' in t, t)
+        ok(tag + "séance en cours : 1er volet (1.8.116 : « Non, revenir à la séance »)", f'Mettre en mémoire « {name} » ?' in t and 'Mettre en pause' not in t and 'sera perdue' in t and 'Non, revenir à la séance' in t, t)
         pg.screenshot(path=f'/tmp/claude-0/pause_1_{w}_{theme}.png')
         pg.click('#ask-cancel'); pg.wait_for_timeout(200)
         ok(tag + "« Non, revenir à la séance » : programme toujours actif, chrono gardé", (pg.evaluate("getActiveProgram()") or {}).get('name') == name and pg.evaluate("localStorage.getItem('workout_start_time')!==null"))
@@ -53,7 +53,7 @@ with Srv() as url, sync_playwright() as p:
         ok(tag + "2e « Non, revenir à la séance » : toujours actif, chrono gardé", (pg.evaluate("getActiveProgram()") or {}).get('name') == name and pg.evaluate("localStorage.getItem('workout_start_time')!==null"))
         pg.click('.prog-tile .prog-pause-btn'); pg.wait_for_timeout(200); pg.click('#ask-ok'); pg.wait_for_timeout(300)
         pg.click('#ask-ok'); pg.wait_for_timeout(300)
-        ok(tag + "« Mettre en pause » : en mémoire, chrono remis à zéro", pg.evaluate("getActiveProgram()") is None and pg.evaluate("localStorage.getItem('workout_start_time')===null"))
+        ok(tag + "« Mettre en mémoire » (1.8.117) : en mémoire, chrono remis à zéro", pg.evaluate("getActiveProgram()") is None and pg.evaluate("localStorage.getItem('workout_start_time')===null"))
         pg.evaluate("switchTab('seance')"); pg.wait_for_timeout(300)
         ok(tag + "onglet Séance sans programme actif : pas d'erreur", not errs, errs)
         # séance libre active : bouton aussi

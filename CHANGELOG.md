@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.117] - 2026-12-02
+### Programmes (co-auteur : Claude)
+- Volet de mise en mémoire pendant une séance : « Mettre en pause « … » ? » et le bouton « Mettre en pause » deviennent « Mettre en mémoire « … » ? » et « Mettre en mémoire », comme la boîte d'archive.
+
+---
+
 ## [1.8.116] - 2026-12-02
 ### Programmes (co-auteur : Claude)
 - Pendant une séance, « Activer » ou « Réactiver » un autre programme dans « En mémoire » demande maintenant une double confirmation (avant, l'activation se faisait sans prévenir). Un premier volet prévient que la séance en cours sera perdue (« Activer quand même » / « Non, revenir à la séance »), un second demande de confirmer la perte (« Oui, perdre la séance » / « Non, revenir à la séance »).

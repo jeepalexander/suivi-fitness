@@ -457,8 +457,8 @@ async function pauseActiveProgram() {
   if (!p) return;
   let started = false;
   try { started = localStorage.getItem('workout_start_time') !== null; } catch (e) { /* ignoré */ }
-  if (started && !await confirmLoseSeance({ title: `Mettre en pause « ${p.name} » ?`, // 1.8.116 : double confirmation
-    text: 'Une séance est en cours : elle sera perdue, avec les séries saisies et le chrono.', ok: 'Mettre en pause' })) return;
+  if (started && !await confirmLoseSeance({ title: `Mettre en mémoire « ${p.name} » ?`, // 1.8.116 : double confirmation ; 1.8.117 : « Mettre en mémoire »
+    text: 'Une séance est en cours : elle sera perdue, avec les séries saisies et le chrono.', ok: 'Mettre en mémoire' })) return;
   if (getActiveProgram() !== p) return;
   p.status = 'paused';
   p.pausedAt = new Date().toISOString();
