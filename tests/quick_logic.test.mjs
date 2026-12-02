@@ -50,7 +50,13 @@ test('classement par matériel', () => {
 test('× 2 ou × 1', () => {
   assert.equal(Q.weightMultiplierFor('Développé haltères'), 2);
   assert.equal(Q.weightMultiplierFor('Fentes'), 2);
-  assert.equal(Q.weightMultiplierFor('Rowing unilatéral'), 1);
+  assert.equal(Q.weightMultiplierFor('Rowing unilatéral'), 2);      // 1.8.124 : un haltère, deux côtés
+  assert.equal(Q.dumbbellCountFor('Rowing unilatéral'), 1);
+  assert.equal(Q.dumbbellCountFor('Curl biceps'), 2);
+  assert.equal(Q.dumbbellCountFor('Squat goblet'), 1);
+  assert.equal(Q.bothSidesFor('Curl concentration'), 2);
+  assert.equal(Q.weightMultiplierFor('Curl concentration'), 2);
+  assert.equal(Q.bothSidesFor('Squat goblet'), 1);
   assert.equal(Q.weightMultiplierFor('Squat goblet'), 1);
   assert.equal(Q.weightMultiplierFor('Élévation haltère 1 bras'), 1);
   assert.equal(Q.weightMultiplierFor('Curl haltères'), 2);

@@ -19,8 +19,10 @@ const QuickLogic = (() => {
     'Développé haltères assis', 'Développé rotatif haltères', 'Élévations latérales', 'Élévations frontales', 'Oiseau', 'Curl biceps',
     'Curl incliné', 'Curl marteau', 'Rowing haltères', 'Shrugs haltères', 'Squat haltères', 'Squat bulgare', 'Fentes', 'Fentes marchées',
     'Mollets haltères', 'Montées sur banc', 'Militaire haltères'];
+  // 1.8.124 (co-auteur : Claude) : un seul haltère, mais les deux côtés (ou bras) sont faits l'un après l'autre : charge et tonnage × 2.
+  const BOTH_SIDES_EXERCISES = ['Rowing unilatéral', 'Curl concentration'];
   const DUMBBELL_EXERCISES = [...SINGLE_DUMBBELL_EXERCISES, ...PAIR_DUMBBELL_EXERCISES];
-  const BARBELL = set(BARBELL_EXERCISES), SHORT = set(SHORT_BAR_EXERCISES), DB = set(DUMBBELL_EXERCISES), DB1 = set(SINGLE_DUMBBELL_EXERCISES);
+  const BARBELL = set(BARBELL_EXERCISES), SHORT = set(SHORT_BAR_EXERCISES), DB = set(DUMBBELL_EXERCISES), DB1 = set(SINGLE_DUMBBELL_EXERCISES), BOTH_SIDES = set(BOTH_SIDES_EXERCISES);
   const SINGLE_WORDS = ['unilat', 'concentration', 'goblet', '1 bras', 'un bras', '1 main', 'une main', 'a deux mains'];
 
   const isShortBarExercise = n => SHORT.has(norm(n));
@@ -40,8 +42,12 @@ const QuickLogic = (() => {
     const k = norm(n);
     return DB1.has(k) || (!DB.has(k) && SINGLE_WORDS.some(w => k.includes(w)));
   };
-  // Nombre d'unités comptées dans la charge de la série : × 2 pour deux haltères, × 1 pour un seul.
-  const weightMultiplierFor = n => (isDumbbellExercise(n) && !isSingleDumbbell(n) ? 2 : 1);
+  // Nombre d'haltères dessinés dans le volet : 2 (le second en quinconce derrière) ou 1.
+  const dumbbellCountFor = n => (isDumbbellExercise(n) && !isSingleDumbbell(n) ? 2 : 1);
+  // Côtés faits avec un seul haltère, l'un après l'autre (Rowing unilatéral) : 2, sinon 1.
+  const bothSidesFor = n => (BOTH_SIDES.has(norm(n)) ? 2 : 1);
+  // Nombre d'unités comptées dans la charge de la série : × 2 pour deux haltères ou deux côtés, × 1 sinon.
+  const weightMultiplierFor = n => (isDumbbellExercise(n) ? Math.max(dumbbellCountFor(n), bothSidesFor(n)) : 1);
 
   // Mode du volet d'après le nom et la fiche du catalogue ({ mode, cardio }).
   function quickMode(name, info) {
@@ -251,7 +257,7 @@ const QuickLogic = (() => {
 
   return {
     norm, BARBELL_EXERCISES, SHORT_BAR_EXERCISES, DUMBBELL_EXERCISES, SINGLE_DUMBBELL_EXERCISES,
-    isBarbellExercise, isShortBarExercise, isPlateMachineExercise, plateMachineSides, isDumbbellExercise, isSingleDumbbell,
+    isBarbellExercise, isShortBarExercise, isPlateMachineExercise, plateMachineSides, isDumbbellExercise, isSingleDumbbell, dumbbellCountFor, bothSidesFor,
     weightMultiplierFor, quickMode, LIMITS, clamp, parseQuickNum, step, fmtKg, formatDuration, bwLabel,
     BAR_WEIGHTS, DEFAULT_BAR, SHORT_BARS, DEFAULT_SHORT_BAR, OLYMPIC_RACK, SHORT_RACK, MAX_PLATES, rackFor, shortBar,
     addPlate, removeLastPlate, removePlateAt, sortedPlates, totalFromBarPlates, computeBarbellLoad,

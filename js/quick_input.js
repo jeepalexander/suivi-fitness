@@ -72,11 +72,21 @@ const QuickInput = (() => {
     return `<svg class="qs-load-svg" viewBox="-96 0 300 120" width="274" height="109" aria-hidden="true"${dim}>${DEFS}${grads(plates)}</defs>${body}</svg>`;
   }
 
-  function dumbbellSvg(kg) {
-    const c = Q.dumbbellColorFor(kg).background, h = Math.min(70, Q.dumbbellTierFor(kg)), w = Math.round(h * 132 / 70);   // 84 px ne tient pas entre les ronds −1 / +1
-    const dh = `<linearGradient id="qs-dh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(c, 0.5)}"/><stop offset="0.14" stop-color="${tint(c, 0.35)}"/><stop offset="0.24" stop-color="${tint(c, 0.15)}"/><stop offset="0.55" stop-color="${c}"/><stop offset="0.86" stop-color="${shade(c, 0.65)}"/><stop offset="1" stop-color="${shade(c, 0.42)}"/></linearGradient>`;
-    const head = x => `<rect x="${x}" y="6" width="28" height="66" rx="9" fill="url(#qs-dh)"/><rect x="${x}" y="6" width="28" height="66" rx="9" fill="url(#qs-dhx)"/><rect x="${x}" y="6" width="28" height="66" rx="9" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="0.8"/><rect x="${x + 6}" y="9" width="16" height="3" rx="1.5" fill="#fff" opacity="0.22"/>`;
-    return `<svg viewBox="0 0 150 80" width="${w}" height="${h}" aria-hidden="true">${DEFS}${dh}</defs><ellipse cx="75" cy="76" rx="66" ry="3" fill="#000" opacity="0.2" filter="url(#qs-blur)"/><rect x="44" y="33" width="62" height="12" rx="2" fill="url(#qs-chr)"/><rect x="50" y="33" width="50" height="12" fill="url(#qs-knurl)"/><rect x="36" y="29" width="8" height="20" rx="2" fill="url(#qs-chr)"/><rect x="106" y="29" width="8" height="20" rx="2" fill="url(#qs-chr)"/>${head(12)}${head(110)}<rect x="5" y="22" width="7" height="34" rx="2.5" fill="url(#qs-chr)"/><circle cx="8.5" cy="39" r="2.6" fill="url(#qs-bolt)" stroke="#2E2E35" stroke-width="0.5"/><rect x="138" y="22" width="7" height="34" rx="2.5" fill="url(#qs-chr)"/><circle cx="141.5" cy="39" r="2.6" fill="url(#qs-bolt)" stroke="#2E2E35" stroke-width="0.5"/></svg>`;
+  // 1.8.124 (co-auteur : Claude) : poignée, bagues et échelle du dessin fixes ; seuls les disques (et leurs embouts) grandissent
+  // avec le poids. Deux haltères : le second en quinconce, derrière et plus sombre.
+  const DB_PX = 0.77, DB_DX = 12, DB_DY = 14;                          // px par unité ; décalage de l'haltère de derrière
+  function dumbbellSvg(kg, count) {
+    const c = Q.dumbbellColorFor(kg).background, s = Math.min(70, Q.dumbbellTierFor(kg)) / 70;
+    const grad = (id, col) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(col, 0.5)}"/><stop offset="0.14" stop-color="${tint(col, 0.35)}"/><stop offset="0.24" stop-color="${tint(col, 0.15)}"/><stop offset="0.55" stop-color="${col}"/><stop offset="0.86" stop-color="${shade(col, 0.65)}"/><stop offset="1" stop-color="${shade(col, 0.42)}"/></linearGradient>`;
+    const hw = 28 * s, hh = 66 * s, hy = 39 - hh / 2, cw = 7, ch = 34 * s, cy = 39 - ch / 2;
+    const head = (x, g) => `<rect x="${x}" y="${hy}" width="${hw}" height="${hh}" rx="${9 * s}" fill="url(#${g})"/><rect x="${x}" y="${hy}" width="${hw}" height="${hh}" rx="${9 * s}" fill="url(#qs-dhx)"/><rect x="${x}" y="${hy}" width="${hw}" height="${hh}" rx="${9 * s}" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="0.8"/><rect x="${x + 6 * s}" y="${hy + 3 * s}" width="${16 * s}" height="${3 * s}" rx="${1.5 * s}" fill="#fff" opacity="0.22"/>`;
+    const cap = x => `<rect x="${x}" y="${cy}" width="${cw}" height="${ch}" rx="2.5" fill="url(#qs-chr)"/><circle cx="${x + cw / 2}" cy="39" r="${2.6 * s}" fill="url(#qs-bolt)" stroke="#2E2E35" stroke-width="0.5"/>`;
+    const lx = 36 - hw, rx = 114;
+    const one = (g, dx, dy) => `<g transform="translate(${dx} ${dy})"><rect x="44" y="33" width="62" height="12" rx="2" fill="url(#qs-chr)"/><rect x="50" y="33" width="50" height="12" fill="url(#qs-knurl)"/><rect x="36" y="29" width="8" height="20" rx="2" fill="url(#qs-chr)"/><rect x="106" y="29" width="8" height="20" rx="2" fill="url(#qs-chr)"/>${head(lx, g)}${head(rx, g)}${cap(lx - cw)}${cap(rx + hw)}</g>`;
+    const two = count === 2, vw = 150 + (two ? DB_DX : 0), vh = 80 + (two ? DB_DY : 0);
+    const shadow = dx => `<ellipse cx="${75 + dx}" cy="${vh - 4}" rx="${32 + 34 * s}" ry="3" fill="#000" opacity="0.2" filter="url(#qs-blur)"/>`;
+    const back = two ? `${shadow(DB_DX)}${one('qs-dh2', DB_DX, 0)}` : '';
+    return `<svg class="qs-db-svg" viewBox="0 0 ${vw} ${vh}" width="${Math.round(vw * DB_PX)}" height="${Math.round(vh * DB_PX)}" aria-hidden="true">${DEFS}${grad('qs-dh', c)}${grad('qs-dh2', shade(c, 0.78))}</defs>${back}${shadow(0)}${one('qs-dh', 0, two ? DB_DY : 0)}</svg>`;
   }
 
   // ── Icônes et boutons ─────────────────────────────────────────────────────
@@ -153,7 +163,7 @@ const QuickInput = (() => {
   function dumbbellHtml() {
     const u = st.unit, rack = Q.buildDumbbellRack(st.rackStart);
     const keys = rack.map(kg => { const c = Q.dumbbellColorFor(kg); return rb('db-set', kg, kg, { style: `background:${c.background};color:${c.text}${kg === u ? ';box-shadow:0 0 0 3px var(--card-bg),0 0 0 5px var(--text)' : ''}` }); }).join('');
-    return `<div class="qs-col"><div class="qs-db">${rb('db', -1, MINUS + '1', { aria: 'Moins 1 kg', dis: u <= 0 })}<div class="qs-db-pic">${dumbbellSvg(Math.max(u, 2))}${st.mult === 2 ? '<span class="qs-x2">× 2</span>' : ''}</div>${rb('db', 1, '+1', { aria: 'Plus 1 kg', dis: u >= Q.DUMBBELL_MAX_KG })}</div>
+    return `<div class="qs-col"><div class="qs-db">${rb('db', -1, MINUS + '1', { aria: 'Moins 1 kg', dis: u <= 0 })}<div class="qs-db-pic">${dumbbellSvg(Math.max(u, 2), st.count)}${st.mult === 2 ? `<span class="qs-x2">${st.count === 2 ? '× 2' : '2 côtés'}</span>` : ''}</div>${rb('db', 1, '+1', { aria: 'Plus 1 kg', dis: u >= Q.DUMBBELL_MAX_KG })}</div>
       <div class="qs-lbl">Poids d'un haltère</div><div class="qs-rack">${rb('rack', -1, I.left, { aria: 'Plus léger', dis: st.rackStart <= 2 })}<div class="qs-g2">${keys}</div>${rb('rack', 1, I.right, { aria: 'Plus lourd', dis: st.rackStart >= Q.DUMBBELL_MAX_KG - 6 })}</div></div>`;
   }
   function cardioDur() {
@@ -296,6 +306,7 @@ const QuickInput = (() => {
       st.override = w > 0 && (d.belowBar || Math.abs(d.rest) > 0.001) ? w : null;
     } else if (mode === 'dumbbell') {
       st.mult = Q.weightMultiplierFor(exName);
+      st.count = Q.dumbbellCountFor(exName);                         // 1.8.124 : haltères dessinés (2 = quinconce)
       st.unit = Math.min(Q.DUMBBELL_MAX_KG, w);                       // la série garde le poids d'un haltère
       st.rackStart = Q.computeDumbbellRackStart(st.unit, (state && state.lastWeights || {})[exName]);
     } else if (mode === 'machine') st.weight = w;

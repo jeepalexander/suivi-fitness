@@ -8,6 +8,14 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.124] - 2026-12-02
+### Séance (co-auteur : Claude)
+- Saisie rapide : pour les exercices à deux haltères, un second haltère est dessiné en quinconce derrière le premier (« × 2 » gardé dessous).
+- Saisie rapide : la poignée des haltères garde la même taille quel que soit le poids ; seuls les disques grandissent.
+- Rowing unilatéral et Curl concentration : un seul haltère, mais les deux côtés sont faits ; la charge affichée et le tonnage comptent × 2 (« 2 côtés » sous l'haltère), anciennes séances comprises. La série garde le poids de l'haltère.
+
+---
+
 ## [1.8.123] - 2026-12-02
 ### Séance (co-auteur : Claude)
 - Pavé numérique de la saisie rapide : la virgule marche dans les durées (cardio, planche…) pour séparer minutes et secondes : 15 , 30 → 15:30 ; 20 , → 20:00 ; 1 , 5 → 1:05. Sans virgule, les chiffres tapés à la suite se lisent toujours comme un minuteur (1, 3, 0 → 1:30).
