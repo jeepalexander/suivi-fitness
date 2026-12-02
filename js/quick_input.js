@@ -195,7 +195,14 @@ const QuickInput = (() => {
     if (st.mode === 'time' || st.mode === 'cardio') P.w = st.sec > 0 ? String(Math.floor(st.sec / 60)) + String(st.sec % 60).padStart(2, '0') : '';
     st.pad = P;
   }
-  const padSec = digits => { const d = String(digits || '').padStart(3, '0'); return parseInt(d.slice(0, -2), 10) * 60 + parseInt(d.slice(-2), 10); };
+  // Durée : chiffres à la suite lus comme un minuteur (1, 3, 0 → 1:30) ; avec une virgule, minutes puis secondes
+  // (15,30 → 15:30 ; 20, → 20:00 ; 1,5 → 1:05) (1.8.123)
+  function padSec(raw) {
+    const t = String(raw || '');
+    if (t.includes(',')) { const [m, s] = t.split(','); return (parseInt(m, 10) || 0) * 60 + (parseInt(s, 10) || 0); }
+    const d = t.padStart(3, '0');
+    return parseInt(d.slice(0, -2), 10) * 60 + parseInt(d.slice(-2), 10);
+  }
   // Texte à écrire dans le champ de la série
   function padOut(k) {
     const P = st.pad, f = padField(k), raw = P[k] || '';
@@ -208,7 +215,7 @@ const QuickInput = (() => {
   }
   function padShow(f) {
     const P = st.pad, raw = P[f.k] || '';
-    if (f.kind === 'time') return [formatDurationMS(padSec(raw)), ''];
+    if (f.kind === 'time') return [raw.includes(',') ? (raw.split(',')[0] || '0') + ':' + raw.split(',')[1] : formatDurationMS(padSec(raw)), ''];
     if (f.kind === 'lest') { const n = Q.parseQuickNum(raw); return n > 0 || raw ? [`PDC ${P.sign < 0 ? MINUS : '+'} ${raw || '0'}`, 'kg'] : ['PDC', '']; }
     return [raw || '0', f.unit];
   }
@@ -218,7 +225,7 @@ const QuickInput = (() => {
     const f = padField(P.active), key = (v, label, dis, aria) => `<button type="button" class="qs-key" data-act="pad-key" data-v="${v}"${dis ? ' disabled' : ''}${aria ? ` aria-label="${aria}"` : ''}>${label}</button>`;
     const digits = [1, 2, 3, 'del', 4, 5, 6, ',', 7, 8, 9, '+-'].map(d => {
       if (d === 'del') return key('del', I.del, !(P[P.active] || '').length, 'Effacer');
-      if (d === ',') return key(',', ',', f.kind !== 'dec' && f.kind !== 'lest', 'Virgule');
+      if (d === ',') return key(',', ',', !['dec', 'lest', 'time'].includes(f.kind), f.kind === 'time' ? 'Virgule : minutes, puis secondes' : 'Virgule');
       if (d === '+-') return key('+-', '±', f.kind !== 'lest', 'Lest ou assistance');
       return key(d, d);
     }).join('');

@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.123] - 2026-12-02
+### Séance (co-auteur : Claude)
+- Pavé numérique de la saisie rapide : la virgule marche dans les durées (cardio, planche…) pour séparer minutes et secondes : 15 , 30 → 15:30 ; 20 , → 20:00 ; 1 , 5 → 1:05. Sans virgule, les chiffres tapés à la suite se lisent toujours comme un minuteur (1, 3, 0 → 1:30).
+
+---
+
 ## [1.8.122] - 2026-12-02
 ### Séance (co-auteur : Claude)
 - Saisie rapide : le bouton en bas à gauche du pop-up de saisie n'ouvre plus le clavier du téléphone, mais un pavé numérique qui tient dans le pop-up (cases Charge / Réps, ou Durée / Distance ; touches 0 à 9, virgule, effacer, ± pour le lest ou l'assistance, → pour passer à la case suivante). La case touchée dans la série est choisie d'office ; le premier chiffre tapé remplace la valeur ; une durée se tape en chiffres (1, 3, 0 → 1:30).

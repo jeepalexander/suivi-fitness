@@ -219,10 +219,23 @@ with Srv() as url, sync_playwright() as p:
     b.ok('pavé : assistance de 5 kg aux tractions (−5)', champ(pg, 'Tractions').input_value() == '-5', champ(pg, 'Tractions').input_value())
     ouvre(pg, 'Planche'); act(pg, 'kb')
     for k in '130': act(pg, 'pad-key', k)
-    b.ok('pavé : virgule et ± grisés pour une durée', pg.evaluate("[',', '+-'].every(v => [...document.querySelectorAll('#quick-sheet [data-act=pad-key]')].find(x => x.dataset.v === v).disabled)"))
+    b.ok('pavé : ± grisé pour une durée, virgule permise (minutes, puis secondes)', pg.evaluate("(() => { const k = v => [...document.querySelectorAll('#quick-sheet [data-act=pad-key]')].find(x => x.dataset.v === v); return k('+-').disabled && !k(',').disabled; })()"))
     act(pg, 'fill')
     b.ok('pavé : 1, 3, 0 → durée 1:30', champ(pg, 'Planche').input_value() == '1:30', champ(pg, 'Planche').input_value())
-    b.ok('pavé : choix rangé dans la mémoire de la sauvegarde', pg.evaluate("JSON.stringify(state.quickMemory.h49_quick_pad)") == '{"Tractions":"pad","Planche":"pad"}',
+    ouvre(pg, 'Rameur'); act(pg, 'kb')
+    for k in ['1', '5', ',', '3']: act(pg, 'pad-key', k)
+    vu = pg.evaluate("document.querySelector('#quick-sheet .qs-pf.on .qs-num').textContent")
+    act(pg, 'pad-key', '0'); act(pg, 'fill')
+    b.ok('pavé : 15,30 affiché « 15:3 » en cours de frappe, puis 15:30 dans la série', vu == '15:3' and champ(pg, 'Rameur').input_value() == '15:30', (vu, champ(pg, 'Rameur').input_value()))
+    ouvre(pg, 'Rameur')
+    for k in ['2', '0', ',']: act(pg, 'pad-key', k)
+    act(pg, 'fill')
+    b.ok('pavé : 20, → 20:00', champ(pg, 'Rameur').input_value() == '20:00', champ(pg, 'Rameur').input_value())
+    ouvre(pg, 'Rameur')
+    for k in ['1', ',', '5']: act(pg, 'pad-key', k)
+    act(pg, 'fill')
+    b.ok('pavé : 1,5 → 1:05 (secondes, pas une fraction de minute)', champ(pg, 'Rameur').input_value() == '1:05', champ(pg, 'Rameur').input_value())
+    b.ok('pavé : choix rangé dans la mémoire de la sauvegarde', pg.evaluate("JSON.stringify(state.quickMemory.h49_quick_pad)") == '{"Tractions":"pad","Planche":"pad","Rameur":"pad"}',
          pg.evaluate("JSON.stringify(state.quickMemory.h49_quick_pad)"))
     # Tonnage : × 2 avec deux haltères, × 1 avec un seul
     b.ok('tonnage : × 2 pour Curl biceps, × 1 pour Rowing unilatéral et Développé couché',
