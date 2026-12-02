@@ -665,6 +665,7 @@ async function navProgramme() {
 // 1.8.114 (co-auteur : Claude) : pendant une séance, l'onglet Programmes du menu montre un point vert clignotant
 // et la durée de la séance à la place de « Programmes » ; à la fin ou à l'annulation, « Programmes » revient.
 let navSeanceInterval = null;
+let navSeanceLive = null; // 1.8.115 : dernier état vu, pour l'écran allumé
 function refreshNavSeance() {
   const btn = document.getElementById('nav-programme');
   if (!btn) return;
@@ -684,6 +685,8 @@ function refreshNavSeance() {
     btn.setAttribute('aria-label', 'Programmes');
     if (navSeanceInterval) { clearInterval(navSeanceInterval); navSeanceInterval = null; }
   }
+  // 1.8.115 : écran allumé pendant la séance (js/chronos.js) ; seulement aux changements, pas à chaque seconde
+  if (live !== navSeanceLive) { navSeanceLive = live; if (typeof syncWakeLock === 'function') syncWakeLock(); }
 }
 
 async function goProgramsHome() {

@@ -8,6 +8,16 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.115] - 2026-12-02
+### Réglages : écran allumé pendant la séance (co-auteur : Claude)
+- **Nouvelle carte « Écran pendant la séance »** (Réglages, sous « Petit bonhomme ») : « Reste allumé » / « Se met en veille », **activée par défaut**. Pendant une séance en cours, l'écran ne s'éteint pas tout seul (Screen Wake Lock API, `navigator.wakeLock`) : plus besoin de déverrouiller le téléphone entre deux séries. Il se remet en veille normalement à la fin ou à l'annulation de la séance.
+- Le verrou est relâché par le navigateur quand l'app passe en arrière-plan et repris au retour (`visibilitychange`). Réglage de l'appareil (`localStorage` `h49_wakelock`, `'off'` = veille), pas dans la sauvegarde, comme le petit bonhomme.
+- Code : `syncWakeLock()`, `setWakeLockPreference()`, `syncWakeLockChoice()` dans `js/chronos.js` ; appelée par `refreshNavSeance()` (`js/programmes.js`) seulement quand la séance commence ou finit.
+- Navigateur sans wakeLock : boutons grisés et message « Ton navigateur ne permet pas de garder l'écran allumé ».
+- Tests : `test_ecran_allume.py` (71 contrôles, faux verrou qui compte les demandes).
+
+---
+
 ## [1.8.114] - 2026-12-02
 ### Programmes : onglet du menu et séance en cours (co-auteur : Claude)
 - **Retour dans la séance en cours** : pendant une séance, toucher Programmes dans le menu depuis Progression, Historique ou Réglages ramène dans la séance (`navProgramme()`, `js/programmes.js`). Depuis l'accueil ou la séance, il ramène à l'accueil comme avant.

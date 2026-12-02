@@ -237,6 +237,14 @@
       </div>
       <p class="theme-hint">Un petit sportif en pixels s'entraîne au-dessus de ton programme. Il ne s'affiche pas si ton téléphone demande moins d'animations.</p>
     </div>
+    <div class="card wakelock-card">
+      <div class="card-title">Écran pendant la séance</div>
+      <div class="filter-group seg-group" id="wakelock-choice" role="radiogroup" aria-label="Écran pendant la séance">
+        <button type="button" class="filter-btn" role="radio" data-wl-choice="on" onclick="setWakeLockPreference('on')">Reste allumé</button>
+        <button type="button" class="filter-btn" role="radio" data-wl-choice="off" onclick="setWakeLockPreference('off')">Se met en veille</button>
+      </div>
+      <p class="theme-hint" id="wakelock-hint">Pendant une séance en cours, ton écran ne s'éteint pas tout seul : plus besoin de déverrouiller ton téléphone entre deux séries. Il se remet en veille normalement à la fin de la séance.</p>
+    </div>
     <div class="card" id="drive-card">
       <div class="card-title">Sauvegarde Google Drive</div>
       <div class="update-row drive-actions">
