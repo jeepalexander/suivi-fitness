@@ -47,7 +47,7 @@ with Srv() as base, sync_playwright() as p:
 
     # QR code qui n'est pas un programme : message, la caméra continue
     pg.evaluate("window.__qrText = 'https://example.com/pas-un-programme'")
-    pg.click('.sheet .recv-scan')  # 1.8.120 : bouton principal; pg.wait_for_timeout(2500)
+    pg.click('.sheet .recv-scan'); pg.wait_for_timeout(2500)  # 1.8.120 : bouton principal (attente sortie du commentaire en 1.8.125)
     check('jsQR chargé à l\'ouverture du scanner', len(jsqr_reqs) == 1 and pg.evaluate("typeof window.jsQR") == 'function', jsqr_reqs)
     check('QR étranger : « Ce QR code n\'est pas un programme. »',
           pg.inner_text('#qr-msg') == "Ce QR code n'est pas un programme.", pg.inner_text('#qr-msg') if pg.locator('#qr-msg').count() else '')
