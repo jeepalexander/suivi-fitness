@@ -74,22 +74,27 @@ const QuickInput = (() => {
 
   // 1.8.124 (co-auteur : Claude) : poignée, bagues et échelle du dessin fixes ; seuls les disques (et leurs embouts) grandissent
   // avec le poids. Deux haltères : le second en quinconce, derrière et plus sombre.
-  const DB_PX = 0.77, DB_DX = 12, DB_DY = 14;                          // px par unité ; décalage de l'haltère de derrière
+  const DB_PX = 0.77, DB_DX = 12, DB_DY = 12, DB_PAD = 16, DB_SMAX = 1.15;  // px par unité ; décalage de l’haltère de derrière ; place à gauche et à droite pour les plus gros disques ;
+  // hauteur du dessin réglée sur le plus gros disque (DB_SMAX) pour tenir avec « × 2 » dans les 98 px du fond gris
   function dumbbellSvg(kg, count) {
-    const c = Q.dumbbellColorFor(kg).background, s = Math.min(70, Q.dumbbellTierFor(kg)) / 70;
+    // 1.8.128 (à sa demande : « fais varier un peu plus la taille des haltères avec le poids ») : disques à l'échelle du poids,
+    // en continu de 2 à 60 kg (racine carrée : les petits poids se distinguent bien), plus larges qu'hauts, la place libérée par
+    // les ronds −1 / +1 le permet ; poignée, bagues et échelle du dessin toujours fixes.
+    const c = Q.dumbbellColorFor(kg).background, r = Math.sqrt(Math.min(1, Math.max(0, ((Number(kg) || 2) - 2) / (Q.DUMBBELL_MAX_KG - 2))));
+    const s = 0.55 + (DB_SMAX - 0.55) * r, sw = 0.55 + 1.05 * r;                     // hauteur 55 → 115 %, largeur 55 → 160 %
     const grad = (id, col) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(col, 0.5)}"/><stop offset="0.14" stop-color="${tint(col, 0.35)}"/><stop offset="0.24" stop-color="${tint(col, 0.15)}"/><stop offset="0.55" stop-color="${col}"/><stop offset="0.86" stop-color="${shade(col, 0.65)}"/><stop offset="1" stop-color="${shade(col, 0.42)}"/></linearGradient>`;
-    const hw = 28 * s, hh = 66 * s, hy = 39 - hh / 2, cw = 7, ch = 34 * s, cy = 39 - ch / 2;
-    const head = (x, g) => `<rect x="${x}" y="${hy}" width="${hw}" height="${hh}" rx="${9 * s}" fill="url(#${g})"/><rect x="${x}" y="${hy}" width="${hw}" height="${hh}" rx="${9 * s}" fill="url(#qs-dhx)"/><rect x="${x}" y="${hy}" width="${hw}" height="${hh}" rx="${9 * s}" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="0.8"/><rect x="${x + 6 * s}" y="${hy + 3 * s}" width="${16 * s}" height="${3 * s}" rx="${1.5 * s}" fill="#fff" opacity="0.22"/>`;
+    const hw = 28 * sw, hh = 66 * s, hy = 39 - hh / 2, cw = 7, ch = 34 * s, cy = 39 - ch / 2;
+    const head = (x, g) => `<rect x="${x}" y="${hy}" width="${hw}" height="${hh}" rx="${9 * s}" fill="url(#${g})"/><rect x="${x}" y="${hy}" width="${hw}" height="${hh}" rx="${9 * s}" fill="url(#qs-dhx)"/><rect x="${x}" y="${hy}" width="${hw}" height="${hh}" rx="${9 * s}" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="0.8"/><rect x="${x + 6 * sw}" y="${hy + 3 * s}" width="${16 * sw}" height="${3 * s}" rx="${1.5 * s}" fill="#fff" opacity="0.22"/>`;
     const cap = x => `<rect x="${x}" y="${cy}" width="${cw}" height="${ch}" rx="2.5" fill="url(#qs-chr)"/><circle cx="${x + cw / 2}" cy="39" r="${2.6 * s}" fill="url(#qs-bolt)" stroke="#2E2E35" stroke-width="0.5"/>`;
     const lx = 36 - hw, rx = 114;
     const one = (g, dx, dy) => `<g class="qs-db-one" transform="translate(${dx} ${dy})"><rect x="44" y="33" width="62" height="12" rx="2" fill="url(#qs-chr)"/><rect x="50" y="33" width="50" height="12" fill="url(#qs-knurl)"/><rect x="36" y="29" width="8" height="20" rx="2" fill="url(#qs-chr)"/><rect x="106" y="29" width="8" height="20" rx="2" fill="url(#qs-chr)"/>${head(lx, g)}${head(rx, g)}${cap(lx - cw)}${cap(rx + hw)}</g>`;
-    const two = count === 2, vw = 150 + (two ? DB_DX : 0), vh = 80 + (two ? DB_DY : 0);
+    const two = count === 2, vw = 150 + 2 * DB_PAD + (two ? DB_DX : 0), vy = Math.floor(39 - 33 * DB_SMAX) - 1, vh = Math.ceil(39 + 33 * DB_SMAX + 6) - vy + (two ? DB_DY : 0);
     // 1.8.127 : ombre posée au sol sous les disques (sol = bas des disques), douce et sans bord : une ombre large
     // (dégradé radial) et une ombre de contact plus sombre sous chaque disque.
     const gy = 39 + hh / 2;
-    const shadow = (dx, dy) => `<g transform="translate(${dx} ${dy})"><ellipse cx="75" cy="${gy + 1}" rx="${44 + 30 * s}" ry="${4 + 2 * s}" fill="url(#qs-shd)"/><ellipse cx="${lx + hw / 2}" cy="${gy + 0.5}" rx="${hw * 0.75}" ry="${1.6 + s}" fill="url(#qs-shc)"/><ellipse cx="${rx + hw / 2}" cy="${gy + 0.5}" rx="${hw * 0.75}" ry="${1.6 + s}" fill="url(#qs-shc)"/></g>`;
+    const shadow = (dx, dy) => `<g transform="translate(${dx} ${dy})"><ellipse cx="75" cy="${gy + 1}" rx="${40 + 30 * sw}" ry="${4 + 2 * s}" fill="url(#qs-shd)"/><ellipse cx="${lx + hw / 2}" cy="${gy + 0.5}" rx="${hw * 0.75}" ry="${1.6 + s}" fill="url(#qs-shc)"/><ellipse cx="${rx + hw / 2}" cy="${gy + 0.5}" rx="${hw * 0.75}" ry="${1.6 + s}" fill="url(#qs-shc)"/></g>`;
     const back = two ? `${shadow(DB_DX, 0)}${one('qs-dh2', DB_DX, 0)}` : '';
-    return `<svg class="qs-db-svg" viewBox="0 0 ${vw} ${vh}" width="${Math.round(vw * DB_PX)}" height="${Math.round(vh * DB_PX)}" aria-hidden="true">${DEFS}${grad('qs-dh', c)}${grad('qs-dh2', shade(c, 0.78))}</defs>${back}${shadow(0, two ? DB_DY : 0)}${one('qs-dh', 0, two ? DB_DY : 0)}</svg>`;
+    return `<svg class="qs-db-svg" viewBox="${-DB_PAD} ${vy} ${vw} ${vh}" width="${Math.round(vw * DB_PX)}" height="${Math.round(vh * DB_PX)}" aria-hidden="true">${DEFS}${grad('qs-dh', c)}${grad('qs-dh2', shade(c, 0.78))}</defs>${back}${shadow(0, two ? DB_DY : 0)}${one('qs-dh', 0, two ? DB_DY : 0)}</svg>`;
   }
 
   // ── Icônes et boutons ─────────────────────────────────────────────────────

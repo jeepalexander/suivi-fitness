@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.128] - 2026-12-03
+### Séance (co-auteur : Claude)
+- Saisie rapide : la taille des disques des haltères suit le poids en continu, de 2 à 60 kg, en largeur (55 → 160 %) et en hauteur (55 → 115 %) ; poignée, bagues, échelle du dessin et fond gris inchangés.
+
+---
+
 ## [1.8.127] - 2026-12-03
 ### Séance (co-auteur : Claude)
 - Saisie rapide : fond gris clair (gris sombre en thème sombre) derrière la scène des haltères, de la barre, de la barre courte et de la machine chargée de disques.
