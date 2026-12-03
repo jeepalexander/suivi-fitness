@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.130] - 2026-12-03
+### Programmes (co-auteur : Claude)
+- Petit bonhomme masqué par défaut (à sa demande) : il ne s'affiche que si « Affiché » est choisi dans les Réglages (`h49_bonhomme` = `on`) ; l'écran reste allumé pendant la séance par défaut, comme depuis la 1.8.115.
+
+---
+
 ## [1.8.129] - 2026-12-03
 ### Séance (co-auteur : Claude)
 - Saisie rapide : haltères de 0,5 et 1 kg ajoutés en tête du râtelier (0,5 · 1 · 2 · 4, puis de 2 en 2 jusqu'à 60 kg) ; poids écrits avec une virgule (« 0,5 ») ; taille des disques à l'échelle dès 0,5 kg.

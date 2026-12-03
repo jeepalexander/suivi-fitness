@@ -16,11 +16,11 @@
 // - absent si le téléphone demande moins d'animations ; interrupteur « Petit bonhomme » dans les Réglages.
 // Rien n'est enregistré dans les données exportées : préférences de l'appareil seulement (comme le thème).
 
-const BONHOMME_KEY = 'h49_bonhomme';            // 'off' = masqué ; sinon affiché
+const BONHOMME_KEY = 'h49_bonhomme';            // 'on' = affiché ; sinon masqué (1.8.130 : masqué par défaut, à sa demande)
 const BONHOMME_RECORD_KEY = 'h49_bonhomme_record'; // jour (AAAA-MM-JJ) du dernier record battu
 
 function bonhommeEnabled() {
-  try { return localStorage.getItem(BONHOMME_KEY) !== 'off'; } catch (e) { return true; }
+  try { return localStorage.getItem(BONHOMME_KEY) === 'on'; } catch (e) { return false; }
 }
 function bonhommeReducedMotion() {
   return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
