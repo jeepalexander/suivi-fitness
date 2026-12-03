@@ -1,4 +1,4 @@
-"""1.8.131 : installer l'app sur l'écran d'accueil (js/installation.js).
+"""1.8.131–1.8.132 : installer l'app sur l'écran d'accueil (js/installation.js).
 Fenêtre au tout premier lancement dans un navigateur de téléphone, avant l'écran du prénom ; variante selon le téléphone
 (Safari iOS 26 / plus ancien, Chrome iPhone, autre navigateur iPhone, Android avec ou sans signal d'installation,
 messagerie sur iPhone et Android) ; une seule fois ; rien dans l'app installée ni sur ordinateur ; carte « Installer l'app »
@@ -110,6 +110,35 @@ with Srv() as base, sync_playwright() as p:
     pg.evaluate("document.activeElement && document.activeElement.blur()"); pg.wait_for_timeout(200)
     pg.screenshot(path=f'{OUT}/android_dark.png')
     ctx.close()
+
+    # --- 1.8.132 : après l'installation (appinstalled), « C'est installé ! » avec l'icône ---
+    ctx, pg, errs = page(br, UA['androidGuide'])
+    pg.goto(base + 'index.html'); pg.wait_for_timeout(1300)
+    pg.evaluate(FAUX_SIGNAL); pg.wait_for_timeout(300)
+    pg.click('#ask-ok'); pg.wait_for_timeout(200)
+    pg.evaluate("window.dispatchEvent(new Event('appinstalled'))"); pg.wait_for_timeout(300)
+    check('[android] après l\'installation : « C\'est installé ! », icône et « Mon Carnet », bouton OK',
+          titre(pg) == "C'est installé !" and pg.locator('#ask-overlay .inst-solo .inst-app img').count() == 1 and 'Mon Carnet' in pg.inner_text('#ask-overlay') and pg.inner_text('#ask-ok') == 'OK')
+    pg.evaluate("document.activeElement && document.activeElement.blur()"); pg.wait_for_timeout(200)
+    pg.screenshot(path=f'{OUT}/installee_light.png')
+    pg.click('#ask-ok'); pg.wait_for_timeout(200)
+    pg.evaluate("switchTab('reglages')"); pg.wait_for_timeout(200)
+    check('[android] après l\'installation : plus de carte dans les Réglages, aucune erreur', not pg.is_visible('#install-card') and not errs, errs)
+    ctx.close()
+    # app installée mais page ouverte dans Chrome (getInstalledRelatedApps) : « déjà installée », pas de guide
+    for scheme in ('light', 'dark'):
+        ctx, pg, errs = page(br, UA['androidGuide'], scheme=scheme)
+        pg.add_init_script("navigator.getInstalledRelatedApps = async () => [{ platform: 'webapp', url: location.origin + '/manifest.json' }];")
+        pg.goto(base + 'index.html'); pg.wait_for_timeout(1300)
+        check(f'[déjà installée {scheme}] « L\'app est déjà installée », icône, un bouton gris « Continuer dans le navigateur »',
+              titre(pg) == "L'app est déjà installée" and pg.locator('#ask-overlay .inst-steps').count() == 0 and pg.locator('#ask-overlay .inst-solo img').count() == 1
+              and pg.inner_text('#ask-ok') == 'Continuer dans le navigateur' and 'btn-secondary' in pg.get_attribute('#ask-ok', 'class'))
+        pg.evaluate("document.activeElement && document.activeElement.blur()"); pg.wait_for_timeout(200)
+        pg.screenshot(path=f'{OUT}/deja_{scheme}.png')
+        pg.click('#ask-ok'); pg.wait_for_timeout(200)
+        check(f'[déjà installée {scheme}] l\'écran du prénom reste, pas de carte dans les Réglages', pg.is_visible('#onb-name') and not pg.evaluate("!document.getElementById('install-card').hidden"))
+        check(f'[déjà installée {scheme}] aucune erreur', not errs, errs)
+        ctx.close()
 
     # --- iPhone, messagerie : « Copier le lien » ---
     ctx, pg, errs = page(br, UA['messIphone'])

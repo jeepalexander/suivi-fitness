@@ -8,6 +8,15 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.133] - 2026-12-03
+### Réglages (co-auteur : Claude)
+- Installer l'app : si l'app est déjà installée et la page ouverte dans Chrome (Android), la fenêtre dit « L'app est déjà installée » avec l'icône et « Continuer dans le navigateur », sans guide, et la carte des Réglages est cachée (`related_applications` dans le manifeste, `navigator.getInstalledRelatedApps`).
+- Après une installation (événement `appinstalled`, par le bouton ou par le menu du navigateur), le navigateur reste ouvert : la fenêtre « C'est installé ! » explique de fermer la page et d'ouvrir l'app par son icône.
+- Nom sous l'icône lu dans le manifeste (« Carnet TEST » en version de test) ; `askSheet` : option `html`.
+- Test : `test_installation.py` (170).
+
+---
+
 ## [1.8.132] - 2026-12-03
 ### Réglages (co-auteur : Claude)
 - **« Une idée ? Un souci ? »** : nouvelle carte des Réglages (avant « Soutenir l'app ») ; fenêtre avec 4 types (bug, amélioration, nouvelle fonction, exercice qui manque), texte, e-mail facultatif, encadré « Informations transmises avec ton message » (version, appareil, écran, thème, dernière erreur) et « Bon à savoir » ; envoi par Web3Forms (`js/retours.js`), « Envoyer » grisé tant que type et texte manquent, message gardé si l'envoi échoue.

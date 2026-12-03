@@ -1572,6 +1572,7 @@ nav button.live .nav-label { font-variant-numeric: tabular-nums; }
 .inst-app { display: flex; flex-direction: column; align-items: center; gap: 5px; margin: 8px 0 0; font-size: 13px; color: var(--text); }
 .inst-app img { width: 56px; height: 56px; border-radius: 13px; box-shadow: 0 1px 3px rgba(0, 0, 0, .2); }
 .install-card[hidden] { display: none; }
+<<<<<<< Updated upstream
 
 /* 1.8.132 : « Une idée ? Un souci ? » (js/retours.js) : fenêtre de message, encadré des informations transmises,
    « Demander « … » » sous une recherche sans résultat */
@@ -1586,3 +1587,8 @@ nav button.live .nav-label { font-variant-numeric: tabular-nums; }
 .fb-know { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
 .fb-actions { flex: none; display: flex; flex-direction: column; gap: 8px; }
 .add-empty + .fb-ask { margin-top: -8px; }
+=======
+/* 1.8.132 : icône de l'app seule sous le texte (« déjà installée », « C'est installé ! ») */
+.inst-solo { display: flex; justify-content: center; margin: 0 0 21px; }
+.inst-solo .inst-app { margin: 0; }
+>>>>>>> Stashed changes

@@ -13,10 +13,15 @@
 // - dernière étape : « C'est fait ? Ferme cette page, puis touche cette icône sur ton écran d'accueil », avec l'icône ;
 // - ouverte depuis une messagerie (Instagram, WhatsApp…) : « Ouvre l'app dans Safari / Chrome » ;
 // - carte « Installer l'app » en haut des Réglages tant que l'app n'est pas installée.
+// 1.8.132 : app déjà installée mais page ouverte dans le navigateur (Chrome Android le sait grâce à
+// related_applications du manifeste) : « L'app est déjà installée », plus de guide ; après une installation
+// (événement appinstalled), « C'est installé ! » explique d'ouvrir l'app par son icône (le navigateur reste ouvert).
 
 const INSTALL_SEEN_KEY = 'h49_install_vu';   // fenêtre du premier lancement déjà fermée (réglage de l'appareil)
 let installPromptEvent = null;               // signal d'installation gardé pour le bouton (Android, ordinateur)
 let installSheetKind = '';                   // variante de la fenêtre ouverte, '' si fermée
+let installAlready = false;                  // 1.8.132 : app déjà installée sur ce téléphone (page ouverte dans le navigateur)
+let installAppName = 'Mon Carnet';           // nom sous l'icône (short_name du manifeste ; « Carnet TEST » en version de test)
 
 const INSTALL_ICONS = (() => {
   const ic = p => `<span class="inst-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg></span>`;
@@ -64,6 +69,7 @@ function installSafariVersion() {
 // Variante de la fenêtre pour ce téléphone ('' = rien à proposer)
 function installKind() {
   if (installIsInstalled()) return '';
+  if (installAlready) return 'dejaInstallee';
   if (installInAppName()) return installIsIos() ? 'messIphone' : 'messAndroid';
   if (installIsIos()) {
     const b = installIosBrowser();
@@ -77,8 +83,11 @@ function installKind() {
 }
 
 // --- Contenu des fenêtres ------------------------------------------------------------------------------------
+function installAppIcon() {
+  return `<span class="inst-app"><img src="icons/icon-192.png" alt=""><span>${escapeHtml(installAppName)}</span></span>`;
+}
 function installLastStep() {
-  return `C'est fait ? Ferme cette page, puis touche cette icône sur ton écran d'accueil :<span class="inst-app"><img src="icons/icon-192.png" alt=""><span>Mon Carnet</span></span>`;
+  return `C'est fait ? Ferme cette page, puis touche cette icône sur ton écran d'accueil :${installAppIcon()}`;
 }
 function installSheetOptions(kind) {
   const I = INSTALL_ICONS;
@@ -87,6 +96,10 @@ function installSheetOptions(kind) {
   const app = installInAppName();
   const depuis = app && app !== 'autre' ? `depuis ${app}` : 'depuis une autre application';
   switch (kind) {
+    case 'dejaInstallee': return { tone: 'info', icon: I.head, title: "L'app est déjà installée", text: "Ferme cette page et ouvre-la avec son icône sur ton écran d'accueil : c'est là que tes séances sont enregistrées.",
+      html: `<div class="inst-solo">${installAppIcon()}</div>`, ok: 'Continuer dans le navigateur', okSecondary: true };
+    case 'installee': return { tone: 'info', icon: I.head, title: "C'est installé !", text: "Ferme cette page, puis ouvre l'app avec son icône sur ton écran d'accueil :",
+      html: `<div class="inst-solo">${installAppIcon()}</div>`, ok: 'OK' };
     case 'android': return { tone: 'info', icon: I.head, title: "Installe l'app", text: "Ajoute Mon Carnet de Salle à ton écran d'accueil : elle s'ouvrira en plein écran, comme une vraie app, même sans connexion.", ok: "Installer l'app", cancel: 'Plus tard' };
     case 'androidGuide': return guide("Installe l'app", 'En 4 étapes dans ton navigateur :',
       [`Touche ${I.kebab} le menu du navigateur`, 'Choisis « Installer » ou « Ajouter à l\'écran d\'accueil »', 'Confirme avec « Ajouter »'],
@@ -109,8 +122,8 @@ function installSheetOptions(kind) {
 
 // --- Ouvrir la fenêtre ---------------------------------------------------------------------------------------
 // from = 'accueil' (premier lancement) ou 'reglages' (carte des Réglages)
-async function openInstallSheet(from = 'reglages') {
-  const kind = installKind();
+async function openInstallSheet(from = 'reglages', forced = '') {
+  const kind = forced || installKind();
   const opts = kind && installSheetOptions(kind);
   if (!opts) return false;
   installSheetKind = kind;
@@ -161,7 +174,26 @@ function maybeShowInstallAtStart() {
 
 function refreshInstallCard() {
   const card = document.getElementById('install-card');
-  if (card) card.hidden = !installKind();
+  const k = installKind();
+  if (card) card.hidden = !k || k === 'dejaInstallee';
+}
+
+// 1.8.132 : l'app est-elle déjà installée (page ouverte dans le navigateur) ? Chrome Android répond grâce à
+// related_applications du manifeste ; les autres navigateurs n'ont pas cette question (installAlready reste faux).
+async function installCheckAlready() {
+  try {
+    if (!installIsInstalled() && navigator.getInstalledRelatedApps) {
+      const apps = await navigator.getInstalledRelatedApps();
+      installAlready = Array.isArray(apps) && apps.length > 0;
+    }
+  } catch (e) {}
+}
+async function installReadName() {
+  try {
+    const r = await fetch('manifest.json', { cache: 'no-cache' });
+    const m = await r.json();
+    if (m && m.short_name) installAppName = String(m.short_name);
+  } catch (e) {}
 }
 
 window.addEventListener('beforeinstallprompt', ev => {
@@ -175,8 +207,17 @@ window.addEventListener('beforeinstallprompt', ev => {
     openInstallSheet(from);
   }
 });
-window.addEventListener('appinstalled', () => { installPromptEvent = null; refreshInstallCard(); });
-window.addEventListener('load', () => {
+window.addEventListener('appinstalled', () => {
+  installPromptEvent = null;
+  installAlready = true;
+  try { localStorage.setItem(INSTALL_SEEN_KEY, '1'); } catch (e) {}
+  refreshInstallCard();
+  // 1.8.132 : le navigateur reste ouvert après l'installation : dire où trouver l'app
+  installSheetKind = 'installee';
+  openInstallSheet('reglages', 'installee');
+});
+window.addEventListener('load', async () => {
+  await Promise.all([installCheckAlready(), installReadName()]);
   refreshInstallCard();
   setTimeout(maybeShowInstallAtStart, 600);
 });

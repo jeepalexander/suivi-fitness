@@ -1269,7 +1269,8 @@ function openSheet(html, opts = {}) {
 const WARN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.5v.5"/></svg>';
 let askResolve = null;
 let askCancelValue = false;
-function askSheet({ tone = 'warn', title = '', text = '', ok = 'OK', cancel = null, danger = false, cancelValue = false, list = null, note = '', steps = null, icon = null, okSecondary = false } = {}) {
+function askSheet({ tone = 'warn', title = '', text = '', ok = 'OK', cancel = null, danger = false, cancelValue = false, list = null, note = '', steps = null, icon = null, okSecondary = false, html = '' } = {}) {
+  // 1.8.132 : html = bloc écrit par l'app (jamais par l'usager) sous le texte, ex. l'icône de l'app
   // 1.8.131 : steps = étapes numérotées en HTML (écrites par l'app, jamais par l'usager), icon = dessin à la place de celui du ton,
   // okSecondary = bouton principal gris (seul bouton d'un guide : « Continuer sans installer »)
   // 1.8.125 : list = liste à puces sous le texte (nouveautés d'une version, défile si elle est longue) ; note = petit texte sous les boutons
@@ -1297,6 +1298,7 @@ function askSheet({ tone = 'warn', title = '', text = '', ok = 'OK', cancel = nu
     <h3 class="sheet-title center" id="ask-title">${escapeHtml(title)}</h3>
     ${paras}
     ${list && list.length ? `<ul class="exf-list news-list">${list.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>` : ''}
+    ${html || ''}
     ${steps && steps.length ? `<ol class="exf-list news-list inst-steps">${steps.map(t => `<li>${t}</li>`).join('')}</ol>` : ''}
     <button type="button" class="btn${danger ? ' btn-delete' : ''}${okSecondary ? ' btn-secondary' : ''}" id="ask-ok" data-ask="ok">${escapeHtml(ok)}</button>
     ${cancel ? `<button type="button" class="btn btn-secondary" id="ask-cancel" data-ask="cancel">${escapeHtml(cancel)}</button>` : ''}
