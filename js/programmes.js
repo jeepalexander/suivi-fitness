@@ -728,10 +728,9 @@ function editorHtml() {
   if (!isNew) html += shareProgramButtonHtml(); // 1.7.52 : partager par lien ou QR code
   if (!isNew) html += `<button type="button" class="ed-delete" onclick="openDeleteProgram()">${TRASH_SVG}${libre ? 'Supprimer la séance libre' : 'Supprimer le programme'}</button>`;
   if (anyExercise) {
-    let label;
-    if (!isNew) label = 'Enregistrer';
-    else if (libre) label = getActiveProgram() ? 'Enregistrer la séance libre' : 'Démarrer la séance';
-    else label = 'Enregistrer le programme';
+    // 1.8.126 (à sa demande) : « Enregistrer » partout, même au premier usage
+    // (avant : « Démarrer la séance » pour la 1re séance libre, « Enregistrer le programme », « Enregistrer la séance libre »)
+    const label = 'Enregistrer';
     if (isNew && !libre) html += `<p class="ed-note">Tu pourras tout modifier plus tard, dans Programme.</p>`;
     html += `<button type="button" class="btn${libre ? ' btn-sand' : ''}" id="ed-save" onclick="saveProgramDraft()">${label}</button>`;
   }
@@ -877,7 +876,6 @@ function saveProgramDraft() {
     exercises: s.exercises.map(e => ({ exId: e.exId, sets: e.sets || exInfo(e.exId).sets || 3 }))
   }));
   if (!Array.isArray(state.programs)) state.programs = [];
-  let startNow = false;
   if (d.id) {
     const p = getProgram(d.id);
     if (!p) return;
@@ -896,7 +894,7 @@ function saveProgramDraft() {
     p.origin = d.fromAide ? 'aide' : 'cree'; // 1.8.118 : origine montrée dans le détail du programme
     if (d.fromAide && Array.isArray(d.aideReasons)) p.aideReasons = d.aideReasons;
     state.programs.push(p);
-    startNow = libre && !active;
+    // 1.8.126 : la première séance libre n'est plus lancée d'office ; on revient à l'accueil, comme pour un programme
   }
   normalizePrograms();
   saveState();
@@ -906,7 +904,6 @@ function saveProgramDraft() {
   clearDraft();
   initWorkoutForm();
   setProgramView('home');
-  if (startNow) switchTab('seance');
 }
 
 // --- Menu d'un exercice (⋮) : monter, descendre, retirer ---

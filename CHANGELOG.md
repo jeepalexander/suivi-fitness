@@ -8,6 +8,13 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.126] - 2026-12-03
+### Programmes (co-auteur : Claude)
+- Éditeur : le bouton dit simplement « Enregistrer », même au premier usage (avant : « Démarrer la séance » pour la première séance libre, « Enregistrer le programme », « Enregistrer la séance libre »).
+- La première séance libre ne démarre plus d'elle-même à l'enregistrement : retour à l'accueil, comme pour un programme ; on la lance avec « C'est parti ».
+
+---
+
 ## [1.8.125] - 2026-12-02
 ### Mises à jour (co-auteur : Claude)
 - Une nouvelle version n'est plus installée d'elle-même au prochain lancement : une fenêtre « Nouvelle version » liste ce qui change, en phrases simples, avec « Installer maintenant » et « Plus tard ». Elle s'ouvre d'elle-même une fois par version, jamais pendant une séance ni au premier lancement.
