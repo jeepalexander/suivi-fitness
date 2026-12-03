@@ -115,10 +115,15 @@ test('haltères : râtelier, paliers, couleurs', () => {
   assert.equal(Q.computeDumbbellRackStart(12), 10);
   assert.deepEqual(Q.buildDumbbellRack(10), [10, 12, 14, 16]);
   assert.equal(Q.computeDumbbellRackStart('', 20), 18);
-  assert.equal(Q.computeDumbbellRackStart(0), 2);
+  assert.equal(Q.computeDumbbellRackStart(0), 0.5);                  // 1.8.129 : haltères de 0,5 et 1 kg
+  assert.deepEqual(Q.buildDumbbellRack(0.5), [0.5, 1, 2, 4]);
+  assert.equal(Q.computeDumbbellRackStart(1), 0.5);
+  assert.equal(Q.computeDumbbellRackStart(2), 1);
+  assert.equal(Q.dumbbellColorFor(0.5).hue, 142);
   assert.equal(Q.computeDumbbellRackStart(60), 54);
   assert.equal(Q.shiftDumbbellRackStart(10, 1), 18);
-  assert.equal(Q.shiftDumbbellRackStart(4, -1), 2);
+  assert.equal(Q.shiftDumbbellRackStart(4, -1), 0.5);
+  assert.equal(Q.shiftDumbbellRackStart(0.5, 1), 6);
   assert.equal(Q.shiftDumbbellRackStart(50, 1), 54);
   assert.deepEqual([6, 8, 14, 16, 24, 26, 60].map(Q.dumbbellTierFor), [44, 56, 56, 70, 70, 84, 84]);
   assert.equal(Q.dumbbellColorFor(2).hue, 142);

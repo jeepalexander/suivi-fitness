@@ -181,6 +181,14 @@ with Srv() as url, sync_playwright() as p:
     b.ok('haltères : plus d\'intitulé « Poids d\'un haltère » ni de ronds −1 / +1', 'haltère' not in sc[3] and sc[1] == 0, (sc[3], sc[1]))
     b.ok('haltères : fond gris derrière la scène', sc[0] not in ('rgba(0, 0, 0, 0)', sc[2]), (sc[0], sc[2]))
     b.ok('haltères : ombre au sol en dégradé, sans filtre de flou', sc[4] == 0 and sc[5] == 3, sc[4:])
+    # 1.8.129 : haltères de 0,5 et 1 kg en tête du râtelier (chevron gauche jusqu'au bout), « 0,5 » écrit avec une virgule
+    while pg.locator('#quick-sheet [data-act="rack"][data-v="-1"]:not([disabled])').count():
+        act(pg, 'rack', -1)
+    lab = pg.evaluate("[...document.querySelectorAll('#quick-sheet [data-act=\"db-set\"]')].map(e => e.textContent).join('|')")
+    b.ok('haltères : râtelier 0,5 · 1 · 2 · 4, chevron gauche grisé', lab == '0,5|1|2|4' and pg.locator('#quick-sheet [data-act="rack"][data-v="-1"]').is_disabled(), lab)
+    act(pg, 'db-set', 0.5)
+    b.ok('haltères : 0,5 kg choisi, 1 kg en tête (deux côtés)', pg.evaluate("QuickInput.state().unit") == 0.5 and entete(pg) == '1kg', (pg.evaluate("QuickInput.state().unit"), entete(pg)))
+    pg.evaluate("(() => { const s = QuickInput.state(); s.unit = 12; s.rackStart = 10; })()"); act(pg, 'rack', 1); act(pg, 'rack', -1); act(pg, 'db-set', 12)
     act(pg, 'fill')
     b.ok('rowing unilatéral : la série garde le poids de l\'haltère (12)', champ(pg, 'Rowing unilatéral').input_value() == '12', champ(pg, 'Rowing unilatéral').input_value())
     # Machine chargée de disques : poids à vide gardé, inclus dans le total ; Mollets assis d'un seul côté

@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.129] - 2026-12-03
+### Séance (co-auteur : Claude)
+- Saisie rapide : haltères de 0,5 et 1 kg ajoutés en tête du râtelier (0,5 · 1 · 2 · 4, puis de 2 en 2 jusqu'à 60 kg) ; poids écrits avec une virgule (« 0,5 ») ; taille des disques à l'échelle dès 0,5 kg.
+
+---
+
 ## [1.8.128] - 2026-12-03
 ### Séance (co-auteur : Claude)
 - Saisie rapide : la taille des disques des haltères suit le poids en continu, de 2 à 60 kg, en largeur (55 → 160 %) et en hauteur (55 → 115 %) ; poignée, bagues, échelle du dessin et fond gris inchangés.

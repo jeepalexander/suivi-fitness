@@ -80,7 +80,7 @@ const QuickInput = (() => {
     // 1.8.128 (à sa demande : « fais varier un peu plus la taille des haltères avec le poids ») : disques à l'échelle du poids,
     // en continu de 2 à 60 kg (racine carrée : les petits poids se distinguent bien), plus larges qu'hauts, la place libérée par
     // les ronds −1 / +1 le permet ; poignée, bagues et échelle du dessin toujours fixes.
-    const c = Q.dumbbellColorFor(kg).background, r = Math.sqrt(Math.min(1, Math.max(0, ((Number(kg) || 2) - 2) / (Q.DUMBBELL_MAX_KG - 2))));
+    const c = Q.dumbbellColorFor(kg).background, r = Math.sqrt(Math.min(1, Math.max(0, ((Number(kg) || 0.5) - 0.5) / (Q.DUMBBELL_MAX_KG - 0.5))));   // 1.8.129 : dès 0,5 kg
     const s = 0.55 + (DB_SMAX - 0.55) * r, sw = 0.55 + 1.05 * r;                     // hauteur 55 → 115 %, largeur 55 → 160 %
     const grad = (id, col) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(col, 0.5)}"/><stop offset="0.14" stop-color="${tint(col, 0.35)}"/><stop offset="0.24" stop-color="${tint(col, 0.15)}"/><stop offset="0.55" stop-color="${col}"/><stop offset="0.86" stop-color="${shade(col, 0.65)}"/><stop offset="1" stop-color="${shade(col, 0.42)}"/></linearGradient>`;
     const hw = 28 * sw, hh = 66 * s, hy = 39 - hh / 2, cw = 7, ch = 34 * s, cy = 39 - ch / 2;
@@ -171,9 +171,9 @@ const QuickInput = (() => {
   function dumbbellHtml() {
     const u = st.unit, rack = Q.buildDumbbellRack(st.rackStart);
     // 1.8.127 : l'anneau du poids choisi est tracé à l'intérieur du rond (56 px tout compris, comme les ronds des disques)
-    const keys = rack.map(kg => { const c = Q.dumbbellColorFor(kg); return rb('db-set', kg, kg, { style: `background:${c.background};color:${c.text}${kg === u ? ';box-shadow:inset 0 0 0 3px var(--text),inset 0 0 0 5px var(--card-bg)' : ''}` }); }).join('');
-    return `<div class="qs-col"><div class="qs-db"><div class="qs-db-pic">${dumbbellSvg(Math.max(u, 2), st.count)}${st.mult === 2 ? `<span class="qs-x2">${st.count === 2 ? '× 2' : '2 côtés'}</span>` : ''}</div></div>
-      <div class="qs-rack">${rb('rack', -1, I.left, { aria: 'Plus léger', dis: st.rackStart <= 2 })}<div class="qs-g2">${keys}</div>${rb('rack', 1, I.right, { aria: 'Plus lourd', dis: st.rackStart >= Q.DUMBBELL_MAX_KG - 6 })}</div></div>`;
+    const keys = rack.map(kg => { const c = Q.dumbbellColorFor(kg); return rb('db-set', kg, fr(kg), { style: `background:${c.background};color:${c.text}${kg === u ? ';box-shadow:inset 0 0 0 3px var(--text),inset 0 0 0 5px var(--card-bg)' : ''}` }); }).join('');
+    return `<div class="qs-col"><div class="qs-db"><div class="qs-db-pic">${dumbbellSvg(Math.max(u, 0.5), st.count)}${st.mult === 2 ? `<span class="qs-x2">${st.count === 2 ? '× 2' : '2 côtés'}</span>` : ''}</div></div>
+      <div class="qs-rack">${rb('rack', -1, I.left, { aria: 'Plus léger', dis: st.rackStart <= Q.DUMBBELL_RACK[0] })}<div class="qs-g2">${keys}</div>${rb('rack', 1, I.right, { aria: 'Plus lourd', dis: st.rackStart >= Q.DUMBBELL_MAX_KG - 6 })}</div></div>`;
   }
   function cardioDur() {
     return `<div class="qs-zone c">${head('Durée', formatDurationMS(st.sec))}<div class="qs-g2">${[-300, 300, -60, 60, -30, 30].map(d => rb('sec', d, `${sign(d)}${Math.abs(d) >= 60 ? Math.abs(d) / 60 + ' min' : Math.abs(d) + ' s'}`, { sm: true, dis: d < 0 && st.sec <= 0 })).join('')}</div></div>`;
