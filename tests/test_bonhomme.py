@@ -26,6 +26,12 @@ with Srv() as url, sync_playwright() as p:
         tag = f'[{w} {theme}] '
         ctx, pg, errs = newpage(br, w, 844, pref=theme, scheme=theme)
         pg.goto(url + 'index.html'); pg.wait_for_timeout(800)
+        # 1.8.130 : masqué par défaut (à sa demande), « Masqué » choisi dans les Réglages
+        ouvrir(pg, 'programmes', 1300)
+        b.ok(tag + 'par défaut : pas de bonhomme ni de zone réservée (1.8.130)', pg.evaluate(CACHE) and pg.locator('.bh-zone.on').count() == 0)
+        ouvrir(pg, 'reglages', 200)
+        b.ok(tag + 'par défaut : « Masqué » choisi dans les Réglages (1.8.130)', pg.locator('#bonhomme-choice [data-bh-choice="off"].active').count() == 1)
+        pg.click('#bonhomme-choice [data-bh-choice="on"]'); pg.wait_for_timeout(200)
         ouvrir(pg, 'programmes', 300)
         pg.wait_for_timeout(2600)
         b.ok(tag + 'accueil : le bonhomme est là, piste bord à bord', pg.evaluate(VISIBLE)
@@ -78,6 +84,7 @@ with Srv() as url, sync_playwright() as p:
 
     # Post-it du bilan, humeurs, pas de répétition (390, clair)
     ctx, pg, errs = newpage(br, 390, 844)
+    pg.add_init_script("localStorage.setItem('h49_bonhomme','on')")   # 1.8.130 : masqué par défaut
     pg.goto(url + 'index.html'); pg.wait_for_timeout(800)
     ouvrir(pg, 'programmes', 300); pg.evaluate(POSTIT); pg.wait_for_timeout(600)
     pl = pg.evaluate("bhPostitLeft()")
