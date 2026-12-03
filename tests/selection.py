@@ -60,6 +60,7 @@ FICHIERS = [
     ('js/catalogue.js', ['seance', 'test_aide.py', 'test_programmes.py']),
     ('js/fiches.js', ['test_fiches.py']),
     ('js/installation.js', ['test_installation.py']),
+    ('js/retours.js', ['test_retours.py']),
     ('js/qrcode.js', ['test_invitation.py', 'test_partage.py']),
     ('js/jsqr.min.js', ['test_scanner_jsqr.py']),
     ('js/security.js', ['test_programmes.py', 'test_sauvegarde_fichier.py', 'test_drive_sauvegarde.py']),

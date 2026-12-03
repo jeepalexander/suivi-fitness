@@ -8,6 +8,16 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.132] - 2026-12-03
+### Réglages (co-auteur : Claude)
+- **« Une idée ? Un souci ? »** : nouvelle carte des Réglages (avant « Soutenir l'app ») ; fenêtre avec 4 types (bug, amélioration, nouvelle fonction, exercice qui manque), texte, e-mail facultatif, encadré « Informations transmises avec ton message » (version, appareil, écran, thème, dernière erreur) et « Bon à savoir » ; envoi par Web3Forms (`js/retours.js`), « Envoyer » grisé tant que type et texte manquent, message gardé si l'envoi échoue.
+- **Ajouter un exercice** : une recherche sans résultat propose « Demander « … » », qui ouvre la fenêtre déjà remplie puis revient à la liste.
+- **Erreur de l'app** : petit message « Oups, un souci est survenu », une fois par lancement et jamais pendant une saisie, qui ouvre la fenêtre avec l'erreur jointe.
+- **Règles de confidentialité** : partie « Messages que tu m'envoies (facultatif) » ; CSP ouverte à `api.web3forms.com`.
+- Tests : nouveau `test_retours.py` (84 contrôles) ; `test_soutien.py` et `test_invitation.py` suivent la nouvelle carte.
+
+---
+
 ## [1.8.131] - 2026-12-03
 ### Réglages (co-auteur : Claude)
 - Installer l'app sur l'écran d'accueil (nouveau `js/installation.js`) : au tout premier lancement dans un navigateur de téléphone, avant l'écran du prénom, une fenêtre propose l'installation (une seule fois, `h49_install_vu`). Android avec le signal d'installation (`beforeinstallprompt` : Chrome, Edge, Samsung, Brave…) : « Installer l'app » ouvre la fenêtre du système ; sans signal (Firefox…) : guide « menu ⋮ → Installer », qui devient le bouton si le signal arrive. iPhone : guide numéroté selon le navigateur (Safari iOS 26 : ⋯ puis Partager ; Safari plus ancien ; Chrome ; autre), la fenêtre reste ouverte pendant les étapes, un seul bouton gris « Continuer sans installer », dernière étape « C'est fait ? Ferme cette page, puis touche cette icône sur ton écran d'accueil » avec l'icône de l'app. Ouverte depuis une messagerie (Instagram, Facebook, WhatsApp…) : « Ouvre l'app dans Safari » (« Copier le lien ») ou « Ouvre l'app dans Chrome » (« Ouvrir dans Chrome »). Rien dans l'app installée ni sur ordinateur.

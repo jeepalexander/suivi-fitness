@@ -1572,3 +1572,17 @@ nav button.live .nav-label { font-variant-numeric: tabular-nums; }
 .inst-app { display: flex; flex-direction: column; align-items: center; gap: 5px; margin: 8px 0 0; font-size: 13px; color: var(--text); }
 .inst-app img { width: 56px; height: 56px; border-radius: 13px; box-shadow: 0 1px 3px rgba(0, 0, 0, .2); }
 .install-card[hidden] { display: none; }
+
+/* 1.8.132 : « Une idée ? Un souci ? » (js/retours.js) : fenêtre de message, encadré des informations transmises,
+   « Demander « … » » sous une recherche sans résultat */
+.fb-rows { margin-bottom: 13px; }
+.fb-rows .aide-row { min-height: 44px; padding: 0; }
+.fb-rows .aide-row-t b { font-size: 15px; }
+.fb-area { --fill: var(--inv-surface); --text: var(--inv-text); --todo: var(--inv-muted); flex: none; display: block; width: 100%; height: 89px; margin-bottom: 8px; padding: 13px 21px; border: none; border-radius: var(--radius-field); background: var(--fill); color: var(--text); font: inherit; font-size: 15px; line-height: 1.6; resize: none; outline: none; box-sizing: border-box; }
+.fb-area::placeholder { color: var(--todo); }
+.fb-mail { flex: none; margin-bottom: 13px; }
+.fb-diag { flex: none; margin: 0 0 21px; padding: 13px 21px; border-radius: var(--radius-field); background: var(--fill); font-size: 13px; line-height: 1.6; color: var(--text-muted); overflow-wrap: anywhere; }
+.fb-diag b { display: block; margin-bottom: 2px; color: var(--text); font-weight: 600; }
+.fb-know { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+.fb-actions { flex: none; display: flex; flex-direction: column; gap: 8px; }
+.add-empty + .fb-ask { margin-top: -8px; }

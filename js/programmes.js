@@ -982,7 +982,12 @@ function addListHtml() {
   const inSession = new Set(s.exercises.map(e => e.exId));
   const q = normalizeSearch(addSheet.query);
   const items = CATALOGUE.filter(e => (addSheet.filter === 'Tous' || (addSheet.filter === 'Polyarticulaires' ? !!e.poly : e.group === addSheet.filter)) && (!q || normalizeSearch(e.name).includes(q)));
-  if (!items.length) return `<p class="add-empty">Aucun exercice trouvé.</p>`;
+  if (!items.length) {
+    // 1.8.132 : un exercice introuvable peut être demandé (js/retours.js)
+    const asked = String(addSheet.query || '').trim().slice(0, 60);
+    return `<p class="add-empty">Aucun exercice trouvé.</p>${asked && typeof openFeedback === 'function'
+      ? `<button type="button" class="btn btn-secondary fb-ask" onclick="openFeedback({ type: 'exercice', text: ${escapeHtml(JSON.stringify(asked))}, from: 'add' })">Demander « ${escapeHtml(asked)} »</button>` : ''}`;
+  }
   return items.map(e => {
     const already = inSession.has(e.id); // 1.7.59 : reste choisissable (un exercice peut revenir plusieurs fois)
     const on = addSheet.selected.has(e.id);
