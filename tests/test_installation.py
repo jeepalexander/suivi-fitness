@@ -1,4 +1,4 @@
-"""1.8.131–1.8.132 : installer l'app sur l'écran d'accueil (js/installation.js).
+"""1.8.131–1.8.133 : installer l'app sur l'écran d'accueil (js/installation.js).
 Fenêtre au tout premier lancement dans un navigateur de téléphone, avant l'écran du prénom ; variante selon le téléphone
 (Safari iOS 26 / plus ancien, Chrome iPhone, autre navigateur iPhone, Android avec ou sans signal d'installation,
 messagerie sur iPhone et Android) ; une seule fois ; rien dans l'app installée ni sur ordinateur ; carte « Installer l'app »
@@ -111,7 +111,7 @@ with Srv() as base, sync_playwright() as p:
     pg.screenshot(path=f'{OUT}/android_dark.png')
     ctx.close()
 
-    # --- 1.8.132 : après l'installation (appinstalled), « C'est installé ! » avec l'icône ---
+    # --- 1.8.133 : après l'installation (appinstalled), « C'est installé ! » avec l'icône ---
     ctx, pg, errs = page(br, UA['androidGuide'])
     pg.goto(base + 'index.html'); pg.wait_for_timeout(1300)
     pg.evaluate(FAUX_SIGNAL); pg.wait_for_timeout(300)

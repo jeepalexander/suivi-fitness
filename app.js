@@ -915,12 +915,37 @@ function startSeance() {
 // 1.8.26 (co-auteur : Claude) : demande à Chrome un stockage « persistant », pour qu'il ne vide pas de lui-même
 // les données du site (programmes, historique…) quand le téléphone manque de place. Invisible : rien n'est affiché,
 // Chrome accepte ou refuse seul ; sans l'API (vieux navigateur) ou déjà accordé, rien ne se passe.
+// 1.8.134 : Firefox, lui, affiche sa propre question (« Autoriser … à conserver des données dans le stockage
+// persistant ? ») ; l'app l'explique d'abord dans sa fenêtre (rien n'est envoyé), une seule fois, puis la déclenche.
+const PERSIST_SEEN_KEY = 'h49_persist_vu';
+let persistExplainPending = false;
+function persistAsksUser() { return /Firefox\//.test(navigator.userAgent || '') && !/FxiOS/.test(navigator.userAgent || ''); }
 function requestPersistentStorage() {
   try {
     const st = navigator.storage;
     if (!st || typeof st.persist !== 'function' || typeof st.persisted !== 'function') return Promise.resolve(null);
+    if (persistAsksUser()) {
+      return st.persisted().then((done) => {
+        if (done) return true;
+        let seen = false;
+        try { seen = localStorage.getItem(PERSIST_SEEN_KEY) === '1'; } catch (e) {}
+        if (!seen) { persistExplainPending = true; setTimeout(maybeExplainPersist, 1500); }
+        return null;
+      }).catch(() => null);
+    }
     return st.persisted().then((done) => done || st.persist()).catch(() => null);
   } catch (e) { return Promise.resolve(null); }
+}
+// Appelée au démarrage et quand la fenêtre d'installation se ferme ; attend qu'aucune autre fenêtre ne soit ouverte
+async function maybeExplainPersist() {
+  if (!persistExplainPending) return;
+  if (document.querySelector('#ask-overlay.open, #sheet-overlay.open')) return;   // rappelée à la fermeture
+  persistExplainPending = false;
+  try { localStorage.setItem(PERSIST_SEEN_KEY, '1'); } catch (e) {}
+  await askSheet({ tone: 'info', title: 'Garder tes séances sur ce téléphone',
+    text: "Firefox va te demander d'« autoriser jeepalexander.github.io à conserver des données dans le stockage persistant ».\n\nCette formulation hasardeuse ne signifie pas que le site va enregistrer quelque chose. Elle signifie que cette application sera autorisée à mémoriser dans TON téléphone les données que tu saisis au cours de tes séances, pour éviter qu'elles ne se perdent si ton navigateur est saturé et décide de les purger. Elles sont ainsi protégées : n'hésite donc pas à autoriser !\n\nPar ailleurs, il est fortement recommandé de lier ton compte Google Drive dans les Réglages pour des sauvegardes automatiques.",
+    ok: "J'ai compris" });
+  try { await navigator.storage.persist(); } catch (e) {}
 }
 
 async function initApp() {

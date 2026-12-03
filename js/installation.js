@@ -13,14 +13,14 @@
 // - dernière étape : « C'est fait ? Ferme cette page, puis touche cette icône sur ton écran d'accueil », avec l'icône ;
 // - ouverte depuis une messagerie (Instagram, WhatsApp…) : « Ouvre l'app dans Safari / Chrome » ;
 // - carte « Installer l'app » en haut des Réglages tant que l'app n'est pas installée.
-// 1.8.132 : app déjà installée mais page ouverte dans le navigateur (Chrome Android le sait grâce à
+// 1.8.133 : app déjà installée mais page ouverte dans le navigateur (Chrome Android le sait grâce à
 // related_applications du manifeste) : « L'app est déjà installée », plus de guide ; après une installation
 // (événement appinstalled), « C'est installé ! » explique d'ouvrir l'app par son icône (le navigateur reste ouvert).
 
 const INSTALL_SEEN_KEY = 'h49_install_vu';   // fenêtre du premier lancement déjà fermée (réglage de l'appareil)
 let installPromptEvent = null;               // signal d'installation gardé pour le bouton (Android, ordinateur)
 let installSheetKind = '';                   // variante de la fenêtre ouverte, '' si fermée
-let installAlready = false;                  // 1.8.132 : app déjà installée sur ce téléphone (page ouverte dans le navigateur)
+let installAlready = false;                  // 1.8.133 : app déjà installée sur ce téléphone (page ouverte dans le navigateur)
 let installAppName = 'Mon Carnet';           // nom sous l'icône (short_name du manifeste ; « Carnet TEST » en version de test)
 
 const INSTALL_ICONS = (() => {
@@ -136,6 +136,7 @@ async function openInstallSheet(from = 'reglages', forced = '') {
     else if (kind === 'messAndroid') installOpenInChrome();
     else if (kind === 'messIphone') await installCopyLink();
   }
+  if (typeof maybeExplainPersist === 'function') setTimeout(maybeExplainPersist, 300);   // 1.8.134 : explication Firefox en attente
   return true;
 }
 
@@ -178,7 +179,7 @@ function refreshInstallCard() {
   if (card) card.hidden = !k || k === 'dejaInstallee';
 }
 
-// 1.8.132 : l'app est-elle déjà installée (page ouverte dans le navigateur) ? Chrome Android répond grâce à
+// 1.8.133 : l'app est-elle déjà installée (page ouverte dans le navigateur) ? Chrome Android répond grâce à
 // related_applications du manifeste ; les autres navigateurs n'ont pas cette question (installAlready reste faux).
 async function installCheckAlready() {
   try {
@@ -212,7 +213,7 @@ window.addEventListener('appinstalled', () => {
   installAlready = true;
   try { localStorage.setItem(INSTALL_SEEN_KEY, '1'); } catch (e) {}
   refreshInstallCard();
-  // 1.8.132 : le navigateur reste ouvert après l'installation : dire où trouver l'app
+  // 1.8.133 : le navigateur reste ouvert après l'installation : dire où trouver l'app
   installSheetKind = 'installee';
   openInstallSheet('reglages', 'installee');
 });

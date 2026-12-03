@@ -8,6 +8,14 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.134] - 2026-12-03
+### Réglages (co-auteur : Claude)
+- Firefox pose sa propre question au lancement (« Autoriser jeepalexander.github.io à conserver des données dans le stockage persistant ? »), qui pouvait faire croire à un envoi de données. Sous Firefox (Android et ordinateur), l'app ne la déclenche plus d'emblée : une fenêtre « Garder tes séances sur ce téléphone » l'explique d'abord (texte rédigé par elle : les données restent dans le téléphone, protégées si le navigateur est saturé ; « n'hésite donc pas à autoriser ! » ; lier Google Drive dans les Réglages), une seule fois (`h49_persist_vu`), après la fenêtre d'installation ; « J'ai compris » déclenche la demande. Chrome : rien ne change (aucune question affichée).
+- Commentaires : numéros de version corrigés en 1.8.133 pour « déjà installée » / « C'est installé ! ».
+- Test : `test_stockage_persistant.py` (19).
+
+---
+
 ## [1.8.133] - 2026-12-03
 ### Réglages (co-auteur : Claude)
 - Installer l'app : si l'app est déjà installée et la page ouverte dans Chrome (Android), la fenêtre dit « L'app est déjà installée » avec l'icône et « Continuer dans le navigateur », sans guide, et la carte des Réglages est cachée (`related_applications` dans le manifeste, `navigator.getInstalledRelatedApps`).

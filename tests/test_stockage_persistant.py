@@ -72,6 +72,31 @@ with Srv() as base, sync_playwright() as p:
     r = pg.evaluate("requestPersistentStorage().then(v=>typeof v)")
     check('vrai Chromium : la demande aboutit (oui ou non, sans erreur)', r == 'boolean' and not errs, (r, errs))
     ctx.close()
+
+    # 6. 1.8.134 : Firefox pose sa propre question : l'app l'explique d'abord (une fois), après la fenêtre d'installation
+    FF = 'Mozilla/5.0 (Android 14; Mobile; rv:133.0) Gecko/133.0 Firefox/133.0'
+    for scheme in ('light', 'dark'):
+        ctx = br.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, color_scheme=scheme, service_workers='block',
+                             user_agent=FF, is_mobile=True, has_touch=True)
+        pg = ctx.new_page(); errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.add_init_script("window.__uiZoom=1;if(!sessionStorage.getItem('s')){localStorage.setItem('h49_theme','%s');sessionStorage.setItem('s','1')}" % scheme)
+        pg.add_init_script(fake(False))
+        pg.goto(base + 'index.html'); pg.wait_for_timeout(2200)
+        t = lambda: pg.evaluate("(document.querySelector('#ask-overlay.open #ask-title')||{}).textContent||''")
+        check(f'[Firefox {scheme}] 1er lancement : la fenêtre d\'installation d\'abord, pas encore de demande', t() == "Installe l'app" and pg.evaluate("window.__persistCalls") == 0, t())
+        pg.click('#ask-ok'); pg.wait_for_timeout(600)
+        check(f'[Firefox {scheme}] puis « Garder tes séances sur ce téléphone », qui cite la question de Firefox, dit que tout reste dans le téléphone et conseille Google Drive',
+              t() == 'Garder tes séances sur ce téléphone' and 'stockage persistant' in pg.inner_text('#ask-overlay') and 'dans TON téléphone' in pg.inner_text('#ask-overlay') and 'Google Drive' in pg.inner_text('#ask-overlay')
+              and pg.evaluate("window.__persistCalls") == 0)
+        pg.evaluate("document.activeElement && document.activeElement.blur()"); pg.wait_for_timeout(200)
+        pg.screenshot(path=f'/tmp/installation/persist_{scheme}.png')
+        pg.click('#ask-ok'); pg.wait_for_timeout(300)
+        check(f'[Firefox {scheme}] « J\'ai compris » déclenche la demande de Firefox, une fois', pg.evaluate("window.__persistCalls") == 1)
+        pg.reload(); pg.wait_for_timeout(2200)
+        check(f'[Firefox {scheme}] lancement suivant : ni explication ni nouvelle demande', t() == '' and pg.evaluate("window.__persistCalls") == 0, t())
+        check(f'[Firefox {scheme}] aucune erreur', not errs, errs)
+        ctx.close()
     br.close()
 
 print(f'\n {sum(res)} / {len(res)} contrôles OK')
