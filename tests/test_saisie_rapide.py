@@ -96,6 +96,8 @@ with Srv() as url, sync_playwright() as p:
         act(pg, 'unplate')
     act(pg, 'plate', 20)
     b.ok('barre : 20 + 2 × 20 = 60 kg en tête, total seul', entete(pg) == '60kg', entete(pg))
+    bg = pg.evaluate("[getComputedStyle(document.querySelector('#quick-sheet .qs-load')).backgroundColor, getComputedStyle(document.querySelector('#quick-sheet')).backgroundColor, document.querySelectorAll('#quick-sheet .qs-load-svg [filter]').length]")
+    b.ok('barre : fond gris derrière le dessin (1.8.127), ombre sans filtre de flou', bg[0] not in ('rgba(0, 0, 0, 0)', bg[1]) and bg[2] == 0, bg)
     act(pg, 'reps', 5); act(pg, 'reps', 1)
     reps0 = pg.evaluate("QuickInput.state().reps")
     act(pg, 'fill')
@@ -148,7 +150,7 @@ with Srv() as url, sync_playwright() as p:
         pg.evaluate("(() => { const s = QuickInput.state(); s.unit = 12; s.rackStart = 10; })()"); act(pg, 'rack', 1); act(pg, 'rack', -1); act(pg, 'db-set', 12)
     b.ok('haltères : « × 2 » affiché et 24 kg en tête', pg.locator('#quick-sheet .qs-x2').count() == 1 and entete(pg) == '24kg', entete(pg))
     # 1.8.124 : deux haltères dessinés (le second en quinconce derrière) ; poignée et dessin de même taille quel que soit le poids
-    dessin = "(() => { const s = document.querySelector('#quick-sheet .qs-db-svg'); const r = s.querySelector('g rect'); return [s.querySelectorAll('g').length, s.getAttribute('width'), s.getAttribute('height'), r.getAttribute('width'), s.querySelectorAll('g')[s.querySelectorAll('g').length - 1].querySelectorAll('rect')[4].getAttribute('height')].join() })()"
+    dessin = "(() => { const s = document.querySelector('#quick-sheet .qs-db-svg'); const g = s.querySelectorAll('g.qs-db-one'); const r = g[0].querySelector('rect'); return [g.length, s.getAttribute('width'), s.getAttribute('height'), r.getAttribute('width'), g[g.length - 1].querySelectorAll('rect')[4].getAttribute('height')].join() })()"
     d12 = pg.evaluate(dessin).split(',')
     b.ok('haltères : deux haltères dessinés (quinconce)', d12[0] == '2', d12)
     pg.evaluate("(() => { const s = QuickInput.state(); s.unit = 4; s.rackStart = 2; })()"); act(pg, 'rack', 1); act(pg, 'rack', -1)
@@ -170,8 +172,23 @@ with Srv() as url, sync_playwright() as p:
     ouvre(pg, 'Rowing unilatéral')
     pg.evaluate("(() => { const s = QuickInput.state(); s.unit = 12; s.rackStart = 10; })()"); act(pg, 'rack', 1); act(pg, 'rack', -1); act(pg, 'db-set', 12)
     b.ok('rowing unilatéral : un haltère, « 2 côtés », 24 kg en tête',
-         pg.evaluate("document.querySelectorAll('#quick-sheet .qs-db-svg g').length") == 1 and pg.locator('#quick-sheet .qs-x2').inner_text() == '2 côtés' and entete(pg) == '24kg',
-         (pg.evaluate("document.querySelectorAll('#quick-sheet .qs-db-svg g').length"), entete(pg)))
+         pg.evaluate("document.querySelectorAll('#quick-sheet .qs-db-svg g.qs-db-one').length") == 1 and pg.locator('#quick-sheet .qs-x2').inner_text() == '2 côtés' and entete(pg) == '24kg',
+         (pg.evaluate("document.querySelectorAll('#quick-sheet .qs-db-svg g.qs-db-one').length"), entete(pg)))
+    # 1.8.127 : plus d'intitulé « Poids d'un haltère » ni de ronds −1 / +1 ; fond gris derrière la scène ; ombre au sol en dégradé
+    sc = pg.evaluate("""(() => { const d = document.querySelector('#quick-sheet .qs-db'), sh = document.querySelector('#quick-sheet');
+        return [getComputedStyle(d).backgroundColor, d.querySelectorAll('.qs-rb').length, getComputedStyle(sh).backgroundColor, [...document.querySelectorAll('#quick-sheet .qs-lbl')].map(e => e.textContent).join('|'),
+                document.querySelectorAll('#quick-sheet .qs-db-svg [filter]').length, document.querySelectorAll('#quick-sheet .qs-db-svg ellipse').length] })()""")
+    b.ok('haltères : plus d\'intitulé « Poids d\'un haltère » ni de ronds −1 / +1', 'haltère' not in sc[3] and sc[1] == 0, (sc[3], sc[1]))
+    b.ok('haltères : fond gris derrière la scène', sc[0] not in ('rgba(0, 0, 0, 0)', sc[2]), (sc[0], sc[2]))
+    b.ok('haltères : ombre au sol en dégradé, sans filtre de flou', sc[4] == 0 and sc[5] == 3, sc[4:])
+    # 1.8.129 : haltères de 0,5 et 1 kg en tête du râtelier (chevron gauche jusqu'au bout), « 0,5 » écrit avec une virgule
+    while pg.locator('#quick-sheet [data-act="rack"][data-v="-1"]:not([disabled])').count():
+        act(pg, 'rack', -1)
+    lab = pg.evaluate("[...document.querySelectorAll('#quick-sheet [data-act=\"db-set\"]')].map(e => e.textContent).join('|')")
+    b.ok('haltères : râtelier 0,5 · 1 · 2 · 4, chevron gauche grisé', lab == '0,5|1|2|4' and pg.locator('#quick-sheet [data-act="rack"][data-v="-1"]').is_disabled(), lab)
+    act(pg, 'db-set', 0.5)
+    b.ok('haltères : 0,5 kg choisi, 1 kg en tête (deux côtés)', pg.evaluate("QuickInput.state().unit") == 0.5 and entete(pg) == '1kg', (pg.evaluate("QuickInput.state().unit"), entete(pg)))
+    pg.evaluate("(() => { const s = QuickInput.state(); s.unit = 12; s.rackStart = 10; })()"); act(pg, 'rack', 1); act(pg, 'rack', -1); act(pg, 'db-set', 12)
     act(pg, 'fill')
     b.ok('rowing unilatéral : la série garde le poids de l\'haltère (12)', champ(pg, 'Rowing unilatéral').input_value() == '12', champ(pg, 'Rowing unilatéral').input_value())
     # Machine chargée de disques : poids à vide gardé, inclus dans le total ; Mollets assis d'un seul côté
@@ -189,8 +206,9 @@ with Srv() as url, sync_playwright() as p:
     while pg.locator('#quick-sheet [data-act="unplate"]:not([disabled])').count():
         act(pg, 'unplate')
     act(pg, 'plate', 25)
-    lbl = pg.evaluate("[...document.querySelectorAll('#quick-sheet .qs-lbl')].map(e => e.textContent)")
-    b.ok('mollets assis : « Ajouter un disque », un seul côté (25 kg)', 'Ajouter un disque' in lbl and entete(pg) == '25kg', (lbl, entete(pg)))
+    lbl = pg.evaluate("[document.querySelector('#quick-sheet .qs-g4').getAttribute('aria-label'), [...document.querySelectorAll('#quick-sheet .qs-lbl')].map(e => e.textContent).join('|')]")
+    b.ok('mollets assis : « Ajouter un disque » (lu par le lecteur d\'écran seulement, 1.8.127), un seul côté (25 kg)',
+         lbl[0] == 'Ajouter un disque' and 'Ajouter' not in lbl[1] and entete(pg) == '25kg', (lbl, entete(pg)))
     act(pg, 'close')
     # Poids du corps, durée, cardio
     ouvre(pg, 'Tractions')

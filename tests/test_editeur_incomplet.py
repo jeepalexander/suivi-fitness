@@ -25,7 +25,7 @@ with Srv() as url, sync_playwright() as p:
         pg.evaluate("programDraft.sessions[0].exercises.push({exId: programDraft.sessions[0].exercises.length ? 1 : 39, sets: 3}, {exId: 26, sets: 4}); renderProgramOverview()")
         pg.wait_for_timeout(150)
         ok(tag + "1er exercice choisi : « Enregistrer le programme » visible et actif",
-           pg.is_visible('#ed-save') and pg.is_enabled('#ed-save') and pg.inner_text('#ed-save') == 'Enregistrer le programme')
+           pg.is_visible('#ed-save') and pg.is_enabled('#ed-save') and pg.inner_text('#ed-save') == 'Enregistrer')  # 1.8.126 : « Enregistrer » partout
         n0 = progs()
         pg.click('#ed-save'); pg.wait_for_timeout(300)
         sheet = pg.inner_text('#sheet-overlay')

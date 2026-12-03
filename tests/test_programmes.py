@@ -117,7 +117,7 @@ with Srv() as base, sync_playwright() as p:
     pg.click('#add-program-btn'); pg.click('.choose-card.libre'); pg.wait_for_timeout(150)
     pg.fill('#ed-name', 'Dorsaux')
     add_exercises(pg, [25, 31])
-    check('séance libre créée pendant un programme actif : bouton « Enregistrer la séance libre »', pg.inner_text('#ed-save') == 'Enregistrer la séance libre')
+    check('séance libre créée pendant un programme actif : bouton « Enregistrer » (1.8.126)', pg.inner_text('#ed-save') == 'Enregistrer')
     pg.click('#ed-save'); pg.wait_for_timeout(300)
     libre_txt = pg.inner_text('.mem-tile.libre')
     check('séance libre jamais activée : « Nouveau · 2 exercices »', 'Nouveau' in libre_txt and '2 exercices' in libre_txt, libre_txt)
@@ -375,6 +375,23 @@ with Srv() as base, sync_playwright() as p:
         check(f'{w} px, {scheme} : aucun débordement (accueil, choix, éditeur, ajout, progression, historique)', not bad, str(bad))
         check(f'{w} px, {scheme} : aucune erreur JS', not errs, str(errs))
         ctx.close()
+
+    # ---------- 1.8.126 : premier usage, la première séance libre s'enregistre sans démarrer ----------
+    ctx, pg, errs = newpage(br, 390, 844, pref='light', seed=False)
+    pg.goto(base); pg.wait_for_timeout(1000)
+    pg.evaluate("localStorage.setItem('h49_state', JSON.stringify({programs:[],history:[],userName:'Test'}))")
+    pg.reload(); pg.wait_for_timeout(1200)
+    for kind in ['libre', 'program']:
+        pg.evaluate("(k) => { switchTab('programme'); setProgramView('home'); startProgramEditor(k); const d = programDraft; d.name = 'Essai ' + k; d.sessions[0].exercises.push({ exId: CATALOGUE[0].id, sets: 3 }); renderProgramOverview(); }", kind)
+        lbl = pg.inner_text('#ed-save')
+        pg.evaluate("localStorage.removeItem('workout_start_time')")
+        pg.click('#ed-save'); pg.wait_for_timeout(500)
+        check(f'1er {kind} : bouton « Enregistrer », retour à l\'accueil, aucune séance lancée',
+              lbl == 'Enregistrer' and pg.evaluate("document.body.dataset.tab") == 'programme' and not pg.evaluate("localStorage.getItem('workout_start_time')"),
+              (lbl, pg.evaluate("document.body.dataset.tab")))
+        pg.evaluate("state.programs = []; saveState()")
+    check('premier usage : aucune erreur JS', not errs, str(errs))
+    ctx.close()
     br.close()
 
 print('\n', sum(res), '/', len(res), 'contrôles OK')

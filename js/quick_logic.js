@@ -117,15 +117,20 @@ const QuickLogic = (() => {
   const DUMBBELL_MAX_KG = 60;
   const RACK_SIZE = 4, RACK_STEP = 2, RACK_SHIFT = 8;
   const evenFloor = v => Math.max(RACK_STEP, Math.floor(v / RACK_STEP) * RACK_STEP);
-  const lastRackStart = DUMBBELL_MAX_KG - RACK_STEP * (RACK_SIZE - 1);
+  // 1.8.129 (co-auteur : Claude, à sa demande : « des haltères de 0,5 et 1 kg ») : râtelier 0,5, 1, puis 2 à 60 kg de 2 en 2.
+  const DUMBBELL_RACK = [0.5, 1, ...Array.from({ length: DUMBBELL_MAX_KG / RACK_STEP }, (_, i) => (i + 1) * RACK_STEP)];
+  const RACK_LAST = DUMBBELL_RACK.length - RACK_SIZE;
+  const rackIndex = v => { let i = 0; DUMBBELL_RACK.forEach((kg, k) => { if (kg <= v + 1e-9) i = k; }); return i; };
+  const rackAt = i => DUMBBELL_RACK[Math.min(RACK_LAST, Math.max(0, i))];
   // Râtelier ouvert sur la valeur saisie (ou la dernière charge connue), placée en 2ᵉ position quand c'est possible.
   function computeDumbbellRackStart(value, last) {
     const v = parseQuickNum(value) || parseQuickNum(last) || 0;
-    if (v <= 0) return RACK_STEP;
-    return Math.min(lastRackStart, Math.max(RACK_STEP, evenFloor(v) - RACK_STEP));
+    if (v <= 0) return DUMBBELL_RACK[0];
+    return rackAt(rackIndex(v) - 1);
   }
-  const shiftDumbbellRackStart = (start, dir) => Math.min(lastRackStart, Math.max(RACK_STEP, start + Math.sign(dir) * RACK_SHIFT));
-  const buildDumbbellRack = start => Array.from({ length: RACK_SIZE }, (_, i) => start + i * RACK_STEP).filter(v => v <= DUMBBELL_MAX_KG);
+  // Chevrons : 4 haltères plus loin (8 kg à partir de 2 kg)
+  const shiftDumbbellRackStart = (start, dir) => rackAt(rackIndex(parseQuickNum(start) || 0) + Math.sign(dir) * (RACK_SHIFT / RACK_STEP));
+  const buildDumbbellRack = start => { const i = rackIndex(parseQuickNum(start) || 0); return DUMBBELL_RACK.slice(Math.min(i, RACK_LAST), Math.min(i, RACK_LAST) + RACK_SIZE); };
   // Hauteur du dessin selon le poids
   function dumbbellTierFor(kg) {
     const v = parseQuickNum(kg) || 0;
@@ -261,7 +266,7 @@ const QuickLogic = (() => {
     weightMultiplierFor, quickMode, LIMITS, clamp, parseQuickNum, step, fmtKg, formatDuration, bwLabel,
     BAR_WEIGHTS, DEFAULT_BAR, SHORT_BARS, DEFAULT_SHORT_BAR, OLYMPIC_RACK, SHORT_RACK, MAX_PLATES, rackFor, shortBar,
     addPlate, removeLastPlate, removePlateAt, sortedPlates, totalFromBarPlates, computeBarbellLoad,
-    DUMBBELL_MAX_KG, computeDumbbellRackStart, shiftDumbbellRackStart, buildDumbbellRack, dumbbellTierFor, dumbbellColorFor,
+    DUMBBELL_MAX_KG, DUMBBELL_RACK, computeDumbbellRackStart, shiftDumbbellRackStart, buildDumbbellRack, dumbbellTierFor, dumbbellColorFor,
     toSetWeightValue, fromSetWeightValue, DURATION_STEPS, cardioDistanceProfile,
     BAR_KEY, EMPTY_KEY, barWeightFor, rememberBarWeight, machineEmptyFor, rememberMachineEmpty, baseWeightFor,
     PLATES_KEY, platesFor, rememberPlates, PAD_KEY, padFor, rememberPad, MEMORY_KEYS, adoptMemory, memoryStore,
