@@ -30,6 +30,13 @@ js_dossier = sorted('js/' + p.name for p in (REPO / 'js').glob('*.js'))
 ok("chaque fichier de js/ est dans le cache hors ligne", all(f in assets for f in js_dossier),
    [f for f in js_dossier if f not in assets])
 
+# 1 bis (1.8.135). Aucun reste de conflit git (<<<<<<< / >>>>>>>) : le 3 déc., style.css est parti sur dev avec ces
+# lignes ; le navigateur ignore alors en silence la règle qui suit (.fb-rows, .inst-solo)
+textes = ['index.html', 'sw.js', 'style.css', 'app.js', 'manifest.json', 'nouveautes.json'] + js_dossier + \
+    sorted(p.name for p in REPO.glob('*.html') if p.name != 'index.html')
+restes = [f for f in textes if re.search(r'^(<<<<<<<|>>>>>>>)( |$)', (REPO / f).read_text(encoding='utf-8'), re.M)]
+ok("aucun reste de conflit git dans les fichiers de l'app", not restes, restes)
+
 # 2. Noms globaux en double (déclarations en début de ligne, hors bibliothèques minifiées)
 propres = [s for s in scripts if not s.endswith('.min.js') and s != 'js/qrcode.js']
 vus, doublons = {}, []

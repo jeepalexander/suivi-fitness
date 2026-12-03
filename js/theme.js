@@ -11,7 +11,7 @@ function getThemePreference() {
     const v = localStorage.getItem(THEME_KEY);
     if (v === 'light' || v === 'dark' || v === 'auto') return v;
   } catch (e) {}
-  return 'light';
+  return 'dark'; // 1.8.135 : sombre par défaut pour un nouvel usager (avant : clair) ; un usager déjà là reçoit « light » écrit par index.html
 }
 
 function resolveTheme(pref) {

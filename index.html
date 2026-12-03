@@ -13,7 +13,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="theme-color" content="#FFFFFF">
+  <meta name="theme-color" content="#0E0E11">
   <meta name="apple-mobile-web-app-title" content="Mon Carnet">
 
   <!-- 1.8.34 : agrandissement de l'interface (110 % dès 412 px de large, 375 px utiles minimum), avant le premier affichage
@@ -32,12 +32,15 @@
       window.addEventListener('resize', uiZoom);
     })();
   </script>
-  <!-- Thème : résolu avant le premier affichage pour éviter tout flash (clair par défaut) -->
+  <!-- Thème : résolu avant le premier affichage pour éviter tout flash (1.8.135 : sombre par défaut) -->
   <script>
     (function () {
       try {
         var p = localStorage.getItem('h49_theme');
-        var dark = p === 'dark' || (p === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        // 1.8.135 : sombre par défaut pour les nouveaux usagers seulement ; un usager déjà là qui n'avait jamais
+        // choisi garde le clair qu'il voyait ; dans les deux cas, le thème est écrit une fois pour toutes
+        if (!p) { p = localStorage.getItem('h49_state') ? 'light' : 'dark'; localStorage.setItem('h49_theme', p); }
+        var dark = p === 'dark' || (p !== 'light' && p !== 'auto') || (p === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
         var m = document.querySelector('meta[name="theme-color"]');
         if (m) m.setAttribute('content', dark ? '#0E0E11' : '#FFFFFF');

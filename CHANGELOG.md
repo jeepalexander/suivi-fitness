@@ -8,6 +8,15 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.135] - 2026-12-03
+### Réglages (co-auteur : Claude)
+- **Une idée ? Un souci ?** : la fenêtre ouverte depuis « Demander « … » » (recherche d'exercice sans résultat) défile jusqu'à « Envoyer » (`.sheet.tall.fb-sheet`, `feedbackScroll()` dans `js/retours.js`) ; avant, le volet haut de « Ajouter un exercice » bloquait le défilement.
+- **Thème** : sombre par défaut pour les nouveaux usagers (`getThemePreference()` de `js/theme.js`, script de thème d'`index.html`) ; un usager déjà là qui n'avait jamais choisi garde le clair (« light » écrit une fois) ; barre du téléphone sombre au premier affichage.
+- **Correction** : `style.css` contenait des restes de fusion git (1.8.133) qui annulaient les règles `.fb-rows` et `.inst-solo` ; `test_decoupage.py` refuse désormais tout reste de conflit.
+- Tests : nouveau `test_theme_defaut.py` (11) ; `test_retours.py` (89 : défilement depuis la recherche, petit écran).
+
+---
+
 ## [1.8.134] - 2026-12-03
 ### Réglages (co-auteur : Claude)
 - Firefox pose sa propre question au lancement (« Autoriser jeepalexander.github.io à conserver des données dans le stockage persistant ? »), qui pouvait faire croire à un envoi de données. Sous Firefox (Android et ordinateur), l'app ne la déclenche plus d'emblée : une fenêtre « Garder tes séances sur ce téléphone » l'explique d'abord (texte rédigé par elle : les données restent dans le téléphone, protégées si le navigateur est saturé ; « n'hésite donc pas à autoriser ! » ; lier Google Drive dans les Réglages), une seule fois (`h49_persist_vu`), après la fenêtre d'installation ; « J'ai compris » déclenche la demande. Chrome : rien ne change (aucune question affichée).

@@ -114,7 +114,12 @@ with Srv() as base, sync_playwright() as p:
         check(f"[{th}] fenêtre remplie : « Un exercice qui manque » coché, nom écrit",
               pg.evaluate("document.querySelectorAll('.fb-rows .aide-row')[3].getAttribute('aria-checked')") == 'true'
               and pg.evaluate("document.getElementById('fb-text').value") == 'Good morning')
+        # 1.8.135 : le volet haut de « Ajouter un exercice » ne défilait pas : « Envoyer » hors de portée
+        sc = pg.evaluate("(s=>({ov:getComputedStyle(s).overflowY, sh:s.scrollHeight, ch:s.clientHeight}))(document.querySelector('#sheet-overlay .sheet'))")
+        check(f"[{th}] la fenêtre ouverte depuis la recherche défile", sc['ov'] in ('auto', 'scroll'), sc)
         pg.click('#fb-cancel'); pg.wait_for_timeout(300)
+        check(f"[{th}] retour à la liste : le volet ne défile plus en entier (la liste défile seule)",
+              pg.evaluate("getComputedStyle(document.querySelector('#sheet-overlay .sheet')).overflowY") == 'hidden')
         check(f"[{th}] « Annuler » : retour à la liste avec la recherche",
               pg.evaluate("!!document.querySelector('#sheet-overlay.open #add-list')") and pg.evaluate("document.getElementById('add-search').value") == 'Good morning'
               and pg.evaluate("!!document.querySelector('#add-list .fb-ask')"))
@@ -129,6 +134,17 @@ with Srv() as base, sync_playwright() as p:
             pg.screenshot(path='/tmp/retours_demander.png')
         check(f"[{th}] aucune erreur", not errs, errs)
         ctx.close()
+
+    # 1.8.135 : petit écran (360 × 640), fenêtre ouverte depuis la recherche : on peut faire défiler jusqu'à « Envoyer »
+    ctx, pg, errs = newpage(br, w=360, h=640)
+    pg.goto(base + 'index.html'); pg.wait_for_timeout(600)
+    pg.evaluate("switchTab('programme'); editProgram(state.programs[0].id); openAddExercise()"); pg.wait_for_timeout(300)
+    pg.fill('#add-search', 'Good morning'); pg.wait_for_timeout(200)
+    pg.click('#add-list .fb-ask'); pg.wait_for_timeout(300)
+    pg.mouse.move(180, 400); pg.mouse.wheel(0, 2000); pg.wait_for_timeout(400)
+    vis = pg.evaluate("(b=>{const r=b.getBoundingClientRect();return r.bottom<=innerHeight&&r.top>=0})(document.getElementById('fb-send'))")
+    check("petit écran : la molette / le doigt amène « Envoyer » à l'écran", vis)
+    ctx.close()
 
     # Erreur de l'app : petit message une seule fois
     ctx, pg, errs = newpage(br)

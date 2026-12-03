@@ -18,5 +18,6 @@
   "1.8.131": ["Nouvelle carte « Installer l'app » dans Réglages, et un guide pas à pas au premier lancement."],
   "1.8.132": ["Une idée ? Un souci ? Écris-moi depuis les Réglages : un bug, une amélioration, une nouvelle fonction ou un exercice qui manque."],
   "1.8.133": ["Installation : l'app te dit où la trouver une fois installée, ou si elle l'est déjà."],
-  "1.8.134": ["Firefox : la question sur le stockage est expliquée avant d'être posée."]
+  "1.8.134": ["Firefox : la question sur le stockage est expliquée avant d'être posée."],
+  "1.8.135": ["La fenêtre pour demander un exercice défile jusqu'au bouton Envoyer.", "Nouveaux usagers : l'app s'ouvre en mode sombre."]
 }

@@ -95,7 +95,15 @@ function openFeedback(opts = {}) {
     addQuery: opts.from === 'add' && typeof addSheet !== 'undefined' && addSheet ? addSheet.query : '', sending: false };
   if (fbState.from === 'add') openSheet(feedbackHtml(), { update: true });
   else openSheet(feedbackHtml());
+  feedbackScroll(true);
   feedbackBind();
+}
+
+// Depuis « Ajouter un exercice », la fenêtre prend la place d'un volet haut (.sheet.tall) qui ne défile pas :
+// .fb-sheet le fait défiler (1.8.135, sinon « Envoyer » restait hors de portée sur un petit écran)
+function feedbackScroll(on) {
+  const sheet = document.querySelector('#sheet-overlay .sheet');
+  if (sheet) { sheet.classList.toggle('fb-sheet', !!on); if (on) sheet.scrollTop = 0; }
 }
 
 function feedbackPick(k) {
@@ -109,6 +117,7 @@ function closeFeedback() {
   const back = fbState && fbState.from === 'add' && typeof addSheet !== 'undefined' && addSheet;
   const q = fbState ? fbState.addQuery : '';
   fbState = null;
+  feedbackScroll(false);
   if (!back) { closeSheet(); return; }
   openSheet(addSheetHtml(), { update: true });
   bindAddSheet();
