@@ -8,6 +8,14 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.127] - 2026-12-03
+### Séance (co-auteur : Claude)
+- Saisie rapide : fond gris clair (gris sombre en thème sombre) derrière la scène des haltères, de la barre, de la barre courte et de la machine chargée de disques.
+- Saisie rapide : ombre au sol plus réaliste (dégradé doux et ombre de contact sous chaque disque, sans filtre de flou).
+- Saisie rapide : intitulés « Poids d'un haltère » et « Ajouter un disque (de chaque côté) » retirés (gardés pour les lecteurs d'écran) ; plus de ronds −1 / +1 autour de l'haltère (le râtelier suffit) ; corne de la presse raccourcie.
+
+---
+
 ## [1.8.126] - 2026-12-03
 ### Programmes (co-auteur : Claude)
 - Éditeur : le bouton dit simplement « Enregistrer », même au premier usage (avant : « Démarrer la séance » pour la première séance libre, « Enregistrer le programme », « Enregistrer la séance libre »).

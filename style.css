@@ -1497,7 +1497,18 @@ body[data-tab="programme"][data-pview="aide"] header h1 { display: none; }
 .qs-cote-f { fill: var(--text-muted); }
 .qs-choice text { fill: var(--text-muted); }
 /* Haltères */
-.qs-db { height: 98px; display: flex; align-items: center; justify-content: space-between; }
+/* 1.8.127 (co-auteur : Claude) : fond gris derrière la scène des haltères ; ses ronds −1 / +1 reprennent la couleur des champs
+   relevés (blancs en clair, couleur de la carte en sombre) pour rester visibles sur ce fond. */
+:root { --qs-scene: var(--fill); --qs-scene-key: var(--set-field); --qs-scene-ring: var(--set-field-ring); }
+:root[data-theme="dark"] { --qs-scene: var(--set-field); --qs-scene-key: var(--card-bg); --qs-scene-ring: none; }
+.qs-db { height: 98px; display: flex; align-items: center; justify-content: center; border-radius: 13px; background: var(--qs-scene); }
+/* 1.8.127 : même fond derrière la barre, la barre courte et la machine ; le dessin ne part plus du bord de l'écran mais du bord
+   du fond (le dessin garde sa place, décalé de la marge de page) ; gélule du poids de la barre de la couleur des champs relevés ; le champ « À vide », posé sur le montant noir de la machine, garde
+   sa couleur. Les haltères n'ont plus de ronds −1 / +1 (à sa demande) : le râtelier suffit. */
+.qs-load { margin-left: 0; border-radius: 13px; background: var(--qs-scene); }
+.qs-load .qs-load-svg { margin-left: calc(-1 * var(--gutter)); }
+.qs-load .qs-bar-btn { left: 8px; background: var(--qs-scene-key); box-shadow: var(--qs-scene-ring); }
+.qs-load .qs-empty { left: 8px; }
 .qs-db-pic { display: flex; flex-direction: column; align-items: center; gap: 5px; }
 .qs-x2 { font-family: 'Saira Semi Condensed', sans-serif; font-weight: 700; font-size: 17px; line-height: 1.05; color: var(--text-muted); }
 .qs-rack { display: flex; align-items: center; justify-content: space-between; }
