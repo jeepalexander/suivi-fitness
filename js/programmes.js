@@ -1264,7 +1264,9 @@ function openSheet(html, opts = {}) {
 const WARN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.5v.5"/></svg>';
 let askResolve = null;
 let askCancelValue = false;
-function askSheet({ tone = 'warn', title = '', text = '', ok = 'OK', cancel = null, danger = false, cancelValue = false, list = null, note = '' } = {}) {
+function askSheet({ tone = 'warn', title = '', text = '', ok = 'OK', cancel = null, danger = false, cancelValue = false, list = null, note = '', steps = null, icon = null, okSecondary = false } = {}) {
+  // 1.8.131 : steps = étapes numérotées en HTML (écrites par l'app, jamais par l'usager), icon = dessin à la place de celui du ton,
+  // okSecondary = bouton principal gris (seul bouton d'un guide : « Continuer sans installer »)
   // 1.8.125 : list = liste à puces sous le texte (nouveautés d'une version, défile si elle est longue) ; note = petit texte sous les boutons
   // 1.7.96 : cancelValue distingue le second bouton d'une fermeture (fond, Échap), qui rend toujours false
   // Point d'accroche des tests automatiques (jamais défini dans l'application)
@@ -1283,14 +1285,15 @@ function askSheet({ tone = 'warn', title = '', text = '', ok = 'OK', cancel = nu
     document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && askResolve) finishAsk(false); });
     document.body.appendChild(overlay);
   }
-  const icon = { warn: WARN_SVG, danger: TRASH_SVG, cloud: CLOUD_SVG, info: INFO_SVG }[tone] || WARN_SVG;
+  const iconSvg = icon || { warn: WARN_SVG, danger: TRASH_SVG, cloud: CLOUD_SVG, info: INFO_SVG }[tone] || WARN_SVG;
   const paras = String(text || '').split(/\n\s*\n/).filter(Boolean).map(t => `<p class="sheet-text center">${escapeHtml(t.trim()).replace(/\n/g, '<br>')}</p>`).join('');
   overlay.innerHTML = `<div class="sheet ask-sheet" role="alertdialog" aria-modal="true" aria-labelledby="ask-title">
-    <div class="sheet-icon ${tone}">${icon}</div>
+    <div class="sheet-icon ${tone}">${iconSvg}</div>
     <h3 class="sheet-title center" id="ask-title">${escapeHtml(title)}</h3>
     ${paras}
     ${list && list.length ? `<ul class="exf-list news-list">${list.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>` : ''}
-    <button type="button" class="btn${danger ? ' btn-delete' : ''}" id="ask-ok" data-ask="ok">${escapeHtml(ok)}</button>
+    ${steps && steps.length ? `<ol class="exf-list news-list inst-steps">${steps.map(t => `<li>${t}</li>`).join('')}</ol>` : ''}
+    <button type="button" class="btn${danger ? ' btn-delete' : ''}${okSecondary ? ' btn-secondary' : ''}" id="ask-ok" data-ask="ok">${escapeHtml(ok)}</button>
     ${cancel ? `<button type="button" class="btn btn-secondary" id="ask-cancel" data-ask="cancel">${escapeHtml(cancel)}</button>` : ''}
     ${note ? `<p class="sheet-text center small">${escapeHtml(note)}</p>` : ''}
   </div>`;

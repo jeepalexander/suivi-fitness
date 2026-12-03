@@ -1563,3 +1563,12 @@ body[data-tab="programme"][data-pview="aide"] header h1 { display: none; }
 .nav-live { flex: none; width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--live) 28%, transparent); }
 .nav-live::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--live); box-shadow: 0 0 3px 1px var(--live-glow); animation: histBlink 1.2s ease-in-out infinite; }
 nav button.live .nav-label { font-variant-numeric: tabular-nums; }
+
+/* 1.8.131 (co-auteur : Claude) : installer l'app sur l'écran d'accueil (js/installation.js) : étapes numérotées du volet,
+   petites icônes dans le texte (⋯, Partager, ⊕, ⋮), icône de l'app à la dernière étape */
+.ask-sheet .inst-steps { text-align: left; }
+.inst-ic { display: inline-flex; vertical-align: -4px; width: 20px; height: 20px; color: var(--text); }
+.inst-ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.inst-app { display: flex; flex-direction: column; align-items: center; gap: 5px; margin: 8px 0 0; font-size: 13px; color: var(--text); }
+.inst-app img { width: 56px; height: 56px; border-radius: 13px; box-shadow: 0 1px 3px rgba(0, 0, 0, .2); }
+.install-card[hidden] { display: none; }

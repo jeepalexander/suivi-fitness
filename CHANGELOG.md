@@ -8,6 +8,15 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.131] - 2026-12-03
+### Réglages (co-auteur : Claude)
+- Installer l'app sur l'écran d'accueil (nouveau `js/installation.js`) : au tout premier lancement dans un navigateur de téléphone, avant l'écran du prénom, une fenêtre propose l'installation (une seule fois, `h49_install_vu`). Android avec le signal d'installation (`beforeinstallprompt` : Chrome, Edge, Samsung, Brave…) : « Installer l'app » ouvre la fenêtre du système ; sans signal (Firefox…) : guide « menu ⋮ → Installer », qui devient le bouton si le signal arrive. iPhone : guide numéroté selon le navigateur (Safari iOS 26 : ⋯ puis Partager ; Safari plus ancien ; Chrome ; autre), la fenêtre reste ouverte pendant les étapes, un seul bouton gris « Continuer sans installer », dernière étape « C'est fait ? Ferme cette page, puis touche cette icône sur ton écran d'accueil » avec l'icône de l'app. Ouverte depuis une messagerie (Instagram, Facebook, WhatsApp…) : « Ouvre l'app dans Safari » (« Copier le lien ») ou « Ouvre l'app dans Chrome » (« Ouvrir dans Chrome »). Rien dans l'app installée ni sur ordinateur.
+- Carte « Installer l'app » en tête des Réglages tant que l'app n'est pas installée (sur ordinateur, seulement quand le navigateur permet l'installation).
+- `askSheet` : options `steps` (étapes numérotées), `icon` et `okSecondary` (bouton principal gris).
+- Test : `test_installation.py` (162).
+
+---
+
 ## [1.8.130] - 2026-12-03
 ### Programmes (co-auteur : Claude)
 - Petit bonhomme masqué par défaut (à sa demande) : il ne s'affiche que si « Affiché » est choisi dans les Réglages (`h49_bonhomme` = `on`) ; l'écran reste allumé pendant la séance par défaut, comme depuis la 1.8.115.

@@ -14,5 +14,6 @@
   "1.8.127": ["Saisie rapide : fond gris derrière les haltères et les barres, ombre plus réaliste."],
   "1.8.128": ["Saisie rapide : la taille des haltères suit mieux le poids choisi."],
   "1.8.129": ["Saisie rapide : haltères de 0,5 et 1 kg ajoutés."],
-  "1.8.130": ["Le petit bonhomme est masqué par défaut : tu peux l'afficher dans les Réglages."]
+  "1.8.130": ["Le petit bonhomme est masqué par défaut : tu peux l'afficher dans les Réglages."],
+  "1.8.131": ["Nouvelle carte « Installer l'app » dans Réglages, et un guide pas à pas au premier lancement."]
 }
