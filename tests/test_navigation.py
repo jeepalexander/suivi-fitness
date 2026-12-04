@@ -72,6 +72,43 @@ with Srv() as url, sync_playwright() as p:
         b.ok(tag + 'modifier une séance : Historique allumé', pg.evaluate("document.body.dataset.tab") == 'seance' and pg.evaluate(actif) == 'nav-historique', pg.evaluate(actif))
         pg.click('#seance-back'); pg.wait_for_timeout(300)
         b.ok(tag + 'la flèche ramène à l\'Historique', pg.evaluate("document.body.dataset.tab") == 'historique')
+        # 1.8.137 : la flèche annule la modification ; « C'est parti » ouvre la séance du programme, avec sa durée
+        b.ok(tag + 'la flèche annule la modification', pg.evaluate("editingOriginalId") is None)
+        pg.click('#nav-programme'); pg.wait_for_timeout(300)
+        pg.click('.prog-tile .btn-start'); pg.wait_for_timeout(1300)
+        b.ok(tag + 'après une modification, « C\'est parti » : séance du programme, durée dans le menu',
+             pg.evaluate("editingOriginalId") is None and pg.evaluate(actif) == 'nav-programme'
+             and re.fullmatch(r'\d\d:\d\d', pg.inner_text('#nav-programme .nav-label').strip()) and pg.is_visible('#nav-programme .nav-live'),
+             (pg.evaluate(actif), pg.inner_text('#nav-programme .nav-label')))
+        # 1.8.137 : modifier une ancienne séance pendant une séance en cours : double confirmation (son choix)
+        debut = pg.evaluate("localStorage.getItem('workout_start_time')")
+        pg.evaluate("window.__askLog = []; window.__askHookSave = window.__askHook; window.__askHook = o => { __askLog.push(o.title); return false }; null")
+        pg.click('#nav-historique'); pg.wait_for_timeout(300)
+        pg.evaluate("openSessionModal(state.history.length - 1)"); pg.wait_for_timeout(300)
+        pg.click('#modal-edit-btn'); pg.wait_for_timeout(500)
+        b.ok(tag + 'modifier pendant une séance : « Modifier … ? », refusé : séance en cours intacte',
+             pg.evaluate("__askLog")[:1] and pg.evaluate("__askLog")[0].startswith('Modifier') and pg.evaluate("editingOriginalId") is None
+             and pg.evaluate("localStorage.getItem('workout_start_time')") == debut, pg.evaluate("__askLog"))
+        pg.evaluate("__askLog = []; window.__askHook = o => { __askLog.push(o.title); return true }; null")
+        pg.evaluate("openSessionModal(state.history.length - 1)"); pg.wait_for_timeout(300)
+        pg.click('#modal-edit-btn'); pg.wait_for_timeout(500)
+        b.ok(tag + 'accepté deux fois : « Perdre la séance en cours ? », modification ouverte, chrono arrêté',
+             pg.evaluate("__askLog") == [pg.evaluate("__askLog")[0], 'Perdre la séance en cours ?'] and pg.evaluate("editingOriginalId") is not None
+             and pg.evaluate("localStorage.getItem('workout_start_time')") is None and not pg.is_visible('#nav-programme .nav-live'), pg.evaluate("__askLog"))
+        pg.evaluate("window.__askHook = window.__askHookSave; null")
+        pg.click('#seance-back'); pg.wait_for_timeout(400)
+        # 1.8.137 : une séance lancée sans série touchée survit au rechargement de l'app (retour d'une autre app)
+        pg.click('#nav-programme'); pg.wait_for_timeout(300)
+        pg.click('.prog-tile .btn-start'); pg.wait_for_timeout(600)
+        pg.evaluate("clearDraft(); localStorage.setItem('workout_start_time', String(Date.now() - 300000))")
+        pg.reload(); pg.wait_for_timeout(1500)
+        b.ok(tag + 'rechargement sans brouillon : la séance continue (durée dans le menu et sur la tuile)',
+             pg.inner_text('#nav-programme .nav-label').startswith('05:') and pg.inner_text('.prog-tile .btn-start').strip().startswith('05:'),
+             (pg.inner_text('#nav-programme .nav-label'), pg.inner_text('.prog-tile .btn-start')))
+        pg.evaluate("localStorage.setItem('workout_start_time', String(Date.now() - 4 * 3600000))")
+        pg.reload(); pg.wait_for_timeout(1500)
+        b.ok(tag + 'plus de 3 h sans brouillon : séance oubliée', pg.evaluate("localStorage.getItem('workout_start_time')") is None
+             and pg.inner_text('#nav-programme .nav-label').strip() == 'Programmes')
         b.ok(tag + 'aucune erreur JavaScript', not errs, errs)
         ctx.close()
     br.close()

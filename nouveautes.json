@@ -20,5 +20,6 @@
   "1.8.133": ["Installation : l'app te dit où la trouver une fois installée, ou si elle l'est déjà."],
   "1.8.134": ["Firefox : la question sur le stockage est expliquée avant d'être posée."],
   "1.8.135": ["La fenêtre pour demander un exercice défile jusqu'au bouton Envoyer.", "Nouveaux usagers : l'app s'ouvre en mode sombre."],
-  "1.8.136": ["Premier pas : le bouton + du texte d'accueil s'ouvre aussi d'un toucher."]
+  "1.8.136": ["Premier pas : le bouton + du texte d'accueil s'ouvre aussi d'un toucher."],
+  "1.8.137": ["Ta séance en cours n'est plus perdue quand tu reviens d'une autre appli.", "Modifier une ancienne séance pendant ta séance te demande d'abord confirmation."]
 }

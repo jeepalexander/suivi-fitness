@@ -900,14 +900,35 @@ function switchTab(tabName) {
 
 // 1.8.95 : flèche retour de la Séance. La séance en cours continue (chrono qui tourne) ; on y revient par la tuile.
 function leaveSeance() {
+  // 1.8.137 (co-auteur : Claude) : quitter la modification d'une ancienne séance l'annule ; sinon le mode
+  // « modification » restait, et « C'est parti » rouvrait l'ancienne séance, sans durée dans le menu
+  if (editingOriginalId !== null) { cancelEditSession(); return; }
   if (seanceFrom === 'historique') switchTab('historique'); else goProgramsHome();
 }
 // « C'est parti » : la séance s'ouvre et son chrono démarre tout de suite (déjà lancé : il continue).
 function startSeance() {
+  if (editingOriginalId !== null) clearEditState(); // 1.8.137 : jamais l'ancienne séance en cours de modification
   switchTab('seance');
   if (workoutDef) startWorkoutTimer();
 }
 
+// 1.8.137 (co-auteur : Claude) : une séance lancée par « C'est parti » continue quand le téléphone recharge l'app
+// (retour d'une autre app : Android ferme souvent en silence une app restée en arrière-plan), même sans série
+// touchée (sans brouillon, initWorkoutForm remettait le chrono à zéro : « C'est parti » et « Programmes » revenaient).
+// Au-delà de 3 h sans brouillon, elle est oubliée, pour ne pas garder une séance abandonnée.
+const SEANCE_KEEP_MS = 3 * 3600 * 1000;
+function initWorkoutFormKeepingSeance() {
+  let live = null;
+  try { live = localStorage.getItem('workout_start_time'); } catch (e) { /* ignoré */ }
+  initWorkoutForm();
+  const age = Date.now() - (parseInt(live, 10) || 0);
+  try {
+    if (live && localStorage.getItem('workout_start_time') === null && age >= 0 && age < SEANCE_KEEP_MS) {
+      localStorage.setItem('workout_start_time', live);
+      startWorkoutTimer();
+    }
+  } catch (e) { /* ignoré */ }
+}
 
 // ============================================================
 // 17. DÉMARRAGE
@@ -1022,10 +1043,10 @@ async function initApp() {
     if (m.version) { runningVersion = m.version; renderUpdateStatus(); }
   }).catch(() => {});
 
+  initWorkoutFormKeepingSeance(); // 1.8.137 : avant l'accueil, qui montre la durée sur la tuile
   renderProgramOverview();
   refreshNavSeance(); // 1.8.114 : séance reprise après rechargement → durée dans le menu
   populateExerciseSelect();
-  initWorkoutForm();
   renderHistory();
   injectSessionModalHtml();
   restoreWeightDraft();

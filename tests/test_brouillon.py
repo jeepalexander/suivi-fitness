@@ -44,16 +44,16 @@ with Srv() as base, sync_playwright() as p:
     # second rechargement : toujours là
     pg.reload(); pg.wait_for_timeout(1000); pg.evaluate("switchTab('seance')"); c=snap(pg)
     check('2e rechargement : toujours restauré',[(r['n'],r['sets']) for r in c['rows']]==[(r['n'],r['sets']) for r in a['rows']])
-    # modification d'une ancienne séance puis annulation : le brouillon revient
+    # 1.8.137 (son choix) : modifier une ancienne séance pendant la séance en cours demande une double confirmation ;
+    # refusée, la séance en cours et son brouillon restent intacts
     pg.evaluate("switchTab('historique')"); pg.wait_for_timeout(300)
     pg.evaluate("document.querySelector('.history-item').click()"); pg.wait_for_timeout(300)
-    pg.once('dialog',accept_once); pg.click('#modal-edit-btn'); pg.wait_for_timeout(400)
-    e=snap(pg); check('en modification : formulaire de l\'ancienne séance (pas le brouillon)',e['rows']!=a['rows'])
-    pg.evaluate("document.querySelector('.exercise-item .ex-toggle').getAttribute('aria-expanded')==='false'&&document.querySelector('.exercise-item .ex-toggle').click()"); pg.wait_for_timeout(150)
-    pg.fill('#exercises-list .exercise-item .weight-input','99'); pg.wait_for_timeout(200)
-    check('saisie en modification : n\'écrase pas le brouillon',json.loads(pg.evaluate("localStorage.getItem('h49_draft')"))['exercises'][1]['sets'][0]['w']=='61.5')
-    pg.evaluate("cancelEditSession()"); pg.wait_for_timeout(500); pg.evaluate("switchTab('seance')")
-    f=snap(pg); check('après annulation : saisie en cours retrouvée',[(r['n'],r['sets']) for r in f['rows']]==[(r['n'],r['sets']) for r in a['rows']])
+    pg.once('dialog', lambda d: d.dismiss()); pg.click('#modal-edit-btn'); pg.wait_for_timeout(500)
+    check('modifier pendant la séance, refusé : pas de modification, brouillon intact',
+          pg.evaluate("editingOriginalId") is None and json.loads(pg.evaluate("localStorage.getItem('h49_draft')"))['exercises'][1]['sets'][0]['w']=='61.5'
+          and pg.evaluate("localStorage.getItem('workout_start_time')") is not None)
+    pg.evaluate("switchTab('seance')"); pg.wait_for_timeout(300)
+    f=snap(pg); check('saisie en cours retrouvée',[(r['n'],r['sets']) for r in f['rows']]==[(r['n'],r['sets']) for r in a['rows']])
     # L'écriture de la séance échoue, mais les autres clés restent accessibles.
     fail_write = """(() => {
       const setItem = Storage.prototype.setItem;

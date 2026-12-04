@@ -388,8 +388,10 @@ const QuickInput = (() => {
   }
 
   // Remplit la ligne (sans la cocher) et recopie la charge sur les séries suivantes non cochées
-  function setVal(input, value) {
-    if (!input || input.type === 'hidden' || input.value === value) return;
+  function setVal(input, value, force) {
+    if (!input || input.type === 'hidden' || (!force && input.value === value)) return;
+    // 1.8.137 (co-auteur : Claude) : même valeur que la proposition : le champ compte quand même comme saisi
+    // (brouillon écrit), sinon la séance était perdue si le téléphone rechargeait l'app
     input.value = value;
     input.dispatchEvent(new Event('input', { bubbles: true }));
   }
@@ -415,8 +417,8 @@ const QuickInput = (() => {
       ({ w, r } = values());
       if (['barbell', 'shortbar', 'platemachine'].includes(mode) && st.override == null) Q.rememberPlates(mem, st.exName, st.plates);
     }
-    if (w !== null) setVal(wIn, w);
-    if (r !== null) setVal(rIn, r);
+    if (w !== null) setVal(wIn, w, true);
+    if (r !== null) setVal(rIn, r, true);
     if (w !== null && mode !== 'cardio') {
       let next = row.nextElementSibling;
       for (; next; next = next.nextElementSibling) {
