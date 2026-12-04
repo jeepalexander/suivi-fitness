@@ -158,9 +158,22 @@ function injectSessionModalHtml() {
   `;
   document.body.insertAdjacentHTML('beforeend', modalHtml);
 
-  document.getElementById('modal-edit-btn').addEventListener('click', () => {
+  document.getElementById('modal-edit-btn').addEventListener('click', async () => {
     if (selectedSessionIndex !== null) {
       const sessionToEdit = state.history[selectedSessionIndex];
+      // 1.8.137 (co-auteur : Claude, à sa demande) : pendant une séance en cours, double confirmation comme pour
+      // « Activer » : modifier une ancienne séance recharge le formulaire et arrête la séance en cours
+      if (seanceInProgress()) {
+        closeSessionModal();
+        const cur = getActiveProgram();
+        if (!await confirmLoseSeance({ title: `Modifier « ${historySessionTitle(sessionToEdit)} » ?`,
+          text: `Une séance${cur ? ` de « ${cur.name} »` : ''} est en cours : elle sera perdue, avec les séries saisies et le chrono.`,
+          ok: 'Modifier quand même' })) return;
+        if (restTimerInterval) { clearInterval(restTimerInterval); restTimerInterval = null; }
+        try { localStorage.removeItem('rest_end_time'); } catch (e) { /* ignoré */ }
+        resetRestTimerUi();
+        clearDraft();
+      }
 
       // La séance reste dans l'historique tant que la modification n'est pas validée :
       // rien n'est perdu si on quitte ou si on annule.

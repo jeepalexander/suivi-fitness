@@ -8,6 +8,16 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.137] - 2026-12-04
+### Séance (co-auteur : Claude)
+- Une séance lancée par « C'est parti » n'est plus perdue quand le téléphone recharge l'app en arrière-plan (retour d'une autre app), même sans série saisie ; oubliée au-delà de 3 h sans brouillon (`initWorkoutFormKeepingSeance`, `SEANCE_KEEP_MS`).
+- « Remplir la série » de la saisie rapide compte comme une saisie même quand les valeurs proposées ne changent pas : le brouillon est écrit (avant, rien n'était gardé et la séance était perdue au rechargement).
+- Modifier une ancienne séance pendant une séance en cours : double confirmation comme pour « Activer » (« Modifier « … » ? » puis « Perdre la séance en cours ? ») ; acceptée, la séance en cours et son chrono s'arrêtent (à sa demande).
+- La flèche retour d'une séance en modification annule la modification ; « C'est parti » sort de toute modification restée ouverte (avant, il rouvrait l'ancienne séance, sans durée dans le menu).
+- Tests : `test_navigation.py`, `test_saisie_rapide.py`, `test_brouillon.py`.
+
+---
+
 ## [1.8.136] - 2026-12-04
 ### Programmes (co-auteur : Claude)
 - Premier usage, sans programme : le bouton + dessiné dans le texte d'accueil (« clique sur le bouton + en haut à droite ») est maintenant un vrai bouton : un toucher ouvre « Ajouter », comme le + d'en haut à droite. Aspect inchangé (24 px, rond), zone de toucher de 44 px. `test_fond_defaut.py` vérifie le bouton et son ouverture.

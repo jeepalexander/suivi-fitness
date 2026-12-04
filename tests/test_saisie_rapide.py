@@ -105,6 +105,11 @@ with Srv() as url, sync_playwright() as p:
     b.ok('« Remplir la série » remplit la ligne sans la cocher', vals[0][0] == '60' and vals[0][1] == str(reps0) and not vals[0][2], vals)
     b.ok('charge recopiée sur la série suivante non cochée, pas sur la série cochée', vals[1][0] == '60' and vals[2][0] != '60', vals)
     b.ok('volet fermé après « Remplir la série »', not pg.evaluate("QuickInput.state()"))
+    # 1.8.137 : « Remplir la série » sans rien changer compte comme une saisie (brouillon écrit : la séance survit
+    # au rechargement de l'app par le téléphone)
+    pg.evaluate("localStorage.removeItem('h49_draft'); null")
+    ouvre(pg, 'Développé couché', 1); act(pg, 'fill')
+    b.ok('« Remplir la série » sans changement : brouillon écrit', pg.evaluate("!!localStorage.getItem('h49_draft')"))
     # Réouverture : disques retrouvés ; choix de la barre de 15 kg gardé pour l'exercice
     ouvre(pg, 'Développé couché')
     b.ok('réouverture : 60 kg décomposés en 2 × 20', pg.evaluate("JSON.stringify(QuickInput.state().plates)") == '[20]', pg.evaluate("QuickInput.state().plates"))
