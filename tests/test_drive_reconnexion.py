@@ -22,6 +22,8 @@ def page(br, base, wanted=True):
     pg.route('**/accounts.google.com/**', lambda r: r.abort())
     pg.route('**/www.googleapis.com/**', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps({'user': {'emailAddress': 'jean@example.com'}, 'files': [{'id': 'F1'}]})))
     pg.add_init_script(GOOGLE)
+    # 1.8.131 / 1.8.134 : fenêtres d'installation et d'explication Firefox déjà vues (sinon elles couvrent l'écran)
+    pg.add_init_script("localStorage.setItem('h49_install_vu','1'); localStorage.setItem('h49_persist_vu','1')")
     if wanted:
         pg.add_init_script("localStorage.setItem('h49_drive_wanted','1'); localStorage.setItem('h49_drive_account', JSON.stringify({email:'jean@example.com'})); localStorage.removeItem('h49_drive_token')")
     pg.goto(base + 'index.html'); pg.wait_for_timeout(1200)

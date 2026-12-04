@@ -5,7 +5,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com; frame-src https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.web3forms.com https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com; frame-src https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>Mon Carnet de Salle</title>
 
   
@@ -13,7 +13,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="theme-color" content="#FFFFFF">
+  <meta name="theme-color" content="#0E0E11">
   <meta name="apple-mobile-web-app-title" content="Mon Carnet">
 
   <!-- 1.8.34 : agrandissement de l'interface (110 % dès 412 px de large, 375 px utiles minimum), avant le premier affichage
@@ -32,12 +32,15 @@
       window.addEventListener('resize', uiZoom);
     })();
   </script>
-  <!-- Thème : résolu avant le premier affichage pour éviter tout flash (clair par défaut) -->
+  <!-- Thème : résolu avant le premier affichage pour éviter tout flash (1.8.135 : sombre par défaut) -->
   <script>
     (function () {
       try {
         var p = localStorage.getItem('h49_theme');
-        var dark = p === 'dark' || (p === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        // 1.8.135 : sombre par défaut pour les nouveaux usagers seulement ; un usager déjà là qui n'avait jamais
+        // choisi garde le clair qu'il voyait ; dans les deux cas, le thème est écrit une fois pour toutes
+        if (!p) { p = localStorage.getItem('h49_state') ? 'light' : 'dark'; localStorage.setItem('h49_theme', p); }
+        var dark = p === 'dark' || (p !== 'light' && p !== 'auto') || (p === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
         var m = document.querySelector('meta[name="theme-color"]');
         if (m) m.setAttribute('content', dark ? '#0E0E11' : '#FFFFFF');
@@ -209,6 +212,11 @@
   </div>
 
   <div id="tab-reglages" class="container">
+    <div class="card install-card" id="install-card" hidden>
+      <div class="card-title">Installer l'app</div>
+      <p class="theme-hint">Ajoute Mon Carnet de Salle à ton écran d'accueil : elle s'ouvrira en plein écran, comme une vraie app, même sans connexion. Cette carte disparaît une fois l'app installée.</p>
+      <button type="button" id="install-btn" class="btn btn-secondary" onclick="openInstallSheet('reglages')">Installer l'app</button>
+    </div>
     <div class="card name-card">
       <div class="card-title">Ton prénom</div>
       <label class="ed-field name-field"><input id="settings-name" type="text" autocomplete="given-name" maxlength="30" placeholder="Ton prénom" aria-label="Ton prénom" onchange="setUserName(this.value)"><span class="ed-pen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span></label>
@@ -260,6 +268,11 @@
       <div class="card-title">Inviter quelqu'un</div>
       <p class="theme-hint">Fais scanner un QR code à la personne : elle ouvrira l'application sur son téléphone et pourra la connecter à son propre Google Drive. Ses séances restent les siennes.</p>
       <button type="button" id="invite-btn" class="btn btn-secondary" onclick="openInviteSheet()">Afficher le QR code</button>
+    </div>
+    <div class="card fb-card">
+      <div class="card-title">Une idée ? Un souci ?</div>
+      <p class="theme-hint">Un bug, une amélioration, une nouvelle fonction ou un exercice qui manque : écris-moi, je lis tout.</p>
+      <button type="button" id="feedback-btn" class="btn btn-secondary" onclick="openFeedback()">Écrire un message</button>
     </div>
     <div class="card support-card">
       <div class="card-title">Soutenir l'app</div>
@@ -326,6 +339,8 @@
   <script src="js/partage.js"></script>
   <script src="js/aide.js"></script>
   <script src="js/fiches.js"></script>
+  <script src="js/installation.js"></script>
+  <script src="js/retours.js"></script>
   <script src="js/qrcode.js"></script>
   <script src="js/security.js"></script>
   <script>

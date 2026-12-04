@@ -28,8 +28,9 @@ with Srv() as base, sync_playwright() as p:
             t = f'[{th} {w}]'
             titles = pg.evaluate("[...document.querySelectorAll('#tab-reglages .card-title')].map(e=>e.textContent)")
             i = titles.index("Inviter quelqu'un") if "Inviter quelqu'un" in titles else -9
-            check(f"{t} « Soutenir l'app » entre « Inviter quelqu'un » et « Application »",
-                  titles[i + 1:i + 3] == ["Soutenir l'app", 'Application'], titles)
+            # 1.8.132 : « Une idée ? Un souci ? » s'insère juste avant « Soutenir l'app »
+            check(f"{t} « Soutenir l'app » entre « Une idée ? Un souci ? » et « Application »",
+                  titles[i + 1:i + 4] == ['Une idée ? Un souci ?', "Soutenir l'app", 'Application'], titles)
             a = pg.evaluate("(a=>({href:a.href,target:a.target,rel:a.rel,txt:a.textContent.trim(),img:(a.querySelector('.bmc-cup img')||{}).naturalWidth||0,steam:a.querySelectorAll('.bmc-steam svg').length}))(document.getElementById('support-btn'))")
             check(f"{t} lien vers buymeacoffee.com/jeepalexander, nouvel onglet, noopener",
                   a['href'] == 'https://buymeacoffee.com/jeepalexander' and a['target'] == '_blank' and 'noopener' in a['rel'], a)

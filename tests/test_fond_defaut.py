@@ -59,6 +59,14 @@ with Srv() as base, sync_playwright() as p:
         check(f'{sch} {w}×{h} : texte en bas, 40 px de marge en plus au-dessus du menu (1.8.62), sans défilement', 60 <= m['gap'] < 90 and m['scroll'] <= 0, m)
         check(f'{sch} : texte d\'aide de la couleur du texte', m['sub'] == m['text'], m)
         check(f'{sch} : icône + dans le texte', m['icon'])
+        # 1.8.136 : le + du texte est un bouton (même aspect : 24 px, rond) qui ouvre « Ajouter », comme celui d'en haut à droite
+        b = pg.evaluate("""() => { const e = document.querySelector('.prog-empty-sub .prog-empty-plus'), r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+          return { tag: e.tagName, w: Math.round(r.width), h: Math.round(r.height), bg: cs.backgroundColor, add: getComputedStyle(document.getElementById('add-program-btn')).backgroundColor,
+            border: cs.borderTopWidth, hit: parseFloat(getComputedStyle(e, '::after').width) || 0 }; }""")
+        check(f'{sch} : + du texte = bouton de 24 px, sans bordure (1.8.136)', b['tag'] == 'BUTTON' and b['w'] == 24 and b['h'] == 24 and b['border'] == '0px', b)
+        check(f'{sch} : zone de toucher de 44 px (1.8.136)', b['hit'] >= 44, b)
+        pg.click('.prog-empty-sub .prog-empty-plus'); pg.wait_for_timeout(300)
+        check(f'{sch} : toucher le + du texte ouvre « Ajouter » (1.8.136)', pg.evaluate("programView") == 'choose', pg.evaluate("programView"))
         check(f'{sch} : aucune erreur', not errs, errs)
         ctx.close()
     br.close()

@@ -8,6 +8,57 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.136] - 2026-12-04
+### Programmes (co-auteur : Claude)
+- Premier usage, sans programme : le bouton + dessiné dans le texte d'accueil (« clique sur le bouton + en haut à droite ») est maintenant un vrai bouton : un toucher ouvre « Ajouter », comme le + d'en haut à droite. Aspect inchangé (24 px, rond), zone de toucher de 44 px. `test_fond_defaut.py` vérifie le bouton et son ouverture.
+
+---
+
+## [1.8.135] - 2026-12-03
+### Réglages (co-auteur : Claude)
+- **Une idée ? Un souci ?** : la fenêtre ouverte depuis « Demander « … » » (recherche d'exercice sans résultat) défile jusqu'à « Envoyer » (`.sheet.tall.fb-sheet`, `feedbackScroll()` dans `js/retours.js`) ; avant, le volet haut de « Ajouter un exercice » bloquait le défilement.
+- **Thème** : sombre par défaut pour les nouveaux usagers (`getThemePreference()` de `js/theme.js`, script de thème d'`index.html`) ; un usager déjà là qui n'avait jamais choisi garde le clair (« light » écrit une fois) ; barre du téléphone sombre au premier affichage.
+- **Correction** : `style.css` contenait des restes de fusion git (1.8.133) qui annulaient les règles `.fb-rows` et `.inst-solo` ; `test_decoupage.py` refuse désormais tout reste de conflit.
+- Tests : nouveau `test_theme_defaut.py` (11) ; `test_retours.py` (89 : défilement depuis la recherche, petit écran).
+
+---
+
+## [1.8.134] - 2026-12-03
+### Réglages (co-auteur : Claude)
+- Firefox pose sa propre question au lancement (« Autoriser jeepalexander.github.io à conserver des données dans le stockage persistant ? »), qui pouvait faire croire à un envoi de données. Sous Firefox (Android et ordinateur), l'app ne la déclenche plus d'emblée : une fenêtre « Garder tes séances sur ce téléphone » l'explique d'abord (texte rédigé par elle : les données restent dans le téléphone, protégées si le navigateur est saturé ; « n'hésite donc pas à autoriser ! » ; lier Google Drive dans les Réglages), une seule fois (`h49_persist_vu`), après la fenêtre d'installation ; « J'ai compris » déclenche la demande. Chrome : rien ne change (aucune question affichée).
+- Commentaires : numéros de version corrigés en 1.8.133 pour « déjà installée » / « C'est installé ! ».
+- Test : `test_stockage_persistant.py` (19).
+
+---
+
+## [1.8.133] - 2026-12-03
+### Réglages (co-auteur : Claude)
+- Installer l'app : si l'app est déjà installée et la page ouverte dans Chrome (Android), la fenêtre dit « L'app est déjà installée » avec l'icône et « Continuer dans le navigateur », sans guide, et la carte des Réglages est cachée (`related_applications` dans le manifeste, `navigator.getInstalledRelatedApps`).
+- Après une installation (événement `appinstalled`, par le bouton ou par le menu du navigateur), le navigateur reste ouvert : la fenêtre « C'est installé ! » explique de fermer la page et d'ouvrir l'app par son icône.
+- Nom sous l'icône lu dans le manifeste (« Carnet TEST » en version de test) ; `askSheet` : option `html`.
+- Test : `test_installation.py` (170).
+
+---
+
+## [1.8.132] - 2026-12-03
+### Réglages (co-auteur : Claude)
+- **« Une idée ? Un souci ? »** : nouvelle carte des Réglages (avant « Soutenir l'app ») ; fenêtre avec 4 types (bug, amélioration, nouvelle fonction, exercice qui manque), texte, e-mail facultatif, encadré « Informations transmises avec ton message » (version, appareil, écran, thème, dernière erreur) et « Bon à savoir » ; envoi par Web3Forms (`js/retours.js`), « Envoyer » grisé tant que type et texte manquent, message gardé si l'envoi échoue.
+- **Ajouter un exercice** : une recherche sans résultat propose « Demander « … » », qui ouvre la fenêtre déjà remplie puis revient à la liste.
+- **Erreur de l'app** : petit message « Oups, un souci est survenu », une fois par lancement et jamais pendant une saisie, qui ouvre la fenêtre avec l'erreur jointe.
+- **Règles de confidentialité** : partie « Messages que tu m'envoies (facultatif) » ; CSP ouverte à `api.web3forms.com`.
+- Tests : nouveau `test_retours.py` (84 contrôles) ; `test_soutien.py` et `test_invitation.py` suivent la nouvelle carte.
+
+---
+
+## [1.8.131] - 2026-12-03
+### Réglages (co-auteur : Claude)
+- Installer l'app sur l'écran d'accueil (nouveau `js/installation.js`) : au tout premier lancement dans un navigateur de téléphone, avant l'écran du prénom, une fenêtre propose l'installation (une seule fois, `h49_install_vu`). Android avec le signal d'installation (`beforeinstallprompt` : Chrome, Edge, Samsung, Brave…) : « Installer l'app » ouvre la fenêtre du système ; sans signal (Firefox…) : guide « menu ⋮ → Installer », qui devient le bouton si le signal arrive. iPhone : guide numéroté selon le navigateur (Safari iOS 26 : ⋯ puis Partager ; Safari plus ancien ; Chrome ; autre), la fenêtre reste ouverte pendant les étapes, un seul bouton gris « Continuer sans installer », dernière étape « C'est fait ? Ferme cette page, puis touche cette icône sur ton écran d'accueil » avec l'icône de l'app. Ouverte depuis une messagerie (Instagram, Facebook, WhatsApp…) : « Ouvre l'app dans Safari » (« Copier le lien ») ou « Ouvre l'app dans Chrome » (« Ouvrir dans Chrome »). Rien dans l'app installée ni sur ordinateur.
+- Carte « Installer l'app » en tête des Réglages tant que l'app n'est pas installée (sur ordinateur, seulement quand le navigateur permet l'installation).
+- `askSheet` : options `steps` (étapes numérotées), `icon` et `okSecondary` (bouton principal gris).
+- Test : `test_installation.py` (162).
+
+---
+
 ## [1.8.130] - 2026-12-03
 ### Programmes (co-auteur : Claude)
 - Petit bonhomme masqué par défaut (à sa demande) : il ne s'affiche que si « Affiché » est choisi dans les Réglages (`h49_bonhomme` = `on`) ; l'écran reste allumé pendant la séance par défaut, comme depuis la 1.8.115.

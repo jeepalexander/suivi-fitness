@@ -273,6 +273,7 @@ function programGreetingHtml(active) {
 }
 
 function emptyProgramsHtml() {
+  // 1.8.136 (co-auteur : Claude) : le + du texte est un vrai bouton, comme celui d'en haut à droite (openProgramChooser)
   // 1.8.62 : premier lancement = écran du prénom ; ensuite « Bonjour + prénom », phrase manuscrite, texte d'aide en bas
   if (isOnboarding()) return `
     <form class="onb" onsubmit="onboardingContinue(event)">
@@ -284,7 +285,7 @@ function emptyProgramsHtml() {
     </form>`;
   return `
     <div class="prog-empty">${programGreetingHtml(null)}
-      <p class="prog-empty-sub">Pour créer ta première séance ou un programme complet, de toi-même ou avec notre aide, clique sur le bouton <span class="prog-empty-plus" role="img" aria-label="+"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span> en haut à droite. Tu pourras aussi y recevoir un programme d'un ami, ou récupérer tes anciens programmes. À toi de jouer&nbsp;!</p>
+      <p class="prog-empty-sub">Pour créer ta première séance ou un programme complet, de toi-même ou avec notre aide, clique sur le bouton <button type="button" class="prog-empty-plus" onclick="openProgramChooser()" aria-label="Ajouter un programme ou une séance libre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button> en haut à droite. Tu pourras aussi y recevoir un programme d'un ami, ou récupérer tes anciens programmes. À toi de jouer&nbsp;!</p>
     </div>`;
 }
 
@@ -982,7 +983,12 @@ function addListHtml() {
   const inSession = new Set(s.exercises.map(e => e.exId));
   const q = normalizeSearch(addSheet.query);
   const items = CATALOGUE.filter(e => (addSheet.filter === 'Tous' || (addSheet.filter === 'Polyarticulaires' ? !!e.poly : e.group === addSheet.filter)) && (!q || normalizeSearch(e.name).includes(q)));
-  if (!items.length) return `<p class="add-empty">Aucun exercice trouvé.</p>`;
+  if (!items.length) {
+    // 1.8.132 : un exercice introuvable peut être demandé (js/retours.js)
+    const asked = String(addSheet.query || '').trim().slice(0, 60);
+    return `<p class="add-empty">Aucun exercice trouvé.</p>${asked && typeof openFeedback === 'function'
+      ? `<button type="button" class="btn btn-secondary fb-ask" onclick="openFeedback({ type: 'exercice', text: ${escapeHtml(JSON.stringify(asked))}, from: 'add' })">Demander « ${escapeHtml(asked)} »</button>` : ''}`;
+  }
   return items.map(e => {
     const already = inSession.has(e.id); // 1.7.59 : reste choisissable (un exercice peut revenir plusieurs fois)
     const on = addSheet.selected.has(e.id);
@@ -1264,7 +1270,10 @@ function openSheet(html, opts = {}) {
 const WARN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.5v.5"/></svg>';
 let askResolve = null;
 let askCancelValue = false;
-function askSheet({ tone = 'warn', title = '', text = '', ok = 'OK', cancel = null, danger = false, cancelValue = false, list = null, note = '' } = {}) {
+function askSheet({ tone = 'warn', title = '', text = '', ok = 'OK', cancel = null, danger = false, cancelValue = false, list = null, note = '', steps = null, icon = null, okSecondary = false, html = '' } = {}) {
+  // 1.8.133 : html = bloc écrit par l'app (jamais par l'usager) sous le texte, ex. l'icône de l'app
+  // 1.8.131 : steps = étapes numérotées en HTML (écrites par l'app, jamais par l'usager), icon = dessin à la place de celui du ton,
+  // okSecondary = bouton principal gris (seul bouton d'un guide : « Continuer sans installer »)
   // 1.8.125 : list = liste à puces sous le texte (nouveautés d'une version, défile si elle est longue) ; note = petit texte sous les boutons
   // 1.7.96 : cancelValue distingue le second bouton d'une fermeture (fond, Échap), qui rend toujours false
   // Point d'accroche des tests automatiques (jamais défini dans l'application)
@@ -1283,14 +1292,16 @@ function askSheet({ tone = 'warn', title = '', text = '', ok = 'OK', cancel = nu
     document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && askResolve) finishAsk(false); });
     document.body.appendChild(overlay);
   }
-  const icon = { warn: WARN_SVG, danger: TRASH_SVG, cloud: CLOUD_SVG, info: INFO_SVG }[tone] || WARN_SVG;
+  const iconSvg = icon || { warn: WARN_SVG, danger: TRASH_SVG, cloud: CLOUD_SVG, info: INFO_SVG }[tone] || WARN_SVG;
   const paras = String(text || '').split(/\n\s*\n/).filter(Boolean).map(t => `<p class="sheet-text center">${escapeHtml(t.trim()).replace(/\n/g, '<br>')}</p>`).join('');
   overlay.innerHTML = `<div class="sheet ask-sheet" role="alertdialog" aria-modal="true" aria-labelledby="ask-title">
-    <div class="sheet-icon ${tone}">${icon}</div>
+    <div class="sheet-icon ${tone}">${iconSvg}</div>
     <h3 class="sheet-title center" id="ask-title">${escapeHtml(title)}</h3>
     ${paras}
     ${list && list.length ? `<ul class="exf-list news-list">${list.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>` : ''}
-    <button type="button" class="btn${danger ? ' btn-delete' : ''}" id="ask-ok" data-ask="ok">${escapeHtml(ok)}</button>
+    ${html || ''}
+    ${steps && steps.length ? `<ol class="exf-list news-list inst-steps">${steps.map(t => `<li>${t}</li>`).join('')}</ol>` : ''}
+    <button type="button" class="btn${danger ? ' btn-delete' : ''}${okSecondary ? ' btn-secondary' : ''}" id="ask-ok" data-ask="ok">${escapeHtml(ok)}</button>
     ${cancel ? `<button type="button" class="btn btn-secondary" id="ask-cancel" data-ask="cancel">${escapeHtml(cancel)}</button>` : ''}
     ${note ? `<p class="sheet-text center small">${escapeHtml(note)}</p>` : ''}
   </div>`;

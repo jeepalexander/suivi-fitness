@@ -36,7 +36,7 @@
 <main>
   <p class="kicker">MON CARNET DE SALLE</p>
   <h1>Règles de confidentialité</h1>
-  <p class="updated">Dernière mise à jour : 9 novembre 2026</p>
+  <p class="updated">Dernière mise à jour : 3 décembre 2026</p>
 
   <div class="summary"><p><strong>En bref :</strong> tes séances restent sur ton téléphone. Si tu actives la sauvegarde Google Drive, elles sont copiées dans <em>ton</em> Google Drive, dans un dossier créé par l'application. L'application n'a pas de serveur : personne d'autre que toi, pas même son auteur, n'a accès à tes données.</p></div>
 
@@ -58,11 +58,20 @@
   <p>Le jeton d'accès fourni par Google est conservé dans le stockage local de ton navigateur et sert uniquement à ces opérations, directement entre ton appareil et Google. Il expire de lui-même au bout d'une heure.</p>
   <p>L'utilisation des informations reçues des API Google respecte le <a href="https://developers.google.com/terms/api-services-user-data-policy">règlement de Google sur les données utilisateur des services d'API</a> (Google API Services User Data Policy), y compris les exigences d'utilisation limitée (« Limited Use »). Les données Google ne sont ni vendues, ni partagées, ni utilisées à des fins publicitaires, ni utilisées pour entraîner des modèles d'intelligence artificielle.</p>
 
+  <h2>Messages que tu m'envoies (facultatif)</h2>
+  <p>Dans Réglages, « Une idée ? Un souci ? » te permet de m'écrire : un bug, une amélioration, une nouvelle fonction ou un exercice qui manque. Rien ne part tant que tu ne touches pas « Envoyer ». Ce qui est envoyé, et seulement cela :</p>
+  <ul>
+    <li>le type de message et le texte que tu as écrit ;</li>
+    <li>ton adresse e-mail, seulement si tu la donnes, pour que je puisse te répondre ;</li>
+    <li>des informations techniques, affichées dans la fenêtre avant l'envoi : version de l'application, système et navigateur, taille de l'écran, zoom, thème, et la dernière erreur de l'application s'il y en a eu une.</li>
+  </ul>
+  <p>Ni ton prénom, ni tes séances, ni tes programmes, ni tes sauvegardes ne sont envoyés. Le message passe par le service Web3Forms, qui me le transmet par e-mail (voir ses <a href="https://web3forms.com/dpa">conditions de traitement des données</a>) ; comme tout service en ligne, il peut enregistrer des données techniques de connexion (adresse IP) lors de l'envoi. Je l'utilise uniquement pour améliorer l'application et te répondre, et je ne le partage avec personne. Pour qu'un message soit effacé, écris-moi à l'adresse ci-dessus.</p>
+
   <h2>Ce que l'application ne fait pas</h2>
   <ul>
     <li>Pas de compte à créer, pas de serveur de l'application, pas de base de données distante.</li>
     <li>Pas de publicité, pas de mesure d'audience, pas de traceur ni de cookie publicitaire.</li>
-    <li>Aucune donnée n'est transmise à l'auteur de l'application ni à des tiers.</li>
+    <li>Aucune donnée n'est transmise à l'auteur de l'application ni à des tiers, sauf les messages que tu choisis de m'envoyer (voir ci-dessus).</li>
   </ul>
 
   <h2>Hébergement</h2>
@@ -80,7 +89,7 @@
 
   <section class="en" lang="en">
     <h2>Summary in English</h2>
-    <p>Mon Carnet de Salle is a free gym-training log web app with no backend. All workout data is stored only in the browser's local storage on the user's device. If the user enables Google Drive backup, the app requests only the <code>drive.file</code> scope: it creates a "MON CARNET DE SALLE" folder in the user's own Drive, writes a JSON backup after each workout (keeping the 5 most recent), reads those backups back on request, and reads the account name and email (Drive API <code>about</code>) to show which account is used. Google user data never leaves the user's device except for these direct calls to Google APIs; it is not sent to the developer or any third party, not sold, not used for advertising or to train AI models. The app's use of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements. Users can revoke access at any time in the app (Disconnect) or at myaccount.google.com/permissions, and delete the Drive folder. Contact: jeanphilippealexander@gmail.com.</p>
+    <p>Mon Carnet de Salle is a free gym-training log web app with no backend. All workout data is stored only in the browser's local storage on the user's device. If the user enables Google Drive backup, the app requests only the <code>drive.file</code> scope: it creates a "MON CARNET DE SALLE" folder in the user's own Drive, writes a JSON backup after each workout (keeping the 5 most recent), reads those backups back on request, and reads the account name and email (Drive API <code>about</code>) to show which account is used. Google user data never leaves the user's device except for these direct calls to Google APIs; it is not sent to the developer or any third party, not sold, not used for advertising or to train AI models. The app's use of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements. The optional "Une idée ? Un souci ?" form in Settings sends, only when the user taps Send, the message type and text, an optional email address, and technical details shown before sending (app version, system and browser, screen size, zoom, theme, last app error) to the developer through Web3Forms; no workout data, programs, name or Google data are included. Users can revoke access at any time in the app (Disconnect) or at myaccount.google.com/permissions, and delete the Drive folder. Contact: jeanphilippealexander@gmail.com.</p>
   </section>
 
   <footer>
