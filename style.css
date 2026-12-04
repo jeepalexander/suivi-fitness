@@ -841,6 +841,8 @@ body[data-tab="programme"][data-pview="detail"] header h1 { display: none; } /* 
 .prog-empty { position: relative; min-height: calc(var(--app-h) - 180px); padding-top: 90px; display: flex; flex-direction: column; justify-content: flex-end; } /* 1.8.29 : texte en bas, loin de l'image */
 .prog-empty .prog-greet-welcome { position: absolute; top: 0; left: 0; margin-top: 8px; } /* 1.7.78 : premier lancement */
 .prog-empty-plus { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin: -5px 2px 0; vertical-align: middle; border-radius: 999px; background: var(--primary-strong); color: var(--on-strong); box-shadow: var(--sh-btn); } /* 1.8.29 : même icône que le bouton + */
+button.prog-empty-plus { position: relative; padding: 0; border: none; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; } /* 1.8.136 (co-auteur : Claude) : + du texte cliquable, même aspect */
+button.prog-empty-plus::after { content: ""; position: absolute; inset: -10px; border-radius: 999px; } /* zone de toucher de 44 px */
 .prog-empty-plus svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
 .prog-empty-arrow { display: block; align-self: flex-end; width: 130px; height: 150px; margin: 0 5px 13px 0; fill: none; stroke: var(--text); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; } /* 1.8.30 : petite flèche vers le bouton + */
 .prog-empty-title { font-family: var(--font-display); font-weight: 700; font-size: 28px; line-height: 1.05; }

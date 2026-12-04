@@ -273,6 +273,7 @@ function programGreetingHtml(active) {
 }
 
 function emptyProgramsHtml() {
+  // 1.8.136 (co-auteur : Claude) : le + du texte est un vrai bouton, comme celui d'en haut à droite (openProgramChooser)
   // 1.8.62 : premier lancement = écran du prénom ; ensuite « Bonjour + prénom », phrase manuscrite, texte d'aide en bas
   if (isOnboarding()) return `
     <form class="onb" onsubmit="onboardingContinue(event)">
@@ -284,7 +285,7 @@ function emptyProgramsHtml() {
     </form>`;
   return `
     <div class="prog-empty">${programGreetingHtml(null)}
-      <p class="prog-empty-sub">Pour créer ta première séance ou un programme complet, de toi-même ou avec notre aide, clique sur le bouton <span class="prog-empty-plus" role="img" aria-label="+"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span> en haut à droite. Tu pourras aussi y recevoir un programme d'un ami, ou récupérer tes anciens programmes. À toi de jouer&nbsp;!</p>
+      <p class="prog-empty-sub">Pour créer ta première séance ou un programme complet, de toi-même ou avec notre aide, clique sur le bouton <button type="button" class="prog-empty-plus" onclick="openProgramChooser()" aria-label="Ajouter un programme ou une séance libre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button> en haut à droite. Tu pourras aussi y recevoir un programme d'un ami, ou récupérer tes anciens programmes. À toi de jouer&nbsp;!</p>
     </div>`;
 }
 

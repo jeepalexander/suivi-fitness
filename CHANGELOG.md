@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.136] - 2026-12-04
+### Programmes (co-auteur : Claude)
+- Premier usage, sans programme : le bouton + dessiné dans le texte d'accueil (« clique sur le bouton + en haut à droite ») est maintenant un vrai bouton : un toucher ouvre « Ajouter », comme le + d'en haut à droite. Aspect inchangé (24 px, rond), zone de toucher de 44 px. `test_fond_defaut.py` vérifie le bouton et son ouverture.
+
+---
+
 ## [1.8.135] - 2026-12-03
 ### Réglages (co-auteur : Claude)
 - **Une idée ? Un souci ?** : la fenêtre ouverte depuis « Demander « … » » (recherche d'exercice sans résultat) défile jusqu'à « Envoyer » (`.sheet.tall.fb-sheet`, `feedbackScroll()` dans `js/retours.js`) ; avant, le volet haut de « Ajouter un exercice » bloquait le défilement.
