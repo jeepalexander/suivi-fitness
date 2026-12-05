@@ -158,7 +158,7 @@ async function checkForUpdate() {
     if (reg.installing || reg.waiting) {
       setUpdateStatusText('Téléchargement de la mise à jour…'); // SW_ACTIVATED suivra
     } else {
-      const t = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+      const t = new Date().toLocaleTimeString(uiLocale(), { hour: '2-digit', minute: '2-digit' });
       setUpdateStatusText(`À jour · vérifié à ${t}`);
     }
   } catch (e) {

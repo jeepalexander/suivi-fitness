@@ -141,7 +141,7 @@ async function exportData() {
     try {
       await navigator.share({
         title: 'Sauvegarde Mon Carnet de Salle',
-        text: 'Sauvegarde du ' + new Date().toLocaleDateString('fr-FR') + '.',
+        text: 'Sauvegarde du ' + new Date().toLocaleDateString(uiLocale()) + '.',
         files: [file],
       });
       return;

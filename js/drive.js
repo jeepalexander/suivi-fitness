@@ -77,7 +77,7 @@ function formatDriveDate(iso) {
   try {
     const d = new Date(iso);
     if (!iso || isNaN(d.getTime())) return '';
-    return d.toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    return d.toLocaleString(uiLocale(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
   } catch (e) { return ''; }
 }
 // Anciennes versions (1.6.0 à 1.6.11) : fichiers par séance, file d'attente, historique à envoyer.
@@ -842,8 +842,8 @@ function formatDriveBackupDate(iso) {
   try {
     const d = new Date(iso);
     if (!iso || isNaN(d.getTime())) return 'date inconnue';
-    return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' })
-      + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    return d.toLocaleDateString(uiLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' })
+      + ' à ' + d.toLocaleTimeString(uiLocale(), { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   } catch (e) { return 'date inconnue'; }
 }
 
@@ -853,7 +853,7 @@ function formatBackupDayLabel(iso, now = new Date()) {
   if (!iso || isNaN(d.getTime())) return 'date inconnue';
   const dayKey = x => x.getFullYear() * 10000 + (x.getMonth() + 1) * 100 + x.getDate();
   const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-  const time = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const time = d.toLocaleTimeString(uiLocale(), { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   if (dayKey(d) === dayKey(now)) return "Aujourd'hui à " + time;
   if (dayKey(d) === dayKey(yesterday)) return 'Hier à ' + time;
   return formatDriveBackupDate(iso);

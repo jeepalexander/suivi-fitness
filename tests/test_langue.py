@@ -55,6 +55,17 @@ with Srv() as url, sync_playwright() as p:
             b.ok(t + f'anglais : {ecran}, rien ne déborde', not debordements(pg), debordements(pg))
             pg.screenshot(path=f'{SHOTS}/en-{ecran}-{th}-{w}.png')
         b.ok(t + 'dates et graphiques', pg.evaluate("[datesEn('Sam. 10 oct.'), datesEn('Septembre 2026'), datesEn('juil.'), datesEn('84,1 T'), datesEn('Mollets mars')]") == ['Sat 10 Oct', 'September 2026', 'Jul', '84.1 T', 'Mollets mars'])
+        FR3 = r"\b(le|la|les|une?|des|tes|ton|ta|sur|dans|Choisis|Touche|Sauvegarde|écran|séances?)\b|[àèêç]"
+        for ecran in ('reglages', 'fond', 'invitation', "switchTab('reglages'); openInstallSheet('reglages')", "switchTab('reglages'); openFeedback()", "switchTab('reglages'); openFeedback({type: 'bug'})", "switchTab('historique'); openBackupRestore()", "switchTab('historique'); document.querySelector('#tab-historique .btn').click()"):
+            nom = ecran[:70]
+            ouvrir(pg, ecran, 800)
+            vu = pg.evaluate("(document.querySelector('.sheet-overlay.open') || document.querySelector('.container.active') || document.body).innerText")
+            reste = [l for l in vu.split('\n') if re.search(FR3, re.sub(r'MON CARNET DE SALLE|Mon Carnet de Salle|Français|Langue', '', l, flags=re.I))]
+            b.ok(t + f'anglais : {nom} sans français', not reste, reste[:8])
+            deb = [d for d in debordements(pg) if 'bmc-steam' not in d]   # vapeur décorative de la tasse
+            b.ok(t + f'anglais : {nom}, rien ne déborde', not deb, deb)
+            if ecran in ('reglages', "switchTab('reglages'); openInstallSheet('reglages')", "switchTab('reglages'); openFeedback()"):
+                pg.screenshot(path=f"{SHOTS}/en3-{['reglages','invite','x'].index(ecran) if ecran=='reglages' else ('install' if 'Install' in ecran else 'idee')}-{th}-{w}.png")
         b.ok(t + 'les données gardent les noms du catalogue', pg.evaluate("state.programs[0].sessions.every(s => s.exercises.every(e => CATALOGUE_BY_ID[e.exId]))"))
         ouvrir(pg, 'ajout')
         n, pop = tape('poussées sur bar')
