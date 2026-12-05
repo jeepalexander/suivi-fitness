@@ -49,7 +49,7 @@ const FICHES = {
        s: [["NASM : barbell deadlift", "https://www.nasm.org/resource-center/exercise-library/barbell-deadlift"],
            ["ACE : deadlift", "https://www.acefitness.org/resources/everyone/exercise-library/6/deadlift"]] },
   11: { f: ["Debout, barre tenue bras tendus, genoux légèrement fléchis.", "Pousse les hanches en arrière en laissant glisser la barre le long des cuisses.", "Descends jusqu'à sentir l'étirement des ischio-jambiers, dos plat.", "Remonte en ramenant les hanches vers l'avant."],
-        e: ["Arrondir le dos pour descendre plus bas.", "Plier les genoux comme pour un squat."], m: "Ischio-jambiers, fessiers, lombaires.",
+        e: ["Arrondir le dos pour descendre plus bas.", "Plier les genoux comme pour un squat.", "Poser la barre au sol pendant la série."], m: "Ischio-jambiers, fessiers, lombaires.",
        s: [["ACE : ace technique series romanian deadlift", "https://www.acefitness.org/continuing-education/prosource/january-2016/5767/ace-technique-series-romanian-deadlift/"]] },
   12: { f: ["Debout, jambes presque tendues, barre bras tendus.", "Bascule le buste vers l'avant en gardant le dos plat.", "Descends jusqu'à l'étirement des ischio-jambiers, sans forcer.", "Remonte en contrôlant, hanches vers l'avant."],
         e: ["Arrondir le dos.", "Verrouiller les genoux complètement."], m: "Ischio-jambiers, fessiers, lombaires.",
