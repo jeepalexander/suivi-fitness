@@ -93,6 +93,8 @@ const EXERCISE_NAMES = {
   84: ["Saut avec appui au sol", "Burpees"]
 };
 
+const GROUPS_EN = { Jambes: 'Legs', Dos: 'Back', Pectoraux: 'Chest', 'Épaules': 'Shoulders', Bras: 'Arms', Abdos: 'Abs', Cardio: 'Cardio' };
+
 const LANG_KEY = 'h49_lang';
 function getLang() { try { return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'fr'; } catch (e) { return 'fr'; } }
 

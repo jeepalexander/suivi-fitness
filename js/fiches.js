@@ -310,21 +310,22 @@ const FICHES = {
 // ---------- Fiche d'un exercice : toucher simple (1.8.118) ou appui long sur n'importe quelle image d'exercice ----------
 // Couche à part (au-dessus des volets) : la fiche peut s'ouvrir depuis la liste « Ajouter un exercice » sans la fermer.
 function ficheHtml(e) {
-  const fiche = FICHES[e.id] || null;
-  const chips = [e.group];
-  if (e.poly) chips.push('Polyarticulaire');
-  if (!e.cardio && e.rest) chips.push('Repos ' + formatRestDuration(e.rest));
+  const en = getLang() === 'en';
+  const fiche = FICHES[e.id] ? Object.assign({}, FICHES[e.id], en ? FICHES_EN[e.id] : null) : null;
+  const chips = [en ? GROUPS_EN[e.group] || e.group : e.group];
+  if (e.poly) chips.push(en ? 'Compound' : 'Polyarticulaire');
+  if (!e.cardio && e.rest) chips.push((en ? 'Rest ' : 'Repos ') + formatRestDuration(e.rest));
   else if (e.cardio && e.group !== 'Cardio') chips.push('Cardio');  // 1.8.88 : le groupe dit déjà « Cardio » (pastille en double)
   let html = `<div class="exf-hero"><div class="ex-icon-badge">${getIcon(e.name, true)}</div></div>
     <h2 class="sheet-title center" id="fiche-title">${escapeHtml(exLabel(e.id || e.name))}</h2>${exOtherLabelHtml(e)}
     <div class="exf-chips">${chips.map(c => `<span class="exf-chip">${escapeHtml(c)}</span>`).join('')}</div>`;
   if (fiche) {
-    html += `<h3 class="exf-h">Bien faire</h3><ol class="exf-list">${fiche.f.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ol>`;
-    if (fiche.e && fiche.e.length) html += `<h3 class="exf-h">À éviter</h3><ul class="exf-list avoid">${fiche.e.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>`;
+    html += `<h3 class="exf-h">${en ? 'Do' : 'Bien faire'}</h3><ol class="exf-list">${fiche.f.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ol>`;
+    if (fiche.e && fiche.e.length) html += `<h3 class="exf-h">${en ? 'Avoid' : 'À éviter'}</h3><ul class="exf-list avoid">${fiche.e.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>`;
     if (fiche.s && fiche.s.length) html += `<div class="exf-src"><span>${fiche.s.length > 1 ? 'Sources' : 'Source'}</span><ul>${fiche.s.map(([t, u]) => `<li><a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t)}</a></li>`).join('')}</ul></div>`;
   }
   // 1.8.19 : « Fermer » fixe en bas, en noir (couleurs inversées), sur un halo comme sous le menu
-  html += `<div class="fiche-foot"><button type="button" class="btn fiche-close-btn" onclick="closeFiche()">Fermer</button></div>`;
+  html += `<div class="fiche-foot"><button type="button" class="btn fiche-close-btn" onclick="closeFiche()">${en ? 'Close' : 'Fermer'}</button></div>`;
   return html;
 }
 

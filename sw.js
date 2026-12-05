@@ -43,6 +43,7 @@ const ASSETS = [
   './js/jsqr.min.js',
   './js/fiches.js',
   './js/langue.js',
+  './js/fiches_en.js',
   './js/installation.js',
   './js/retours.js',
   './css/fonts.css',
