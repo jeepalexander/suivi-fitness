@@ -982,7 +982,9 @@ function addListHtml() {
   const s = draftSession();
   const inSession = new Set(s.exercises.map(e => e.exId));
   const q = normalizeSearch(addSheet.query);
-  const items = CATALOGUE.filter(e => (addSheet.filter === 'Tous' || (addSheet.filter === 'Polyarticulaires' ? !!e.poly : e.group === addSheet.filter)) && (!q || normalizeSearch(e.name).includes(q)));
+  const items = CATALOGUE.filter(e => (addSheet.filter === 'Tous' || (addSheet.filter === 'Polyarticulaires' ? !!e.poly : e.group === addSheet.filter)) && (!q || exerciseMatch(e, q).score));
+  if (q) items.sort((a, b) => exerciseMatch(b, q).score - exerciseMatch(a, q).score); // le plus proche en tête
+  updateTranslationPop(items);
   if (!items.length) {
     // 1.8.132 : un exercice introuvable peut être demandé (js/retours.js)
     const asked = String(addSheet.query || '').trim().slice(0, 60);
@@ -995,7 +997,7 @@ function addListHtml() {
     return `
       <button type="button" class="add-item${already ? ' already' : ''}${on ? ' on' : ''}" data-id="${e.id}" aria-pressed="${on}">
         <span class="ex-icon-badge">${getIcon(e.name, true)}</span>
-        <span class="add-text"><span class="add-name">${escapeHtml(e.name)}</span><span class="add-meta">${already ? 'Déjà dans la séance · ajouter encore' : addMetaText(e)}</span></span>
+        <span class="add-text"><span class="add-name">${escapeHtml(exLabel(e.id))}</span><span class="add-meta">${already ? 'Déjà dans la séance · ajouter encore' : addMetaText(e)}</span></span>
         <span class="add-check">${on ? CHECK_SVG : PLUS_SVG}</span>
       </button>`;
   }).join('');

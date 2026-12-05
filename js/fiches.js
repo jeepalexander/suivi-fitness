@@ -316,7 +316,7 @@ function ficheHtml(e) {
   if (!e.cardio && e.rest) chips.push('Repos ' + formatRestDuration(e.rest));
   else if (e.cardio && e.group !== 'Cardio') chips.push('Cardio');  // 1.8.88 : le groupe dit déjà « Cardio » (pastille en double)
   let html = `<div class="exf-hero"><div class="ex-icon-badge">${getIcon(e.name, true)}</div></div>
-    <h2 class="sheet-title center" id="fiche-title">${escapeHtml(e.name)}</h2>
+    <h2 class="sheet-title center" id="fiche-title">${escapeHtml(exLabel(e.id || e.name))}</h2>${exOtherLabelHtml(e)}
     <div class="exf-chips">${chips.map(c => `<span class="exf-chip">${escapeHtml(c)}</span>`).join('')}</div>`;
   if (fiche) {
     html += `<h3 class="exf-h">Bien faire</h3><ol class="exf-list">${fiche.f.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ol>`;

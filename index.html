@@ -221,6 +221,13 @@
       <div class="card-title">Ton prénom</div>
       <label class="ed-field name-field"><input id="settings-name" type="text" autocomplete="given-name" maxlength="30" placeholder="Ton prénom" aria-label="Ton prénom" onchange="setUserName(this.value)"><span class="ed-pen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span></label>
     </div>
+    <div class="card lang-card">
+      <div class="card-title">Langue · Language</div>
+      <div class="filter-group seg-group" id="lang-choice" role="radiogroup" aria-label="Langue">
+        <button type="button" class="filter-btn" role="radio" data-lang-choice="fr" lang="fr" onclick="setLanguage('fr')">Français</button>
+        <button type="button" class="filter-btn" role="radio" data-lang-choice="en" lang="en" onclick="setLanguage('en')">English</button>
+      </div>
+    </div>
     <div class="card theme-card">
       <div class="card-title">Apparence</div>
       <div class="filter-group seg-group" id="theme-choice" role="radiogroup" aria-label="Thème de l'application">
@@ -334,6 +341,7 @@
   <script src="js/sauvegarde.js"></script>
   <script src="js/mises-a-jour.js"></script>
   <script src="js/programmes.js"></script>
+  <script src="js/langue.js"></script>
   <script src="js/bonhomme.js"></script>
   <script src="js/bilan.js"></script>
   <script src="js/partage.js"></script>
