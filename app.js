@@ -634,8 +634,8 @@ function paceSecPerKm(seconds, meters) {
 const CARDIO_UNITS = {
   pace500: { label: 'Allure', suffix: '/500 m', lowerIsBetter: true, value: (sec, amt) => (sec > 0 && amt > 0 ? sec * 500 / amt : 0), fmt: v => formatDurationMS(v) },
   pacekm: { label: 'Allure', suffix: '/km', lowerIsBetter: true, value: (sec, amt) => (sec > 0 && amt > 0 ? sec * 1000 / amt : 0), fmt: v => formatDurationMS(v) },
-  kmh: { label: 'Vitesse', suffix: 'km/h', lowerIsBetter: false, value: (sec, amt) => (sec > 0 && amt > 0 ? (amt / 1000) / (sec / 3600) : 0), fmt: v => v.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) },
-  floorsmin: { label: 'Rythme', suffix: 'étages/min', lowerIsBetter: false, value: (sec, amt) => (sec > 0 && amt > 0 ? amt / (sec / 60) : 0), fmt: v => v.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) }
+  kmh: { label: 'Vitesse', suffix: 'km/h', lowerIsBetter: false, value: (sec, amt) => (sec > 0 && amt > 0 ? (amt / 1000) / (sec / 3600) : 0), fmt: v => v.toLocaleString(uiLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) },
+  floorsmin: { label: 'Rythme', suffix: 'étages/min', lowerIsBetter: false, value: (sec, amt) => (sec > 0 && amt > 0 ? amt / (sec / 60) : 0), fmt: v => v.toLocaleString(uiLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) }
 };
 function cardioUnit(name) { return CARDIO_UNITS[exInfo(name).unit] || null; }
 // Distance saisie en kilomètres pour le tapis et les vélos, en mètres pour le rameur et le ski trainer

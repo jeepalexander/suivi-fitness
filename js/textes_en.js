@@ -3,7 +3,72 @@
 // Textes de l'interface en anglais (co-auteur : Claude). Le code reste en français : js/langue.js remplace à l'écran
 // les textes ci-dessous. TEXTES_EN : texte entier -> traduction ; MOTIFS_EN : textes contenant un nombre ou un nom
 // (n() traduit un nom d'exercice). Lot 1 : programmes, ajout d'exercice, séance, saisie rapide, chronos.
+// Lot 2 : historique et progression ; datesEn() traduit les jours et les mois, y compris dans les graphiques.
 const TEXTES_EN = {
+ "Indice de progression": "Progress index",
+ "Volume total (kg) par :": "Total volume (kg) by:",
+ "Séances": "Workouts",
+ "Mois": "Months",
+ "4 derniers mois": "Last 4 months",
+ "Ce mois-ci": "This month",
+ "Tous les bilans": "All reviews",
+ "Trophées": "Trophies",
+ "Records battus ce mois-ci": "Records beaten this month",
+ "Paliers détectés": "Plateaus detected",
+ "Aucun palier détecté": "No plateau detected",
+ "Progression par séance": "Progress by workout",
+ "Tonnage médian des 3 dernières séances vs les 3 premières, sur tout l'historique (sans tenir compte des mois). L'indice est la moyenne des séances du programme.": "Median volume of the last 3 workouts vs the first 3, over your whole history (regardless of months). The index is the average of the program's workouts.",
+ "Indice de chaque programme ou séance libre sur tout son historique. L'indice global est la moyenne des programmes.": "Index of each program or free workout over its whole history. The overall index is the average of the programs.",
+ "Progression par exercice": "Progress by exercise",
+ "Charge max": "Max load",
+ "Volume cumulé": "Total volume",
+ "1RM estimé": "Estimated 1RM",
+ "Répétitions": "Reps",
+ "Meilleure série": "Best set",
+ "Record": "Record",
+ "Le pointillé estime la charge que tu pourrais soulever une seule fois (formule d’Epley, à partir de ta meilleure série de 10 répétitions ou moins). C’est une indication, pas un objectif à tester.": "The dotted line estimates the load you could lift once (Epley formula, from your best set of 10 reps or fewer). It's an indication, not a goal to test.",
+ "Au poids du corps, ta progression se lit en répétitions : la courbe suit ta meilleure série de chaque séance. Le volume cumulé compte ta pesée du jour, plus le lest s’il y en a un.": "With bodyweight exercises, progress shows in reps: the curve follows your best set of each workout. Total volume counts your body weight that day, plus any added weight.",
+ "La bande ambre marque les séances sans progression (palier).": "The amber band marks workouts without progress (plateau).",
+ "Suivi cardio": "Cardio tracking",
+ "Pas encore de séance avec le rameur.": "No workout with the rower yet.",
+ "Poids corporel": "Body weight",
+ "Ton poids sert à calculer l’effort des exercices au poids du corps (tractions, dips…) : la charge comptée est ta dernière pesée, plus le lest s’il y en a un. Pense à le mettre à jour de temps en temps.": "Your weight is used to work out the effort of bodyweight exercises (pull-ups, dips…): the load counted is your latest weigh-in, plus any added weight. Remember to update it now and then.",
+ "Choisir le programme des statistiques": "Choose the program for the statistics",
+ "Afficher chaque jour écoulé": "Show every calendar day",
+ "Afficher chaque jour écoulé pour voir l'écart entre les séances": "Show every calendar day to see the gaps between workouts",
+ "Revenir à un point par séance": "Back to one point per workout",
+ "Appuyer pour afficher successivement la séance A, B puis C": "Tap to show workout A, B then C in turn",
+ "Voir les statistiques de": "Show statistics for",
+ "Tous les programmes": "All programs",
+ "Programmes et séances libres": "Programs and free workouts",
+ "Supprimé · séances conservées": "Deleted · workouts kept",
+ "En cours": "Current",
+ "En pause": "Saved for later",
+ "Pas encore de séance": "No workout yet",
+ "Aucune donnée": "No data",
+ "Poids (kg)": "Weight (kg)",
+ "Tonnage (kg)": "Volume (kg)",
+ "Volume Cumulé (kg)": "Total volume (kg)",
+ "Charge Max (kg)": "Max load (kg)",
+ "1RM estimé (kg)": "Estimated 1RM (kg)",
+ "Poids": "Weight",
+ "📊 Aucune donnée disponible.": "📊 No data available.",
+ "Enregistre des séances pour voir ta progression !": "Log workouts to see your progress!",
+ "Aucune donnée disponible. Commence par enregistrer quelques séances !": "No data available. Start by logging a few workouts!",
+ "Sauvegarder": "Back up",
+ "Restaurer": "Restore",
+ "Réinitialiser les données d'origine": "Reset to the original data",
+ "Modifier la séance": "Edit workout",
+ "Supprimer la séance": "Delete workout",
+ "Programme": "Program",
+ "Durée non enregistrée": "Time not recorded",
+ "durée non enregistrée": "time not recorded",
+ "Modifier quand même": "Edit anyway",
+ "Suppression définitive.": "This is permanent.",
+ "Suppression définitive. Elle sera aussi retirée de la sauvegarde Google Drive.": "This is permanent. It will also be removed from the Google Drive backup.",
+ "Annuler la séance ?": "Cancel the workout?",
+ "Les séries saisies et le chrono seront supprimés. Rien n'est enregistré.": "Your sets and timer will be deleted. Nothing is saved.",
+ "Continuer la séance": "Keep training",
  "Décharge": "Deload",
  "La semaine de décharge est automatiquement proposée toutes les 12 séances. Elle permet aux muscles de récupérer. Si tu te sens vraiment bien, tu peux la reporter à la prochaine séance.": "A deload week is suggested automatically every 12 workouts. It lets your muscles recover. If you feel really good, you can move it to the next workout.",
  "Suivre le conseil de décharge": "Follow the deload advice",
@@ -193,7 +258,32 @@ const TEXTES_EN = {
 };
 
 const pl = (n, w) => `${n} ${w}${+n > 1 ? 's' : ''}`;
+// Titre d'une séance de l'historique : « Séance C du 10/10 » -> « Workout C of 10/10 »
+const workoutTitle = s => s.replace(/^Séance libre du /, 'Free workout of ').replace(/^Séance (\S+) du /, 'Workout $1 of ').replace(/ du (?=\d)/, ' of ');
 const MOTIFS_EN = [
+  [/^(\d+) séances? · (.+)$/, (m, t) => `${pl(m[1], 'workout')} · ${t(m[2])}`],
+  [/^· (\d+) séances?$/, m => `· ${pl(m[1], 'workout')}`],
+  [/^(\d+) séances?$/, m => pl(m[1], 'workout')],
+  [/^(▲ \+|▼ )?(.+) % vs mois précédent$/, m => `${m[1] || ''}${m[2]}% vs previous month`],
+  [/^depuis (.+)$/, (m, t) => `since ${t(m[1])}`],
+  [/^En pause depuis le (.+)$/, (m, t) => `Saved since ${t(m[1])}`],
+  [/^Bilan (?:de |d')(.+)$/, (m, t) => `Review of ${t(m[1])}`],
+  [/^Trophées par mois : (.+)$/, (m, t) => `Trophies by month: ${t(m[1])}`],
+  [/^Séance (\S+) du (.+) : modifier$/, m => `Workout ${m[1]} of ${m[2]}: edit`],
+  [/^Séance (?:libre|\S+) du \S+$/, m => workoutTitle(m[0])],
+  [/^Modifier « (.+) » \?$/, m => `Edit “${workoutTitle(m[1])}”?`],
+  [/^Supprimer la (séance .+) \?$/, m => `Delete ${workoutTitle(m[1].replace(/^s/, 'S'))}?`],
+  [/^Une séance( de « .+ »)? est en cours : elle sera perdue, avec les séries saisies et le chrono\.$/, m => `A workout${m[1] ? m[1].replace(/^ de « (.+) »$/, ' of “$1”') : ''} is in progress: it will be lost, with its sets and timer.`],
+  [/^(.+) chargée dans le formulaire\. Corrige-la puis valide, ou annule : l'originale reste intacte tant que tu n'as pas validé\.$/, m => `${workoutTitle(m[1])} loaded. Fix it and save, or cancel: the original stays untouched until you save.`],
+  [/^(.+ · .+ T) · durée non enregistrée$/, (m, t) => `${t(m[1])} · time not recorded`],
+  [/^(.+) · Durée non enregistrée$/, m => `${m[1]} · Time not recorded`],
+  [/^Tonnage séance (\S+) \(kg\)$/, m => `Workout ${m[1]} volume (kg)`],
+  [/^Déséquilibre : Tu fais plus de séances (.+) \((.+)\) que des autres$/, m => `Imbalance: you do more ${m[1]} workouts (${m[2]}) than the others`],
+  [/^(\+?\d+) rép\.$/, m => `${m[1]} reps`],
+  [/^Pas encore de séance avec « (.+) »\. L'allure (.+) s'affichera ici \(plus bas = plus rapide\)\.$/, (m, t, n) => `No workout with “${n(m[1])}” yet. The ${m[2]} pace will show here (lower = faster).`],
+  [/^Pas encore de séance avec « (.+) »\. (?:La vitesse|Le rythme) \((.+)\) s'affichera ici\.$/, (m, t, n) => `No workout with “${n(m[1])}” yet. Your speed (${m[2]}) will show here.`],
+  [/^(.+) · (Rameur|Tapis de course|Vélo|Ski à la machine|Vélo elliptique|Simulateur d’escalier)$/, (m, t, n) => `${m[1]} · ${n(m[2])}`],
+  [/^(Rameur|Tapis de course|Vélo|Ski à la machine|Vélo elliptique|Simulateur d’escalier) · (.+)$/, (m, t, n) => `${n(m[1])} · ${m[2]}`],
   [/^(\d+) exercices? · (\d+) séries?$/, m => `${pl(m[1], 'exercise')} · ${pl(m[2], 'set')}`],
   [/^(\d+) séries? · (.*)$/, (m, t) => `${pl(m[1], 'set')} · ${t(m[2]).replace(/ réps$/, ' reps')}`],
   [/^(\d+) séances qui tournent en boucle$/, m => `${m[1]} rotating workouts`],
@@ -231,3 +321,20 @@ const MOTIFS_EN = [
   [/^Aller à (.+)$/, (m, t) => `Go to ${t(m[1])}`],
   [/^Séance en cours, (.+)$/, m => `Workout in progress, ${m[1]}`]
 ];
+
+const JOURS_EN = { Lun: 'Mon', Mar: 'Tue', Mer: 'Wed', Jeu: 'Thu', Ven: 'Fri', Sam: 'Sat', Dim: 'Sun' };
+const MOIS_COURTS_EN = { 'janv.': 'Jan', 'févr.': 'Feb', mars: 'Mar', 'avr.': 'Apr', mai: 'May', juin: 'Jun', 'juil.': 'Jul', 'août': 'Aug', 'sept.': 'Sep', 'oct.': 'Oct', 'nov.': 'Nov', 'déc.': 'Dec' };
+const MOIS_EN = { janvier: 'January', 'février': 'February', mars: 'March', avril: 'April', mai: 'May', juin: 'June', juillet: 'July', 'août': 'August', septembre: 'September', octobre: 'October', novembre: 'November', 'décembre': 'December' };
+
+function datesEn(s) {
+  const court = 'janv\\.|févr\\.|mars|avr\\.|mai|juin|juil\\.|août|sept\\.|oct\\.|nov\\.|déc\\.';
+  const long = Object.keys(MOIS_EN).join('|');
+  if (new RegExp(`^(?:${court})$`).test(s)) return MOIS_COURTS_EN[s];
+  return s
+    .replace(/(Lun|Mar|Mer|Jeu|Ven|Sam|Dim)\.(?= \d)/g, (m, j) => JOURS_EN[j])
+    .replace(new RegExp(`(^| |')(${long})(?= \\d{4})`, 'gi'), (m, a, mois) => a + MOIS_EN[mois.toLowerCase()])
+    .replace(new RegExp(`(\\d{1,2}) (${court})(?![a-zé])`, 'g'), (m, d, mois) => `${d} ${MOIS_COURTS_EN[mois]}`)
+    .replace(new RegExp(`(${court})(?= \\d)`, 'g'), m => MOIS_COURTS_EN[m])
+    .replace(new RegExp(`(^|: |, )(${court})(?= \\d)`, 'g'), (m, a, mois) => a + MOIS_COURTS_EN[mois])
+    .replace(/(\d),(\d{1,2})(?!\d)/g, '$1.$2');   // virgule décimale
+}

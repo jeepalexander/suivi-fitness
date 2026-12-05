@@ -341,8 +341,8 @@ function exerciseLastTimeText(exName, occ = 0) {
       if (info.mode === 'floors') return `Dernière fois · ${cs.floors} étages en ${formatDurationMS(cs.seconds)}`;
       if (info.mode === 'time') return `Dernière fois · ${formatDurationMS(cs.seconds)}`;
       const dist = distanceInKm(exName)
-        ? `${(Number(cs.meters) / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 2 })} km`
-        : `${Number(cs.meters).toLocaleString('fr-FR')} m`;
+        ? `${(Number(cs.meters) / 1000).toLocaleString(uiLocale(), { maximumFractionDigits: 2 })} km`
+        : `${Number(cs.meters).toLocaleString(uiLocale())} m`;
       return `Dernière fois · ${dist} en ${formatDurationMS(cs.seconds)}`;
     }
     const performed = ex.sets.filter(isPerformedSet);
@@ -974,7 +974,7 @@ function sessionRecords(entry) {
       prevSets = prevSets.concat(performed(x.sets));
     }));
     const prev = recordBest(rule, prevSets);
-    if (seen && recordBeats(rule, cur, prev)) out.push({ name: ex.name, value: rule.kind === 'weight' ? `${cur.toLocaleString('fr-FR')} kg` : recordTexts(ex.name, rule, cur, prev).value });
+    if (seen && recordBeats(rule, cur, prev)) out.push({ name: ex.name, value: rule.kind === 'weight' ? `${cur.toLocaleString(uiLocale())} kg` : recordTexts(ex.name, rule, cur, prev).value });
   });
   return out;
 }
@@ -983,7 +983,7 @@ function openFinishDialog(entry, previous, records) {
   closeFinishDialog();
   const libre = entry.kind === 'libre';
   const pill = libre ? '' : `<span class="type-pill type-pill-${escapeHtml(entry.sessionKey)} finish-pill" aria-label="${escapeHtml(entry.sessionKey)}">${escapeHtml(entry.sessionKey)}</span>`;
-  const kg = n => `${Math.round(n).toLocaleString('fr-FR')} kg`;
+  const kg = n => `${Math.round(n).toLocaleString(uiLocale())} kg`;
   let html = `<p class="finish-bravo">Bravo !</p>
     <h2 class="finish-title" id="finish-title"><span>Séance</span>${pill}<span>terminée</span></h2>`;
   if (entry.tonnage > 0) {

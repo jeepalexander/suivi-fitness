@@ -116,7 +116,7 @@ function formatHistoryDate(dateStr) {
 }
 
 function historyTonnes(kg) {
-  return (parseFloat(kg || 0) / 1000).toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return (parseFloat(kg || 0) / 1000).toLocaleString(uiLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }
 
 // Message d'information non bloquant (remplace alert() pour les confirmations : pas de case

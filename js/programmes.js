@@ -664,7 +664,7 @@ function exerciseSubText(e) {
     if (info.mode === 'time') return 'Cardio · durée';
     if (info.name === ROWER_NAME) {
       const sg = getSuggestedCardioValues(info.name, ROWER_DEFAULTS.seconds, ROWER_DEFAULTS.meters);
-      return `Cardio · ${formatDurationMS(sg.seconds)} · ${Number(sg.meters).toLocaleString('fr-FR')} m`;
+      return `Cardio · ${formatDurationMS(sg.seconds)} · ${Number(sg.meters).toLocaleString(uiLocale())} m`;
     }
     return info.mode === 'floors' ? 'Cardio · durée, étages' : 'Cardio · durée, distance';
   }

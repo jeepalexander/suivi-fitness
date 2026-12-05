@@ -185,9 +185,9 @@ function translateText(s) {
   if (Object.prototype.hasOwnProperty.call(TEXTES_EN, s)) return TEXTES_EN[s];
   for (const [re, fn] of MOTIFS_EN) {
     const m = s.match(re);
-    if (m) return fn(m, translateText, nameOnScreen);
+    if (m) return datesEn(fn(m, translateText, nameOnScreen));
   }
-  return s;
+  return datesEn(s);
 }
 
 function translateKeepingSpaces(raw) {
@@ -213,6 +213,21 @@ function translateNode(node) {
   });
   node.childNodes.forEach(translateNode);
 }
+
+// Nombres : format de la langue choisie
+function uiLocale() { return getLang() === 'en' ? 'en-GB' : 'fr-FR'; }
+
+// Graphiques : le texte dessiné sur le canvas (axes, légendes, bulles) est traduit au moment du dessin
+function translateCanvas() {
+  if (getLang() !== 'en' || typeof CanvasRenderingContext2D === 'undefined') return;
+  ['fillText', 'measureText'].forEach(name => {
+    const draw = CanvasRenderingContext2D.prototype[name];
+    CanvasRenderingContext2D.prototype[name] = function (text, ...rest) {
+      return draw.call(this, typeof text === 'string' ? translateKeepingSpaces(text) : text, ...rest);
+    };
+  });
+}
+translateCanvas();
 
 function startTranslation() {
   document.documentElement.lang = getLang();

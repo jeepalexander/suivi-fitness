@@ -273,7 +273,7 @@ function renderFixedYAxis(chart) {
   const y = chart.scales.y;
   y.ticks.forEach(t => {
     const span = document.createElement('span');
-    span.textContent = Number(t.value).toLocaleString('fr-FR');
+    span.textContent = Number(t.value).toLocaleString(uiLocale());
     span.style.top = y.getPixelForValue(t.value) + 'px';
     box.appendChild(span);
   });
@@ -411,7 +411,7 @@ function renderTonnageChart() {
         legend: { display: false },
         tooltip: dayMode ? { callbacks: {
           title: items => { const k = labels[items[0].dataIndex]; const [y, m, d] = k.split('-'); return `${d}/${m}/${y}`; },
-          label: c => { const det = dayDetails[c.dataIndex]; return `${det ? det.types.join(' + ') + ' · ' : ''}${Math.round(c.parsed.y).toLocaleString('fr-FR')} kg`; }
+          label: c => { const det = dayDetails[c.dataIndex]; return `${det ? det.types.join(' + ') + ' · ' : ''}${Math.round(c.parsed.y).toLocaleString(uiLocale())} kg`; }
         } } : {}
       },
       scales: {
@@ -459,7 +459,7 @@ function bestBodyweightSet(sets) {
 function repsText(n) { return `${n} rép.`; }
 
 function formatKgHalf(v) {
-  return (Math.round((Number(v) || 0) * 2) / 2).toLocaleString('fr-FR') + ' kg';
+  return (Math.round((Number(v) || 0) * 2) / 2).toLocaleString(uiLocale()) + ' kg';
 }
 
 function renderExerciseChart() {

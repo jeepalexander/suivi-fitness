@@ -1,6 +1,6 @@
 """Langue (socle) : noms français affichés dans la liste d'ajout, recherche en début de mot en français et en anglais,
 pop-up de traduction dès 2 lettres sur le titre, réglage Français / English avec drapeaux. 390 et 360 px, clair et sombre."""
-import os, sys
+import os, re, sys
 from harness import Srv, newpage, sync_playwright, ouvrir, debordements, Bilan, variantes
 
 b = Bilan()
@@ -46,6 +46,15 @@ with Srv() as url, sync_playwright() as p:
         pg.screenshot(path=f'{SHOTS}/en-seance-{th}-{w}.png')
         ouvrir(pg, 'editeur', 500); pg.screenshot(path=f'{SHOTS}/en-editeur-{th}-{w}.png')
         ouvrir(pg, 'programmes', 500); pg.screenshot(path=f'{SHOTS}/en-programmes-{th}-{w}.png')
+        FR = r"\b(Séances?|séances?|Lun\.|Sam\.|Ven\.|juil\.|août|déc\.|Septembre|Octobre|septembre|Poids|Charge|Trophées|Progression par)\b"
+        for ecran in ('progression', 'perimetre', 'historique', 'detail'):
+            ouvrir(pg, ecran, 700)
+            vu = pg.evaluate("document.body.innerText")
+            reste = [l for l in vu.split('\n') if re.search(FR, l)]
+            b.ok(t + f'anglais : {ecran} sans français', not reste, reste[:8])
+            b.ok(t + f'anglais : {ecran}, rien ne déborde', not debordements(pg), debordements(pg))
+            pg.screenshot(path=f'{SHOTS}/en-{ecran}-{th}-{w}.png')
+        b.ok(t + 'dates et graphiques', pg.evaluate("[datesEn('Sam. 10 oct.'), datesEn('Septembre 2026'), datesEn('juil.'), datesEn('84,1 T'), datesEn('Mollets mars')]") == ['Sat 10 Oct', 'September 2026', 'Jul', '84.1 T', 'Mollets mars'])
         b.ok(t + 'les données gardent les noms du catalogue', pg.evaluate("state.programs[0].sessions.every(s => s.exercises.every(e => CATALOGUE_BY_ID[e.exId]))"))
         ouvrir(pg, 'ajout')
         n, pop = tape('poussées sur bar')
