@@ -764,9 +764,9 @@ function isDeloadPostponed() {
 }
 async function openDeloadInfo() { // 1.7.96
   if (!isDeloadActive() || editingOriginalId !== null) return;
-  const choix = await askSheet({ tone: 'info', title: 'Déload −20 %',
-    text: 'Le déload (appelé semaine de décharge) est automatiquement proposé toutes les 12 séances. Il permet aux muscles de récupérer. Si tu te sens vraiment bien, tu peux le reporter à la prochaine séance.',
-    ok: 'Suivre le conseil de déload', cancel: 'Reporter', cancelValue: 'reporter' });
+  const choix = await askSheet({ tone: 'info', title: 'Décharge −20 %',
+    text: 'La semaine de décharge est automatiquement proposée toutes les 12 séances. Elle permet aux muscles de récupérer. Si tu te sens vraiment bien, tu peux la reporter à la prochaine séance.',
+    ok: 'Suivre le conseil de décharge', cancel: 'Reporter', cancelValue: 'reporter' });
   if (choix === 'reporter') postponeDeload(); // « Suivre le conseil » ou fermer : le déload reste
 }
 function postponeDeload() {

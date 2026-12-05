@@ -505,7 +505,7 @@ function renderSeanceHead(def, customSession) {
   if (deloadSubEl) {
     if (isDeloadActive()) {
       // 1.7.96 : bouton pleine largeur, ouvre l'explication avec « Reporter »
-      deloadSubEl.innerHTML = DELOAD_SVG + '<span class="deload-btn-label">Déload −20 %</span><span class="deload-btn-chevron">' + INFO_SVG + '</span>'; // 1.8.2 : (i) au lieu du chevron (INFO_SVG : js/programmes.js)
+      deloadSubEl.innerHTML = DELOAD_SVG + '<span class="deload-btn-label">Décharge −20 %</span><span class="deload-btn-chevron">' + INFO_SVG + '</span>'; // 1.8.2 : (i) au lieu du chevron (INFO_SVG : js/programmes.js)
       deloadSubEl.disabled = !!customSession;
       deloadSubEl.style.display = 'flex';
     } else {
@@ -515,7 +515,7 @@ function renderSeanceHead(def, customSession) {
   }
   if (actionsEl) {
     if (customSession) actionsEl.innerHTML = '';
-    else if (isDeloadPostponed()) actionsEl.innerHTML = '<span class="deload-postponed">Déload reporté à la prochaine séance</span> <button type="button" class="link-btn deload-link" onclick="cancelDeloadPostpone()">Annuler</button>';
+    else if (isDeloadPostponed()) actionsEl.innerHTML = '<span class="deload-postponed">Décharge reportée à la prochaine séance</span> <button type="button" class="link-btn deload-link" onclick="cancelDeloadPostpone()">Annuler</button>';
     else actionsEl.innerHTML = '';
     actionsEl.hidden = !actionsEl.innerHTML;
   }

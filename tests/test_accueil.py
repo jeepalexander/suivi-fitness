@@ -25,7 +25,7 @@ with Srv() as base, sync_playwright() as p:
             line:r(t.querySelector('.prog-tile-line')), deload:!!t.querySelector('.prog-tile-sum .deload-inline')}})()""")
         check(f"[{w}px] tuile active compacte (≤ 196 px avec la pastille déload depuis la 1.8.121 ; 222 avant, 278 avant la 1.7.24)", tile['h'] <= 196, tile['h'])
         check(f"[{w}px] nom, séance, + de détail, démarrer, déload ; plus de « exercices · séries » (1.8.121, dans + de détail)",
-              'exercice' not in tile['txt'] and 'série' not in tile['txt'] and ('Déload' in tile['txt']) == tile['deload'], tile['txt'])
+              'exercice' not in tile['txt'] and 'série' not in tile['txt'] and ('Décharge' in tile['txt']) == tile['deload'], tile['txt'])
         hs = pg.evaluate("(()=>{const o=checkDeloadStatus; checkDeloadStatus=()=>false; renderProgramOverview(); const h=Math.round(document.querySelector('.prog-tile').getBoundingClientRect().height); checkDeloadStatus=o; renderProgramOverview(); return h})()")
         check(f"[{w}px] sans déload : tuile active ≤ 183 px (1.8.121)", hs <= 183, hs)
         check(f"[{w}px] pastille de séance de la taille de l'icône du programme, dans la même colonne", tile['pill'][1] - tile['pill'][0] == tile['ico'][1] - tile['ico'][0] and tile['pill'][0] == tile['ico'][0])
@@ -52,10 +52,10 @@ with Srv() as base, sync_playwright() as p:
             l = g('2026-11-20T12:00:00', [{'date': '2026-11-09'}]); check("10 jours sans séance : une phrase « retour »", inl('retour', l.split(' | ')[1]), l)
             l = g('2026-11-09T12:00:00', []); check("aucune séance encore : une phrase « première »", inl('premiere', l.split(' | ')[1]), l)
             l = g('2026-11-09T12:00:00', [{'date': '2026-11-07'}], 'none'); check("pas de programme actif : une phrase « aucunActif »", inl('aucunActif', l.split(' | ')[1]), l)
-            l = g('2026-11-09T12:00:00', [{'date': '2026-11-07'}]); check("sinon : motivation ou semaine de déload", inl('motivation', l.split(' | ')[1]) or l.split(' | ')[1].startswith('Semaine de déload'), l)
+            l = g('2026-11-09T12:00:00', [{'date': '2026-11-07'}]); check("sinon : motivation ou semaine de déload", inl('motivation', l.split(' | ')[1]) or l.split(' | ')[1].startswith('Semaine de décharge'), l)
             check("même phrase toute la journée (8 h et 22 h)", g('2026-11-12T08:00:00', [{'date': '2026-11-10'}]).split(' | ')[1] == g('2026-11-12T22:00:00', [{'date': '2026-11-10'}]).split(' | ')[1])
             check("phrases variées d'un jour à l'autre", len({g(f'2026-11-{d:02d}T12:00:00', [{'date': '2026-11-01'}]).split(' | ')[1] for d in range(2, 10)}) >= 3)
-            check("déload : toutes les phrases disent « Semaine de déload »", pg.evaluate("GREET.deload.every(x => x.startsWith('Semaine de déload'))"))
+            check("déload : toutes les phrases disent « Semaine de décharge »", pg.evaluate("GREET.deload.every(x => x.startsWith('Semaine de décharge'))"))
             # 1.7.78 : date locale — à 0 h 30 heure de Paris (23 h 30 UTC la veille), une séance du jour compte bien comme « aujourd'hui »
             l = g('2026-11-09T00:30:00', [{'date': '2026-11-09'}]); check("0 h 30 : séance du jour reconnue (date locale)", inl('faite', l.split(' | ')[1]), l)
             l = g('2026-11-09T00:30:00', [{'date': '2026-11-08'}]); check("0 h 30 : séance de la veille ≠ aujourd'hui", not inl('faite', l.split(' | ')[1]), l)

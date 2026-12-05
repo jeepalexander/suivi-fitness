@@ -86,7 +86,7 @@ function renderHistory() {
       row.innerHTML = `
         ${sessionPillHtml(h)}
         <span class="history-main">
-          <span class="history-date">${formatHistoryDate(h.date)}${h.isDeload ? ` <span class="deload-tag">${DELOAD_SVG}Déload</span>` : ''}</span>
+          <span class="history-date">${formatHistoryDate(h.date)}${h.isDeload ? ` <span class="deload-tag">${DELOAD_SVG}Décharge</span>` : ''}</span>
           <span class="history-duration">${escapeHtml(sub)}</span>
           <span class="history-save-label" aria-live="polite"></span>
         </span>

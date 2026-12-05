@@ -221,7 +221,7 @@ const GREET = {
   faite: ["Belle séance aujourd'hui. Place à la récup !", "Mission accomplie pour aujourd'hui !", 'Bien joué ! Repos et protéines.', 'Séance validée. Tes muscles te remercient.'],
   bilan: [m => `Ton bilan ${m.de} t'attend !`, m => `${m.Nom} est bouclé : jette un œil à ton bilan.`, m => `Ton bilan ${m.de} est prêt. Alors, ce mois ?`],
   retour: ["Content de te revoir ! On s'y remet ?", 'Te revoilà ! On reprend en douceur ?', 'Ça fait un moment… Prêt à repartir ?'],
-  deload: ['Semaine de déload : on récupère pour mieux repartir.', 'Semaine de déload : charges légères, technique propre.', 'Semaine de déload : on lève le pied, pas les bras.'],
+  deload: ['Semaine de décharge : on récupère pour mieux repartir.', 'Semaine de décharge : charges légères, technique propre.', 'Semaine de décharge : on lève le pied, pas les bras.'],
   premiere: ['Prêt pour ta première séance ?', 'Première séance : on pose les bases !'],
   motivation: ["Prêt à te dépasser aujourd'hui ?", "Une série après l'autre.", "Aujourd'hui compte. On y va ?", 'Chaque séance te rapproche du but.',
     'La régularité fait la force.', "Un peu plus fort qu'hier ?", "Ta meilleure série t'attend.", "Pas d'excuse, juste des séries."]
@@ -293,7 +293,7 @@ function activeTileHtml(p) {
   const def = currentSessionDef();
   const session = def ? def.session : p.sessions[0];
   const libre = isLibre(p);
-  const deload = checkDeloadStatus() ? `<span class="deload-pill deload-inline">${DELOAD_SVG}Déload −20 %</span>` : '';
+  const deload = checkDeloadStatus() ? `<span class="deload-pill deload-inline">${DELOAD_SVG}Décharge −20 %</span>` : '';
   // 1.7.25 (planche validée) : pictogramme + nom du programme ; pastille de séance de même taille, nom de la séance
   // aligné sur celui du programme (déload dessous) ; trait pointillé de l'icône jusqu'à
   // « + de détail » (programme seulement) ; « + de détail » en bas à gauche, démarrer en bas à droite.
