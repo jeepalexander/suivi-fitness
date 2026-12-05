@@ -41,7 +41,7 @@ with Srv() as url, sync_playwright() as p:
         ok(tag + "pas de trait devant « Record »", not pg.is_visible('#exercise-legend .rm-line'))
         ok(tag + "phrase poids du corps visible, pas celle du 1RM", pg.is_visible('#exercise-bw-note') and not pg.is_visible('#exercise-rm-note'))
         rec = pg.evaluate("[...document.querySelectorAll('.record-item')].map(r=>r.innerText.replace(/\\n/g,' | '))")
-        ok(tag + "record du mois : « Dips | 22 rép. | +8 rép. »", 'Dips | 22 rép. | +8 rép.' in rec, rec)
+        ok(tag + "record du mois : « Poussées sur barres | 22 rép. | +8 rép. »", 'Poussées sur barres | 22 rép. | +8 rép.' in rec, rec)
         ok(tag + "record lesté : « Tractions | PDC +5 kg | +5 kg »", 'Tractions | PDC +5 kg | +5 kg' in rec, rec)
         pg.evaluate("document.getElementById('exerciseChart').scrollIntoView({block:'center'})"); pg.wait_for_timeout(300)
         ov = pg.evaluate(OVERFLOW_JS)

@@ -73,9 +73,9 @@ with Srv() as url, sync_playwright() as p:
       const n=[...document.querySelectorAll('.trophy-col .trophy-n')].map(e=>+e.textContent);return {items,last:n[n.length-1]}})()""")
     names = sorted(i[0] for i in r['items'])
     ok('liste du mois = trophées du mois (2)', len(r['items']) == r['last'] == 2, r)
-    ok('liste : Squat et Rameur, pas le 1er passage au développé couché', names == ['Rameur', 'Squat'], names)
+    ok('liste : Flexion sur jambes et Rameur, pas le 1er passage au développé couché', names == ['Flexion sur jambes', 'Rameur'], names)
     ok('liste : record de cardio = meilleure allure (2:00 /500 m, −0:05), pas la durée (1.7.89)', ['Rameur', '2:00 /500 m', '−0:05'] in r['items'], r['items'])
-    ok('liste : record de charge inchangé (85 kg, +5 kg)', ['Squat', '85 kg', '+5 kg'] in r['items'], r['items'])
+    ok('liste : record de charge inchangé (85 kg, +5 kg)', ['Flexion sur jambes', '85 kg', '+5 kg'] in r['items'], r['items'])
     r2 = pg.evaluate("""(()=>{const H=[{date:'2026-09-03',exercises:[{name:'Rameur',cardio:true,sets:[{seconds:600,meters:2400}]},{name:'Vélo',cardio:true,sets:[{seconds:1800,meters:12000}]}]},
         {date:'2026-10-03',exercises:[{name:'Rameur',cardio:true,sets:[{seconds:1200,meters:4000}]},{name:'Vélo',cardio:true,sets:[{seconds:1800,meters:15000}]}]}];
       const rec=bilanRecordsIn(H,'2026-10').map(r=>r.name);
