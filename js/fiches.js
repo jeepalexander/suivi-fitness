@@ -3,13 +3,17 @@
 // Fiches d'exercice (1.7.84, co-auteur : Claude) : comment bien faire chaque exercice du catalogue.
 // Ouvertes par un toucher simple (1.8.118 ; appui long avant) sur n'importe quelle image d'exercice. Clé = id du catalogue (js/catalogue.js).
 //   f : « Bien faire » (étapes, dans l'ordre du mouvement) · e : « À éviter » · m : muscles travaillés (gardé, plus affiché pour l'instant)
+//   s : sources qui ont servi à rédiger ou vérifier les consignes, [libellé, adresse] (affichées en bas de la fiche)
 // Conseils généraux de technique ; ils ne remplacent pas l'avis d'un coach ou d'un professionnel de santé.
 const FICHES = {
   // ---------- Jambes ----------
   1: { f: ["Dos et bassin bien plaqués contre le dossier.", "Pieds à largeur de hanches, au milieu (voire plus bas) de la plateforme.", "Descends jusqu'à ce que les genoux forment un angle droit environ, sans décoller le bas du dos.", "Pousse avec tout le pied, genoux dans l'axe des pieds, sans verrouiller en haut."],
        e: ["Laisser les genoux rentrer vers l'intérieur.", "Descendre si bas que le bassin s'enroule.", "Verrouiller les genoux en extension."], m: "Quadriceps, fessiers, ischio-jambiers." },
-  2: { f: ["Barre posée sur le haut du dos, mains serrées, coudes sous la barre.", "Pieds à largeur d'épaules, pointes légèrement ouvertes.", "Inspire, gaine le ventre, puis descends en poussant les hanches en arrière et les genoux vers l'avant.", "Descends au moins cuisses parallèles au sol, dos neutre, puis remonte en poussant dans le sol."],
-       e: ["Arrondir le bas du dos en bas du mouvement.", "Décoller les talons.", "Laisser les genoux rentrer en montant."], m: "Quadriceps, fessiers, adducteurs, lombaires." },
+  2: { f: ["Barre posée sur le haut du dos, mains un peu plus larges que les épaules, omoplates serrées, coudes vers le bas.", "Pieds à largeur d'épaules, pointes légèrement ouvertes.", "Inspire, gaine le ventre, puis descends en poussant les hanches en arrière et les genoux vers l'avant.", "Descends au moins cuisses parallèles au sol, dos neutre, puis remonte en poussant dans le sol."],
+       e: ["Arrondir le bas du dos en bas du mouvement.", "Décoller les talons.", "Laisser les genoux rentrer en montant."], m: "Quadriceps, fessiers, adducteurs, lombaires.",
+       s: [["ACE, « Back Squat »", "https://www.acefitness.org/resources/everyone/exercise-library/11/back-squat/"],
+           ["Human Kinetics, technique du squat", "https://us.humankinetics.com/blogs/strength-conditioning-fitness/squat-technique"],
+           ["Myer et al., 2014, étude sur le squat", "https://pmc.ncbi.nlm.nih.gov/articles/PMC4262933"]] },
   3: { f: ["Un haltère dans chaque main, bras le long du corps.", "Pieds à largeur d'épaules, regard devant.", "Descends en poussant les hanches en arrière, buste droit, dos neutre.", "Remonte en poussant dans les talons et le milieu du pied."],
        e: ["Arrondir le dos pour aller plus bas.", "Laisser les genoux rentrer."], m: "Quadriceps, fessiers, adducteurs." },
   4: { f: ["Tiens un haltère ou une kettlebell contre la poitrine, coudes vers le bas.", "Pieds un peu plus larges que les épaules, pointes ouvertes.", "Descends entre tes jambes, buste droit, coudes à l'intérieur des genoux.", "Remonte en gardant la charge collée au corps."],
@@ -198,6 +202,7 @@ function ficheHtml(e) {
   if (fiche) {
     html += `<h3 class="exf-h">Bien faire</h3><ol class="exf-list">${fiche.f.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ol>`;
     if (fiche.e && fiche.e.length) html += `<h3 class="exf-h">À éviter</h3><ul class="exf-list avoid">${fiche.e.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>`;
+    if (fiche.s && fiche.s.length) html += `<div class="exf-src"><span>${fiche.s.length > 1 ? 'Sources' : 'Source'}</span><ul>${fiche.s.map(([t, u]) => `<li><a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t)}</a></li>`).join('')}</ul></div>`;
   }
   // 1.8.19 : « Fermer » fixe en bas, en noir (couleurs inversées), sur un halo comme sous le menu
   html += `<div class="fiche-foot"><button type="button" class="btn fiche-close-btn" onclick="closeFiche()">Fermer</button></div>`;
