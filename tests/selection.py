@@ -60,6 +60,7 @@ FICHIERS = [
     ('js/catalogue.js', ['seance', 'test_aide.py', 'test_programmes.py']),
     ('js/fiches.js', ['test_fiches.py']),
     ('js/fiches_en.js', ['test_langue.py', 'test_fiches.py']),
+    ('js/textes_en.js', ['test_langue.py']),
     ('js/langue.js', ['test_langue.py', 'test_programmes.py', 'test_reglages.py']),
     ('js/installation.js', ['test_installation.py']),
     ('js/retours.js', ['test_retours.py']),

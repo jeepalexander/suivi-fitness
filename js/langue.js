@@ -163,9 +163,71 @@ function renderLanguageChoice() {
   });
 }
 
+// Changement de langue : l'app se recharge (la séance en cours est gardée, 1.8.137)
 function setLanguage(lang) {
-  try { localStorage.setItem(LANG_KEY, lang === 'en' ? 'en' : 'fr'); } catch (e) { /* stockage indisponible */ }
-  renderLanguageChoice();
+  const next = lang === 'en' ? 'en' : 'fr';
+  if (next === getLang()) return;
+  try { localStorage.setItem(LANG_KEY, next); } catch (e) { return; }
+  location.reload();
 }
 
-document.addEventListener('DOMContentLoaded', renderLanguageChoice);
+// ---------- Remplacement des textes à l'écran ----------
+// Noms d'exercices (dans les deux langues) puis, en anglais, textes de js/textes_en.js. Les données enregistrées ne
+// changent jamais : seuls les textes et libellés affichés sont remplacés, jamais la valeur d'un champ.
+const TR_SKIP = 'script,style,svg,textarea,.tr-pop,[lang]:not(html)';
+const TR_ATTRS = ['placeholder', 'aria-label', 'title'];
+
+function nameOnScreen(s) { return CATALOGUE_BY_NAME[s] ? exLabel(s) : s; }
+
+function translateText(s) {
+  if (CATALOGUE_BY_NAME[s]) return exLabel(s);
+  if (getLang() !== 'en') return s;
+  if (Object.prototype.hasOwnProperty.call(TEXTES_EN, s)) return TEXTES_EN[s];
+  for (const [re, fn] of MOTIFS_EN) {
+    const m = s.match(re);
+    if (m) return fn(m, translateText, nameOnScreen);
+  }
+  return s;
+}
+
+function translateKeepingSpaces(raw) {
+  const s = raw.replace(/\s+/g, ' ').trim();
+  if (!s) return raw;
+  const out = translateText(s);
+  return out === s ? raw : raw.match(/^\s*/)[0] + out + raw.match(/\s*$/)[0];
+}
+
+function translateNode(node) {
+  if (node.nodeType === 3) {
+    if (!node.parentElement || node.parentElement.closest(TR_SKIP)) return;
+    const out = translateKeepingSpaces(node.nodeValue);
+    if (out !== node.nodeValue) node.nodeValue = out;
+    return;
+  }
+  if (node.nodeType !== 1) return;
+  if (!node.closest('script,style,svg,[lang]:not(html)')) TR_ATTRS.forEach(a => {
+    const v = node.getAttribute(a);
+    if (!v) return;
+    const out = translateKeepingSpaces(v);
+    if (out !== v) node.setAttribute(a, out);
+  });
+  node.childNodes.forEach(translateNode);
+}
+
+function startTranslation() {
+  document.documentElement.lang = getLang();
+  translateNode(document.body);
+  new MutationObserver(list => list.forEach(m => {
+    if (m.type === 'childList') m.addedNodes.forEach(translateNode);
+    else if (m.type === 'characterData') translateNode(m.target);
+    else {
+      const v = m.target.getAttribute(m.attributeName);
+      if (v && !m.target.closest('[lang]:not(html)')) {
+        const out = translateKeepingSpaces(v);
+        if (out !== v) m.target.setAttribute(m.attributeName, out);
+      }
+    }
+  })).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: TR_ATTRS });
+}
+
+document.addEventListener('DOMContentLoaded', () => { renderLanguageChoice(); startTranslation(); });
