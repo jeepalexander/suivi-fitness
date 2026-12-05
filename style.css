@@ -1273,6 +1273,7 @@ body[data-tab="seance"] #page-title { overflow-wrap: anywhere; }
 .exf-hero .ex-icon-badge { width: 220px; height: 220px; }
 .exf-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 21px; }
 .exf-chip { height: 32px; padding: 0 13px; border-radius: var(--radius-pill, 999px); background: var(--fill); color: var(--text); font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; }
+@media (max-width: 340px) { .exf-chips { gap: 5px; } .exf-chip { padding: 0 8px; font-size: 12px; } } /* écrans de 320 px : les pastilles tiennent sur une ligne */
 .exf-h { font-family: var(--font-display); font-weight: 700; font-size: 22px; margin: 0 0 8px; }
 .exf-list { margin: 0 0 21px; padding-left: 21px; font-size: 15px; line-height: 1.6; color: var(--text); }
 .exf-list li { margin-bottom: 5px; }

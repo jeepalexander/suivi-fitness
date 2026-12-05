@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: PolyForm-Strict-1.0.0 (voir LICENSE et NOTICE)
 // Fiches d'exercice (1.7.84, co-auteur : Claude) : comment bien faire chaque exercice du catalogue.
 // Ouvertes par un toucher simple (1.8.118 ; appui long avant) sur n'importe quelle image d'exercice. Clé = id du catalogue (js/catalogue.js).
-//   f : « Bien faire » (étapes, dans l'ordre du mouvement) · e : « À éviter » · m : muscles travaillés
+//   f : « Bien faire » (étapes, dans l'ordre du mouvement) · e : « À éviter » · m : muscles travaillés (gardé, plus affiché pour l'instant)
 // Conseils généraux de technique ; ils ne remplacent pas l'avis d'un coach ou d'un professionnel de santé.
 const FICHES = {
   // ---------- Jambes ----------
@@ -190,7 +190,7 @@ function ficheHtml(e) {
   const fiche = FICHES[e.id] || null;
   const chips = [e.group];
   if (e.poly) chips.push('Polyarticulaire');
-  if (!e.cardio && e.sets && e.reps) chips.push(`${e.sets} × ${e.reps}${e.rest ? ' · repos ' + formatRestDuration(e.rest) : ''}`);
+  if (!e.cardio && e.rest) chips.push('Repos ' + formatRestDuration(e.rest));
   else if (e.cardio && e.group !== 'Cardio') chips.push('Cardio');  // 1.8.88 : le groupe dit déjà « Cardio » (pastille en double)
   let html = `<div class="exf-hero"><div class="ex-icon-badge">${getIcon(e.name, true)}</div></div>
     <h2 class="sheet-title center" id="fiche-title">${escapeHtml(e.name)}</h2>
@@ -198,7 +198,6 @@ function ficheHtml(e) {
   if (fiche) {
     html += `<h3 class="exf-h">Bien faire</h3><ol class="exf-list">${fiche.f.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ol>`;
     if (fiche.e && fiche.e.length) html += `<h3 class="exf-h">À éviter</h3><ul class="exf-list avoid">${fiche.e.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>`;
-    if (fiche.m) html += `<h3 class="exf-h">Muscles</h3><p class="sheet-text">${escapeHtml(fiche.m)}</p>`;
   }
   // 1.8.19 : « Fermer » fixe en bas, en noir (couleurs inversées), sur un halo comme sous le menu
   html += `<div class="fiche-foot"><button type="button" class="btn fiche-close-btn" onclick="closeFiche()">Fermer</button></div>`;
