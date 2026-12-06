@@ -173,7 +173,7 @@
   --bg: #0E0E11;
   --card-bg: #17171C;
   --fill: #1A1A1F;
-  --soft: #41414A;              /* 1.8.140 : gris des boutons secondaires et des champs, plus clair que le fond des volets (#41414A, comme --inv-field en clair) */
+  --soft: #2A2A32;              /* 1.8.141 : gris des boutons secondaires, des champs et des lignes des fenêtres : celui des gélules en attente (--set-field) */
   --icon-pastille: #2C2C33;
   --icon-pastille-rim: inset 0 1px 0 rgba(255, 255, 255, 0.12); /* 1.8.4 : liseré du haut, comme la gélule de la série en cours (7 %), un peu plus visible */
   --inv-surface: #E4E4E9; --inv-row: #E4E4E9; --inv-field: #EDEDF1; --inv-text: #111114; --inv-muted: #55555D; --inv-todo: #66666E;
@@ -346,7 +346,6 @@ nav button.active.has-update::after { right: 5px; top: 6px; }
 .btn:active { opacity: 0.8; }
 .btn-secondary { height: 56px; margin-top: 8px; background: var(--soft); color: var(--text); border: none; box-shadow: none; font-weight: 600; }
 .btn-danger { height: 56px; margin-top: 8px; background: var(--soft); color: var(--danger); border: none; box-shadow: none; font-weight: 600; }
-:root[data-theme="dark"] .btn-danger { color: #FF9097; } /* 1.8.140 : rouge un peu plus clair sur le gris --soft du sombre (4,7:1) */
 
 /* Champs */
 select.filter-select { width: 100%; height: 56px; margin-bottom: 8px; padding: 0 21px; background: var(--fill); border: none; border-radius: var(--radius-field); color: var(--text); font-size: 17px; }
@@ -1594,7 +1593,7 @@ nav button.live .nav-label { font-variant-numeric: tabular-nums; }
 .fb-area { --fill: var(--soft); flex: none; display: block; width: 100%; height: 89px; margin-bottom: 8px; padding: 13px 21px; border: none; border-radius: var(--radius-field); background: var(--fill); color: var(--text); font: inherit; font-size: 15px; line-height: 1.6; resize: none; outline: none; box-sizing: border-box; }
 .fb-area::placeholder { color: var(--todo); }
 /* 1.8.140 : en sombre, dans les fenêtres, les gris (lignes de liste, filtres, encadrés) prennent le même gris que les boutons secondaires ; la saisie rapide garde ses teintes */
-:root[data-theme="dark"] :is(.sheet:not(.qs), .modal-sheet) { --fill: var(--soft); --text-muted: #B0B0B8; } /* texte secondaire 4,7:1 sur ce gris */
+:root[data-theme="dark"] :is(.sheet:not(.qs), .modal-sheet) { --fill: var(--soft); --text-muted: #B0B0B8; } /* texte secondaire 6,6:1 sur ce gris (variante 2 choisie le 6 déc.) */
 /* 1.8.140 : texte indicatif lisible sur le gris --soft des champs en sombre */
 :root[data-theme="dark"] :is(.ed-field input, .weight-field, .add-search input, .recv-field, .fb-area)::placeholder { color: var(--text-muted); }
 .fb-mail { flex: none; margin-bottom: 13px; }

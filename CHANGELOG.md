@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.141] - 2026-12-06
+### Interface (co-auteur : Claude)
+- Thème sombre (variante 2 choisie) : boutons secondaires, champs et lignes des fenêtres au gris des gélules en attente (`--soft` #2A2A32 au lieu de #41414A), texte secondaire des fenêtres #B0B0B8 ; rouge d'origine (`--danger`) rétabli sur ce gris (5,7:1).
+
+---
+
 ## [1.8.140] - 2026-12-06
 ### Interface (co-auteur : Claude)
 - Règles de cohérence (audit du 6 déc.) : tous les boutons principaux en anthracite (`--inv-surface`), plus de noir profond ; bouton + de l'accueil aussi.

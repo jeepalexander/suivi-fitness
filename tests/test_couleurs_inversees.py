@@ -49,7 +49,7 @@ with Srv() as base, sync_playwright() as p:
         check(f'[{scheme}] Progression : choix du programme au gris inversé (1.8.53)', sc == INV[scheme], sc)
         bt = pg.evaluate("[...document.querySelectorAll('#tab-historique .btn:not(.btn-secondary), #tab-reglages .btn:not(.support-btn):not(.install):not(#drive-disconnect-btn)')].filter(e=>!e.classList.contains('btn-delete')).map(e=>getComputedStyle(e).backgroundColor)")
         gs = pg.evaluate("[...document.querySelectorAll('#tab-historique .btn-secondary, #drive-disconnect-btn')].map(e=>getComputedStyle(e).backgroundColor)")
-        check(f'[{scheme}] « Restaurer » (Historique) et « Déconnecter » gris clair en clair, #41414A en sombre (1.8.55, 1.8.140)', len(gs) == 2 and all(x == ('rgb(65, 65, 74)' if scheme == 'dark' else 'rgb(243, 243, 245)') for x in gs), gs)
+        check(f'[{scheme}] « Restaurer » (Historique) et « Déconnecter » gris clair en clair, #2A2A32 en sombre (1.8.55, 1.8.140)', len(gs) == 2 and all(x == ('rgb(42, 42, 50)' if scheme == 'dark' else 'rgb(243, 243, 245)') for x in gs), gs)
         check(f'[{scheme}] boutons de Progression, Historique et Réglages au gris inversé (1.8.54)', bt and all(x == INV[scheme] for x in bt), set(bt))
         check(f'[{scheme}] flèche retour de la Séance au gris inversé (1.8.95)', pg.evaluate("getComputedStyle(document.getElementById('seance-back')).backgroundColor") == INV[scheme])
         pg.evaluate("switchTab('programme'); startProgramEditor('program'); 0"); pg.wait_for_timeout(400)
@@ -57,8 +57,8 @@ with Srv() as base, sync_playwright() as p:
         check(f'[{scheme}] éditeur : retour et A / B / C au gris inversé (1.8.54)', len(ed) >= 2 and all(x == INV[scheme] for x in ed), ed)
         fl = pg.evaluate("[...document.querySelectorAll('.ed-field')].filter(e=>e.offsetParent).map(e=>getComputedStyle(e).backgroundColor)")
         gris = pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--fill').trim()")
-        SOFT = 'rgb(65, 65, 74)' if scheme == 'dark' else 'rgb(243, 243, 245)'
-        check(f'[{scheme}] éditeur : champs de saisie gris clair en clair, #41414A en sombre (1.8.140)', len(fl) >= 2 and all(x == SOFT for x in fl), (fl, gris))
+        SOFT = 'rgb(42, 42, 50)' if scheme == 'dark' else 'rgb(243, 243, 245)'
+        check(f'[{scheme}] éditeur : champs de saisie gris clair en clair, #2A2A32 en sombre (1.8.140)', len(fl) >= 2 and all(x == SOFT for x in fl), (fl, gris))
         ad = pg.evaluate("(()=>{const b=document.querySelector('.ed-add');const c=getComputedStyle(b);return [c.backgroundColor,c.color]})()")
         check(f'[{scheme}] « Ajouter un exercice » sans fond, texte {"blanc" if scheme=="dark" else "foncé"} (1.8.54)', ad[0] == 'rgba(0, 0, 0, 0)' and ad[1] == ('rgb(255, 255, 255)' if scheme == 'dark' else 'rgb(17, 17, 20)'), ad)
         pg.evaluate("setProgramView('home'); switchTab('seance'); openFiche('Développé couché'); 0"); pg.wait_for_timeout(400)
