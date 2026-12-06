@@ -8,6 +8,24 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.140] - 2026-12-06
+### Interface (co-auteur : Claude)
+- Règles de cohérence (audit du 6 déc.) : tous les boutons principaux en anthracite (`--inv-surface`), plus de noir profond ; bouton + de l'accueil aussi.
+- « Fermer » seul dans une fenêtre (menu d'un exercice, Partager, QR, Inviter, Tous les bilans, Voir les statistiques de) en anthracite ; un bouton pour fermer dans chaque fenêtre (ajouté à Tous les bilans, Voir les statistiques de, Recevoir un programme, recherche Drive).
+- Plus de croix dans « Ajouter un exercice » (« Annuler » en bas).
+- Champs de saisie en gris clair partout (prénom, poids, éditeur, lien, message).
+- Actions irréversibles en rouge : « Annuler la séance » et « Réinitialiser les données d'origine » en texte rouge ; confirmations Restaurer une sauvegarde Drive, Abandonner la sélection et Quitter l'éditeur en bouton rouge.
+- Retour : flèche en haut à gauche, plus de bouton « Retour » (Ton programme) ; questionnaire « Avec notre aide » : flèche en haut, « Annuler » en bas (quitte vers l'accueil).
+- Nombres avec le point décimal partout (`fmtNum`, `js/langue.js`) : tonnes, kg, km, vitesses, graphiques, pavé de saisie (touche « . »). Données enregistrées inchangées (déjà des nombres).
+- Thème sombre : nouveau jeton `--soft` (gris clair `#F3F3F5` en clair, anthracite `#2E2E35` en sombre, inverse de `--inv-surface`) pour les boutons secondaires et les champs ; remplace la couleur en dur de la 1.8.55.
+- Bouton principal inactif (Suivant, Continuer, Envoyer…) : garde son anthracite, texte estompé.
+- Recevoir un programme : « Télécharger le programme » en anthracite, « Fermer » (au lieu d'« Annuler ») écarté de 21 px.
+- Ajouter un exercice : « Annuler » en rouge.
+- Réglages : écart entre Apparence et Fond d'écran ramené à celui des autres blocs (34 px au lieu de 13).
+- Sombre : `--soft` à `#41414A` (boutons secondaires visibles sur le fond des volets) ; texte rouge des boutons secondaires `#FF9097` (4,7:1) ; texte indicatif des champs en `--text-muted`. Bouton principal inactif : anthracite et texte blanc, comme actif.
+
+---
+
 ## [1.8.139] - 2026-12-06
 ### Langue (co-auteur : Claude)
 - Anglais : salutation avec prénom (« Good morning Carine »), phrase d'échauffement de la séance, écran « Aucune séance prévue » et boutons cachés traduits.

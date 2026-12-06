@@ -60,7 +60,7 @@ with Srv() as url, sync_playwright() as p:
         ok(tag + f"1RM Epley sur les séries ≤ 10 reps : {exp}", ds[1]['data'] == exp, ds[1]['data'])
         ok(tag + "charge max inchangée", ds[0]['data'] == [72.5, 60, 82], ds[0]['data'])
         leg = pg.inner_text('#exercise-legend')
-        ok(tag + "légende visible : « Charge max 82 kg » et « 1RM estimé 101,5 kg »", pg.is_visible('#exercise-legend') and 'Charge max' in leg and '82 kg' in leg and '101,5 kg' in leg, leg)
+        ok(tag + "légende visible : « Charge max 82 kg » et « 1RM estimé 101.5 kg » (point, 1.8.140)", pg.is_visible('#exercise-legend') and 'Charge max' in leg and '82 kg' in leg and '101.5 kg' in leg, leg)
         ok(tag + "phrase d'explication visible", pg.is_visible('#exercise-rm-note') and 'Epley' in pg.inner_text('#exercise-rm-note'))
         # 1.8.111 : courbe limitée au programme choisi, records calculés sur tout l'historique
         r = pg.evaluate("""(()=>{const keep=state.history, keepScope=statsScope;
@@ -75,8 +75,8 @@ with Srv() as url, sync_playwright() as p:
           state.history=keep; statsScope=keepScope; renderExerciseChart(); return {a,b};})()""")
         ok(tag + "programme choisi : seulement ses séances ; record de 90 kg d'un autre programme : pas de coupe (1.8.111)",
            r['a']['data'] == [80, 85] and r['a']['idx'] == -1 and '90' in r['a']['leg'], r['a'])
-        ok(tag + "record battu dans le programme choisi : coupe sur sa séance, légende 92,5 kg (1.8.111)",
-           r['b']['data'] == [80, 92.5] and r['b']['idx'] == 1 and '92,5' in r['b']['leg'], r['b'])
+        ok(tag + "record battu dans le programme choisi : coupe sur sa séance, légende 92.5 kg (1.8.111)",
+           r['b']['data'] == [80, 92.5] and r['b']['idx'] == 1 and '92.5' in r['b']['leg'], r['b'])
         pg.evaluate("document.getElementById('exerciseChart').scrollIntoView({block:'center'})"); pg.wait_for_timeout(300)
         ov = pg.evaluate(OVERFLOW_JS)
         ok(tag + "Progression : rien ne déborde", ov['docW'] <= ov['vw'] and not ov['out'], ov)

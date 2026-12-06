@@ -85,7 +85,7 @@ test('nombres, bornes et libellés', () => {
   assert.equal(Q.formatDuration(95), '1:35');
   assert.equal(Q.bwLabel(0), 'PDC');
   assert.equal(Q.bwLabel(5), 'PDC + 5 kg');
-  assert.equal(Q.bwLabel(-2.5), 'PDC − 2,5 kg');
+  assert.equal(Q.bwLabel(-2.5), 'PDC − 2.5 kg');
 });
 
 test('barre olympique : total et décomposition', () => {

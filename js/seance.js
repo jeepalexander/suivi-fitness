@@ -341,7 +341,7 @@ function exerciseLastTimeText(exName, occ = 0) {
       if (info.mode === 'floors') return `Dernière fois · ${cs.floors} étages en ${formatDurationMS(cs.seconds)}`;
       if (info.mode === 'time') return `Dernière fois · ${formatDurationMS(cs.seconds)}`;
       const dist = distanceInKm(exName)
-        ? `${(Number(cs.meters) / 1000).toLocaleString(uiLocale(), { maximumFractionDigits: 2 })} km`
+        ? `${fmtNum(Number(cs.meters) / 1000, { maximumFractionDigits: 2 })} km`
         : `${Number(cs.meters).toLocaleString(uiLocale())} m`;
       return `Dernière fois · ${dist} en ${formatDurationMS(cs.seconds)}`;
     }
@@ -974,7 +974,7 @@ function sessionRecords(entry) {
       prevSets = prevSets.concat(performed(x.sets));
     }));
     const prev = recordBest(rule, prevSets);
-    if (seen && recordBeats(rule, cur, prev)) out.push({ name: ex.name, value: rule.kind === 'weight' ? `${cur.toLocaleString(uiLocale())} kg` : recordTexts(ex.name, rule, cur, prev).value });
+    if (seen && recordBeats(rule, cur, prev)) out.push({ name: ex.name, value: rule.kind === 'weight' ? `${fmtNum(cur, { maximumFractionDigits: 2 })} kg` : recordTexts(ex.name, rule, cur, prev).value });
   });
   return out;
 }

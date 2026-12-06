@@ -81,7 +81,7 @@ with Srv() as url, sync_playwright() as p:
       const rec=bilanRecordsIn(H,'2026-10').map(r=>r.name);
       state.history=[H[0],Object.assign({id:'x'},H[1])];const fin=sessionRecords(state.history[1]).map(r=>r.name+' '+r.value);return {rec,fin}})()""")
     ok('cardio : ramer plus longtemps mais moins vite n\'est pas un record ; vélo plus rapide (km/h) en est un', r2['rec'] == ['Vélo'], r2)
-    ok('fin de séance : même règle (vitesse, pas la durée)', r2['fin'] == ['Vélo 30,0 km/h'], r2)
+    ok('fin de séance : même règle (vitesse, pas la durée)', r2['fin'] == ['Vélo 30.0 km/h'], r2)
     ok('aucune erreur JavaScript (liste alignée)', not errs, errs)
     ctx.close()
     # Historique long (14 mois) : la rangée défile et s'ouvre sur le mois en cours, sans déborder de la carte

@@ -216,6 +216,10 @@ function translateNode(node) {
 
 // Nombres : format de la langue choisie
 function uiLocale() { return getLang() === 'en' ? 'en-GB' : 'fr-FR'; }
+// 1.8.140 : nombres affichés avec le point décimal dans toutes les langues (84.1 T, 57.5 kg), séparateur des milliers de la langue
+function fmtNum(v, opts) {
+  return new Intl.NumberFormat(uiLocale(), opts).formatToParts(Number(v) || 0).map(p => (p.type === 'decimal' ? '.' : p.value)).join('');
+}
 
 // Graphiques : le texte dessiné sur le canvas (axes, légendes, bulles) est traduit au moment du dessin
 function translateCanvas() {

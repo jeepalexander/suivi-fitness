@@ -208,17 +208,17 @@ const QuickInput = (() => {
   function padFromQuick() {
     const fs = padFields(), tapped = st.input && st.input.classList.contains('reps-input') ? 'r' : 'w';
     const v = values(), P = { active: fs.some(f => f.k === tapped) ? tapped : fs[0].k, fresh: true, sign: 1 };
-    const t = x => (x == null ? '' : String(x).replace('.', ','));
+    const t = x => (x == null ? '' : String(x));
     P.w = t(v.w); P.r = t(v.r);
     if (st.mode === 'bw') { P.sign = st.lest < 0 ? -1 : 1; P.w = st.lest ? t(Math.abs(st.lest)) : ''; }
     if (st.mode === 'time' || st.mode === 'cardio') P.w = st.sec > 0 ? String(Math.floor(st.sec / 60)) + String(st.sec % 60).padStart(2, '0') : '';
     st.pad = P;
   }
   // Durée : chiffres à la suite lus comme un minuteur (1, 3, 0 → 1:30) ; avec une virgule, minutes puis secondes
-  // (15,30 → 15:30 ; 20, → 20:00 ; 1,5 → 1:05) (1.8.123)
+  // (15.30 → 15:30 ; 20. → 20:00 ; 1.5 → 1:05) (1.8.123 ; point depuis la 1.8.140)
   function padSec(raw) {
     const t = String(raw || '');
-    if (t.includes(',')) { const [m, s] = t.split(','); return (parseInt(m, 10) || 0) * 60 + (parseInt(s, 10) || 0); }
+    if (t.includes('.')) { const [m, s] = t.split('.'); return (parseInt(m, 10) || 0) * 60 + (parseInt(s, 10) || 0); }
     const d = t.padStart(3, '0');
     return parseInt(d.slice(0, -2), 10) * 60 + parseInt(d.slice(-2), 10);
   }
@@ -230,11 +230,11 @@ const QuickInput = (() => {
     if (f.kind === 'lest') { const n = Q.parseQuickNum(raw); return n > 0 ? (P.sign < 0 ? '-' : '+') + String(n) : ''; }
     if (f.kind === 'int') return raw.replace(/^0+(?=\d)/, '');
     if (k === 'w') { const n = Q.parseQuickNum(raw); return n == null ? '' : String(n); }
-    return raw.replace(/,$/, '');                                      // distance en km : virgule gardée, comme « Remplir »
+    return raw.replace(/\.$/, '');                                     // distance en km (point décimal depuis la 1.8.140)
   }
   function padShow(f) {
     const P = st.pad, raw = P[f.k] || '';
-    if (f.kind === 'time') return [raw.includes(',') ? (raw.split(',')[0] || '0') + ':' + raw.split(',')[1] : formatDurationMS(padSec(raw)), ''];
+    if (f.kind === 'time') return [raw.includes('.') ? (raw.split('.')[0] || '0') + ':' + raw.split('.')[1] : formatDurationMS(padSec(raw)), ''];
     if (f.kind === 'lest') { const n = Q.parseQuickNum(raw); return n > 0 || raw ? [`PDC ${P.sign < 0 ? MINUS : '+'} ${raw || '0'}`, 'kg'] : ['PDC', '']; }
     return [raw || '0', f.unit];
   }
@@ -242,9 +242,9 @@ const QuickInput = (() => {
     const fs = padFields(), P = st.pad;
     const box = f => { const [n, u] = padShow(f); return `<button type="button" class="qs-pf${P.active === f.k ? ' on' : ''}" data-act="pad-field" data-v="${f.k}" aria-pressed="${P.active === f.k}"><span class="qs-lbl">${f.label}</span><span class="qs-w"><span class="qs-num">${escapeHtml(n)}</span>${u ? `<span class="qs-unit">${u}</span>` : ''}</span></button>`; };
     const f = padField(P.active), key = (v, label, dis, aria) => `<button type="button" class="qs-key" data-act="pad-key" data-v="${v}"${dis ? ' disabled' : ''}${aria ? ` aria-label="${aria}"` : ''}>${label}</button>`;
-    const digits = [1, 2, 3, 'del', 4, 5, 6, ',', 7, 8, 9, '+-'].map(d => {
+    const digits = [1, 2, 3, 'del', 4, 5, 6, '.', 7, 8, 9, '+-'].map(d => {
       if (d === 'del') return key('del', I.del, !(P[P.active] || '').length, 'Effacer');
-      if (d === ',') return key(',', ',', !['dec', 'lest', 'time'].includes(f.kind), f.kind === 'time' ? 'Virgule : minutes, puis secondes' : 'Virgule');
+      if (d === '.') return key('.', '.', !['dec', 'lest', 'time'].includes(f.kind), f.kind === 'time' ? 'Point : minutes, puis secondes' : 'Point');
       if (d === '+-') return key('+-', '±', f.kind !== 'lest', 'Lest ou assistance');
       return key(d, d);
     }).join('');
@@ -258,12 +258,12 @@ const QuickInput = (() => {
     if (v === 'next') { const fs = padFields(); P.active = fs[(fs.findIndex(x => x.k === P.active) + 1) % fs.length].k; P.fresh = true; return; }
     if (v === '+-') { P.sign = -P.sign; P.fresh = false; return; }
     if (v === 'del') { t = (P[P.active] || '').slice(0, -1); P[P.active] = t; P.fresh = false; return; }
-    if (v === ',') { if (t.includes(',')) return; t = (t || '0') + ','; }
+    if (v === '.') { if (t.includes('.')) return; t = (t || '0') + '.'; }
     else {
-      const dec = t.split(',')[1];
-      if (dec != null && dec.length >= 2) return;                  // deux chiffres après la virgule au plus
+      const dec = t.split('.')[1];
+      if (dec != null && dec.length >= 2) return;                  // deux chiffres après le point au plus
       const max = f.kind === 'int' ? (st.mode === 'cardio' ? 6 : 3) : 5;
-      if (t.replace(',', '').length >= max) return;
+      if (t.replace('.', '').length >= max) return;
       t = (t === '0' ? '' : t) + v;
     }
     P[P.active] = t; P.fresh = false;
@@ -404,7 +404,7 @@ const QuickInput = (() => {
     else if (mode === 'machine') w = String(st.weight);
     else if (mode === 'bw') w = st.lest === 0 ? '' : (st.lest > 0 ? '+' : '-') + Math.abs(st.lest);
     else if (mode === 'time' || mode === 'cardio') w = formatDurationMS(st.sec);
-    if (mode === 'cardio') r = String(st.km ? Math.round(st.dist * 1000) : st.dist).replace('.', ',');
+    if (mode === 'cardio') r = String(st.km ? Math.round(st.dist * 1000) : st.dist);
     else if (mode !== 'time') r = String(st.reps);
     return { w, r };
   }

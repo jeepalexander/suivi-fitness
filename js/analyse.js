@@ -134,7 +134,7 @@ function analyzeMonthlyProgress(hist = statsHistory(), scope = currentStatsScope
             newMax: byLest ? cur.lest : cur.reps,
             improvement: byLest ? cur.lest - prev.lest : cur.reps - prev.reps,
             valueText: byLest ? lestText(cur.lest) : repsText(cur.reps),
-            improvementText: byLest ? `+${String(cur.lest - prev.lest).replace('.', ',')} kg` : `+${cur.reps - prev.reps} rép.`
+            improvementText: byLest ? `+${String(cur.lest - prev.lest)} kg` : `+${cur.reps - prev.reps} rép.`
           });
         }
         return;
@@ -165,7 +165,7 @@ function analyzeMonthlyProgress(hist = statsHistory(), scope = currentStatsScope
   const currentMonthRecords = !thisMonthData ? [] : typeof bilanRecordsIn !== 'function' ? recordsForMonth(realMonthKey)
     : bilanRecordsIn(hist, realMonthKey).map(r => r.bw
       ? (r.cur.lest > r.prevBw.lest
-        ? { exercise: r.name, newMax: r.cur.lest, improvement: r.cur.lest - r.prevBw.lest, valueText: lestText(r.cur.lest), improvementText: `+${String(r.cur.lest - r.prevBw.lest).replace('.', ',')} kg` }
+        ? { exercise: r.name, newMax: r.cur.lest, improvement: r.cur.lest - r.prevBw.lest, valueText: lestText(r.cur.lest), improvementText: `+${String(r.cur.lest - r.prevBw.lest)} kg` }
         : { exercise: r.name, newMax: r.cur.reps, improvement: r.cur.reps - r.prevBw.reps, valueText: repsText(r.cur.reps), improvementText: `+${r.cur.reps - r.prevBw.reps} rép.` })
       : r.rule && r.rule.kind !== 'weight'   // 1.7.89 : durée ou allure / vitesse (cardio)
       ? (t => ({ exercise: r.name, newMax: r.value, improvement: Math.abs(r.value - r.prev), valueText: t.value, improvementText: t.gain }))(recordTexts(r.name, r.rule, r.value, r.prev))
@@ -401,7 +401,7 @@ function renderProgressAnalysis() {
   const maxTonnage = Math.max(...analysis.monthlyData.map(m => m.totalTonnage), 1);
   html += `<div class="card"><h3 class="analysis-section-title">4 derniers mois</h3><div class="bar-list">`;
   analysis.monthlyData.forEach(month => {
-    const tonnageInTonnes = (month.totalTonnage / 1000).toFixed(1);
+    const tonnageInTonnes = fmtNum(month.totalTonnage / 1000, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     const isCurrentMonth = month.year + '-' + month.month === analysis.currentMonthKey;
     const monthLabel = isCurrentMonth ? 'Ce mois-ci' : `${month.monthName} ${month.year}`;
     const width = Math.round((month.totalTonnage / maxTonnage) * 100);

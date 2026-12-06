@@ -35,12 +35,13 @@ def run(br, base, scheme, w):
     pg.locator('.aide-row', has_text="J'ai lu et j'accepte").click(); pg.wait_for_timeout(150)
     check(pg.locator('.aide-row.on .aide-tick svg').count() == 1 and not pg.locator('#aide-next').is_disabled(), 'accord')
     pg.click('#aide-next'); pg.wait_for_timeout(200)
-    # Retour depuis la question 1 ramène à l'avertissement, toujours accepté
-    pg.click('.aide-nav .btn-secondary'); pg.wait_for_timeout(150)
+    # Flèche de retour (en haut à gauche, 1.8.140) depuis la question 1 : ramène à l'avertissement, toujours accepté
+    pg.click('.aide-top .ed-back'); pg.wait_for_timeout(150)
     check(pg.inner_text('.aide-q') == 'Avant de commencer' and not pg.locator('#aide-next').is_disabled(), 'Retour vers l\'avertissement')
+    check(pg.inner_text('.aide-nav .btn-secondary') == 'Annuler' and pg.locator('.aide-nav', has_text='Retour').count() == 0, 'bouton « Annuler » en bas, plus de « Retour » (1.8.140)')
     pg.click('#aide-next'); pg.wait_for_timeout(200)
     check(pg.evaluate("getComputedStyle(document.querySelector('nav')).display") == 'none', 'menu visible pendant le questionnaire')
-    check(pg.locator('#program-overview .ed-back').count() == 0, 'flèche retour en haut')
+    check(pg.locator('#program-overview .aide-top .ed-back').count() == 1, 'flèche retour en haut à gauche (1.8.140)')
     check(pg.locator('.aide-bar span').count() == 5 and pg.locator('.aide-bar span.on').count() == 1, 'barre de progression')
     check('Question 1 sur 5' in pg.inner_text('.aide-step'), 'repère')
     check(pg.locator('#aide-next').is_disabled(), 'Suivant actif sans réponse')
@@ -81,8 +82,8 @@ def run(br, base, scheme, w):
     gear_ok = pg.evaluate("aide.result.sessions[0].exercises.every(e => aideGearOk(e.exId, aide))")
     check(gear_ok, 'exercice hors matériel')
     if scheme == 'light' and w == 390: pg.screenshot(path='/tmp/aide/res.png', full_page=True)
-    # Retour revient à la question 5, puis on ouvre l'éditeur
-    pg.click('.aide-nav .btn-secondary'); pg.wait_for_timeout(150)
+    # La flèche revient à la question 5, puis on ouvre l'éditeur
+    pg.click('.aide-top .ed-back'); pg.wait_for_timeout(150)
     check('Question 5 sur 5' in pg.inner_text('.aide-step'), 'Retour depuis la proposition')
     pg.click('#aide-next'); pg.wait_for_timeout(200)
     pg.locator('.aide-nav .btn', has_text="Ouvrir dans l'éditeur").click(); pg.wait_for_timeout(300)

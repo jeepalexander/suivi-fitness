@@ -503,6 +503,8 @@ const TEXTES_EN = {
  "Effacer": "Delete",
  "Virgule : minutes, puis secondes": "Decimal point: minutes, then seconds",
  "Virgule": "Decimal point",
+ "Point : minutes, puis secondes": "Decimal point: minutes, then seconds",
+ "Point": "Decimal point",
  "Lest ou assistance": "Added weight or assistance",
  "Champ suivant": "Next field"
 };

@@ -196,5 +196,5 @@ function openInviteSheet() {
     <p class="sheet-text center">Scanne ce QR code avec l'appareil photo de son téléphone pour ouvrir l'application.</p>
     <div class="invite-qr">${inviteQrSvg(url)}</div>
     <p class="invite-link">${escapeHtml(url)}</p>
-    <button type="button" class="btn btn-secondary" onclick="closeSheet()">Fermer</button>`);
+    <button type="button" class="btn" onclick="closeSheet()">Fermer</button>`);
 }

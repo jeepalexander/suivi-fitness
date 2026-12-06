@@ -75,7 +75,7 @@ const QuickLogic = (() => {
     return parseFloat(t);
   }
   const step = (value, delta, kind) => round2(clamp((parseQuickNum(value) || 0) + delta, kind));
-  const fmtKg = v => String(round2(v)).replace('.', ',');
+  const fmtKg = v => String(round2(v));
   const formatDuration = s => { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
   function bwLabel(lest) {
     const v = round2(parseQuickNum(lest) || 0);

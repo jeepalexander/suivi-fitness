@@ -24,7 +24,9 @@
   "1.8.137": ["Ta séance en cours n'est plus perdue quand tu reviens d'une autre appli.", "Modifier une ancienne séance pendant ta séance te demande d'abord confirmation."],
   "1.8.138": ["Nouveau : l'app existe aussi en anglais. Choisis ta langue dans les Réglages.", "Les exercices ont tous un nom français, et la recherche marche en français comme en anglais.", "Les fiches d'exercices ont été revues : consignes corrigées, sources en bas de fiche, l'essentiel sur une ligne sous le nom, et quatre images refaites.", "La semaine de « Déload » s'appelle désormais semaine de « Décharge »."],
   "1.8.139": [],
+  "1.8.140": ["Les boutons principaux ont tous la même couleur, et chaque fenêtre a son bouton pour fermer.", "Les champs de saisie ont la même teinte sur tous les écrans.", "Les actions qui effacent quelque chose sont en rouge.", "La flèche de retour est toujours en haut à gauche.", "Les nombres s'écrivent avec un point : 57.5 kg, 84.1 T."],
   "en": {
-    "1.8.138": ["New: the app is now available in English. Choose your language in Settings.", "Every exercise has a French and an English name, and search works in both.", "Exercise guides have been reviewed: corrected instructions, sources at the bottom, key info on one line under the name, and four new pictures.", "Small wording fixes in French."]
+    "1.8.138": ["New: the app is now available in English. Choose your language in Settings.", "Every exercise has a French and an English name, and search works in both.", "Exercise guides have been reviewed: corrected instructions, sources at the bottom, key info on one line under the name, and four new pictures.", "Small wording fixes in French."],
+    "1.8.140": ["Main buttons all share the same colour, and every window has a button to close it.", "Input fields have the same shade on every screen.", "Actions that erase something are in red.", "The back arrow is always at the top left.", "Numbers use a decimal point: 57.5 kg, 84.1 T."]
   }
 }

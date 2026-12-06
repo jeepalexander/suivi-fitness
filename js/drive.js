@@ -993,7 +993,7 @@ async function restoreDriveBackup(file) {
       return;
     }
     const local = state && Array.isArray(state.history) ? state.history.length : 0;
-    if (!await askSheet({ tone: 'cloud', title: 'Restaurer la sauvegarde du ' + when + ' ?',
+    if (!await askSheet({ tone: 'cloud', danger: true, title: 'Restaurer la sauvegarde du ' + when + ' ?',   // 1.8.140 : rouge, remplace les données
       text: 'Elle contient ' + n + ' séance' + (n > 1 ? 's' : '') + ' et remplace les données de cet appareil (' + local + ' séance' + (local > 1 ? 's' : '') + ').',
       ok: 'Restaurer', cancel: 'Annuler' })) return;
     setDriveBackupId(file.id);

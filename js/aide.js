@@ -121,9 +121,19 @@ function aideOptHtml({ title, sub, on, multi, onclick }) {
   </button>`;
 }
 
+// 1.8.140 : flèche de retour en haut à gauche (étape précédente) ; en bas, « Annuler » quitte le questionnaire
+function aideTopHtml(title) {
+  return `<div class="ed-top aide-top"><button type="button" class="ed-back" aria-label="Retour" onclick="aideBack()">${BACK_SVG}</button><span class="choose-head">${title}</span></div>`;
+}
+
+function aideCancel() {
+  aide = null;
+  setProgramView('home');
+}
+
 function aideNavHtml(label, ok, next) {
   return `<div class="prog-spacer" aria-hidden="true"></div>
-    <div class="aide-nav"><button type="button" class="btn btn-secondary" onclick="aideBack()">Retour</button>
+    <div class="aide-nav"><button type="button" class="btn btn-secondary" onclick="aideCancel()">Annuler</button>
     <button type="button" class="btn" id="aide-next" onclick="${next || 'aideNext()'}"${ok ? '' : ' disabled'}>${label}</button></div>`;
 }
 
@@ -133,7 +143,7 @@ function aideAmberHtml(icon, text, cls = '') {
 
 // 1.8.89 : « Avant de commencer » (planches 38e et 38f) ; « Continuer » reste inactif tant que la case n'est pas cochée
 function aideDisclaimerHtml() {
-  return `<div class="aide-head"><span class="choose-head">Ton programme sur mesure</span><h2 class="aide-q">Avant de commencer</h2></div>
+  return `<div class="aide-head">${aideTopHtml('Ton programme sur mesure')}<h2 class="aide-q">Avant de commencer</h2></div>
     <div class="aide-disc">
       <p>Ce questionnaire t'aide à créer un programme. La proposition qui en découle est purement informative : elle ne constitue pas un avis professionnel.</p>
       <p>Toute pratique physique comporte un risque de blessure. Il est conseillé de consulter un médecin avant de commencer un programme, en particulier si tu as des antécédents médicaux ou des douleurs.</p>
@@ -169,7 +179,7 @@ function aideHtml() {
         aideOptHtml({ title: t, on: aide.items.includes(v), multi: true, onclick: `aideToggleItem('${v}')` })).join('')}</div>`
       + aideOptHtml({ title: 'Aucun', sub: 'Juste le poids du corps', on: aide.gear === 'none', onclick: "aidePick('gear','none')" });
   }
-  return `<div class="aide-head"><span class="choose-head">Ton programme sur mesure</span>
+  return `<div class="aide-head">${aideTopHtml('Ton programme sur mesure')}
       <div class="aide-bar" role="progressbar" aria-valuemin="1" aria-valuemax="${AIDE_STEPS}" aria-valuenow="${n}" aria-label="Question ${n} sur ${AIDE_STEPS}">${bar}</div>
       <span class="aide-step">Question ${n} sur ${AIDE_STEPS}</span><h2 class="aide-q">${QUESTIONS[n - 1]}</h2></div>
     ${before}<div class="aide-rows" role="${n === 5 ? 'group' : 'radiogroup'}">${body}</div>
@@ -211,7 +221,7 @@ function aideResultHtml() {
   const end = libre
     ? "Cette séance te plaît ? Ouvre-la dans l'éditeur pour terminer de l'ajuster et lui donner un nom. Enregistre-la, et bonne pratique !"
     : "Ce programme te plaît ? Ouvre-le dans l'éditeur pour terminer de l'ajuster et lui donner un nom. Enregistre-le, et bonne pratique !";
-  return `<div class="aide-head"><span class="choose-head">Voici ta proposition</span></div>
+  return `<div class="aide-head">${aideTopHtml('Voici ta proposition')}</div>
     <div class="ed-kind">${ico}<div><div class="ed-kind-title">${escapeHtml(r.name)}</div><div class="ed-kind-sub">${escapeHtml(r.sub)}</div></div></div>
     ${content}${why}${aideAmberHtml(PEN_SVG, end, 'aide-end')}
     <p class="aide-recall">Conseil général, sans valeur d'avis professionnel : tu l'utilises sous ta responsabilité. Arrête en cas de douleur et, au moindre doute, demande l'avis d'un médecin.</p>

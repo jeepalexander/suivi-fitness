@@ -123,10 +123,10 @@ function bilanBodyHtml(key, scoped) {
     <p class="modal-meta bilan-sub">${scoped && typeof statsScopeName === 'function' ? escapeHtml(statsScopeName()) + ' · comparé' : 'Comparé'} à ${bilanMonthName(bilanPrevKey(key))}.</p><div class="bilan-rows">`;
   html += row('Séances', b.n, up(b.n, b.nPrev));
   html += row('Tonnage', fr(b.ton) + ' kg', up(b.ton, b.tonPrev, true));
-  html += row('Régularité', b.perWeek.toFixed(1).replace('.', ',') + ' / semaine');
+  html += row('Régularité', b.perWeek.toFixed(1) + ' / semaine');
   if (b.minutes) html += row("Temps d'entraînement", bilanHM(b.minutes));
   if (b.cardio) {
-    const km = (b.cardio.m / 1000).toFixed(1).replace('.', ',');
+    const km = (b.cardio.m / 1000).toFixed(1);
     html += row('Cardio', (b.cardio.m ? km + ' km · ' : '') + bilanHM(Math.round(b.cardio.s / 60)));
   }
   html += row('Records battus', b.records ? String(b.records) : 'aucun');
@@ -184,5 +184,5 @@ function openAllBilans() {
       <span class="restore-text"><span class="restore-name"><b>${bilanMonthLabel(k)}</b></span><span class="restore-when">${n} séance${n > 1 ? 's' : ''} · ${r ? r + ' record' + (r > 1 ? 's' : '') : 'aucun record'}</span></span>
       <span class="bilan-chevron">${BILAN_CHEVRON}</span></button>`;
   }).join('');
-  openSheet(`<h3 class="sheet-title">Tous les bilans</h3><p class="sheet-text bilan-scope">${escapeHtml(statsScopeName())}</p><div class="restore-list">${rows}</div>`, { tall: keys.length > 5 });
+  openSheet(`<h3 class="sheet-title">Tous les bilans</h3><p class="sheet-text bilan-scope">${escapeHtml(statsScopeName())}</p><div class="restore-list list-end">${rows}</div><button type="button" class="btn" onclick="closeSheet()">Fermer</button>`, { tall: keys.length > 5 });
 }

@@ -87,7 +87,7 @@ function openShareProgram() {
   openSheet(`<h3 class="sheet-title">Partager le programme</h3>
     <p class="sheet-text">${escapeHtml(p.name)} : ses séances et ses exercices, sans ton historique ni tes charges.</p>
     <div class="restore-list">${shareItemHtml(LINK_SVG, 'Envoyer le lien', 'WhatsApp, SMS, mail…', 'shareProgramLink()')}${shareItemHtml(QR_SVG, 'Afficher le QR code', 'À scanner face à face', 'showProgramQr()')}</div>
-    <button type="button" class="btn btn-secondary" onclick="closeSheet()">Fermer</button>`);
+    <button type="button" class="btn" onclick="closeSheet()">Fermer</button>`);
 }
 
 async function shareProgramLink() {
@@ -108,7 +108,7 @@ async function showProgramQr() {
   openSheet(`<h3 class="sheet-title small">${escapeHtml(p.name)}</h3>
     <p class="sheet-text center">Scanne ce QR code avec l'autre téléphone pour ajouter le programme.</p>
     <div class="invite-qr" data-url="${escapeHtml(url)}">${inviteQrSvg(url)}</div>
-    <button type="button" class="btn btn-secondary" onclick="closeSheet()">Fermer</button>`, { update: true });
+    <button type="button" class="btn" onclick="closeSheet()">Fermer</button>`, { update: true });
 }
 
 // ---------- Réception ----------
@@ -183,11 +183,11 @@ function openReceiveProgram() {
   // 1.8.120 (co-auteur : Claude) : « Scanner un QR code » d'abord, bouton principal noir, puis « ou », puis le champ du
   // lien et « Télécharger le programme » (avant « Voir le programme », gris quand le scanner existe) collé dessous
   const field = `<label class="ed-field recv-pen"><input id="recv-url" type="url" inputmode="url" placeholder="Colle le lien ici" autocomplete="off" aria-label="Lien du programme"><span class="ed-pen">${typeof PEN_SVG === 'string' ? PEN_SVG : ''}</span></label>
-    <button type="button" class="btn${scan ? ' btn-secondary' : ''}" onclick="receiveFromField()">Télécharger le programme</button>`;
+    <button type="button" class="btn" onclick="receiveFromField()">Télécharger le programme</button>`;   // 1.8.140 : anthracite dans les deux cas
   openSheet(`<h3 class="sheet-title">Recevoir un programme</h3>
     <p class="sheet-text">${scan ? "Scanne le QR code qu'on t'a envoyé, ou colle son lien et clique pour télécharger." : "Colle le lien qu'on t'a envoyé et clique pour télécharger."}</p>
-    ${scan ? `<button type="button" class="btn recv-scan" onclick="openQrScanner()">Scanner un QR code</button><div class="recv-or" aria-hidden="true">ou</div>${field}`
-      : `${field}<button type="button" class="btn btn-secondary" onclick="closeSheet()">Annuler</button>`}`);
+    ${scan ? `<button type="button" class="btn recv-scan" onclick="openQrScanner()">Scanner un QR code</button><div class="recv-or" aria-hidden="true">ou</div>${field}<button type="button" class="btn btn-secondary recv-close" onclick="closeSheet()">Fermer</button>`
+      : `${field}<button type="button" class="btn btn-secondary recv-close" onclick="closeSheet()">Fermer</button>`}`);
 }
 function receiveFromField() {
   const v = (document.getElementById('recv-url') || {}).value || '';
@@ -247,7 +247,7 @@ async function openQrScanner() {
   openSheet(`<h3 class="sheet-title center">Scanner un QR code</h3>
     <div class="qr-cam"><video id="qr-video" playsinline muted></video><span class="qr-frame" aria-hidden="true"></span></div>
     <p class="sheet-text center" id="qr-msg">Vise le QR code du programme.</p>
-    <button type="button" class="btn btn-secondary" onclick="closeSheet()">Annuler</button>`, { onClose: stopQrScanner });
+    <button type="button" class="btn" onclick="closeSheet()">Annuler</button>`, { onClose: stopQrScanner });
   let read;
   try {
     // caméra demandée tout de suite (geste de l'usager encore frais, utile sur iPhone), lecteur chargé en parallèle

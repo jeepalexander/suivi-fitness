@@ -458,9 +458,7 @@ function programDetailHtml(p) {
       ${p.aideReasons.map(([t, src]) => `<p>${escapeHtml(t)}<small>${escapeHtml(src)}</small></p>`).join('')}</div>` : '';
   return `<div class="ed-top"><button type="button" class="ed-back" aria-label="Retour" onclick="toggleProgramDetail()">${BACK_SVG}</button><span class="choose-head">${libre ? 'Ta séance libre' : 'Ton programme'}</span></div>
     <div class="ed-kind">${ico}<div><div class="ed-kind-title">${escapeHtml(p.name)}</div><div class="ed-kind-sub">${escapeHtml(sub)}</div></div>${libre ? detailTimeHtml(p.sessions[0], p.goal) : ''}</div>
-    ${content}${originHtml}${reasons}
-    <div class="prog-spacer" aria-hidden="true"></div>
-    <div class="aide-nav"><button type="button" class="btn btn-secondary" onclick="toggleProgramDetail()">Retour</button></div>`;
+    ${content}${originHtml}${reasons}`;   // 1.8.140 : plus de bouton « Retour » en bas, la flèche du haut suffit
 }
 
 // Déplie / replie la liste des exercices d'une séance dans « Ensuite »
@@ -919,7 +917,7 @@ function exerciseMenuHtml(i) {
     <button type="button" class="btn btn-secondary" id="ed-move-up" ${i === 0 ? 'disabled' : ''} onclick="moveDraftExercise(${i}, -1)">Monter</button>
     <button type="button" class="btn btn-secondary" id="ed-move-down" ${i === s.exercises.length - 1 ? 'disabled' : ''} onclick="moveDraftExercise(${i}, 1)">Descendre</button>
     <button type="button" class="btn btn-danger" onclick="removeDraftExercise(${i})">Retirer de la séance</button>
-    <button type="button" class="btn btn-secondary" onclick="closeSheet()">Fermer</button>`;
+    <button type="button" class="btn" onclick="closeSheet()">Fermer</button>`;
 }
 
 function openExerciseMenu(i) {
@@ -959,7 +957,6 @@ function addSheetHtml() {
   return `
     <div class="sheet-head">
       <h3 class="sheet-title">${title}</h3>
-      <button type="button" class="sheet-close" aria-label="Fermer" onclick="cancelAddExercise()">${CLOSE_SVG}</button>
     </div>
     <label class="add-search">${SEARCH_SVG}<input id="add-search" type="search" placeholder="Rechercher un exercice" autocomplete="off" aria-label="Rechercher un exercice"></label>
     <div class="add-chips" role="tablist">${EXERCISE_FILTERS.map(f => `<button type="button" class="filter-btn${f === 'Tous' ? ' active' : ''}" data-f="${f}">${f}</button>`).join('')}</div>
@@ -1006,7 +1003,7 @@ function addListHtml() {
 function addActionsHtml() {
   const n = addSheet ? addSheet.selected.size : 0;
   return (n ? `<button type="button" class="btn" onclick="confirmAddExercise()">${n === 1 ? 'Ajouter l’exercice' : `Ajouter les ${n} exercices`}</button>` : '')
-    + `<button type="button" class="btn btn-secondary" onclick="cancelAddExercise()">Annuler</button>`;
+    + `<button type="button" class="btn btn-danger" onclick="cancelAddExercise()">Annuler</button>`;   // 1.8.140 : rouge
 }
 
 function refreshAddSheet() {
@@ -1048,7 +1045,7 @@ function confirmAddExercise() {
 
 async function cancelAddExercise() {
   const n = addSheet ? addSheet.selected.size : 0;
-  if (n && !await askSheet({ tone: 'warn', title: 'Abandonner la sélection ?',
+  if (n && !await askSheet({ tone: 'warn', danger: true, title: 'Abandonner la sélection ?',
     text: n === 1 ? "L'exercice coché ne sera pas ajouté à la séance." : `Les ${n} exercices cochés ne seront pas ajoutés à la séance.`,
     ok: 'Abandonner', cancel: 'Continuer la sélection' })) return;
   closeSheet();
@@ -1132,7 +1129,7 @@ function resumeProgramRestoreIfPending() {
 async function loadProgramRestoreList() {
   const token = getDriveToken();
   if (!token) return;
-  openSheet(`<h3 class="sheet-title">Restaurer un programme</h3><p class="sheet-text">Recherche de tes programmes sur Google Drive…</p>`);
+  openSheet(`<h3 class="sheet-title">Restaurer un programme</h3><p class="sheet-text">Recherche de tes programmes sur Google Drive…</p><button type="button" class="btn" onclick="closeSheet()">Fermer</button>`);
   try {
     const folderId = await ensureDriveFolder(token.access_token);
     const files = await listDriveBackups(token.access_token, folderId);
@@ -1143,12 +1140,12 @@ async function loadProgramRestoreList() {
     restoreCandidates = (data.programs || []).filter(p => p && p.id && Array.isArray(p.sessions) && p.sessions.length);
     restoreSelected = new Set();
     if (!restoreCandidates.length) {
-      openSheet(`<h3 class="sheet-title">Restaurer un programme</h3><p class="sheet-text">La dernière sauvegarde de ton Drive ne contient aucun programme.</p><button type="button" class="btn btn-secondary" onclick="closeSheet()">Fermer</button>`);
+      openSheet(`<h3 class="sheet-title">Restaurer un programme</h3><p class="sheet-text">La dernière sauvegarde de ton Drive ne contient aucun programme.</p><button type="button" class="btn" onclick="closeSheet()">Fermer</button>`);
       return;
     }
     renderProgramRestoreList();
   } catch (e) {
-    openSheet(`<h3 class="sheet-title">Restaurer un programme</h3><p class="sheet-text">Aucun programme trouvé sur ton Drive (${escapeHtml(e && e.message ? e.message : 'erreur réseau')}).</p><button type="button" class="btn btn-secondary" onclick="closeSheet()">Fermer</button>`);
+    openSheet(`<h3 class="sheet-title">Restaurer un programme</h3><p class="sheet-text">Aucun programme trouvé sur ton Drive (${escapeHtml(e && e.message ? e.message : 'erreur réseau')}).</p><button type="button" class="btn" onclick="closeSheet()">Fermer</button>`);
   }
 }
 
@@ -1327,7 +1324,7 @@ function appAlert(title, text = '', tone = 'info') {
   return askSheet({ tone, title, text, ok: 'OK' });
 }
 
-const LEAVE_EDITOR_ASK = { tone: 'warn', title: 'Attention', text: 'Revenir en arrière annulera la saisie. Continuer ?', ok: 'Revenir en arrière', cancel: 'Rester sur le programme' };
+const LEAVE_EDITOR_ASK = { tone: 'warn', danger: true, title: 'Attention', text: 'Revenir en arrière annulera la saisie. Continuer ?', ok: 'Revenir en arrière', cancel: 'Rester sur le programme' };
 
 function closeSheet() {
   const overlay = document.getElementById('sheet-overlay');

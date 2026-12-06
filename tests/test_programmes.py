@@ -231,7 +231,7 @@ with Srv() as base, sync_playwright() as p:
     check('Progression : statistiques de l\'élément actif (Sèche) par défaut', 'Sèche' in pg.inner_text('#stats-scope-btn') and pg.inner_text('#tab-progression .hero-label') == 'Indice de progression')
     check('filtre de séances : lettres du programme (A / B)', pg.inner_text('#btn-vol-type') == 'A / B', pg.inner_text('#btn-vol-type'))
     check('graphique de volume limité à Sèche (2 points)', pg.evaluate("tonnageChart.data.labels.length") == 2)
-    check('Suivi cardio : menu limité au cardio de Sèche (Vélo elliptique, km/h)', 'Vélo elliptique' in pg.inner_text('#cardio-unit') and 'km/h' in pg.inner_text('#cardio-unit') and pg.inner_text('#cardio-current') == '16,5', pg.inner_text('#cardio-unit'))
+    check('Suivi cardio : menu limité au cardio de Sèche (Vélo elliptique, km/h)', 'Vélo elliptique' in pg.inner_text('#cardio-unit') and 'km/h' in pg.inner_text('#cardio-unit') and pg.inner_text('#cardio-current') == '16.5', pg.inner_text('#cardio-unit'))
     # 1.8.81 : la liste ne garde que les exercices faits dans le périmètre choisi ; « Tous » reprend tout l'historique (1.8.82)
     ex_opts = lambda: pg.evaluate("[...document.querySelectorAll('#exercise-filter option')].map(o=>o.value)")
     seche_ex = pg.evaluate("""() => { const s = new Set(); statsHistory().forEach(h => (h.exercises||[]).forEach(e => { const n = canonicalExerciseName(e.name);

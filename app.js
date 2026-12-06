@@ -168,6 +168,9 @@ function deloadMarksPlugin(flags, color) {
 if (typeof Chart !== 'undefined') {
   Chart.defaults.font.family = "'Figtree', system-ui, sans-serif";
   Chart.defaults.font.size = 13; // 12 par défaut, +1 comme le reste de l'interface
+  // 1.8.140 : graduations et bulles des graphiques avec le point décimal, comme le reste de l'app
+  Chart.defaults.scales.linear.ticks.callback = v => fmtNum(v, { maximumFractionDigits: 2 });
+  Chart.defaults.plugins.tooltip.callbacks.label = c => `${c.dataset.label ? c.dataset.label + ' : ' : ''}${fmtNum(c.parsed.y, { maximumFractionDigits: 2 })}`;
   // 1.8.34 : l'interface est agrandie par un zoom CSS (--ui-zoom) : les graphiques sont dessinés d'autant plus finement,
   // sinon ils seraient agrandis comme une image (légèrement flous).
   try {
@@ -634,8 +637,8 @@ function paceSecPerKm(seconds, meters) {
 const CARDIO_UNITS = {
   pace500: { label: 'Allure', suffix: '/500 m', lowerIsBetter: true, value: (sec, amt) => (sec > 0 && amt > 0 ? sec * 500 / amt : 0), fmt: v => formatDurationMS(v) },
   pacekm: { label: 'Allure', suffix: '/km', lowerIsBetter: true, value: (sec, amt) => (sec > 0 && amt > 0 ? sec * 1000 / amt : 0), fmt: v => formatDurationMS(v) },
-  kmh: { label: 'Vitesse', suffix: 'km/h', lowerIsBetter: false, value: (sec, amt) => (sec > 0 && amt > 0 ? (amt / 1000) / (sec / 3600) : 0), fmt: v => v.toLocaleString(uiLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) },
-  floorsmin: { label: 'Rythme', suffix: 'étages/min', lowerIsBetter: false, value: (sec, amt) => (sec > 0 && amt > 0 ? amt / (sec / 60) : 0), fmt: v => v.toLocaleString(uiLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) }
+  kmh: { label: 'Vitesse', suffix: 'km/h', lowerIsBetter: false, value: (sec, amt) => (sec > 0 && amt > 0 ? (amt / 1000) / (sec / 3600) : 0), fmt: v => fmtNum(v, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) },
+  floorsmin: { label: 'Rythme', suffix: 'étages/min', lowerIsBetter: false, value: (sec, amt) => (sec > 0 && amt > 0 ? amt / (sec / 60) : 0), fmt: v => fmtNum(v, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) }
 };
 function cardioUnit(name) { return CARDIO_UNITS[exInfo(name).unit] || null; }
 // Distance saisie en kilomètres pour le tapis et les vélos, en mètres pour le rameur et le ski trainer
@@ -671,7 +674,7 @@ function recordBest(rule, sets) {
 function recordBeats(rule, cur, prev) { return cur > 0 && (rule.lower ? (prev > 0 && cur < prev) : cur > prev); }
 // Textes d'un record : valeur et gain (« 2:05 /500 m » et « −0:03 », « 85 kg » et « +2,5 kg »)
 function recordTexts(name, rule, cur, prev) {
-  const kg = v => `${String(Math.round(v * 100) / 100).replace('.', ',')} kg`;
+  const kg = v => `${String(Math.round(v * 100) / 100)} kg`;
   if (rule.kind === 'pace') {
     const u = cardioUnit(name);
     const d = Math.abs(cur - prev);
@@ -740,7 +743,7 @@ function latestBodyWeight() {
 function lestText(lest) {
   const l = parseFloat(lest) || 0;
   if (l === 0) return 'PDC';
-  return `PDC ${l > 0 ? '+' : '−'}${String(Math.abs(l)).replace('.', ',')} kg`;
+  return `PDC ${l > 0 ? '+' : '−'}${String(Math.abs(l))} kg`;
 }
 
 // ============================================================

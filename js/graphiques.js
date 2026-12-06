@@ -98,7 +98,7 @@ function openStatsScopeSheet() {
         <span class="restore-box round">${on ? CHECK_SVG : ''}</span>
       </button>`;
   };
-  openSheet(`<h3 class="sheet-title">Voir les statistiques de</h3><div class="restore-list">${items.map(row).join('')}${row({ id: 'all', name: 'Tous les programmes', has: true })}</div>`, { tall: true });
+  openSheet(`<h3 class="sheet-title">Voir les statistiques de</h3><div class="restore-list list-end">${items.map(row).join('')}${row({ id: 'all', name: 'Tous les programmes', has: true })}</div><button type="button" class="btn" onclick="closeSheet()">Fermer</button>`, { tall: true });
 }
 
 function setStatsScope(id) {
@@ -273,7 +273,7 @@ function renderFixedYAxis(chart) {
   const y = chart.scales.y;
   y.ticks.forEach(t => {
     const span = document.createElement('span');
-    span.textContent = Number(t.value).toLocaleString(uiLocale());
+    span.textContent = fmtNum(t.value, { maximumFractionDigits: 2 });
     span.style.top = y.getPixelForValue(t.value) + 'px';
     box.appendChild(span);
   });
@@ -459,7 +459,7 @@ function bestBodyweightSet(sets) {
 function repsText(n) { return `${n} rép.`; }
 
 function formatKgHalf(v) {
-  return (Math.round((Number(v) || 0) * 2) / 2).toLocaleString(uiLocale()) + ' kg';
+  return fmtNum(Math.round((Number(v) || 0) * 2) / 2, { maximumFractionDigits: 1 }) + ' kg';
 }
 
 function renderExerciseChart() {
