@@ -423,7 +423,7 @@ const TEXTES_EN = {
  "Aucun exercice": "No exercises",
  "Les séances déjà faites restent dans l’historique et les graphiques.": "Past workouts stay in your history and charts.",
  "La séance libre sera supprimée. Les séances déjà faites restent dans l’historique et les graphiques.": "The free workout will be deleted. Past workouts stay in your history and charts.",
- "Attention": "Warning",
+ "Attention": "Warning", "Revenir en arrière ?": "Go back?",
  "Revenir en arrière annulera la saisie. Continuer ?": "Going back will discard your changes. Continue?",
  "Revenir en arrière": "Go back",
  "Rester sur le programme": "Stay on the program",

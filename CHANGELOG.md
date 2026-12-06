@@ -8,6 +8,14 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.142] - 2026-12-06
+### Interface (co-auteur : Claude)
+- Volet « Revenir en arrière ? » (à la place de « Attention ») quand on quitte l'éditeur sans enregistrer.
+- « Non, revenir à la séance » partout (séries non cochées comprises).
+- Titre « Avec notre aide » sur les écrans du questionnaire (une seule ligne à côté de la flèche).
+
+---
+
 ## [1.8.141] - 2026-12-06
 ### Interface (co-auteur : Claude)
 - Thème sombre (variante 2 choisie) : boutons secondaires, champs et lignes des fenêtres au gris des gélules en attente (`--soft` #2A2A32 au lieu de #41414A), texte secondaire des fenêtres #B0B0B8 ; rouge d'origine (`--danger`) rétabli sur ce gris (5,7:1).

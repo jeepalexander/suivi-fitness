@@ -1324,7 +1324,7 @@ function appAlert(title, text = '', tone = 'info') {
   return askSheet({ tone, title, text, ok: 'OK' });
 }
 
-const LEAVE_EDITOR_ASK = { tone: 'warn', danger: true, title: 'Attention', text: 'Revenir en arrière annulera la saisie. Continuer ?', ok: 'Revenir en arrière', cancel: 'Rester sur le programme' };
+const LEAVE_EDITOR_ASK = { tone: 'warn', danger: true, title: 'Revenir en arrière ?', text: 'Revenir en arrière annulera la saisie. Continuer ?', ok: 'Revenir en arrière', cancel: 'Rester sur le programme' };
 
 function closeSheet() {
   const overlay = document.getElementById('sheet-overlay');

@@ -746,7 +746,7 @@ async function submitWorkout(e) {
     const willS = validatedRows.length > 1 ? 'seront enregistrées' : 'sera enregistrée';
     if (!await askSheet({ tone: 'warn', title: 'Séries non cochées',
       text: `${validatedRows.length} série${okS} cochée${okS} ${willS}. ${uncheckedCount} série${noS} non cochée${noS} ${ignored}.`,
-      ok: 'Enregistrer', cancel: 'Revenir à la séance' })) return;
+      ok: 'Enregistrer', cancel: 'Non, revenir à la séance' })) return;
     if (!workoutDef) return;
   }
 

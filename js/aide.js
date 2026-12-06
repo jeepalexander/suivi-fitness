@@ -143,7 +143,7 @@ function aideAmberHtml(icon, text, cls = '') {
 
 // 1.8.89 : « Avant de commencer » (planches 38e et 38f) ; « Continuer » reste inactif tant que la case n'est pas cochée
 function aideDisclaimerHtml() {
-  return `<div class="aide-head">${aideTopHtml('Ton programme sur mesure')}<h2 class="aide-q">Avant de commencer</h2></div>
+  return `<div class="aide-head">${aideTopHtml('Avec notre aide')}<h2 class="aide-q">Avant de commencer</h2></div>
     <div class="aide-disc">
       <p>Ce questionnaire t'aide à créer un programme. La proposition qui en découle est purement informative : elle ne constitue pas un avis professionnel.</p>
       <p>Toute pratique physique comporte un risque de blessure. Il est conseillé de consulter un médecin avant de commencer un programme, en particulier si tu as des antécédents médicaux ou des douleurs.</p>
@@ -179,7 +179,7 @@ function aideHtml() {
         aideOptHtml({ title: t, on: aide.items.includes(v), multi: true, onclick: `aideToggleItem('${v}')` })).join('')}</div>`
       + aideOptHtml({ title: 'Aucun', sub: 'Juste le poids du corps', on: aide.gear === 'none', onclick: "aidePick('gear','none')" });
   }
-  return `<div class="aide-head">${aideTopHtml('Ton programme sur mesure')}
+  return `<div class="aide-head">${aideTopHtml('Avec notre aide')}
       <div class="aide-bar" role="progressbar" aria-valuemin="1" aria-valuemax="${AIDE_STEPS}" aria-valuenow="${n}" aria-label="Question ${n} sur ${AIDE_STEPS}">${bar}</div>
       <span class="aide-step">Question ${n} sur ${AIDE_STEPS}</span><h2 class="aide-q">${QUESTIONS[n - 1]}</h2></div>
     ${before}<div class="aide-rows" role="${n === 5 ? 'group' : 'radiogroup'}">${body}</div>
