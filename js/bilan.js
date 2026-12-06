@@ -113,7 +113,7 @@ function bilanHM(min) { const h = Math.floor(min / 60), m = min % 60; return h ?
 
 function bilanBodyHtml(key, scoped) {
   const b = bilanData(key, scoped);
-  const fr = n => Math.round(n).toLocaleString('fr-FR');
+  const fr = n => Math.round(n).toLocaleString(uiLocale());
   const up = (a, p, pct) => {
     if (!p || a <= p) return '';
     return `<span class="bilan-delta">+${pct ? Math.round((a - p) / p * 100) + ' %' : fr(a - p)}</span>`;

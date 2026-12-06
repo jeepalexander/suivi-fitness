@@ -5,6 +5,7 @@
 // (n() traduit un nom d'exercice). Lot 1 : programmes, ajout d'exercice, séance, saisie rapide, chronos.
 // Lot 3 : réglages, sauvegarde, installation, « Une idée ? Un souci ? » (les messages envoyés restent en français).
 // Lot 2 : historique et progression ; datesEn() traduit les jours et les mois, y compris dans les graphiques.
+// Lot 4 (fin de fichier) : « Avec notre aide », bilan du mois, partage, et messages oubliés par les lots précédents.
 const TEXTES_EN = {
  "séances, programmes et pesées": "workouts, programs and weigh-ins",
  "Installer l'app": "Install the app",
@@ -611,3 +612,190 @@ function datesEn(s) {
     .replace(new RegExp(`(^|: |, )(${court})(?= \\d)`, 'g'), (m, a, mois) => a + MOIS_COURTS_EN[mois])
     .replace(/(\d),(\d{1,2})(?!\d)/g, '$1.$2');   // virgule décimale
 }
+
+// ---------- Lot 4 : « Avec notre aide », bilan du mois, partage d'un programme ----------
+const MOIS_NOMS_EN = { janvier: 'January', 'février': 'February', mars: 'March', avril: 'April', mai: 'May', juin: 'June', juillet: 'July', 'août': 'August', septembre: 'September', octobre: 'October', novembre: 'November', 'décembre': 'December' };
+const MOIS_RE = Object.keys(MOIS_NOMS_EN).join('|');
+Object.assign(TEXTES_EN, {
+  // questionnaire
+  "Ton programme sur mesure": "Your tailor-made program",
+  "Avant de commencer": "Before you start",
+  "Ce questionnaire t'aide à créer un programme. La proposition qui en découle est purement informative : elle ne constitue pas un avis professionnel.": "This questionnaire helps you build a program. The suggestion it gives is for information only: it is not professional advice.",
+  "Toute pratique physique comporte un risque de blessure. Il est conseillé de consulter un médecin avant de commencer un programme, en particulier si tu as des antécédents médicaux ou des douleurs.": "Any physical activity carries a risk of injury. It's advisable to see a doctor before starting a program, especially if you have a medical history or pain.",
+  "Tu utilises ces suggestions sous ta seule responsabilité. Arrête immédiatement un exercice en cas de douleur ou de malaise. Respecte tes sensations et ton rythme, progresse doucement, et n'oublie pas de bien t'échauffer.": "You use these suggestions at your own risk. Stop an exercise immediately if you feel pain or unwell. Listen to your body, go at your own pace, progress gently, and don't forget to warm up well.",
+  "J'ai lu et j'accepte": "I have read and I accept",
+  "Continuer": "Continue", "Retour": "Back", "Suivant": "Next", "Voir ma proposition": "See my suggestion",
+  "Ton objectif ?": "Your goal?", "Où en es-tu ?": "Where are you at?",
+  "Combien de temps es-tu prêt à passer par séance ?": "How long are you ready to spend per workout?",
+  "Combien de séances par semaine peux-tu réaliser ?": "How many workouts a week can you do?",
+  "De quel matériel disposes-tu ?": "What equipment do you have?",
+  "Prendre de la masse": "Build muscle", "Faire grossir tes muscles": "Make your muscles bigger",
+  "Développer ma force": "Get stronger", "Soulever plus lourd, à la barre surtout": "Lift heavier, mostly with the barbell",
+  "Rester en forme": "Stay in shape", "Tout le corps, avec un peu de cardio": "Whole body, with some cardio",
+  "Travailler mon endurance": "Work on my endurance", "Plus de répétitions, des repos courts": "More reps, short rests",
+  "Perdre du gras": "Lose fat", "Musculation et cardio à chaque séance": "Strength and cardio in every workout",
+  "Je débute ou je reprends": "I'm starting or coming back", "Aucune habitude sportive, ou une longue pause": "No sports habit, or a long break",
+  "Je pratique depuis quelques mois": "I've been training for a few months", "Environ 6 mois de pratique régulière": "About 6 months of regular training",
+  "Je m'entraîne depuis des années": "I've been training for years", "Plusieurs années de pratique régulière": "Several years of regular training",
+  "20 min": "20 min", "L'essentiel : les grands mouvements": "The essentials: the big lifts",
+  "Les grands mouvements et un peu plus": "The big lifts and a bit more",
+  "Une séance complète": "A full workout",
+  "1 h 30 et plus": "1 h 30 or more", "Plus d'exercices pour chaque muscle": "More exercises for each muscle",
+  "Le volume le plus complet": "The most complete volume",
+  "Possible, mais les progrès peuvent être lents": "Possible, but progress may be slow",
+  "Recommandé pour toi": "Recommended for you", "Un peu plus que conseillé": "A bit more than advised",
+  "Beaucoup pour commencer": "A lot to start with", "À éviter": "Best avoided",
+  "Suffisant pour progresser": "Enough to progress", "Beaucoup, veille à bien récupérer": "A lot, make sure you recover well",
+  "Pour entretenir ton niveau": "To maintain your level", "Possible si tu récupères bien": "Possible if you recover well",
+  "Salle complète": "Full gym", "Barres, machines et poulies": "Barbells, machines and cables",
+  "Un peu de matériel": "Some equipment", "Coche ce que tu as": "Tick what you have",
+  "Ton matériel": "Your equipment", "Haltères": "Dumbbells", "Banc": "Bench", "Barre de traction": "Pull-up bar", "Élastique": "Resistance band",
+  "Juste le poids du corps": "Just your body weight",
+  // proposition
+  "Voici ta proposition": "Here's your suggestion", "Pourquoi ce choix ?": "Why this choice?",
+  "+ de détail": "+ details", "- de détail": "- details", "Ouvrir dans l'éditeur": "Open in the editor",
+  "Cette séance te plaît ? Ouvre-la dans l'éditeur pour terminer de l'ajuster et lui donner un nom. Enregistre-la, et bonne pratique !": "Like this workout? Open it in the editor to fine-tune it and give it a name. Save it, and enjoy your training!",
+  "Ce programme te plaît ? Ouvre-le dans l'éditeur pour terminer de l'ajuster et lui donner un nom. Enregistre-le, et bonne pratique !": "Like this program? Open it in the editor to fine-tune it and give it a name. Save it, and enjoy your training!",
+  "Conseil général, sans valeur d'avis professionnel : tu l'utilises sous ta responsabilité. Arrête en cas de douleur et, au moindre doute, demande l'avis d'un médecin.": "General guidance, not professional advice: you use it at your own risk. Stop if you feel pain and, if in any doubt, ask a doctor.",
+  "Prise de masse": "Muscle building", "Force": "Strength", "Forme": "Fitness", "Endurance": "Endurance", "Perte de gras": "Fat loss", "Premiers pas": "First steps",
+  "Jambes et pectoraux": "Legs and chest", "Dos et ischios": "Back and hamstrings", "Épaules et fessiers": "Shoulders and glutes", "Jambes et dos": "Legs and back",
+  "Haut du corps": "Upper body", "Bas du corps": "Lower body", "Poussée": "Push", "Tirage": "Pull", "Jambes": "Legs",
+  "Tu débutes : tout le corps, 2 à 3 fois par semaine, c'est ce que recommandent les spécialistes.": "You're starting out: the whole body, 2 to 3 times a week, is what specialists recommend.",
+  "Refaire la même séance t'aide à apprendre les gestes et à monter les charges. Trop changer d'exercices au début freine les progrès.": "Repeating the same workout helps you learn the moves and add weight. Changing exercises too much at first slows progress.",
+  "Des machines et des haltères pour commencer : plus simples à apprendre, et autant de progrès qu'avec une barre.": "Machines and dumbbells to start: easier to learn, and just as much progress as with a barbell.",
+  "Tout le corps 2 fois par semaine : c'est le minimum conseillé pour la santé.": "Whole body twice a week: that's the minimum advised for health.",
+  "Une seule séance par semaine fait déjà progresser, mais 2 font mieux grossir le muscle.": "One workout a week already brings progress, but 2 build muscle better.",
+  "Environ 10 séries par muscle et par semaine : c'est ce qu'il faut pour prendre de la masse.": "About 10 sets per muscle per week: that's what it takes to build muscle.",
+  "Peu de répétitions avec des charges lourdes et de longs repos : c'est ce qui fait gagner le plus de force.": "Few reps with heavy weights and long rests: that's what builds the most strength.",
+  "Beaucoup de répétitions avec des charges légères et des repos courts : c'est ce qui entraîne l'endurance des muscles.": "Lots of reps with light weights and short rests: that's what trains muscular endurance.",
+  "La musculation fait perdre du gras et garde ton muscle. La balance peut peu bouger : ton corps change quand même.": "Strength training burns fat and keeps your muscle. The scale may barely move: your body is still changing.",
+  "Le cardio vient après la musculation : fait avant, il te ferait perdre de la force.": "Cardio comes after strength work: done before, it would cost you strength.",
+  "Les grands mouvements d'abord, les petits ensuite, et des séances qui varient : tu progresses mieux qu'en changeant au hasard.": "Big lifts first, small ones after, and workouts that vary: you progress better than by changing at random.",
+  "Peu de temps : on garde les grands mouvements, qui font travailler le plus de muscles.": "Short on time: we keep the big lifts, which work the most muscles.",
+  "ACSM, position officielle, 2009": "ACSM, position stand, 2009",
+  "ACSM, position officielle, 2026": "ACSM, position stand, 2026",
+  "ACSM, position officielle, 2026 · Schoenfeld et al., J Sports Sci, 2017": "ACSM, position stand, 2026 · Schoenfeld et al., J Sports Sci, 2017",
+  "OMS, 2020": "WHO, 2020",
+  // bilan du mois
+  "Ton bilan": "Your", "du mois": "review for", "Régularité": "Consistency", "Temps d'entraînement": "Training time",
+  "Records battus": "Records broken", "aucun": "none", "Tous les bilans": "All reviews",
+  // partage et réception
+  "Partager le programme": "Share the program", "Envoyer le lien": "Send the link", "WhatsApp, SMS, mail…": "WhatsApp, text, email…",
+  "Afficher le QR code": "Show the QR code", "À scanner face à face": "To scan face to face", "Fermer": "Close", "Lien copié": "Link copied",
+  "Scanne ce QR code avec l'autre téléphone pour ajouter le programme.": "Scan this QR code with the other phone to add the program.",
+  "Lien illisible": "Unreadable link", "Ce lien ne contient pas de programme valide.": "This link doesn't contain a valid program.",
+  "Séance libre reçue": "Free workout received", "Programme reçu": "Program received", "Ajouter à mes programmes": "Add to my programs", "Annuler": "Cancel",
+  "Recevoir un programme": "Receive a program", "Colle le lien ici": "Paste the link here", "Lien du programme": "Program link",
+  "Télécharger le programme": "Download the program", "Scanner un QR code": "Scan a QR code", "ou": "or",
+  "Scanne le QR code qu'on t'a envoyé, ou colle son lien et clique pour télécharger.": "Scan the QR code you were sent, or paste its link and tap to download.",
+  "Colle le lien qu'on t'a envoyé et clique pour télécharger.": "Paste the link you were sent and tap to download.",
+  "Vise le QR code du programme.": "Point at the program's QR code.",
+  "La caméra n'est pas disponible. Autorise-la dans les réglages du navigateur, ou colle le lien.": "The camera isn't available. Allow it in your browser settings, or paste the link.",
+  "Ce QR code n'est pas un programme.": "This QR code isn't a program."
+});
+const AIDE_TEMPS_EN = t => t.replace('environ', 'about');
+MOTIFS_EN.unshift(
+  [/^Question (\d+) sur (\d+)$/, m => `Question ${m[1]} of ${m[2]}`],
+  [/^Selon tes premières réponses, il est recommandé de faire (\d+) ou (\d+) séances par semaine\. Choisis ce que tu es prêt à réaliser\.$/, m => `Based on your first answers, ${m[1]} or ${m[2]} workouts a week are recommended. Choose what you're ready to do.`],
+  [/^(\d+) séances( pour tout le corps)? : chaque muscle travaille (\d+) fois par semaine\. Le travailler au moins 2 fois le fait mieux grossir qu'une seule\.$/, m => `${m[1]} ${m[2] ? 'whole-body workouts' : 'workouts'}: each muscle works ${m[3]} times a week. Training it at least twice builds it better than once.`],
+  [/^Tout le corps · une séance à refaire (?:(\d+) fois par semaine|chaque semaine) · (.+)$/, m => `Whole body · one workout to repeat ${m[1] ? `${m[1]} times a week` : 'every week'} · ${AIDE_TEMPS_EN(m[2])}`],
+  [/^(\d+) séances qui tournent en boucle(, tout le corps à chaque fois)? · (.+) chacune$/, m => `${m[1]} workouts in rotation${m[2] ? ', whole body each time' : ''} · ${AIDE_TEMPS_EN(m[3])} each`],
+  [/^Cardio · durée, étages$/, () => 'Cardio · time, floors'],
+  [/^Cardio · durée$/, () => 'Cardio · time'],
+  [/^Cardio · environ (\d+) min$/, m => `Cardio · about ${m[1]} min`],
+  [new RegExp(`^Bilan (?:de |d')(${MOIS_RE})$`), m => `${MOIS_NOMS_EN[m[1]]} review`],
+  [new RegExp(`^(?:de |d')(${MOIS_RE})$`), m => MOIS_NOMS_EN[m[1]]],
+  [new RegExp(`^Ouvrir ton bilan du mois (?:de |d')(${MOIS_RE})$`), m => `Open your ${MOIS_NOMS_EN[m[1]]} review`],
+  [new RegExp(`^(Comparé|(.+) · comparé) à (${MOIS_RE})\\.$`), (m, t) => `${m[2] ? `${t(m[2])} · compared` : 'Compared'} with ${MOIS_NOMS_EN[m[3]]}.`],
+  [/^(.+) \/ semaine$/, m => `${m[1]} / week`],
+  [/^(\d+) séances? · (?:(\d+) records?|aucun record)$/, m => `${pl(m[1], 'workout')} · ${m[2] ? pl(m[2], 'record') : 'no record'}`],
+  [/^(.+) : ses séances et ses exercices, sans ton historique ni tes charges\.$/, (m, t) => `${t(m[1])}: its workouts and exercises, without your history or weights.`],
+  [/^Mon programme « (.+) » pour Mon Carnet de Salle$/, m => `My program “${m[1]}” for Mon Carnet de Salle`],
+  [/^« (.+) » rejoindra tes programmes en mémoire, sans changer ton programme actif\.$/, m => `“${m[1]}” will join your saved programs, without changing your active one.`],
+  [/^« (.+) » deviendra ton programme actif\.$/, m => `“${m[1]}” will become your active program.`],
+  [/^« (.+) » ajouté$/, m => `“${m[1]}” added`],
+  [/^(Créé avec notre aide|Créé par toi|Reçu par un lien ou un QR code)(?: le (.+))?$/, (m, t) => `${{ 'Créé avec notre aide': 'Created with our help', 'Créé par toi': 'Created by you', 'Reçu par un lien ou un QR code': 'Received by a link or QR code' }[m[1]]}${m[2] ? ` on ${t(m[2])}` : ''}`],
+  [/^Récupéré depuis Google Drive le (.+)$/, (m, t) => `Restored from Google Drive on ${t(m[1])}`],
+  [/^Modifié le (.+)$/, (m, t) => `Edited on ${t(m[1])}`],
+  [/^Objectif : (.+)$/, (m, t) => `Goal: ${t(m[1])}`]
+);
+
+// Lot 4, suite : messages restés en français (accueil, enregistrement d'une séance, Drive, fenêtres rares)
+Object.assign(TEXTES_EN, {
+  "Choisis ton programme, et c'est parti !": "Pick your program and off we go!", "Un programme à activer, et on y va ?": "Activate a program and let's go?", "Réactive un programme pour reprendre.": "Reactivate a program to get back to it.",
+  "Belle séance aujourd'hui. Place à la récup !": "Great workout today. Time to recover!",
+  "Content de te revoir ! On s'y remet ?": "Good to see you again! Back at it?", "Te revoilà ! On reprend en douceur ?": "You're back! Ease into it?",
+  "Prêt à te dépasser aujourd'hui ?": "Ready to push yourself today?", "Une série après l'autre.": "One set after another.", "Chaque séance te rapproche du but.": "Every workout brings you closer.", "Ta meilleure série t'attend.": "Your best set is waiting.", "Pas d'excuse, juste des séries.": "No excuses, just sets.",
+  "Quel est ton nom ?": "What's your name?", "Reprendre la séance en cours": "Resume the workout in progress", "Restaurer le programme": "Restore the program", "Ajouter à la séance": "Add to workout", "Séance libre active": "Active free workout",
+  "Garder tes séances sur ce téléphone": "Keeping your workouts on this phone",
+  "Firefox va te demander d'« autoriser jeepalexander.github.io à conserver des données dans le stockage persistant ». Cette formulation hasardeuse ne signifie pas que le site va enregistrer quelque chose. Elle signifie que cette application sera autorisée à mémoriser dans TON téléphone les données que tu saisis au cours de tes séances, pour éviter qu'elles ne se perdent si ton navigateur est saturé et décide de les purger. Elles sont ainsi protégées : n'hésite donc pas à autoriser ! Par ailleurs, il est fortement recommandé de lier ton compte Google Drive dans les Réglages pour des sauvegardes automatiques.": "Firefox is about to ask you to “allow jeepalexander.github.io to store data in persistent storage”.\n\nThis awkward wording doesn't mean the site is going to record anything. It means this app will be allowed to keep, in YOUR phone, the data you enter during your workouts, so it isn't lost if your browser is full and decides to purge it. That keeps it protected: so go ahead and allow it!\n\nIt's also strongly recommended to link your Google Drive account in Settings for automatic backups.",
+  "Firefox va te demander d'« autoriser jeepalexander.github.io à conserver des données dans le stockage persistant ».": "Firefox is about to ask you to “allow jeepalexander.github.io to store data in persistent storage”.",
+  "Cette formulation hasardeuse ne signifie pas que le site va enregistrer quelque chose. Elle signifie que cette application sera autorisée à mémoriser dans TON téléphone les données que tu saisis au cours de tes séances, pour éviter qu'elles ne se perdent si ton navigateur est saturé et décide de les purger. Elles sont ainsi protégées : n'hésite donc pas à autoriser !": "This awkward wording doesn't mean the site is going to record anything. It means this app will be allowed to keep, in YOUR phone, the data you enter during your workouts, so it isn't lost if your browser is full and decides to purge it. That keeps it protected: so go ahead and allow it!",
+  "Par ailleurs, il est fortement recommandé de lier ton compte Google Drive dans les Réglages pour des sauvegardes automatiques.": "It's also strongly recommended to link your Google Drive account in Settings for automatic backups.",
+  "Retour à l'historique": "Back to history",
+  "Ton navigateur ne permet pas de garder l'écran allumé : il se met en veille comme d'habitude.": "Your browser can't keep the screen on: it will sleep as usual.",
+  "Poids de la machine à vide, en kg": "Empty machine weight, in kg", "Retirer le dernier disque": "Remove the last plate",
+  "Corrige-le, ou laisse la case vide.": "Fix it, or leave the field empty.", "Cet e-mail semble incomplet": "This email looks incomplete",
+  "Vérifie ta connexion et réessaie : ton message est gardé.": "Check your connection and try again: your message is kept.",
+  "Touche ici pour me le signaler.": "Tap here to report it to me.",
+  "Durée enregistrée :": "Recorded time:", "Durée d'origine conservée (le chrono est désactivé en modification)": "Original time kept (the timer is off while editing)",
+  "Aucune série cochée": "No set ticked", "Valide au moins une série avec la coche avant d'enregistrer la séance.": "Tick at least one set before saving the workout.",
+  "Série à corriger": "Set to fix", "Séries non cochées": "Unticked sets", "Revenir à la séance": "Back to the workout",
+  "Séance non enregistrée": "Workout not saved", "Impossible d'écrire dans le stockage de cet appareil. Ta saisie est toujours à l'écran. Vérifie l'espace disponible, puis réessaie.": "Couldn't write to this device's storage. Your entries are still on screen. Check the free space, then try again.",
+  "Poids du corps non renseigné : seul le lest est compté (ajoute ta pesée dans Progression)": "Body weight not set: only added weight counts (add a weigh-in in Progress)",
+  "Connexion Google non ouverte : touche « Reconnecter maintenant » dans Réglages.": "Google sign-in didn't open: tap “Reconnect now” in Settings.",
+  "Effacer la sauvegarde Drive ?": "Erase the Drive backup?", "Remplacer la sauvegarde Drive ?": "Replace the Drive backup?", "Effacer définitivement la sauvegarde Drive": "Permanently erase the Drive backup", "Remplacer par cet appareil": "Replace with this device", "Effacer": "Erase", "Remplacer": "Replace",
+  "Sauvegarde vide": "Empty backup", "Restauration impossible": "Couldn't restore", "Conversion impossible": "Conversion failed",
+  "Sauvegarde Mon Carnet de Salle": "Mon Carnet de Salle backup", "Traîneau poussé": "Sled push", "Traîneau tiré": "Sled pull"
+});
+// Textes de la sauvegarde Drive, composés de plusieurs morceaux : remplacés morceau par morceau
+const DRIVE_EN = [
+  [/Compte (\S+) : /g, 'Account $1: '],
+  [/\((?:(\d+) séances, )?modifiée le ([^)]+)\)/g, (m, n, d) => `(${n ? `${n} workouts, ` : ''}modified ${d.replace('date inconnue', 'unknown date')})`],
+  ['cet appareil ne contient aucune séance, alors que ta sauvegarde Drive en contient ', 'this device has no workout, while your Drive backup has some '],
+  [" : l'envoi est suspendu pour ne rien effacer. ", ': uploads are paused so nothing gets erased. '],
+  ['une sauvegarde plus complète existe déjà sur ton Drive ', 'a more complete backup already exists on your Drive '],
+  [" : l'envoi est suspendu pour ne rien écraser. ", ': uploads are paused so nothing gets overwritten. '],
+  ['Touche « Restaurer » pour les récupérer, ou « Effacer la sauvegarde Drive » pour la vider définitivement.', 'Tap “Restore” to get them back, or “Erase the Drive backup” to empty it for good.'],
+  ['Touche « Restaurer » pour la récupérer, ou « Remplacer par cet appareil » pour la remplacer.', 'Tap “Restore” to get it, or “Replace with this device” to replace it.'],
+  [/Google refuse l'accès à Drive \((.*?)\) — les séances ne sont pas sauvegardées\./g, 'Google denies access to Drive ($1) — workouts are not backed up.'],
+  ["Touche « Déconnecter », puis reconnecte-toi ; si cela persiste, envoie ce message à Claude.", 'Tap “Disconnect”, then sign in again; if it persists, send me this message.'],
+  ["L'API Google Drive n'est pas activée pour le projet Google de l'application (Google Cloud, « API et services »).", "The Google Drive API isn't enabled for the app's Google project (Google Cloud, “APIs & Services”)."],
+  ["Autorisation Drive non accordée : touche « Déconnecter », puis reconnecte-toi en acceptant l'accès à Drive.", 'Drive permission not granted: tap “Disconnect”, then sign in again and allow access to Drive.'],
+  [/Connexion Google refusée \((.*?)\) · /g, 'Google sign-in refused ($1) · '],
+  ['accès Google expiré : reconnexion automatique à la prochaine séance enregistrée (ou touche « Reconnecter maintenant »)', 'Google access expired: it reconnects automatically at your next saved workout (or tap “Reconnect now”)'],
+  ['sauvegarde renouvelée automatiquement à la prochaine séance enregistrée', 'backup renewed automatically at your next saved workout'],
+  [' · envoi en cours…', ' · uploading…'], [" · modifications en attente d'envoi", ' · changes waiting to upload'], [' · dernière sauvegarde : ', ' · last backup: '],
+  ['Non connecté', 'Not connected']
+];
+const driveEn = s => DRIVE_EN.reduce((r, [a, b]) => r.split !== undefined && typeof a === 'string' ? r.split(a).join(b) : r.replace(a, b), s);
+MOTIFS_EN.unshift(
+  [/^(?:Compte \S+ : |Connexion Google refusée \(|accès Google expiré|sauvegarde renouvelée).*$/, m => driveEn(m[0])],
+  [/^La sauvegarde (\(.+\)) sera vidée : cet appareil ne contient aucune séance\. Ses séances seront perdues \(irréversible depuis l'application\)\.$/, m => `The backup ${driveEn(m[1])} will be emptied: this device has no workout. Its workouts will be lost (can't be undone from the app).`],
+  [/^La sauvegarde (\(.+\)) sera remplacée par les données de cet appareil\. Les séances qu'elle seule contient seront perdues\.$/, m => `The backup ${driveEn(m[1])} will be replaced by this device's data. Workouts only it contains will be lost.`],
+  [/^La sauvegarde Drive du (.+) ne contient aucune séance : rien à restaurer, tes données n'ont pas été modifiées\. Si tu as un fichier de sauvegarde manuel, utilise « Restaurer » dans l'Historique\.$/, (m, t) => `The Drive backup of ${t(m[1])} has no workout: nothing to restore, your data hasn't changed. If you have a manual backup file, use “Restore” in History.`],
+  [/^Restaurer la sauvegarde du (.+) \?$/, (m, t) => `Restore the backup of ${t(m[1])}?`],
+  [/^Elle contient (\d+) séances? et remplace les données de cet appareil \((\d+) séances?\)\.$/, m => `It has ${pl(m[1], 'workout')} and replaces this device's data (${pl(m[2], 'workout')}).`],
+  [/^Restauration impossible : (.+)\.$/, m => `Couldn't restore: ${m[1]}.`],
+  [/^• Google Drive : accès expiré, reconnexion automatique(?: après « OK »|…)$/, m => m[0].endsWith('…') ? '• Google Drive: access expired, reconnecting automatically…' : '• Google Drive: access expired, reconnecting automatically after “OK”'],
+  [/^La conversion de tes séances au format des programmes a échoué : tes données d'origine sont conservées telles quelles\. Détail : (.+)$/, m => `Converting your workouts to the program format failed: your original data is kept as it was. Detail: ${m[1]}`],
+  [/^(\d+) séries? cochées? (?:sera|seront) enregistrées?\. (\d+) séries? non cochées? (?:sera|seront) ignorées?\.$/, m => `${pl(m[1], 'ticked set')} will be saved. ${pl(m[2], 'unticked set')} will be skipped.`],
+  [/^« (.+) » est coché, mais sa durée \(format min:ss, ex\. 4:30\) ou (?:son nombre d'étages|sa distance \(en (kilomètres|mètres)\)) n'est pas valide\.$/, (m, t, n) => `“${n(m[1])}” is ticked, but its time (min:ss format, e.g. 4:30) or ${m[2] ? `distance (in ${m[2] === 'mètres' ? 'metres' : 'kilometres'})` : 'number of floors'} isn't valid.`],
+  [/^La série (\d+) de « (.+) » est cochée, mais (.+) (?:n'est pas valide|ne sont pas valides)\.$/, (m, t, n) => `Set ${m[1]} of “${n(m[2])}” is ticked, but ${{ 'sa durée (format min:ss, ex. 0:45)': 'its time (min:ss format, e.g. 0:45)', 'ses répétitions': 'its reps', 'son lest (ex. +10, vide = poids du corps) ou ses répétitions': 'its added weight (e.g. +10, empty = body weight) or reps', 'son poids ou ses répétitions': 'its weight or reps' }[m[3]] || 'its values'} ${/répétitions/.test(m[3]) ? "aren't" : "isn't"} valid.`],
+  [new RegExp(`^Ton bilan (?:de |d')(${MOIS_RE}) t'attend !$`), m => `Your ${MOIS_NOMS_EN[m[1]]} review is waiting!`],
+  [new RegExp(`^(${MOIS_RE}) est bouclé : jette un œil à ton bilan\\.$`, 'i'), m => `${MOIS_NOMS_EN[m[1].toLowerCase()]} is done: take a look at your review.`],
+  [new RegExp(`^Ton bilan (?:de |d')(${MOIS_RE}) est prêt\\. Alors, ce mois \\?$`), m => `Your ${MOIS_NOMS_EN[m[1]]} review is ready. So, how was the month?`]
+);
+Object.assign(TEXTES_EN, {
+  "Connexion à Google Drive réussie ✅": "Connected to Google Drive ✅", "Tu peux fermer cet onglet et revenir à l'application plein écran.": "You can close this tab and go back to the full-screen app.",
+  "Connexion à Google Drive réussie ✅ Tu peux fermer cet onglet et revenir à l'application plein écran.": "Connected to Google Drive ✅\nYou can close this tab and go back to the full-screen app.",
+  "Reconnexion automatique impossible : touche à nouveau « Reconnecter maintenant ».": "Couldn't reconnect automatically: tap “Reconnect now” again.",
+  "Fichier créé avec « Sauvegarder »": "File created with “Back up”", "Choisir le fichier": "Choose the file",
+  "Suppression définitive.": "Permanent deletion.", "Suppression définitive. Elle sera aussi retirée de la sauvegarde Google Drive.": "Permanent deletion. It will also be removed from the Google Drive backup."
+});
+MOTIFS_EN.unshift(
+  [/^Son exercice sera retiré du programme\.$/, () => 'Its exercise will be removed from the program.'],
+  [/^Ses (\d+) exercices seront retirés du programme\.$/, m => `Its ${m[1]} exercises will be removed from the program.`]
+);
+TEXTES_EN["Aujourd'hui compte. On y va ?"] = "Today counts. Shall we?";
+Object.assign(TEXTES_EN, { "J'ai compris": "Got it", "Petites corrections et améliorations.": "Small fixes and improvements." });

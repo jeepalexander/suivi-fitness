@@ -66,6 +66,33 @@ with Srv() as url, sync_playwright() as p:
             b.ok(t + f'anglais : {nom}, rien ne déborde', not deb, deb)
             if ecran in ('reglages', "switchTab('reglages'); openInstallSheet('reglages')", "switchTab('reglages'); openFeedback()"):
                 pg.screenshot(path=f"{SHOTS}/en3-{['reglages','invite','x'].index(ecran) if ecran=='reglages' else ('install' if 'Install' in ecran else 'idee')}-{th}-{w}.png")
+        # lot 4 : questionnaire, toutes les propositions, bilan, partage, nouveautés
+        FR4 = r"\b(le|la|les|des|tes|ton|ta|sur|dans|une|séances?|semaine|chaque|fois|avec|pour)\b|[àèêéç]"
+        propositions = pg.evaluate("""(() => { const out = new Set(), d = document.createElement('div');
+          const lire = h => { d.innerHTML = h; translateNode(d); const w = document.createTreeWalker(d, 4); let n; while (n = w.nextNode()) if (n.nodeValue.trim()) out.add(n.nodeValue.trim()); };
+          for (let step = 0; step <= 5; step++) for (const level of ['debut', 'mois', 'annees']) { aide = { step, level, gear: 'some', items: [] }; lire(aideHtml()); }
+          for (const goal of Object.keys(AIDE_NAMES)) for (const level of ['debut', 'mois', 'annees']) for (const time of [20, 30, 45, 60, 90]) for (const freq of [1, 2, 3, 4, 5, 6]) for (const gear of ['salle', 'none']) {
+            aide = { step: 'result', goal, level, time, freq, gear, items: [], detail: true }; aide.result = aideBuild(aide); lire(aideResultHtml()); }
+          aide = null; return [...out]; })()""")
+        reste = [l for l in propositions if re.search(FR4, l, re.I)]
+        b.ok(t + 'anglais : questionnaire et toutes les propositions sans français', not reste, reste[:8])
+        pg.evaluate("window.__bilanNow = '2026-11-03T10:00:00'; state.bilanVu = null; programDetailOpen = false")
+        for nom, js in (('aide', "switchTab('programme'); openAide(); Object.assign(aide, {step: 'result', goal: 'masse', level: 'mois', time: 45, freq: 3, gear: 'salle', items: []}); aide.result = aideBuild(aide); renderAide()"),
+                        ('bilan', "openBilan('2026-10', false)"), ('bilans', "closeBilan(); switchTab('progression'); openAllBilans()"),
+                        ('recevoir', "switchTab('programme'); setProgramView('home'); openReceiveProgram()"),
+                        ('recu', "encodeProgram(state.programs[0]).then(receiveProgramCode)")):
+            ouvrir(pg, js, 700)
+            vu = pg.evaluate("(document.querySelector('.modal-overlay, .sheet-overlay.open') || document.querySelector('.container.active')).innerText")
+            reste = [l for l in vu.split('\n') if re.search(r"\b(Bilan|Séances?|séances?|Recevoir|reçu|semaine|Ajouter|Annuler)\b", l)]
+            b.ok(t + f'anglais : {nom} sans français', not reste, reste[:8])
+            b.ok(t + f'anglais : {nom}, rien ne déborde', not debordements(pg), debordements(pg))
+            pg.screenshot(path=f'{SHOTS}/en4-{nom}-{th}-{w}.png')
+        origine = pg.evaluate("[translateText('Créé avec notre aide le 6 déc. 2026'), translateText('de novembre')]")
+        b.ok(t + 'origine du programme et mois du post-it', origine == ['Created with our help on 6 Dec 2026', 'November'], origine)
+        nv = pg.evaluate("newsBetween({'1.8.138': ['Bonjour.'], en: {'1.8.138': ['Hello.']}}, '1.8.137', '1.8.138')")
+        b.ok(t + 'nouveautés en anglais', nv == ['Hello.'], nv)
+        accueil = pg.evaluate("Object.values(GREET).flat().map(x => typeof x === 'function' ? x({de: 'de novembre', Nom: 'Novembre', nom: 'novembre'}) : x).map(s => translateText(s)).filter(s => /[àèêéç]|\\b(la|le|une|ton|On)\\b/.test(s))")
+        b.ok(t + 'toutes les phrases d’accueil traduites', not accueil, accueil)
         b.ok(t + 'les données gardent les noms du catalogue', pg.evaluate("state.programs[0].sessions.every(s => s.exercises.every(e => CATALOGUE_BY_ID[e.exId]))"))
         ouvrir(pg, 'ajout')
         n, pop = tape('poussées sur bar')

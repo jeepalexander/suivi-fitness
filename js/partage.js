@@ -95,7 +95,7 @@ async function shareProgramLink() {
   if (!p) return;
   const url = await programShareUrl(p);
   if (navigator.share) {
-    try { await navigator.share({ title: p.name, text: `Mon programme « ${p.name} » pour Mon Carnet de Salle`, url }); } catch (e) { /* partage abandonné */ }
+    try { await navigator.share({ title: p.name, text: translateText(`Mon programme « ${p.name} » pour Mon Carnet de Salle`), url }); } catch (e) { /* partage abandonné */ }
     return;
   }
   try { await navigator.clipboard.writeText(url); showToast('Lien copié', 3000); } catch (e) { showProgramQr(); }

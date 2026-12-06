@@ -102,7 +102,8 @@ function aideToggleDetail() {
 function aideOpenEditor() {
   if (!aide || !aide.result) return;
   const r = aide.result;
-  startProgramEditor(r.kind, null, { name: r.name, goal: r.goal, reasons: r.reasons, sessions: r.sessions.map(s => ({ key: s.key, name: s.name, exercises: s.exercises })) });
+  // noms proposés par l'app : enregistrés dans la langue choisie
+  startProgramEditor(r.kind, null, { name: translateText(r.name), goal: r.goal, reasons: r.reasons, sessions: r.sessions.map(s => ({ key: s.key, name: translateText(s.name), exercises: s.exercises })) });
 }
 
 function renderAide() {

@@ -86,7 +86,10 @@ function compareVersions(a, b) {
   return 0;
 }
 // Phrases des versions après « de » jusqu'à « a » (comprise), dans l'ordre, sans doublon
-function newsBetween(map, de, a) {
+// 1.8.138 : en anglais, les phrases viennent de la partie « en » de nouveautes.json (à partir de la version
+// qui apporte l'anglais ; les anciennes ne sont pas traduites)
+function newsBetween(all, de, a) {
+  const map = getLang() === 'en' ? (all || {}).en : all;
   const out = [];
   Object.keys(map || {}).filter(v => compareVersions(v, de) > 0 && compareVersions(v, a) <= 0)
     .sort(compareVersions).forEach(v => (Array.isArray(map[v]) ? map[v] : []).forEach(t => { if (t && !out.includes(t)) out.push(t); }));

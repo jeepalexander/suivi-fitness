@@ -19,7 +19,7 @@ Options : --essai (montre sans rien écrire ni envoyer), --sans-envoi (commit lo
 Le fichier de notes est du Markdown : des lignes « - … », éventuellement sous des rubriques « ### Séance ».
 
 Nouveautés (1.8.125) : --nouveautes fichier.txt = phrases simples montrées à l'usager dans la fenêtre « Nouvelle version »
-(une par ligne, au tutoiement, relues par elle avant la publication) ; --sans-nouveautes pour une version sans rien de
+(une par ligne, au tutoiement, relues par elle avant la publication) ; --nouveautes-en = les mêmes en anglais (obligatoire avec --nouveautes) ; --sans-nouveautes pour une version sans rien de
 visible (la fenêtre dira « Petites corrections et améliorations. »). L'une des deux est obligatoire ; elles vont dans
 nouveautes.json sous le numéro de la nouvelle version.
 """
@@ -132,11 +132,19 @@ def ecrire_versions(nouvelle, ancienne, notes_md, rubrique):
     print('  ' + empreintes_sw())  # manifest.json vient de changer
 
 
-def ecrire_nouveautes(version, phrases):
+def ecrire_nouveautes(version, phrases, anglais):
     p = REPO / 'nouveautes.json'
     d = json.loads(p.read_text(encoding='utf-8')) if p.exists() else {}
+    en = d.pop('en', {})
     d[version] = phrases
-    p.write_text('{\n' + ',\n'.join(f'  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}' for k, v in d.items()) + '\n}\n', encoding='utf-8')
+    if anglais:
+        en[version] = anglais
+    def lignes(m, retrait):
+        return [f'{retrait}{json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}' for k, v in m.items()]
+    corps = lignes(d, '  ')
+    if en:
+        corps.append('  "en": {\n' + ',\n'.join(lignes(en, '    ')) + '\n  }')
+    p.write_text('{\n' + ',\n'.join(corps) + '\n}\n', encoding='utf-8')
     print(f'  nouveautes.json : {len(phrases)} phrase(s) pour {version}')
 
 
@@ -222,7 +230,7 @@ def main():
     ap.add_argument('--essai', action='store_true'); ap.add_argument('--sans-envoi', action='store_true')
     ap.add_argument('--etat', action='store_true')
     ap.add_argument('--production', action='store_true'); ap.add_argument('--confirme', action='store_true')
-    ap.add_argument('--nouveautes'); ap.add_argument('--sans-nouveautes', action='store_true')
+    ap.add_argument('--nouveautes'); ap.add_argument('--nouveautes-en'); ap.add_argument('--sans-nouveautes', action='store_true')
     args = ap.parse_args()
     if args.etat:
         return etat()
@@ -233,7 +241,11 @@ def main():
     notes = Path(args.notes).read_text(encoding='utf-8')
     if not args.nouveautes and not args.sans_nouveautes:
         ap.error('--nouveautes fichier.txt (phrases simples pour l\'usager, relues par elle) ou --sans-nouveautes est nécessaire')
-    phrases = [l.strip().lstrip('-• ').strip() for l in Path(args.nouveautes).read_text(encoding='utf-8').splitlines() if l.strip()] if args.nouveautes else []
+    def lire(f):
+        return [l.strip().lstrip('-• ').strip() for l in Path(f).read_text(encoding='utf-8').splitlines() if l.strip()] if f else []
+    phrases, anglais = lire(args.nouveautes), lire(args.nouveautes_en)
+    if len(phrases) != len(anglais):
+        ap.error('--nouveautes-en fichier.txt : les mêmes phrases en anglais, une par ligne, dans le même ordre')
 
     etape('Récupération de dev sur GitHub')
     if git('rev-parse', '--abbrev-ref', 'HEAD') != 'dev':
@@ -259,9 +271,9 @@ def main():
     etape('Versions et CHANGELOG')
     if args.essai:
         print(entree_changelog(vstr(nouvelle), notes, args.rubrique))
-        print('Nouveautés pour l\'usager :', phrases or '(aucune : « Petites corrections et améliorations. »)')
+        print('Nouveautés en anglais :', anglais); print('Nouveautés pour l\'usager :', phrases or '(aucune : « Petites corrections et améliorations. »)')
         print('Essai seulement : rien n\'a été écrit ni envoyé.'); return 0
-    ecrire_nouveautes(vstr(nouvelle), phrases)
+    ecrire_nouveautes(vstr(nouvelle), phrases, anglais)
     ecrire_versions(nouvelle, ancienne, notes, args.rubrique)
 
     etape('Commit')
