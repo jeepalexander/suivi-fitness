@@ -29,8 +29,10 @@
   "1.8.142": [],
   "1.8.143": [],
   "1.8.144": [],
+  "1.8.145": ["Dans Progression, deux flèches à côté du choix d’exercice te font passer à l’exercice précédent ou suivant, pour les graphiques par exercice et le suivi cardio.", "Trois noms d’exercices changent : « Squat » (et ses variantes), « Fente bulgare » et « Pull-over »."],
   "en": {
     "1.8.138": ["New: the app is now available in English. Choose your language in Settings.", "Every exercise has a French and an English name, and search works in both.", "Exercise guides have been reviewed: corrected instructions, sources at the bottom, key info on one line under the name, and four new pictures.", "Small wording fixes in French."],
-    "1.8.140": ["Main buttons all share the same colour, and every window has a button to close it.", "Input fields have the same shade on every screen.", "Actions that erase something are in red.", "The back arrow is always at the top left.", "Numbers use a decimal point: 57.5 kg, 84.1 T."]
+    "1.8.140": ["Main buttons all share the same colour, and every window has a button to close it.", "Input fields have the same shade on every screen.", "Actions that erase something are in red.", "The back arrow is always at the top left.", "Numbers use a decimal point: 57.5 kg, 84.1 T."],
+    "1.8.145": ["In Progression, two arrows next to the exercise picker take you to the previous or next exercise, for the exercise charts and the cardio tracking.", "Three exercise names change in French: \"Squat\" (and its variants), \"Fente bulgare\" and \"Pull-over\"."]
   }
 }

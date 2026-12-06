@@ -462,7 +462,29 @@ function formatKgHalf(v) {
   return fmtNum(Math.round((Number(v) || 0) * 2) / 2, { maximumFractionDigits: 1 }) + ' kg';
 }
 
+// 1.8.145 (co-auteur : Claude) : flèches à la suite du choix d'exercice (Progression et Suivi cardio) : précédent / suivant
+// dans la liste ; inactives aux deux extrémités.
+function stepSelect(selectId, dir, render) {
+  const select = document.getElementById(selectId);
+  if (!select) return;
+  const i = select.selectedIndex + dir;
+  if (i < 0 || i >= select.options.length) return;
+  select.selectedIndex = i;
+  render();
+}
+function updateSteppers(selectId, prevId, nextId) {
+  const select = document.getElementById(selectId);
+  const prev = document.getElementById(prevId), next = document.getElementById(nextId);
+  if (!select || !prev || !next) return;
+  prev.disabled = select.selectedIndex <= 0;
+  next.disabled = select.selectedIndex < 0 || select.selectedIndex >= select.options.length - 1;
+}
+function stepExercise(dir) { stepSelect('exercise-filter', dir, renderExerciseChart); }
+function stepCardio(dir) { stepSelect('cardio-filter', dir, renderCardioChart); }
+function updateExerciseSteppers() { updateSteppers('exercise-filter', 'exercise-prev', 'exercise-next'); }
+
 function renderExerciseChart() {
+  updateExerciseSteppers();
   const canvas = document.getElementById('exerciseChart');
   if(!canvas) return;
   const ctx = canvas.getContext('2d');
@@ -664,6 +686,9 @@ function renderCardioChart() {
     select.innerHTML = names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)} · ${cardioUnit(n).suffix}</option>`).join('');
     select.value = names.includes(prev) ? prev : names[0];
     select.hidden = names.length < 2;
+    const picker = document.getElementById('cardio-picker');
+    if (picker) picker.hidden = names.length < 2; // un seul exercice cardio : ni choix ni flèches
+    updateSteppers('cardio-filter', 'cardio-prev', 'cardio-next');
   }
   const name = select && select.value ? select.value : names[0];
   const unit = cardioUnit(name);

@@ -175,7 +175,11 @@
     <div id="monthly-analysis" class="progress-analysis"></div>
     <div class="card" id="exercise-card">
       <h3 class="analysis-section-title">Progression par exercice</h3>
-      <select id="exercise-filter" class="filter-select" onchange="renderExerciseChart()"></select>
+      <div class="ex-picker">
+        <select id="exercise-filter" class="filter-select" onchange="renderExerciseChart()" aria-label="Exercice"></select>
+        <button type="button" class="ex-step" id="exercise-prev" onclick="stepExercise(-1)" aria-label="Exercice précédent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+        <button type="button" class="ex-step" id="exercise-next" onclick="stepExercise(1)" aria-label="Exercice suivant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+      </div>
       <div class="filter-group seg-group">
         <button class="filter-btn active" id="btn-mode-max" onclick="setExMetricMode('max', this)">Charge max</button>
         <button class="filter-btn" id="btn-mode-vol" onclick="setExMetricMode('volume', this)">Volume cumulé</button>
@@ -191,7 +195,11 @@
     </div>
     <div class="card" id="cardio-card">
       <h3 class="analysis-section-title">Suivi cardio</h3>
-      <select id="cardio-filter" class="filter-select" onchange="renderCardioChart()" aria-label="Exercice cardio"></select>
+      <div class="ex-picker" id="cardio-picker">
+        <select id="cardio-filter" class="filter-select" onchange="renderCardioChart()" aria-label="Exercice cardio"></select>
+        <button type="button" class="ex-step" id="cardio-prev" onclick="stepCardio(-1)" aria-label="Exercice cardio précédent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+        <button type="button" class="ex-step" id="cardio-next" onclick="stepCardio(1)" aria-label="Exercice cardio suivant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+      </div>
       <div class="weight-current"><span id="cardio-current" class="weight-value">–</span><span id="cardio-unit" class="weight-unit">/500 m · Rameur</span></div>
       <canvas id="cardioChart" height="150"></canvas>
       <div id="cardio-legend" class="ex-legend" hidden><span>Record <b id="cardio-legend-rec"></b></span></div>

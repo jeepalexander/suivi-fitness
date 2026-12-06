@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.145] - 2026-12-06
+### Progression (co-auteur : Claude)
+- Deux flèches rondes (48 px) à la suite du choix d'exercice, pour passer à l'exercice précédent ou suivant : graphique par exercice et Suivi cardio. Inactives au premier et au dernier de la liste ; masquées avec le choix s'il n'y a qu'un seul exercice cardio. Nouveau test `test_fleches_exercice.py` (59 contrôles).
+
+---
+
 ## [1.8.144] - 2026-12-06
 ### Langue (co-auteur : Claude)
 - Noms d'exercices en français revus avec elle (6 déc.) : « Squat », « Squat haltères », « Squat goblet » et « Hack squat » reviennent à leur nom d'usage ; « Squat bulgare » s'affiche « Fente bulgare » ; « Pull-over » et « Pull-over poulie » remplacent « Passé par-dessus tête ». Seul l'affichage change (le nom du catalogue reste la clé enregistrée). Test des trophées mis à jour.
