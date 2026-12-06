@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.146] - 2026-12-06
+### Langue (co-auteur : Claude)
+- Noms d'exercices en français raccourcis pour tenir sur une ligne dans l'onglet Séance (deux étaient coupés par « … ») : « SDT jambes tendues » et « Haussements épaules haltères ». Leg curl : « Flexion jambes allongées » et « Flexion jambes assises » (au lieu d'« Ischios allongé / assis »). Seul l'affichage change. Nouveau test `test_noms_seance.py` : aucun nom, français ou anglais, ne déborde à 360 et 390 px.
+
+---
+
 ## [1.8.145] - 2026-12-06
 ### Progression (co-auteur : Claude)
 - Deux flèches rondes (48 px) à la suite du choix d'exercice, pour passer à l'exercice précédent ou suivant : graphique par exercice et Suivi cardio. Inactives au premier et au dernier de la liste ; masquées avec le choix s'il n'y a qu'un seul exercice cardio. Nouveau test `test_fleches_exercice.py` (59 contrôles).
