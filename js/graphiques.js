@@ -79,7 +79,7 @@ function renderStatsScopeButton() {
     <span class="scope-text"><span class="scope-name">${escapeHtml(statsScopeName(scope))}</span><span class="scope-sub">${statsScopeStatusHtml(scope)}</span></span>
     <span class="scope-chevron">${CHEVRON_SVG}</span>`;
   const label = document.querySelector('#tab-progression .hero-label');
-  if (label) label.textContent = 'Indice de progression';   // 1.7.29 : même titre quel que soit le programme
+  if (label) label.textContent = 'Poids total soulevé';   // 1.7.29 : même titre quel que soit le programme
   const typeBtn = document.getElementById('btn-vol-type');
   if (typeBtn) typeBtn.hidden = statsLetters(scope).length === 0;
 }
@@ -431,13 +431,15 @@ function renderTonnageChart() {
   if (dayMode && wrap) wrap.scrollLeft = wrap.scrollWidth;
 }
 
-// 1RM estimé d'une séance (formule d'Epley) : meilleure série faite en 10 répétitions ou moins ; null si aucune
+// 1RM estimé d'une séance (formule d'Epley) : meilleure série de la séance ; null si aucune série valide.
+// 1.8.147 : une série de plus de 10 répétitions compte aussi, calculée comme une série de 10.
 function estimateOneRepMax(sets) {
   let best = null;
   (sets || []).forEach(s => {
     const w = parseFloat(s.weight) || 0, r = Math.round(parseFloat(s.reps) || 0);
-    if (w <= 0 || r < 1 || r > 10) return;
-    const rm = r === 1 ? w : w * (1 + r / 30);
+    if (w <= 0 || r < 1) return;
+    const reps = Math.min(r, 10);
+    const rm = reps === 1 ? w : w * (1 + reps / 30);
     if (best === null || rm > best) best = rm;
   });
   return best === null ? null : Math.round(best * 2) / 2;
@@ -583,7 +585,7 @@ function renderExerciseChart() {
     legend.classList.toggle('reps', hasReps);
     if (hasRm) {
       // 1.8.11 : deux records indépendants : charge max (trophée) et meilleur 1RM estimé (étoile).
-      // Le 1RM ne se calcule que sur des séries de 10 rép. ou moins : il ne peut pas toujours venir de la charge max.
+      // Le 1RM ne vient pas toujours de la séance de la charge max (1.8.147 : les séries au-delà de 10 rép. comptent pour 10).
       document.getElementById('exercise-legend-max-label').textContent = 'Charge max';
       document.getElementById('exercise-legend-rm-label').textContent = '1RM estimé';
       document.getElementById('exercise-legend-max').innerHTML = escapeHtml(formatKgHalf(recMaxW)) + '<span class="ex-legend-mark">' + BADGE_SVG + '</span>';

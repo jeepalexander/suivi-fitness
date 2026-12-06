@@ -32,7 +32,7 @@ function renderBackupSaveSheet() {
   if (token || wanted) rows.push(backupSaveRow('drive', 'Sur Google Drive', `Nouvelle version maintenant, dans « ${DRIVE_FOLDER_NAME} »`, true));
   rows.push(backupSaveRow('file', 'Sur ce téléphone', 'Fichier dans le dossier Téléchargements', false));
   const connect = (token || wanted) ? '' : `<p class="sheet-text small">Pour sauvegarder aussi sur ton Drive : <button type="button" class="link-btn" onclick="closeSheet(); backupSave = null; connectGoogleDrive()">Se connecter à Google Drive</button></p>`;
-  const go = backupSave.sel === 'drive' ? 'Sauvegarder sur le Drive' : 'Télécharger le fichier';
+  const go = backupSave.sel === 'drive' ? 'Sauvegarder sur le Drive' : 'Sauvegarder le fichier';
   openSheet(`
     <h3 class="sheet-title">Sauvegarder</h3>
     <p class="sheet-text">Choisis où enregistrer toutes tes données : séances, programmes et pesées.</p>

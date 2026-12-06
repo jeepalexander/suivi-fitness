@@ -8,6 +8,16 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.147] - 2026-12-06
+### Progression (co-auteur : Claude)
+- **Picto 1× et barres** : dans « Progression par programme », le picto 1× (programme libre) reprend les 32 px de la flèche des programmes (il était trop grand et touchait le nom) ; la colonne des pourcentages a une largeur fixe, donc toutes les barres commencent et finissent au même endroit (programmes et séances A, B, C).
+- **1RM estimé** : calculé sur toutes les séries, y compris au-delà de 10 répétitions (comptées comme 10). Texte sous le graphique inchangé, à sa demande.
+- **Titre** : « Indice de progression » devient « Poids total soulevé » (FR et EN : « Total weight lifted »).
+### Sauvegarde (co-auteur : Claude)
+- Le bouton du volet « Sauvegarder » (sur ce téléphone) dit « Sauvegarder le fichier » au lieu de « Télécharger le fichier » (EN : « Save the file »).
+
+---
+
 ## [1.8.146] - 2026-12-06
 ### Langue (co-auteur : Claude)
 - Noms d'exercices en français raccourcis pour tenir sur une ligne dans l'onglet Séance (deux étaient coupés par « … ») : « SDT jambes tendues » et « Haussements épaules haltères ». Leg curl : « Flexion jambes allongées » et « Flexion jambes assises » (au lieu d'« Ischios allongé / assis »). Seul l'affichage change. Nouveau test `test_noms_seance.py` : aucun nom, français ou anglais, ne déborde à 360 et 390 px.

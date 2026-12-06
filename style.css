@@ -615,7 +615,7 @@ button.ed-add { background: none; color: var(--text); text-shadow: 0 1px 2px rgb
 .plateau-value { font-family: var(--font-display); font-weight: 700; font-size: 17px; color: var(--text); white-space: nowrap; }
 
 /* Progression par séance */
-.progress-row { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 13px; }
+.progress-row { display: grid; grid-template-columns: 44px 1fr 66px; align-items: center; gap: 13px; } /* 1.8.147 : colonne du pourcentage de largeur fixe, pour que toutes les barres aient le même début et la même fin */
 .progress-row + .progress-row { margin-top: 13px; }
 .stat-value { font-family: var(--font-display); font-weight: 700; color: var(--text); white-space: nowrap; font-size: 17px; }
 .stat-value.positive { color: var(--success); }
@@ -1004,7 +1004,9 @@ body[data-seance="empty"] .seance-sticky { display: none; }
 .scope-chevron { display: flex; color: var(--text-muted); transform: rotate(90deg); }
 .scope-chevron svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .filter-btn[hidden] { display: none; }
-.progress-row.named { grid-template-columns: 32px minmax(0, 1fr) minmax(60px, 30%) auto; }
+.progress-row.named { grid-template-columns: 32px minmax(0, 1fr) minmax(60px, 30%) 66px; }
+.progress-row .stat-value { text-align: right; }
+.progress-row.named .type-pill.small { width: 32px; height: 32px; font-size: 15px; box-sizing: border-box; } /* 1.8.147 : le picto 1× (programme libre) reprend les 32 px de la flèche des programmes */
 .progress-name { font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .progress-row .mem-ico { background: var(--primary-strong); color: var(--on-strong); }
 #cardio-card[hidden], #exercise-card[hidden] { display: none; } /* 1.8.46 : #exercise-card caché pour une séance de cardio seul */

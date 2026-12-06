@@ -43,7 +43,7 @@ with Srv() as url, sync_playwright() as p:
         rows = open_save(pg)
         ok(f'[{scheme}] sans Drive : volet « Sauvegarder », seul « Sur ce téléphone », déjà choisi', rows == [['file', 'true', 'Sur ce téléphone']], rows)
         ok(f'[{scheme}] sans Drive : lien « Se connecter à Google Drive »', pg.evaluate("!!document.querySelector('.sheet .link-btn')"))
-        ok(f'[{scheme}] bouton « Télécharger le fichier »', pg.inner_text('#backup-save-go') == 'Télécharger le fichier')
+        ok(f'[{scheme}] bouton « Sauvegarder le fichier »', pg.inner_text('#backup-save-go') == 'Sauvegarder le fichier')
         pg.evaluate("navigator.canShare = () => false")
         with pg.expect_download() as d:
             pg.click('#backup-save-go')
@@ -92,7 +92,7 @@ with Srv() as url, sync_playwright() as p:
         if scheme == 'light': pg.screenshot(path=os.path.join(SHOTS, 'sauvegarder-drive.png'))
         # choix « Sur ce téléphone » avec Drive connecté
         open_save(pg); pg.click('.sheet .backup-item.file'); pg.wait_for_timeout(150)
-        ok(f'[{scheme}] choisir « Sur ce téléphone » : bouton « Télécharger le fichier »', pg.inner_text('#backup-save-go') == 'Télécharger le fichier')
+        ok(f'[{scheme}] choisir « Sur ce téléphone » : bouton « Sauvegarder le fichier »', pg.inner_text('#backup-save-go') == 'Sauvegarder le fichier')
         pg.evaluate("navigator.canShare = () => false")
         n_posts = drive.posts
         with pg.expect_download() as d3:

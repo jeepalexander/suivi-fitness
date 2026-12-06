@@ -55,9 +55,9 @@ with Srv() as url, sync_playwright() as p:
         pg.evaluate("switchTab('progression')"); pg.wait_for_timeout(500)
         pg.select_option('#exercise-filter', 'Développé couché'); pg.wait_for_timeout(300)
         ds = pg.evaluate("exerciseChart.data.datasets.map(d=>({l:d.label,data:d.data,dash:d.borderDash||null,fill:d.fill}))")
-        exp = [round(max(70 * (1 + 8 / 30), 72.5 * (1 + 6 / 30)) * 2) / 2, None, round(max(80 * (1 + 8 / 30), 82 * (1 + 6 / 30)) * 2) / 2]  # [88.5, None, 101.5]
+        exp = [round(max(70 * (1 + 8 / 30), 72.5 * (1 + 6 / 30)) * 2) / 2, round(60 * (1 + 10 / 30) * 2) / 2, round(max(80 * (1 + 8 / 30), 82 * (1 + 6 / 30)) * 2) / 2]  # [88.5, 80.0, 101.5] : 60 kg × 12 rép. compte comme 60 kg × 10 (1.8.147)
         ok(tag + "2 courbes : charge max + 1RM estimé en pointillé, sans remplissage", len(ds) == 2 and ds[1]['dash'] == [5, 5] and ds[1]['fill'] is False, ds)
-        ok(tag + f"1RM Epley sur les séries ≤ 10 reps : {exp}", ds[1]['data'] == exp, ds[1]['data'])
+        ok(tag + f"1RM Epley sur toutes les séries (au-delà de 10 reps : calculé comme 10, 1.8.147) : {exp}", ds[1]['data'] == exp, ds[1]['data'])
         ok(tag + "charge max inchangée", ds[0]['data'] == [72.5, 60, 82], ds[0]['data'])
         leg = pg.inner_text('#exercise-legend')
         ok(tag + "légende visible : « Charge max 82 kg » et « 1RM estimé 101.5 kg » (point, 1.8.140)", pg.is_visible('#exercise-legend') and 'Charge max' in leg and '82 kg' in leg and '101.5 kg' in leg, leg)

@@ -45,7 +45,7 @@ ROLES = {
     'inv-accent': '« + » rouge sur fond inversé', 'inv-warn': '« En pause depuis… » sur la gélule de Progression',
     'pill-bg': 'tuile du programme actif et tuiles « En mémoire »', 'pill-ink': 'texte sur `--pill-bg`',
     'pill-muted': 'texte secondaire sur `--pill-bg`', 'pill-ico': 'fond des petits boutons sur `--pill-bg`',
-    'hero-bg': 'bloc « Indice de progression », identique dans les deux thèmes',
+    'hero-bg': 'bloc « Poids total soulevé », identique dans les deux thèmes',
     'accent': 'rouge d\'action : démarrer, ajouter, focus clavier', 'success': 'progrès, coche, « C\'est parti »',
     'success-tint': 'fond teinté de succès', 'on-success': 'texte sur `--success`',
     'warn': 'déload (pastille, étiquette, plume)', 'warn-tint': 'fond de la pastille Déload', 'warn-border': 'bord de la pastille Déload',
