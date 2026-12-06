@@ -799,3 +799,18 @@ MOTIFS_EN.unshift(
 );
 TEXTES_EN["Aujourd'hui compte. On y va ?"] = "Today counts. Shall we?";
 Object.assign(TEXTES_EN, { "J'ai compris": "Got it", "Petites corrections et améliorations.": "Small fixes and improvements." });
+
+// Accueil avec prénom (« Bonjour Carine ») et phrase d'échauffement de la séance (coupée en deux par une icône)
+Object.assign(TEXTES_EN, {
+  "Ajoute 2 séries légères au premier exercice de force": "Add 2 light sets to the first strength exercise",
+  "pour t'échauffer": "to warm up", "pour t’échauffer": "to warm up",
+  "Bonsoir": "Good evening", "Bonsoir,": "Good evening,"
+});
+MOTIFS_EN.unshift([/^Bonjour (.+)$/, m => `Good morning ${m[1]}`], [/^Bonsoir (.+)$/, m => `Good evening ${m[1]}`], [/^Bonjour,$/, () => 'Good morning,']);
+Object.assign(TEXTES_EN, {
+  "Aucune séance prévue": "No workout planned",
+  "Active un programme ou une séance libre dans l'onglet Programme, ou crée-en un pour commencer.": "Activate a program or a free workout in the Programs tab, or create one to get started.",
+  "Active un programme ou une séance libre dans l’onglet Programme, ou crée-en un pour commencer.": "Activate a program or a free workout in the Programs tab, or create one to get started.",
+  "Créer un programme ou une séance": "Create a program or a workout",
+  "Annuler la modification": "Cancel editing", "Retour aux réglages": "Back to settings"
+});

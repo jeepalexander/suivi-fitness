@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.139] - 2026-12-06
+### Langue (co-auteur : Claude)
+- Anglais : salutation avec prénom (« Good morning Carine »), phrase d'échauffement de la séance, écran « Aucune séance prévue » et boutons cachés traduits.
+
+---
+
 ## [1.8.138] - 2026-12-06
 ### Langue (co-auteur : Claude)
 - **Langue française / anglaise** : réglage avec drapeaux ; au premier lancement, anglais si le téléphone n'est pas en français (nouveaux usagers seulement). Interface et fiches traduites (`js/langue.js`, `js/textes_en.js`, `js/fiches_en.js`) ; textes juridiques et confidentialité inchangés. Les données enregistrées gardent les noms du catalogue.
