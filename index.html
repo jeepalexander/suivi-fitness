@@ -32,6 +32,17 @@
       window.addEventListener('resize', uiZoom);
     })();
   </script>
+  <!-- Langue du premier lancement : anglais si le téléphone n'est pas en français. Nouveaux usagers seulement (aucune
+       donnée enregistrée) : un usager déjà là garde le français ; le choix se change dans les Réglages. -->
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('h49_lang') || localStorage.getItem('h49_state')) return;
+        var l = (navigator.languages && navigator.languages[0]) || navigator.language || 'fr';
+        localStorage.setItem('h49_lang', /^fr/i.test(l) ? 'fr' : 'en');
+      } catch (e) {}
+    })();
+  </script>
   <!-- Thème : résolu avant le premier affichage pour éviter tout flash (1.8.135 : sombre par défaut) -->
   <script>
     (function () {

@@ -1,7 +1,7 @@
 """Langue (socle) : noms français affichés dans la liste d'ajout, recherche en début de mot en français et en anglais,
 pop-up de traduction dès 2 lettres sur le titre, réglage Français / English avec drapeaux. 390 et 360 px, clair et sombre."""
-import os, re, sys
-from harness import Srv, newpage, sync_playwright, ouvrir, debordements, Bilan, variantes
+import json, os, re, sys
+from harness import DATA, Srv, newpage, sync_playwright, ouvrir, debordements, Bilan, variantes
 
 b = Bilan()
 SHOTS = os.environ.get('SHOTS_DIR', '/tmp')
@@ -106,5 +106,21 @@ with Srv() as url, sync_playwright() as p:
         gap = pg.evaluate("document.querySelector('.exf-chips').getBoundingClientRect().top - document.querySelector('.exf-alt').getBoundingClientRect().bottom")
         b.ok(t + 'nom traduit détaché des pastilles', gap >= 14, gap)
         b.ok(t + 'aucune erreur', not errs, errs[:3])
+        ctx.close()
+    # premier lancement : anglais si le téléphone n'est pas en français ; un usager déjà là garde le français
+    for loc, seed, attendu in (('en-US', False, 'en'), ('de-DE', False, 'en'), ('fr-BE', False, 'fr'), ('en-US', True, 'fr')):
+        ctx = br.new_context(locale=loc, viewport={'width': 390, 'height': 844}, service_workers='block')
+        pg = ctx.new_page(); errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        if seed: pg.add_init_script("if(!localStorage.getItem('h49_state'))localStorage.setItem('h49_state', %s)" % json.dumps(json.dumps(DATA)))
+        pg.goto(url + 'index.html'); pg.wait_for_timeout(900)
+        vu = pg.evaluate("[getLang(), document.documentElement.lang, document.body.innerText]")
+        qui = 'déjà là' if seed else 'nouveau'
+        b.ok(f'premier lancement {loc} ({qui}) : {attendu}', vu[:2] == [attendu, attendu], vu[:2])
+        if loc == 'en-US' and not seed:
+            reste = [l for l in vu[2].split('\n') if re.search(r"\b(Bienvenue|Quel|ton|nom|Commencer|Continuer)\b", l)]
+            b.ok('écran du prénom en anglais', not reste and 'Welcome' in vu[2], vu[2][:300])
+            pg.screenshot(path=f'{SHOTS}/premier-en.png')
+        b.ok(f'premier lancement {loc} : aucune erreur', not errs, errs[:3])
         ctx.close()
 sys.exit(b.fin())

@@ -92,7 +92,7 @@ with Srv() as url, sync_playwright() as p:
     # 1.7.86 : la fiche défile au doigt (téléphone)
     import json
     from harness import DATA
-    ctx = br.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2.625, is_mobile=True, has_touch=True, service_workers='block')
+    ctx = br.new_context(locale='fr-FR', viewport={'width': 390, 'height': 844}, device_scale_factor=2.625, is_mobile=True, has_touch=True, service_workers='block')
     pg = ctx.new_page(); pg.add_init_script("localStorage.setItem('h49_state', %s)" % json.dumps(json.dumps(DATA)))
     pg.goto(url + 'index.html'); pg.wait_for_timeout(500)
     pg.evaluate("switchTab('seance'); openFiche('Développé couché'); 0"); pg.wait_for_timeout(300)

@@ -21,7 +21,7 @@ GOOGLE = "window.google={accounts:{oauth2:{initTokenClient:()=>({requestAccessTo
 
 
 def page(br, base, ua=None, installed=True):
-    ctx = br.new_context(viewport={'width': 390, 'height': 844}, user_agent=ua) if ua else br.new_context(viewport={'width': 390, 'height': 844})
+    ctx = br.new_context(locale='fr-FR', viewport={'width': 390, 'height': 844}, user_agent=ua) if ua else br.new_context(locale='fr-FR', viewport={'width': 390, 'height': 844})
     pg = ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.route('**/accounts.google.com/**', lambda r: r.abort())
@@ -61,7 +61,7 @@ with Srv() as base, sync_playwright() as p:
     ctx.close()
 
     # retour dans un onglet Chrome (hors plein écran) : message explicite
-    ctx = br.new_context(viewport={'width': 390, 'height': 844}, user_agent=UA)
+    ctx = br.new_context(locale='fr-FR', viewport={'width': 390, 'height': 844}, user_agent=UA)
     pg = ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.route('**/accounts.google.com/**', lambda r: r.abort()); pg.route('**/www.googleapis.com/**', lambda r: r.fulfill(status=200, content_type='application/json', body='{"user":{"emailAddress":"jean@example.com"},"files":[{"id":"F1"}]}'))

@@ -31,7 +31,7 @@ FAUX_SIGNAL = """(() => { const e = new Event('beforeinstallprompt', { cancelabl
 INSTALLEE = "window.matchMedia = (q => (m => /display-mode: standalone/.test(m) ? { matches: true, media: m, addEventListener(){}, removeEventListener(){}, addListener(){}, removeListener(){} } : q(m)))(window.matchMedia.bind(window));"
 
 def page(br, ua=None, seed=False, scheme='light', installee=False, w=390, h=844):
-    opts = dict(viewport={'width': w, 'height': h}, device_scale_factor=2, color_scheme=scheme, service_workers='block')
+    opts = dict(locale='fr-FR', viewport={'width': w, 'height': h}, device_scale_factor=2, color_scheme=scheme, service_workers='block')
     if ua: opts.update(user_agent=ua, is_mobile=True, has_touch=True)
     ctx = br.new_context(**opts)
     ctx.route('**/accounts.google.com/**', lambda r: r.fulfill(status=200, content_type='application/javascript', body=''))

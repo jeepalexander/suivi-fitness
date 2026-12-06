@@ -19,7 +19,7 @@ SEANCE = """(names => {
 
 
 def page(br, url, w, theme, touch=True):
-    ctx = br.new_context(viewport={'width': w, 'height': 844}, device_scale_factor=2, service_workers='block', color_scheme=theme,
+    ctx = br.new_context(locale='fr-FR', viewport={'width': w, 'height': 844}, device_scale_factor=2, service_workers='block', color_scheme=theme,
                          has_touch=touch, is_mobile=touch)
     ctx.route('**/accounts.google.com/**', lambda r: r.fulfill(status=200, content_type='application/javascript', body=''))
     pg = ctx.new_page()

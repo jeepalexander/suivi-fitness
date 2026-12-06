@@ -76,7 +76,7 @@ with Srv() as base, sync_playwright() as p:
     # 6. 1.8.134 : Firefox pose sa propre question : l'app l'explique d'abord (une fois), après la fenêtre d'installation
     FF = 'Mozilla/5.0 (Android 14; Mobile; rv:133.0) Gecko/133.0 Firefox/133.0'
     for scheme in ('light', 'dark'):
-        ctx = br.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, color_scheme=scheme, service_workers='block',
+        ctx = br.new_context(locale='fr-FR', viewport={'width': 390, 'height': 844}, device_scale_factor=2, color_scheme=scheme, service_workers='block',
                              user_agent=FF, is_mobile=True, has_touch=True)
         pg = ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
