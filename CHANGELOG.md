@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.144] - 2026-12-06
+### Langue (co-auteur : Claude)
+- Noms d'exercices en français revus avec elle (6 déc.) : « Squat », « Squat haltères », « Squat goblet » et « Hack squat » reviennent à leur nom d'usage ; « Squat bulgare » s'affiche « Fente bulgare » ; « Pull-over » et « Pull-over poulie » remplacent « Passé par-dessus tête ». Seul l'affichage change (le nom du catalogue reste la clé enregistrée). Test des trophées mis à jour.
+
+---
+
 ## [1.8.143] - 2026-12-06
 ### Interface (co-auteur : Claude)
 - Ménage dans style.css : un commentaire remis à sa place (aucun changement visible).
