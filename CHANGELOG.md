@@ -8,6 +8,17 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.138] - 2026-12-06
+### Langue (co-auteur : Claude)
+- **Langue française / anglaise** : réglage avec drapeaux ; au premier lancement, anglais si le téléphone n'est pas en français (nouveaux usagers seulement). Interface et fiches traduites (`js/langue.js`, `js/textes_en.js`, `js/fiches_en.js`) ; textes juridiques et confidentialité inchangés. Les données enregistrées gardent les noms du catalogue.
+- **Noms d'exercices** tous en français ; recherche en début de mot dans les deux langues, avec la traduction sur le titre du volet dès 2 lettres.
+- **Fiches** revues : consignes vérifiées et corrigées, sources en bas de fiche, groupes et repos sur une ligne sous le nom, quatre images refaites.
+- « Déload » devient « Décharge » en français.
+- Nouveautés bilingues (`nouveautes.json`, partie `en` ; `release.py --nouveautes-en`).
+- Tests : `test_langue.py` et tests mis à jour.
+
+---
+
 ## [1.8.137] - 2026-12-04
 ### Séance (co-auteur : Claude)
 - Une séance lancée par « C'est parti » n'est plus perdue quand le téléphone recharge l'app en arrière-plan (retour d'une autre app), même sans série saisie ; oubliée au-delà de 3 h sans brouillon (`initWorkoutFormKeepingSeance`, `SEANCE_KEEP_MS`).
