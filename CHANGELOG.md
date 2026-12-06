@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.143] - 2026-12-06
+### Interface (co-auteur : Claude)
+- Ménage dans style.css : un commentaire remis à sa place (aucun changement visible).
+
+---
+
 ## [1.8.142] - 2026-12-06
 ### Interface (co-auteur : Claude)
 - Volet « Revenir en arrière ? » (à la place de « Attention ») quand on quitte l'éditeur sans enregistrer.

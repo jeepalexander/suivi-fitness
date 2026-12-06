@@ -1250,8 +1250,8 @@ body[data-tab="seance"] #page-title { overflow-wrap: anywhere; }
 .share-chev { flex: none; display: flex; color: var(--text-muted); }
 .choose-card:has(+ .choose-recv) { margin-bottom: 0; }   /* 1.7.70 : 24 px au-dessus de « Recevoir », en une seule marge (16 + 8 avant) */
 .choose-recv { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 44px; margin-top: 21px; border: 0; background: none; color: var(--text); font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; }
-.recv-field + .btn { margin-top: 0; }
-.sheet .recv-close { margin-top: 21px; } /* 1.8.140 : « Fermer » écarté de « Télécharger le programme » */   /* 1.7.70 : 24 px sous le champ, en une seule marge (12 + 12 avant) */
+.recv-field + .btn { margin-top: 0; }   /* 1.7.70 : 24 px sous le champ, en une seule marge (12 + 12 avant) */
+.sheet .recv-close { margin-top: 21px; } /* 1.8.140 : « Fermer » écarté de « Télécharger le programme » */
 .recv-field { width: 100%; height: 56px; padding: 0 21px; margin: 0 0 21px; border: 0; border-radius: var(--radius-field, 25px); background: var(--soft); color: var(--text); font: inherit; font-size: 17px; }
 .qr-cam { position: relative; width: 100%; max-width: 280px; aspect-ratio: 1; margin: 5px auto 13px; border-radius: 21px; overflow: hidden; background: #111114; }
 .qr-cam video { width: 100%; height: 100%; object-fit: cover; display: block; }
