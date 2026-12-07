@@ -12,7 +12,6 @@
 // - 1.8.113 : contextuel avec le message d'accueil : après la séance du jour (« Place à la récup ! »), il dort, et c'est tout ;
 // - 1.8.103 : de courts trajets entre deux exercices ; il fait deux allers-retours de l'écran avant de repartir par la porte
 //   d'où il est venu, puis reste absent au moins 60 s ;
-// - il fait demi-tour avant le post-it du bilan (la porte n'apparaît alors qu'à gauche) ;
 // - absent si le téléphone demande moins d'animations ; interrupteur « Petit bonhomme » dans les Réglages.
 // Rien n'est enregistré dans les données exportées : préférences de l'appareil seulement (comme le thème).
 
@@ -47,7 +46,7 @@ function setBonhommePreference(v) {
   if (typeof renderProgramOverview === 'function') renderProgramOverview();
 }
 
-// Zone de promenade : entoure le post-it du bilan (même hauteur), le bonhomme marche sur son bas
+// Zone de promenade : le bonhomme marche sur son bas
 function bonhommeZoneHtml(inner) {
   const on = bonhommeEnabled() && !bonhommeReducedMotion();
   return `<div class="bh-zone${on ? ' on' : ''}">${inner || ''}</div>`;
@@ -232,13 +231,8 @@ function bhDrawDoor(open) {
 function bhFade(on) { bonhomme.door.on = on; bonhomme.dv.style.opacity = on ? '1' : '0'; }
 
 // ---------- Place disponible ----------
-function bhPostitLeft() {
-  const pi = document.querySelector('#program-overview .bilan-postit');
-  if (!pi || !bonhomme.lane) return null;
-  return pi.getBoundingClientRect().left - bonhomme.lane.getBoundingClientRect().left;
-}
-function bhMaxX() { const pl = bhPostitLeft(); return pl !== null ? pl - 44 : bonhomme.W - 60; }
-function bhMaxAnchor() { const pl = bhPostitLeft(); return pl !== null ? pl - 4 : bonhomme.W - 4; }
+function bhMaxX() { return bonhomme.W - 60; }
+function bhMaxAnchor() { return bonhomme.W - 4; }
 const BH_MIN = 60;
 
 // ---------- Chorégraphie ----------
@@ -259,7 +253,6 @@ function bhPick() {
 }
 function bhSetSide(right) {
   const B = bonhomme;
-  if (bhPostitLeft() !== null) right = false;
   // 1.8.98 : la porte garde la marge de la page (26 px, 20 sous 380 px) entre elle et le bord de l'écran
   const g = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gutter')) || 26;
   B.door.side = right ? 1 : -1; B.door.x = right ? B.W - g - 16 : g + 16;

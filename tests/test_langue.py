@@ -76,9 +76,8 @@ with Srv() as url, sync_playwright() as p:
           aide = null; return [...out]; })()""")
         reste = [l for l in propositions if re.search(FR4, l, re.I)]
         b.ok(t + 'anglais : questionnaire et toutes les propositions sans français', not reste, reste[:8])
-        pg.evaluate("window.__bilanNow = '2026-11-03T10:00:00'; state.bilanVu = null; programDetailOpen = false")
+        pg.evaluate("programDetailOpen = false")
         for nom, js in (('aide', "switchTab('programme'); openAide(); Object.assign(aide, {step: 'result', goal: 'masse', level: 'mois', time: 45, freq: 3, gear: 'salle', items: []}); aide.result = aideBuild(aide); renderAide()"),
-                        ('bilan', "openBilan('2026-10', false)"), ('bilans', "closeBilan(); switchTab('progression'); openAllBilans()"),
                         ('recevoir', "switchTab('programme'); setProgramView('home'); openReceiveProgram()"),
                         ('recu', "encodeProgram(state.programs[0]).then(receiveProgramCode)")):
             ouvrir(pg, js, 700)

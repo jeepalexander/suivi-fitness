@@ -161,11 +161,11 @@ function analyzeMonthlyProgress(hist = statsHistory(), scope = currentStatsScope
     });
     return out;
   };
-  // 1.7.69 : même règle que les bilans et les trophées (cardio et temps compris, pas de premier passage)
+  // 1.7.69 : même règle que les trophées (cardio et temps compris, pas de premier passage)
   // 1.8.148 : records de la période choisie (Semaine, Mois = 4 semaines, Semestre, Année), comparés à tout ce qui précède
   const currentMonthRecords = typeof bilanRecordsIn !== 'function' ? (thisMonthData ? recordsForMonth(realMonthKey) : [])
     : periodRecordsList(hist, 0);
-  // 1.7.67–1.7.68 : trophées = records battus chaque mois, comptés comme les bilans du mois (bilanRecordCountIn,
+  // 1.7.67–1.7.68 : trophées = records battus chaque mois, comptés par la règle des records (bilanRecordsIn,
   // même périmètre que la page), depuis le premier mois du périmètre jusqu'au mois en cours
   // 1.8.148 : une colonne par jour, semaine ou mois selon la période choisie (key = « AAAA-MM » pour un mois, sinon le 1er jour)
   const trophyMonths = [];
@@ -396,14 +396,6 @@ function monthLabelLower(key) {
 function renderHero(stats) {
   const idx = document.getElementById('hero-index');
   const pill = document.getElementById('hero-pill');
-  // 1.8.150 : temps d'entraînement de la période, sous le graphique (poids et cardio)
-  const timeBox = document.getElementById('hero-time');
-  if (timeBox) {
-    const minutes = statsHistory().filter(h => h.date && periodContains(h.date)).reduce((t, h) => t + sessionMinutes(h), 0);
-    timeBox.hidden = minutes <= 0;
-    const tv = document.getElementById('hero-time-v');
-    if (tv && minutes > 0) tv.textContent = bilanHM(minutes);
-  }
   if (heroMode === 'cardio') {
     // cardio : total de la période (km ou durée) et variation contre la période d'avant
     const hist = statsHistory().filter(h => h.date);
@@ -474,20 +466,16 @@ function renderProgressAnalysis() {
     const isCurrentMonth = i === pRows.length - 1;
     const monthLabel = bucketRowLabel(row.b, pUnit, isCurrentMonth);
     const width = Math.round((row.tonnage / maxTonnage) * 100);
-    // 1.7.50 : un mois terminé avec des séances ouvre son bilan (seulement quand une ligne = un mois)
-    const monthKey = dayKeyOf(row.b.start).slice(0, 7);
-    const link = pUnit === 'month' && !isCurrentMonth && row.count > 0;
     html += `
-      <div${link ? ` class="bar-row-link" role="button" tabindex="0" onclick="openBilan('${monthKey}', false)" onkeydown="if(event.key==='Enter')openBilan('${monthKey}', false)" aria-label="Bilan ${bilanDeMois(monthKey)} ${monthKey.slice(0, 4)}"` : ''}>
+      <div>
         <div class="bar-row-head">
           <span><span class="bar-label">${monthLabel}</span> <span class="bar-meta">· ${row.count} séance${row.count > 1 ? 's' : ''}</span></span>
-          <span class="bar-value">${tonnageInTonnes} T${link ? `<span class="bar-chevron">${BILAN_CHEVRON}</span>` : ''}</span>
+          <span class="bar-value">${tonnageInTonnes} T</span>
         </div>
         <div class="bar-track"><div class="bar-fill${isCurrentMonth ? ' current' : ''}" style="width:${width}%"></div></div>
       </div>`;
   });
   html += `</div>`;
-  if (bilanDoneKeys(true).length) html += `<div class="bilan-all"><button type="button" class="link-btn" onclick="openAllBilans()">Tous les bilans</button></div>`; // 1.7.50
   html += `</div>`;
 
   // 1.7.67–1.7.68 : Trophées — records battus chaque mois depuis le début du périmètre (planche 25d) : total en grand, barres fines

@@ -31,13 +31,13 @@ with Srv() as url, sync_playwright() as p:
                 cols:[...c.querySelectorAll('.trophy-col')].map(x=>({n:x.querySelector('.trophy-n').textContent,m:x.querySelector('.trophy-month').textContent,
                   ico:!!x.querySelector('.trophy-ico svg'),dot:!!x.querySelector('.trophy-dot'),h:x.querySelector('.trophy-stem').getBoundingClientRect().height})),
                 months:analyzeMonthlyProgress().trophyMonths, scope:currentStatsScope(),
-                bilan:analyzeMonthlyProgress().trophyMonths.map(m=>bilanRecordCount(m.key,true)),
+                bilan:analyzeMonthlyProgress().trophyMonths.map(m=>bilanRecordCountIn(statsHistory(),m.key)),
                 first:statsHistory().map(h=>h.date.slice(0,7)).sort()[0]}}""")
             cols = data['cols']
             unit = 'tous programmes confondus' if data['scope'] == 'all' else 'depuis ' + pg.evaluate(f"monthLabelLower('{data['first']}')")
             ok(f'[{scheme} {w}] titre « Trophées », total en grand, « {unit} »', data['title'] == 'Trophées' and data['unit'] == unit and data['total'] == str(sum(int(c['n']) for c in cols)), data['unit'])
             ok(f'[{scheme} {w}] du premier mois du périmètre au mois en cours', data['months'][0]['key'] == data['first'] and data['months'][-1]['key'] == pg.evaluate("(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')})()"), [c['m'] for c in cols])
-            ok(f'[{scheme} {w}] chaque mois = nombre de records du bilan du mois', [int(c['n']) for c in cols] == data['bilan'], ([c['n'] for c in cols], data['bilan']))
+            ok(f'[{scheme} {w}] chaque mois = nombre de records du mois', [int(c['n']) for c in cols] == data['bilan'], ([c['n'] for c in cols], data['bilan']))
             ok(f'[{scheme} {w}] trophée sur les mois avec records, rond gris sinon', all((int(c['n']) > 0) == c['ico'] and (int(c['n']) == 0) == c['dot'] for c in cols), cols)
             mx = max(int(c['n']) for c in cols) or 1
             ok(f'[{scheme} {w}] hauteur des barres proportionnelle', all(abs(c['h'] - round(84 * int(c['n']) / mx)) <= 1 for c in cols), [(c['n'], c['h']) for c in cols])
@@ -59,7 +59,7 @@ with Srv() as url, sync_playwright() as p:
     ok('données construites : 4 mois — 0 (1er passage), 2, 0, 1', ns == [0, 2, 0, 1], ns)
     ok('données construites : total 3', pg.evaluate("document.getElementById('trophy-total').textContent") == '3')
     ok('données construites : « tous programmes confondus » ou « depuis <1er mois> »', pg.evaluate("document.getElementById('trophy-since').textContent") == pg.evaluate("currentStatsScope()==='all'?'tous programmes confondus':'depuis '+monthLabelLower(analyzeMonthlyProgress().trophyMonths[0].key)"))
-    ok('données construites : identique aux bilans', ns == pg.evaluate("analyzeMonthlyProgress().trophyMonths.map(m=>bilanRecordCount(m.key,true))"))
+    ok('données construites : identique à la règle des records', ns == pg.evaluate("analyzeMonthlyProgress().trophyMonths.map(m=>bilanRecordCountIn(statsHistory(),m.key))"))
     ok('aucune erreur JavaScript (données construites)', not errs, errs)
     ctx.close()
     # 1.7.69 : la liste « Records battus ce mois-ci » suit la règle des bilans (cardio compris, pas de 1er passage)

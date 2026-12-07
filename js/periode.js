@@ -106,6 +106,12 @@ function periodXScale(box, color) {
 }
 
 let recordsBack = 0; // 0 = période en cours, 1 = celle d'avant… (liste des records)
+// 1.8.152 : temps d'entraînement de la période (durées des séances du périmètre choisi), affiché sous le nom du programme
+function periodTrainingTimeHtml() {
+  const minutes = statsHistory().filter(h => h.date && periodContains(h.date)).reduce((t, h) => t + sessionMinutes(h), 0);
+  return minutes > 0 ? `${escapeHtml(bilanHM(minutes))} d'entraînement` : 'Aucun entraînement';
+}
+
 function setStatsPeriod(p) {
   recordsBack = 0;
   if (!PERIODS[p] || p === statsPeriod) return;

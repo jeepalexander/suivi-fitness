@@ -163,8 +163,8 @@
         <button type="button" class="filter-btn" data-period="semester" onclick="setStatsPeriod('semester')">Semestre</button>
         <button type="button" class="filter-btn" data-period="year" onclick="setStatsPeriod('year')">Année</button>
       </div>
+      <button type="button" id="stats-scope-btn" class="stats-scope" onclick="openStatsScopeSheet()" aria-label="Choisir le programme des statistiques"></button>
     </div>
-    <button type="button" id="stats-scope-btn" class="stats-scope" onclick="openStatsScopeSheet()" aria-label="Choisir le programme des statistiques"></button>
     <div class="hero-card">
       <div class="filter-group hero-modes" id="hero-modes">
         <button type="button" class="filter-btn active" data-hero="weight" onclick="setHeroMode('weight')">Poids</button>
@@ -179,7 +179,6 @@
         <button class="filter-btn" id="btn-vol-type" onclick="cycleSessionTypeFilter(this)" title="Appuyer pour passer à la séance suivante : toutes, puis chaque séance du programme">Toutes les séances</button>
       </div>
       <div class="hero-chart"><div id="hero-yaxis" class="hero-yaxis" aria-hidden="true"></div><div id="hero-scroll" class="hero-scroll"><div id="hero-scroll-inner" class="hero-scroll-inner"><canvas id="tonnageChart" height="200"></canvas></div></div></div>
-      <div class="hero-time" id="hero-time" hidden><b id="hero-time-v"></b><span>Temps d'entraînement</span></div>
     </div>
     <div id="monthly-analysis" class="progress-analysis"></div>
     <div class="card" id="exercise-card">
@@ -373,7 +372,7 @@
   <script src="js/textes_en.js"></script>
   <script src="js/langue.js"></script>
   <script src="js/bonhomme.js"></script>
-  <script src="js/bilan.js"></script>
+  <script src="js/records.js"></script>
   <script src="js/partage.js"></script>
   <script src="js/aide.js"></script>
   <script src="js/fiches.js"></script>

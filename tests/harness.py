@@ -61,8 +61,7 @@ def newpage(br, w=390, h=844, scheme='light', sw='block', pref=None, seed=True, 
 
 # Écrans de l'app : nom court -> JavaScript qui l'ouvre depuis n'importe quel autre écran (jeu d'essai chargé).
 _RAZ = ("document.querySelectorAll('.modal-overlay').forEach(m=>m.style.display='none');"
-        "if(typeof closeSheet==='function')closeSheet();if(typeof closeFiche==='function')closeFiche();"
-        "if(typeof closeBilan==='function')closeBilan();")
+        "if(typeof closeSheet==='function')closeSheet();if(typeof closeFiche==='function')closeFiche();")
 ECRANS = {
     'programmes':  "switchTab('programme'); setProgramView('home')",
     'plus':        "switchTab('programme'); setProgramView('home'); openProgramChooser()",

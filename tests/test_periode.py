@@ -31,7 +31,7 @@ with Srv() as base, sync_playwright() as p:
     ctx, pg, errs = page(br, seed)
     ok('filtre de période : Semaine, Mois, Semestre, Année ; « Mois » choisi au départ',
        pg.evaluate("[...document.querySelectorAll('#period-bar [data-period]')].map(b=>b.textContent+(b.classList.contains('active')?'*':''))") == ['Semaine', 'Mois*', 'Semestre', 'Année'])
-    ok('le filtre est avant le choix du programme', pg.evaluate("document.getElementById('period-bar').compareDocumentPosition(document.getElementById('stats-scope-btn')) & Node.DOCUMENT_POSITION_FOLLOWING"))
+    ok('le choix du programme est dans la barre fixe, après les boutons de période', pg.evaluate("document.querySelector('#period-bar .seg-group').compareDocumentPosition(document.querySelector('#period-bar #stats-scope-btn')) & Node.DOCUMENT_POSITION_FOLLOWING"))
     ok('graphique : plus de bouton « Séances » ni « Mois », plus de bascule calendrier ; un seul filtre', pg.evaluate("document.querySelectorAll('.hero-card .filter-btn:not([data-hero])').length") == 1 and pg.evaluate("!document.getElementById('btn-vol-calendar')"))
     data = lambda: pg.evaluate("tonnageChart.data.datasets[0].data")
     labels = lambda: pg.evaluate("tonnageChart.data.labels")
@@ -69,6 +69,12 @@ with Srv() as base, sync_playwright() as p:
     r = pg.evaluate("""(()=>{let e=document.getElementById('period-bar').parentElement;while(e&&!/(auto|scroll)/.test(getComputedStyle(e).overflowY))e=e.parentElement;
       const bar=document.getElementById('period-bar').getBoundingClientRect().top, box=e?e.getBoundingClientRect().top:0;return {bar,box,scrolled:e?e.scrollTop:window.scrollY}})()""")
     ok('le filtre de période reste collé en haut de la page quand on la fait défiler', r['scrolled'] > 100 and abs(r['bar'] - r['box']) <= 1, r)
+    sc2 = pg.evaluate("document.getElementById('stats-scope-btn').getBoundingClientRect().top - document.getElementById('period-bar').getBoundingClientRect().top")
+    ok('le choix du programme reste visible sous le filtre quand on défile (bas de la barre dans l\'écran)', 0 <= sc2 < 90 and pg.evaluate("document.getElementById('stats-scope-btn').getBoundingClientRect().bottom <= document.getElementById('period-bar').getBoundingClientRect().bottom + 1"), sc2)
+    sub = pg.inner_text('#stats-scope-btn .scope-sub')
+    ok('sous le nom du programme : le temps d\'entraînement de la période (plus « en cours » ni « en pause »)', sub.endswith("d'entraînement") or sub == 'Aucun entraînement', sub)
+    ok('plus de temps d\'entraînement dans le bloc indigo', pg.evaluate("!document.getElementById('hero-time')"))
+    ok('plus de bilans : ni post-it, ni fenêtre, ni lien « Tous les bilans »', pg.evaluate("typeof openBilan==='undefined' && typeof openAllBilans==='undefined' && !document.querySelector('.bilan-all, .bilan-postit, .bar-row-link')"))
     # --- filtre tournant
     btn = lambda: pg.inner_text('#btn-vol-type')
     seq = [btn()]
@@ -201,7 +207,7 @@ with Srv() as base, sync_playwright() as p:
     pg.click('#btn-vol-type'); pg.wait_for_timeout(400)
     ok('Cardio : le bouton tourne vers « Durée », titre « Cardio : durée (min) », 30 min par séance', pg.inner_text('#btn-vol-type') == 'Durée' and pg.inner_text('.hero-label') == 'Cardio : durée (min)', pg.evaluate("tonnageChart.data.datasets[0].data"))
     ok('Cardio, Durée : 3 séances de 10 min dans la fenêtre = « 30 min »', pg.inner_text('#hero-index') == '30 min', pg.inner_text('#hero-index'))
-    ok('Temps d\'entraînement sous le graphique (séances de la période)', pg.is_visible('#hero-time') and 'Temps d' in pg.inner_text('#hero-time'), pg.inner_text('#hero-time'))
+    ok('Temps d\'entraînement sous le nom du programme, aussi en Cardio (3 rameurs de 30 min + les séances de la période)', "d'entraînement" in pg.inner_text('#stats-scope-btn .scope-sub'), pg.inner_text('#stats-scope-btn .scope-sub'))
     pg.click('[data-hero=weight]'); pg.wait_for_timeout(500)
     ok('retour à Poids : titre, bouton « Toutes les séances » et indice en %', pg.inner_text('.hero-label') == 'Poids total soulevé (kg)' and pg.inner_text('#btn-vol-type') == 'Toutes les séances' and pg.inner_text('#hero-index').endswith('%') or pg.inner_text('#hero-index') == '–', (pg.inner_text('.hero-label'), pg.inner_text('#hero-index')))
     ok('aucune erreur JS', not errs, errs)
@@ -212,7 +218,7 @@ with Srv() as base, sync_playwright() as p:
     pg.evaluate("setLanguage('en')"); pg.wait_for_timeout(600)
     pg.evaluate("switchTab('progression')"); pg.wait_for_timeout(500)
     en = lambda sel: pg.inner_text(sel).replace('\n', ' ')
-    ok('anglais : filtre de période', en('#period-bar') == 'Week Month Semester Year', en('#period-bar'))
+    ok('anglais : filtre de période', en('#period-bar .seg-group') == 'Week Month Semester Year', en('#period-bar .seg-group'))
     ok('anglais : filtre tournant « All workouts »', pg.inner_text('#btn-vol-type') == 'All workouts', pg.inner_text('#btn-vol-type'))
     t = en('.regularity-card') + ' ' + en('.sessions-trophy-card')
     ok('anglais : régularité et trophées sans mot français', all(w in t for w in ['Consistency', 'Last 4 weeks', 'Workouts per week', 'Active weeks', 'Weeks in a row', 'Your best streak', 'Consistency trophies', 'Next trophy', 'workouts to go']) and not any(w in t for w in ['séance', 'Séance', 'Semaine', 'Régularité', 'trophée']), t)

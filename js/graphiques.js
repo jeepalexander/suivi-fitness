@@ -76,7 +76,7 @@ function renderStatsScopeButton() {
   const active = scope !== 'all' && getProgram(scope) && getProgram(scope).status === 'active';
   btn.innerHTML = `
     <span class="mem-ico${libre ? ' libre' : ''}${scope === 'all' ? ' grid' : ''}">${scope === 'all' ? GRID_SVG : (libre ? '1×' : SWAP_SVG)}</span>
-    <span class="scope-text"><span class="scope-name">${escapeHtml(statsScopeName(scope))}</span><span class="scope-sub">${statsScopeStatusHtml(scope)}</span></span>
+    <span class="scope-text"><span class="scope-name">${escapeHtml(statsScopeName(scope))}</span><span class="scope-sub">${periodTrainingTimeHtml()}</span></span>
     <span class="scope-chevron">${CHEVRON_SVG}</span>`;
   updateHeroTitle();
   const typeBtn = document.getElementById('btn-vol-type');

@@ -133,8 +133,6 @@
   --sand-ink: #4A3818;
   --sand-muted: #6B5A3A;
   --sand-line: #A8761F;        /* pointillés de la pastille 1×, « Nouveau » et « En pause » */
-  --postit: #FFE58A;           /* 1.7.50 : post-it du bilan du mois (même jaune en sombre : c'est un objet collé) */
-  --postit-ink: #3A2E0A;
   --pill-ico: rgba(255, 255, 255, 0.14);
   --live: #34C26E;             /* point « actif » */
   --danger-tint: #FBE4E5;
@@ -565,10 +563,7 @@ button.ed-add { background: none; color: var(--text); text-shadow: 0 1px 2px rgb
 .hero-card { position: relative; margin-bottom: 34px; padding: 21px 21px 13px; background: var(--hero-bg); color: var(--on-color); border-radius: 34px; box-shadow: var(--sh-card); }
 .hero-card .hero-label { color: var(--on-color); margin-top: 0; }
 .hero-modes { margin-bottom: 13px; } /* 1.8.150 : gélules Poids / Cardio */
-.hero-unit { font-size: 28px; letter-spacing: 0; }
-.hero-time { display: flex; align-items: baseline; gap: 8px; margin: 13px 0 8px; font-size: 15px; } /* 1.8.150 */
-.hero-time b { font-family: var(--font-display); font-weight: 700; font-size: 17px; }
-.hero-time[hidden] { display: none; } /* 1.8.150 : titre du bloc au format des autres titres (analysis-section-title), en blanc sur l'indigo */
+.hero-unit { font-size: 28px; letter-spacing: 0; } /* 1.8.150 : titre du bloc au format des autres titres (analysis-section-title), en blanc sur l'indigo */
 .hero-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 13px; margin: 2px 0 8px; }
 .hero-index { font-family: var(--font-display); font-weight: 700; font-size: 72px; line-height: 1.05; letter-spacing: -0.02em; }
 /* Variation vs mois précédent : simple texte (sans fond, pour ne pas ressembler à un bouton), rapproché du chiffre */
@@ -1216,40 +1211,16 @@ body[data-tab="seance"] #page-title { overflow-wrap: anywhere; }
 .prog-pause-btn svg { width: 20px; height: 20px; fill: currentColor; stroke: none; }
 .prog-tile.libre .prog-pause-btn { background: var(--sand-ico); color: var(--sand-ink); }
 
-/* ============================================
-   BILAN DU MOIS (1.7.50) — maquette, planches 35 et 25
-   ============================================ */
-.bilan-postit-row { display: flex; justify-content: flex-end; margin: -8px 5px 13px 0; padding-right: 3px; } /* 1.8.98 : les 3 px du post-it penché tombent dans la marge intérieure (plus de débordement, même place) */
 /* 1.8.97 : petit bonhomme pixel. La zone entoure le post-it ; le bonhomme marche sur son bas, d'un bord de l'écran à l'autre. */
 .bh-zone { position: relative; }
 .bh-zone.on { min-height: 77px; padding-bottom: 13px; } /* 64 px de piste + 13 px avant « Programme actif » (un seul écart, sans marge) */
 #tab-programme { position: relative; } /* repère de la piste du bonhomme, qui va d'un bord de l'écran à l'autre */
-.bh-zone.on .bilan-postit-row { position: relative; z-index: var(--z-raised); margin-bottom: 0; }
 .bh-lane { position: absolute; left: 0; right: 0; top: 0; height: 64px; overflow: hidden; pointer-events: none; }
 .bh-lane canvas { position: absolute; bottom: 0; image-rendering: pixelated; }
 .bh-ropes { left: 0; width: 390px; height: 64px; }
 .bh-door { bottom: 2px !important; width: 32px; height: 60px; opacity: 0; transition: opacity 0.6s ease; } /* apparition et disparition de la porte en fondu (0,6 s, à sa demande) */
 .bh-man { width: 128px; height: 64px; }
 @media (prefers-reduced-motion: reduce) { .bh-lane { display: none; } .bh-zone.on { min-height: 0; padding-bottom: 0; } }
-.bilan-postit { position: relative; width: 100px; height: 100px; padding: 8px; display: flex; flex-direction: column; justify-content: center; border: 0; border-radius: 2px 2px 13px 2px; background: var(--postit); color: var(--postit-ink); font-family: var(--font-hand); font-weight: 600; text-align: left; transform: rotate(3deg); box-shadow: 0 1px 2px rgba(17, 17, 20, 0.2), 0 10px 14px -6px rgba(17, 17, 20, 0.35); cursor: pointer; }
-.bilan-postit-tape { position: absolute; top: -8px; left: 50%; width: 36px; height: 11px; margin-left: -21px; background: rgba(255, 255, 255, 0.55); box-shadow: 0 1px 2px rgba(17, 17, 20, 0.12); transform: rotate(-4deg); }
-.bilan-postit-text { display: block; font-family: inherit; font-size: 1.125rem; line-height: 1.05; } /* « * » impose la police du texte à chaque élément */
-.bilan-overlay { display: flex; }
-.bilan-sheet { text-align: left; }
-.bilan-title { margin: 0 0 5px; }
-.bilan-sub { margin: 0 0 8px; }
-.bilan-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 13px 0; border-bottom: 1px solid var(--border); }
-.bilan-label { font-size: 17px; font-weight: 600; }
-.bilan-val { white-space: nowrap; }
-.bilan-val b { font-family: var(--font-display); font-size: 17px; font-weight: 700; }
-.bilan-delta { margin-left: 8px; font-size: 13px; font-weight: 600; color: var(--success); }
-.bilan-ok { margin-top: 21px; }
-.bar-row-link { cursor: pointer; }
-.bar-row-link .bar-value { display: inline-flex; align-items: center; gap: 5px; }
-.bar-chevron, .bilan-chevron { flex: none; display: flex; color: var(--text-muted); }
-.bar-chevron svg, .bilan-chevron svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.bilan-all { margin-top: 13px; text-align: center; }
-.bilan-scope { margin: -5px 0 13px; }
 
 /* ============================================
    PARTAGER ET RECEVOIR UN PROGRAMME (1.7.52)
@@ -1671,3 +1642,6 @@ nav button.live .nav-label { font-variant-numeric: tabular-nums; }
 .records-nav .ex-step { width: 40px; height: 40px; flex: none; }
 .records-nav .ex-step:disabled { opacity: 0.35; }
 .records-range { font-size: 14px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+/* 1.8.152 : le choix du programme reste collé sous le filtre de période (même barre) */
+.period-bar .stats-scope { margin: 8px 0 0; }

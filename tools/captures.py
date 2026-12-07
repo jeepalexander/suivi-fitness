@@ -10,7 +10,7 @@ Pour prototyper sans modifier le code : --css et --js injectent un fichier dans 
   python3 tools/captures.py seance progression              2 écrans, 4 variantes chacun
   python3 tools/captures.py reglages --largeurs 390 --themes clair
   python3 tools/captures.py seance --css proto.css --avant  prototype comparé à l'existant
-  python3 tools/captures.py "openBilan('2026-10')"          n'importe quel JavaScript à la place d'un nom d'écran
+  python3 tools/captures.py "switchTab('progression')"       n'importe quel JavaScript à la place d'un nom d'écran
   python3 tools/captures.py fond --zoom-reel                agrandissement réel du téléphone (110 % dès 412 px)
 
 Les images vont dans /tmp/captures (--sortie pour changer) ; planche : <écran>.png.

@@ -59,10 +59,6 @@ with Srv() as base, sync_playwright() as p:
             # 1.7.78 : date locale — à 0 h 30 heure de Paris (23 h 30 UTC la veille), une séance du jour compte bien comme « aujourd'hui »
             l = g('2026-11-09T00:30:00', [{'date': '2026-11-09'}]); check("0 h 30 : séance du jour reconnue (date locale)", inl('faite', l.split(' | ')[1]), l)
             l = g('2026-11-09T00:30:00', [{'date': '2026-11-08'}]); check("0 h 30 : séance de la veille ≠ aujourd'hui", not inl('faite', l.split(' | ')[1]), l)
-            # Bilan du mois : du 1er au 10, tant qu'il n'est pas archivé
-            l = pg.evaluate("""() => { window.__bilanNow = '2026-11-05T12:00:00'; state.bilanVu = null; state.history = [{date:'2026-10-20', exercises:[]}];
-                const g = programGreeting(getActiveProgram(), new Date('2026-11-05T12:00:00')); delete window.__bilanNow; return g.line; }""")
-            check("bilan du mois disponible : phrase sur le bilan d'octobre", 'bilan' in l and ('octobre' in l.lower()), l)
         ctx.close()
     br.close()
 # 1.8.62 : premier lancement = écran du prénom ; ensuite « Bonjour + prénom » (voir test_premier_lancement.py)

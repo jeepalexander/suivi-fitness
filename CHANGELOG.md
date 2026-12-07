@@ -8,6 +8,16 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.152] - 2026-12-07
+### Progression (co-auteur : Claude)
+- Le choix du programme reste fixe sous les filtres de période quand on fait défiler la page.
+- Sous le nom du programme : le temps d'entraînement de la période (à la place de « en cours » ou « en pause »). Il n'est plus dans le bloc indigo.
+
+### Divers (co-auteur : Claude)
+- Les bilans du mois sont retirés : post-it de l'écran Programmes, fenêtre de bilan, mois cliquables dans le volume, lien « Tous les bilans » et phrase d'accueil. Leurs chiffres sont dans Progression.
+
+---
+
 ## [1.8.151] - 2026-12-07
 ### Progression (co-auteur : Claude)
 - Bloc indigo : deux gélules « Poids » et « Cardio ». En Cardio, le graphique et le grand chiffre donnent la distance ou la durée de la période (le bouton tournant passe de « Kilomètres » à « Durée »), avec la variation contre la période d'avant.

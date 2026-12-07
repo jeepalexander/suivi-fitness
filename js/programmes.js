@@ -179,7 +179,7 @@ function renderProgramOverview() {
   const others = programs.filter(p => p !== active);
   // Les tuiles sont alignées vers le bas de l'écran, au-dessus de la barre de navigation (maquette)
   let html = programGreetingHtml(active) + '<div class="prog-spacer" aria-hidden="true"></div>';
-  html += typeof bonhommeZoneHtml === 'function' ? bonhommeZoneHtml(bilanPostitHtml()) : bilanPostitHtml(); // 1.7.50 : post-it du bilan du mois, du 1er au 10 ; 1.8.97 : zone du petit bonhomme autour
+  html += typeof bonhommeZoneHtml === 'function' ? bonhommeZoneHtml('') : ''; // 1.7.50 : post-it du bilan du mois, du 1er au 10 ; 1.8.97 : zone du petit bonhomme autour
   // 1.8.118 : « + de détail » ouvre la page du programme actif (comme la fin de « Avec notre aide »), avec son origine
   if (active && programDetailOpen) {
     document.body.dataset.pview = 'detail';
@@ -219,7 +219,6 @@ const GREET = {
   vide: ['On commence quand tu veux !', 'Première séance en vue ?', 'Tout commence ici.'],
   aucunActif: ["Choisis ton programme, et c'est parti !", 'Un programme à activer, et on y va ?', 'Réactive un programme pour reprendre.'],
   faite: ["Belle séance aujourd'hui. Place à la récup !", "Mission accomplie pour aujourd'hui !", 'Bien joué ! Repos et protéines.', 'Séance validée. Tes muscles te remercient.'],
-  bilan: [m => `Ton bilan ${m.de} t'attend !`, m => `${m.Nom} est bouclé : jette un œil à ton bilan.`, m => `Ton bilan ${m.de} est prêt. Alors, ce mois ?`],
   retour: ["Content de te revoir ! On s'y remet ?", 'Te revoilà ! On reprend en douceur ?', 'Ça fait un moment… Prêt à repartir ?'],
   deload: ['Semaine de décharge : on récupère pour mieux repartir.', 'Semaine de décharge : charges légères, technique propre.', 'Semaine de décharge : on lève le pied, pas les bras.'],
   premiere: ['Prêt pour ta première séance ?', 'Première séance : on pose les bases !'],
@@ -241,18 +240,12 @@ function programGreeting(active, now = new Date()) {
   const daysSince = last ? Math.round((Date.UTC(...today.split('-').map((v, i) => i === 1 ? v - 1 : +v)) - Date.UTC(...last.split('-').map((v, i) => i === 1 ? v - 1 : +v))) / 86400000) : null;
   const day = Math.round(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
   const pick = list => list[day % list.length];
-  const bilanKey = (typeof bilanPostitKey === 'function') ? bilanPostitKey() : null;
   let line;
   const progs = (typeof getPrograms === 'function') ? getPrograms() : [];
   let kind;
   if (!progs.length) { kind = 'vide'; line = pick(GREET.vide); } // 1.8.62 : rien encore créé
   else if (!active) { kind = 'aucunActif'; line = pick(GREET.aucunActif); }
   else if (last === today) { kind = 'faite'; line = pick(GREET.faite); }
-  else if (bilanKey) {
-    kind = 'bilan';
-    const nom = bilanMonthName(bilanKey);
-    line = pick(GREET.bilan)({ de: bilanDeMois(bilanKey), Nom: nom.charAt(0).toUpperCase() + nom.slice(1) });
-  }
   else if (daysSince !== null && daysSince >= 10) { kind = 'retour'; line = pick(GREET.retour); }
   else if (!isLibre(active) && typeof checkDeloadStatus === 'function' && checkDeloadStatus()) { kind = 'deload'; line = pick(GREET.deload); }
   else if (!hist.length) { kind = 'premiere'; line = pick(GREET.premiere); }
