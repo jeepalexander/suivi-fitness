@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.154] - 2026-12-07
+### Progression (co-auteur : Claude)
+- Records : les gains et valeurs en kg sont arrondis (« +22.3 kg » au lieu de « +22.2999999999999 kg »), le nom de l'exercice ne se coupe plus.
+
+---
+
 ## [1.8.153] - 2026-12-07
 ### Progression (co-auteur : Claude)
 - Retrait de la liste « volume par jour / semaine / mois » (dernier reste des bilans) : le graphique indigo et la Régularité donnent déjà ces chiffres.

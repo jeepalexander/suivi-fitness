@@ -170,6 +170,11 @@ with Srv() as base, sync_playwright() as p:
     r = pg.evaluate("""()=>({t:[...document.querySelectorAll('#monthly-analysis .analysis-section-title')].map(e=>e.textContent),
       items:[...document.querySelectorAll('.records-list .record-item')].map(e=>e.textContent.replace(/\\s+/g,' ').trim())})""")
     ok('Semaine : « Records des 7 derniers jours » : Presse à cuisses 120 kg (+20 kg)', 'Records des 7 derniers jours' in r['t'] and len(r['items']) == 1 and '120' in r['items'][0] and '+20' in r['items'][0], r)
+    ctx.close()
+    # 1.8.154 : gain de records arrondi (115.4 - 93.1 = 22.300000000000011 en machine)
+    ctx, pg, errs = page(br, [sess(0, '2026-09-15', 'A', 931), sess(1, '2026-12-02', 'A', 1154)], periode='week')
+    it = pg.evaluate("[...document.querySelectorAll('.records-list .record-item')].map(e=>e.textContent.replace(/\\s+/g,' ').trim())")
+    ok('Records : gain arrondi (+22.3 kg, pas +22.300000000000011)', len(it) == 1 and '+22.3 kg' in it[0] and '0000' not in it[0], it)
     ok('Semaine, records : plage « 30/11 → 06/12 », flèche « plus récent » grisée', pg.inner_text('#records-range') == '30/11 → 06/12' and pg.is_disabled('#records-newer') and not pg.is_disabled('#records-older'), pg.inner_text('#records-range'))
     pg.click('#records-older'); pg.wait_for_timeout(300)
     ok('Semaine, records : flèche « précédent » = semaine d\'avant (23/11 → 29/11), aucun record', pg.inner_text('#records-range') == '23/11 → 29/11' and 'Aucun record sur cette période' in pg.inner_text('#records-card') and not pg.is_disabled('#records-newer'), pg.inner_text('#records-card'))

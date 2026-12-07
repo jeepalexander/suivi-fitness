@@ -376,7 +376,7 @@ function periodRecordsList(hist, back) {
   const w = periodWindow(statsPeriod, back);
   return periodRecordsIn(hist, w.start, w.endEx).map(r => r.bw
     ? (r.cur.lest > r.prevBw.lest
-      ? { exercise: r.name, newMax: r.cur.lest, improvement: r.cur.lest - r.prevBw.lest, valueText: lestText(r.cur.lest), improvementText: `+${String(r.cur.lest - r.prevBw.lest)} kg` }
+      ? { exercise: r.name, newMax: r.cur.lest, improvement: r.cur.lest - r.prevBw.lest, valueText: lestText(r.cur.lest), improvementText: `+${fmtNum(r.cur.lest - r.prevBw.lest, { maximumFractionDigits: 2 })} kg` }
       : { exercise: r.name, newMax: r.cur.reps, improvement: r.cur.reps - r.prevBw.reps, valueText: repsText(r.cur.reps), improvementText: `+${r.cur.reps - r.prevBw.reps} rép.` })
     : r.rule && r.rule.kind !== 'weight'   // 1.7.89 : durée ou allure / vitesse (cardio)
     ? (t => ({ exercise: r.name, newMax: r.value, improvement: Math.abs(r.value - r.prev), valueText: t.value, improvementText: t.gain }))(recordTexts(r.name, r.rule, r.value, r.prev))
@@ -492,8 +492,8 @@ function renderProgressAnalysis() {
         html += `
         <div class="record-item">
           <span class="record-exercise">${record.exercise}</span>
-          <span class="record-value">${record.valueText || record.newMax + ' kg'}</span>
-          <span class="record-improvement">${record.improvementText || '+' + record.improvement + ' kg'}</span>
+          <span class="record-value">${record.valueText || fmtNum(record.newMax, { maximumFractionDigits: 2 }) + ' kg'}</span>
+          <span class="record-improvement">${record.improvementText || '+' + fmtNum(record.improvement, { maximumFractionDigits: 2 }) + ' kg'}</span>
         </div>`;
       });
       html += `</div></div>`;
