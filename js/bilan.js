@@ -45,13 +45,14 @@ function bilanRecordCountIn(H, key) { return bilanRecordsIn(H, key).length; }
 // 1.7.69 (1.7.89 : allure ou vitesse pour le cardio, recordRule dans app.js) : le détail des records d'un mois, règle commune aux bilans, aux trophées et à la liste « Records battus
 // ce mois-ci » : pour un exercice déjà fait avant, meilleure charge, meilleur temps (cardio, exercices au temps) ou,
 // au poids du corps, meilleure série (plus de lest, ou plus de répétitions au même lest) qui bat tout l'historique précédent
-function bilanRecordsIn(H, key) {
-  const before = H.filter(h => (h.date || '') < key + '-01');
+// 1.8.148 : range { lo, hiEx } (« AAAA-MM-JJ ») = records d'une période quelconque (jour, semaine, 4 semaines…) au lieu d'un mois
+function bilanRecordsIn(H, key, range) {
+  const before = H.filter(h => (h.date || '') < (range ? range.lo : key + '-01'));
   const betterBw = (x, y) => !y || x.lest > y.lest || (x.lest === y.lest && x.reps > y.reps);
   const bwOf = sets => (typeof bestBodyweightSet === 'function'
     ? bestBodyweightSet((sets || []).filter(st => typeof isPerformedSet !== 'function' || isPerformedSet(st))) : null);
   const best = {};
-  H.filter(h => (h.date || '').startsWith(key)).forEach(h => (h.exercises || []).forEach(ex => {
+  H.filter(h => range ? (h.date || '') >= range.lo && (h.date || '') < range.hiEx : (h.date || '').startsWith(key)).forEach(h => (h.exercises || []).forEach(ex => {
     const mode = exMode(ex.name);
     if (mode === 'bw' && !ex.cardio) {
       const c = bwOf(ex.sets);

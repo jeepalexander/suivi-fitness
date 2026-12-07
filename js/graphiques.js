@@ -102,6 +102,7 @@ function openStatsScopeSheet() {
 }
 
 function setStatsScope(id) {
+  recordsBack = 0;
   statsScope = id;
   currentVolumeFilter = 'all';
   updateSessionTypeButton();
@@ -222,8 +223,8 @@ function setExMetricMode(mode, btn) {
 
 // Axe vertical fixe de la vue « par jour » : le graphique défile, pas les graduations.
 // Les graduations sont celles de Chart.js, repositionnées dans une colonne à gauche qui ne défile pas.
-function renderFixedYAxis(chart) {
-  const box = document.getElementById('hero-yaxis');
+function renderFixedYAxis(chart, boxId = 'hero-yaxis', fmt = v => fmtNum(v, { maximumFractionDigits: 2 })) {
+  const box = document.getElementById(boxId);
   if (!box) return;
   box.innerHTML = '';
   box.classList.toggle('on', !!chart);
@@ -231,7 +232,7 @@ function renderFixedYAxis(chart) {
   const y = chart.scales.y;
   y.ticks.forEach(t => {
     const span = document.createElement('span');
-    span.textContent = fmtNum(t.value, { maximumFractionDigits: 2 });
+    span.textContent = fmt(t.value);
     span.style.top = y.getPixelForValue(t.value) + 'px';
     box.appendChild(span);
   });
@@ -428,12 +429,21 @@ function renderExerciseChart() {
   const shown = exSeries(statsFocusHistory() || statsHistory(), true);
   const whole = exSeries(state.history, false);
   const labels = shown.labels, chartData = shown.data, dates = shown.dates, rmData = shown.rm;
+  // 1.8.148 : la courbe suit la période choisie : un point par jour, semaine ou mois (charge max ou record de la tranche, volume additionné)
+  const bx = bucketPoints(dates.map((d, i) => ({ date: d, v: chartData[i], rm: showRm ? rmData[i] : null, lest: repsMode ? lestData[i] : 0, deload: !!exDeload[i] })), g => {
+    const rms = g.map(p => p.rm).filter(v => v !== null && v !== undefined);
+    const best = g.reduce((a, p) => p.v >= a.v ? p : a);
+    return { v: currentExMetricMode === 'volume' ? g.reduce((s, p) => s + p.v, 0) : best.v, rm: rms.length ? Math.max(...rms) : null, lest: best.lest, deload: g.some(p => p.deload) };
+  });
+  const bData = bx.picked.map(p => p ? p.v : null), bRm = bx.picked.map(p => p ? p.rm : null);
+  const bDeload = bx.picked.map(p => !!(p && p.deload)), bLest = bx.picked.map(p => p ? p.lest : 0);
+  const toB = i => i >= 0 ? bx.idxOf[i] : -1;
 
   // Bande ambre : séances du palier en cours pour cet exercice (règle des 4 dernières séances)
   let plateauStart = -1;
   try {
     const plateau = analyzeMonthlyProgress(state.history).plateaus.find(p => isSelected(p.exercise));
-    if (plateau) plateauStart = dates.findIndex(d => d >= plateau.sinceDate);
+    if (plateau) plateauStart = toB(dates.findIndex(d => d >= plateau.sinceDate));
   } catch (e) { plateauStart = -1; }
   const note = document.getElementById('exercise-plateau-note');
   if (note) note.hidden = plateauStart < 0;
@@ -441,9 +451,9 @@ function renderExerciseChart() {
   const bandPlugin = {
     id: 'plateauBand',
     beforeDatasetsDraw(chart) {
-      if (plateauStart < 0 || chartData.length === 0) return;
+      if (plateauStart < 0 || !bData.some(v => v !== null)) return;
       const { ctx: c, chartArea, scales } = chart;
-      const step = chartData.length > 1 ? (scales.x.getPixelForValue(1) - scales.x.getPixelForValue(0)) : 0;
+      const step = bData.length > 1 ? (scales.x.getPixelForValue(1) - scales.x.getPixelForValue(0)) : 0;
       const left = Math.max(chartArea.left, scales.x.getPixelForValue(plateauStart) - step / 2);
       c.save();
       c.fillStyle = CHART_COLORS.band;
@@ -452,14 +462,14 @@ function renderExerciseChart() {
     }
   };
 
-  const hasRm = showRm && rmData.some(v => v !== null);
+  const hasRm = showRm && bRm.some(v => v !== null);
   // 1.8.11 : records de l'exercice (charge max et meilleur 1RM estimé de tout l'historique), dernier en date si égalité
   // 1.8.111 : records de tout l'historique ; la marque ne se pose que si la séance du record est affichée
   const recMaxW = whole.data.length ? Math.max(...whole.data) : null;
-  const recMaxIdx = hasRm ? shown.ids.indexOf(whole.ids[whole.data.lastIndexOf(recMaxW)]) : -1;
+  const recMaxIdx = hasRm ? toB(shown.ids.indexOf(whole.ids[whole.data.lastIndexOf(recMaxW)])) : -1;
   const recRmAll = whole.rm.filter(v => v !== null);
   const recRm = recRmAll.length ? Math.max(...recRmAll) : null;
-  const recRmIdx = hasRm ? shown.ids.indexOf(whole.ids[whole.rm.lastIndexOf(recRm)]) : -1;
+  const recRmIdx = hasRm ? toB(shown.ids.indexOf(whole.ids[whole.rm.lastIndexOf(recRm)])) : -1;
   const hasReps = repsMode && chartData.length > 0;
   const legend = document.getElementById('exercise-legend');
   const rmNote = document.getElementById('exercise-rm-note');
@@ -487,13 +497,15 @@ function renderExerciseChart() {
   const labelTitle = currentExMetricMode === 'volume' ? 'Volume Cumulé (kg)' : (repsMode ? 'Répétitions' : 'Charge Max (kg)');
   const color = currentExMetricMode === 'volume' ? CHART_COLORS.volume : CHART_COLORS.primary;
 
+  const sbox = periodScrollBox('exercise', bx.buckets.length);
   exerciseChart = new Chart(ctx, {
     type: 'line',
     data: {
-      labels: labels.length ? labels : ['Aucune donnée'],
+      labels: bx.buckets.map((b, i) => bucketTick(b, sbox.spec.unit, i === 0)),
       datasets: [{
         label: labelTitle,
-        data: chartData.length ? chartData : [0],
+        data: bData,
+        spanGaps: true,
         borderColor: color,
         backgroundColor: `${color}22`,
         borderWidth: 2.5,
@@ -502,7 +514,7 @@ function renderExerciseChart() {
         pointRadius: 3
       }].concat(hasRm ? [{
         label: '1RM estimé (kg)',
-        data: rmData,
+        data: bRm,
         borderColor: color,
         borderDash: [5, 5],
         borderWidth: 2,
@@ -515,20 +527,25 @@ function renderExerciseChart() {
     },
     options: {
       responsive: true,
-      layout: { padding: { top: hasRm ? 24 : 0 } }, // 1.8.11 : place pour le trophée et l'étoile
+      maintainAspectRatio: false, // hauteur fixe (--pc-h, voir .pc-scroll-inner)
+      layout: { padding: { top: hasRm ? 24 : 6 } }, // 1.8.11 : place pour le trophée et l'étoile
       plugins: {
         legend: { display: false },
         // Poids du corps : « 12 rép. », et le lest quand il y en a un (« 12 rép. · PDC +5 kg »)
-        tooltip: repsMode ? { callbacks: { label: c => repsText(c.parsed.y) + (lestData[c.dataIndex] ? ' · ' + lestText(lestData[c.dataIndex]) : '') } } : {}
+        tooltip: { callbacks: Object.assign({ title: items => bucketTitle(bx.buckets[items[0].dataIndex], sbox.spec.unit) },
+          repsMode ? { label: c => repsText(c.parsed.y) + (bLest[c.dataIndex] ? ' · ' + lestText(bLest[c.dataIndex]) : '') } : {}) }
       },
       scales: {
-        x: { ticks: { color: CHART_COLORS.tick, font: { size: 10 }, maxTicksLimit: 6, maxRotation: 0, minRotation: 0, autoSkip: true }, grid: { display: false } },
-        y: { beginAtZero: repsMode, ticks: { color: CHART_COLORS.tick, maxTicksLimit: 5, precision: repsMode ? 0 : undefined }, grid: { color: CHART_COLORS.grid }, border: { display: false } }
+        x: periodXScale(sbox, CHART_COLORS.tick),
+        y: { beginAtZero: repsMode, ticks: { color: CHART_COLORS.tick, maxTicksLimit: 5, precision: repsMode ? 0 : undefined, display: false }, grid: { color: CHART_COLORS.grid }, border: { display: false } }
       }
     },
-    plugins: [bandPlugin, deloadMarksPlugin(exDeload, CHART_COLORS.warn), recordMarksPlugin(recMaxIdx, recRmIdx, CHART_COLORS.trophy)]
+    plugins: [bandPlugin, deloadMarksPlugin(bDeload, CHART_COLORS.warn), recordMarksPlugin(recMaxIdx, recRmIdx, CHART_COLORS.trophy)]
   });
   exerciseChart.recordIdx = { max: recMaxIdx, rm: recRmIdx }; // 1.8.111 : pour les tests
+  exerciseChart.sessionData = chartData; exerciseChart.sessionRm = rmData; exerciseChart.sessionLabels = labels; // 1.8.148 : un point par séance, pour les tests
+  renderFixedYAxis(exerciseChart, 'exercise-yaxis');
+  if (sbox.wrap) sbox.wrap.scrollLeft = sbox.wrap.scrollWidth; // on arrive sur la période la plus récente
 }
 
 function addWeight() {
@@ -609,18 +626,24 @@ function renderCardioChart() {
     empty.textContent = `Pas encore de séance avec « ${name} ». ${unit.label === 'Allure' ? `L'allure ${unit.suffix} s'affichera ici (plus bas = plus rapide).` : `${unit.label === 'Vitesse' ? 'La vitesse' : 'Le rythme'} (${unit.suffix}) s'affichera ici.`}`;
   }
   canvas.hidden = points.length === 0;
+  const pcBox = document.getElementById('cardio-pc');
+  if (pcBox) pcBox.hidden = points.length === 0;
   const cur = document.getElementById('cardio-current');
   if (cur) cur.textContent = points.length ? unit.fmt(points[points.length - 1].v) : '–';
   const unitEl = document.getElementById('cardio-unit');
   if (unitEl) unitEl.textContent = `${unit.suffix} · ${name}`;
   if (!points.length) return;
+  // 1.8.148 : un point par tranche de la période (la meilleure série de la tranche, selon la règle des records)
+  const bx = bucketPoints(points, g => g.reduce((a, p) => (rule.lower ? p.v < a.v : p.v > a.v) ? p : a));
+  const sbox = periodScrollBox('cardio', bx.buckets.length);
   cardioChart = new Chart(canvas.getContext('2d'), {
     type: 'line',
     data: {
-      labels: points.map(p => formatDate(p.date)),
+      labels: bx.buckets.map((b, i) => bucketTick(b, sbox.spec.unit, i === 0)),
       datasets: [{
         label: `${unit.label} (${unit.suffix})`,
-        data: points.map(p => Math.round(p.v * 10) / 10),
+        data: bx.picked.map(p => p ? Math.round(p.v * 10) / 10 : null),
+        spanGaps: true,
         borderColor: CHART_COLORS.success,
         backgroundColor: CHART_COLORS.success + '22',
         borderWidth: 2.5, pointRadius: 3, fill: true, tension: 0.2
@@ -628,16 +651,20 @@ function renderCardioChart() {
     },
     options: {
       responsive: true,
+      maintainAspectRatio: false,
       layout: { padding: { top: 24 } }, // 1.8.112 : place pour la coupe du record
-      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${unit.fmt(c.parsed.y)} ${unit.suffix}` } } },
+      plugins: { legend: { display: false }, tooltip: { callbacks: { title: items => bucketTitle(bx.buckets[items[0].dataIndex], sbox.spec.unit), label: c => `${unit.fmt(c.parsed.y)} ${unit.suffix}` } } },
       scales: {
-        x: { ticks: { color: CHART_COLORS.tick, maxTicksLimit: 6, maxRotation: 0, minRotation: 0, autoSkip: true }, grid: { display: false } },
-        y: { ticks: { color: CHART_COLORS.tick, maxTicksLimit: 5, callback: v => unit.fmt(v) }, grid: { color: CHART_COLORS.grid }, border: { display: false } }
+        x: periodXScale(sbox, CHART_COLORS.tick),
+        y: { ticks: { color: CHART_COLORS.tick, maxTicksLimit: 5, display: false }, grid: { color: CHART_COLORS.grid }, border: { display: false } }
       }
     },
-    plugins: [deloadMarksPlugin(points.map(p => p.deload), CHART_COLORS.warn), recordMarksPlugin(recIdx, -1, CHART_COLORS.trophy)]
+    plugins: [deloadMarksPlugin(bx.picked.map(p => !!(p && p.deload)), CHART_COLORS.warn), recordMarksPlugin(recIdx >= 0 ? bx.idxOf[recIdx] : -1, -1, CHART_COLORS.trophy)]
   });
-  cardioChart.recordIdx = recIdx; // 1.8.112 : pour les tests
+  cardioChart.recordIdx = recIdx >= 0 ? bx.idxOf[recIdx] : -1; // 1.8.112 : pour les tests
+  cardioChart.sessionData = points.map(p => Math.round(p.v * 10) / 10); // 1.8.148 : un point par séance, pour les tests
+  renderFixedYAxis(cardioChart, 'cardio-yaxis', v => unit.fmt(v));
+  if (sbox.wrap) sbox.wrap.scrollLeft = sbox.wrap.scrollWidth;
 }
 
 function renderCharts() {
@@ -660,13 +687,17 @@ function renderCharts() {
     wcur.textContent = last === null ? '–' : last;
   }
 
+  // 1.8.148 : un point par tranche de la période (la dernière pesée de la tranche)
+  const wx = bucketPoints((state.weights || []).filter(w => w.date).slice().sort((a, b) => String(a.date).localeCompare(String(b.date))), g => g[g.length - 1]);
+  const sbox = periodScrollBox('weight', wx.buckets.length);
   weightChart = new Chart(ctx2, {
     type: 'line',
     data: {
-      labels: state.weights.map(w => formatDate(w.date)),
+      labels: wx.buckets.map((b, i) => bucketTick(b, sbox.spec.unit, i === 0)),
       datasets: [{
         label: 'Poids (kg)',
-        data: state.weights.map(w => w.weight),
+        data: wx.picked.map(p => p ? p.weight : null),
+        spanGaps: true,
         borderColor: CHART_COLORS.success,
         backgroundColor: CHART_COLORS.success + '22',
         borderWidth: 2.5,
@@ -677,11 +708,15 @@ function renderCharts() {
     },
     options: {
       responsive: true,
-      plugins: { legend: { display: false } },
+      maintainAspectRatio: false,
+      layout: { padding: { top: 6 } },
+      plugins: { legend: { display: false }, tooltip: { callbacks: { title: items => bucketTitle(wx.buckets[items[0].dataIndex], sbox.spec.unit) } } },
       scales: {
-        x: { ticks: { color: CHART_COLORS.tick, maxTicksLimit: 6, maxRotation: 0, minRotation: 0, autoSkip: true }, grid: { display: false } },
-        y: { ticks: { color: CHART_COLORS.tick, maxTicksLimit: 5 }, grid: { color: CHART_COLORS.grid }, border: { display: false } }
+        x: periodXScale(sbox, CHART_COLORS.tick),
+        y: { ticks: { color: CHART_COLORS.tick, maxTicksLimit: 5, display: false }, grid: { color: CHART_COLORS.grid }, border: { display: false } }
       }
     }
   });
+  renderFixedYAxis(weightChart, 'weight-yaxis');
+  if (sbox.wrap) sbox.wrap.scrollLeft = sbox.wrap.scrollWidth;
 }

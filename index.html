@@ -189,7 +189,7 @@
         <button class="filter-btn active" id="btn-mode-max" onclick="setExMetricMode('max', this)">Charge max</button>
         <button class="filter-btn" id="btn-mode-vol" onclick="setExMetricMode('volume', this)">Volume cumulé</button>
       </div>
-      <canvas id="exerciseChart" height="180"></canvas>
+      <div class="pc" style="--pc-h:200px"><div id="exercise-yaxis" class="pc-yaxis" aria-hidden="true"></div><div id="exercise-scroll" class="pc-scroll"><div id="exercise-scroll-inner" class="pc-scroll-inner"><canvas id="exerciseChart" height="200"></canvas></div></div></div>
       <div id="exercise-legend" class="ex-legend" hidden>
         <span><svg viewBox="0 0 24 4" aria-hidden="true"><line x1="0" y1="2" x2="24" y2="2"></line></svg><span id="exercise-legend-max-label">Charge max</span> <b id="exercise-legend-max"></b></span>
         <span><svg class="rm-line" viewBox="0 0 24 4" aria-hidden="true"><line class="dash" x1="0" y1="2" x2="24" y2="2"></line></svg><span id="exercise-legend-rm-label">1RM estimé</span> <b id="exercise-legend-rm"></b></span>
@@ -206,14 +206,14 @@
         <button type="button" class="ex-step" id="cardio-next" onclick="stepCardio(1)" aria-label="Exercice cardio suivant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
       </div>
       <div class="weight-current"><span id="cardio-current" class="weight-value">–</span><span id="cardio-unit" class="weight-unit">/500 m · Rameur</span></div>
-      <canvas id="cardioChart" height="150"></canvas>
+      <div class="pc" id="cardio-pc" style="--pc-h:170px"><div id="cardio-yaxis" class="pc-yaxis" aria-hidden="true"></div><div id="cardio-scroll" class="pc-scroll"><div id="cardio-scroll-inner" class="pc-scroll-inner"><canvas id="cardioChart" height="170"></canvas></div></div></div>
       <div id="cardio-legend" class="ex-legend" hidden><span>Record <b id="cardio-legend-rec"></b></span></div>
       <p id="cardio-empty" class="analysis-note">Pas encore de séance avec le rameur.</p>
     </div>
     <div class="card">
       <h3 class="analysis-section-title">Poids corporel</h3>
       <div class="weight-current"><span id="weight-current" class="weight-value">–</span><span class="weight-unit">kg</span></div>
-      <canvas id="weightChart" height="150"></canvas>
+      <div class="pc" style="--pc-h:170px"><div id="weight-yaxis" class="pc-yaxis" aria-hidden="true"></div><div id="weight-scroll" class="pc-scroll"><div id="weight-scroll-inner" class="pc-scroll-inner"><canvas id="weightChart" height="170"></canvas></div></div></div>
       <div class="weight-form">
         <label class="ed-field weight-pen"><input type="number" step="0.1" id="new-weight" placeholder="Poids (kg)" inputmode="decimal" oninput="saveWeightDraft()"><span class="ed-pen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span></label>
         <button onclick="addWeight()" class="btn weight-add">Ajouter</button>

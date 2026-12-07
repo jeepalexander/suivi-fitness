@@ -18,7 +18,7 @@ INFO = """()=>({letter: statsSessionFilterLetter(),
   exHidden: getComputedStyle(document.getElementById('exercise-card')).display === 'none',
   cardio: [...document.getElementById('cardio-filter').options].map(o=>o.value),
   cardioHidden: getComputedStyle(document.getElementById('cardio-card')).display === 'none',
-  labels: exerciseChart ? exerciseChart.data.labels.slice() : []})"""
+  labels: exerciseChart ? exerciseChart.sessionLabels.slice() : []})"""
 
 with Srv() as url, sync_playwright() as p:
     br = p.chromium.launch()
@@ -67,7 +67,7 @@ with Srv() as url, sync_playwright() as p:
     pg.evaluate("setStatsScope('lt')"); pg.wait_for_timeout(400)
     i = pg.evaluate(INFO)
     ok('séance libre sans donnée : ses exercices seulement, courbe vide, « Suivi cardio » caché',
-       i['ex'] == ['Curl biceps', 'Dips'] and not i['exHidden'] and i['labels'] == ['Aucune donnée'] and i['cardioHidden'], i)
+       i['ex'] == ['Curl biceps', 'Dips'] and not i['exHidden'] and i['labels'] == [] and i['cardioHidden'], i)
     pg.evaluate("setStatsScope('lc')"); pg.wait_for_timeout(400)
     i = pg.evaluate(INFO)
     ok('séance libre de cardio seul : « Progression par exercice » cachée, cardio = Rameur', i['exHidden'] and i['cardio'] == ['Rameur'] and not i['cardioHidden'], i)

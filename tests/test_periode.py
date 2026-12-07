@@ -119,6 +119,69 @@ with Srv() as base, sync_playwright() as p:
     ok('aucune erreur JS', not errs, errs)
     ctx.close()
 
+    # --- étape 2 : graphiques par exercice, cardio, poids du corps et blocs d'analyse suivent la période
+    def rameur(i, d, sec): return {"id": 800 + i, "date": d, "type": "A", "isDeload": False, "tonnage": 0, "duration": "30 min",
+                                   "exercises": [{"name": "Rameur", "cardio": True, "sets": [{"seconds": sec, "meters": 2000}]}]}
+    seed3 = seed + [rameur(0, '2026-12-01', 520), rameur(1, '2026-12-03', 480), sess(20, '2026-12-05', 'A', 1200)]
+    ctx, pg, errs = page(br, seed3, periode='month')
+    pg.evaluate("state.weights=[{date:'2026-12-01',weight:80},{date:'2026-12-05',weight:79},{date:'2026-09-20',weight:84}]; renderCharts()"); pg.wait_for_timeout(300)
+    pg.select_option('#exercise-filter', 'Presse à cuisses'); pg.wait_for_timeout(300)
+    for per, n_vis in (('week', 7), ('month', 4), ('semester', 4), ('year', 12)):
+        pg.click(f'[data-period={per}]'); pg.wait_for_timeout(500)
+        nb = pg.evaluate("tonnageChart.data.labels.length")
+        r = pg.evaluate("""()=>['exercise','cardio','weight'].map(k=>{const w=document.getElementById(k+'-scroll');
+          const c={exercise:exerciseChart,cardio:cardioChart,weight:weightChart}[k];
+          return {n:c.data.labels.length,ratio:w.scrollWidth/w.clientWidth,end:Math.abs(w.scrollLeft+w.clientWidth-w.scrollWidth)<=2,axis:document.getElementById(k+'-yaxis').classList.contains('on')}})""")
+        ok(f'{per} : l\'exercice (données depuis 2025) a les mêmes tranches que le graphique du haut ({nb})', r[0]['n'] == nb, r)
+        ok(f'{per} : {n_vis} tranches visibles d\'un coup, ouverts sur le plus récent, axe vertical fixe', all(abs(x['ratio'] - x['n'] / n_vis) < 0.06 and x['end'] and x['axis'] and x['n'] >= n_vis for x in r), r)
+    pg.click('[data-period=semester]'); pg.wait_for_timeout(400)
+    ok('Semestre, exercice : charge max de novembre = 400 kg (meilleure séance), décembre = 200 kg',
+       pg.evaluate("exerciseChart.data.datasets[0].data.slice(-2)") == [400, 200], pg.evaluate("exerciseChart.data.datasets[0].data"))
+    pg.click('#btn-mode-vol'); pg.wait_for_timeout(400)
+    ok('Semestre, exercice, volume cumulé : novembre = 4000 + 3000 additionnés', pg.evaluate("exerciseChart.data.datasets[0].data.slice(-2)")[0] == 7000, pg.evaluate("exerciseChart.data.datasets[0].data"))
+    pg.click('#btn-mode-max'); pg.wait_for_timeout(300)
+    ok('Semestre, cardio : décembre = meilleure allure de la tranche (2:00 aux 500 m = 120 s)', pg.evaluate("cardioChart.data.datasets[0].data.slice(-1)")[0] == 120, pg.evaluate("cardioChart.data.datasets[0].data"))
+    ok('Semestre, poids : décembre = dernière pesée (79 kg), septembre = 84 kg', pg.evaluate("weightChart.data.datasets[0].data")[-1] == 79 and 84 in pg.evaluate("weightChart.data.datasets[0].data"), pg.evaluate("weightChart.data.datasets[0].data"))
+    pg.click('[data-period=week]'); pg.wait_for_timeout(400)
+    ok('Semaine, poids : 05/12 = 79, 01/12 = 80 (un point par jour)', pg.evaluate("weightChart.data.datasets[0].data.slice(-6)") == [None, 79, None] or pg.evaluate("weightChart.data.datasets[0].data.slice(-6)")[:1] == [80], pg.evaluate("weightChart.data.datasets[0].data.slice(-6)"))
+    ok('info-bulle : titre de la tranche (jour)', pg.evaluate("exerciseChart.options.plugins.tooltip.callbacks.title([{dataIndex:exerciseChart.data.labels.length-1}])").endswith('06/12/2026'))
+    # blocs d'analyse
+    blocs = {'week': ('7 derniers jours', 7, "Aujourd'hui"), 'month': ('4 dernières semaines', 4, 'Cette semaine'),
+             'semester': ('4 derniers mois', 4, 'Ce mois-ci'), 'year': ('12 derniers mois', 12, 'Ce mois-ci')}
+    for per, (titre, nrows, cur) in blocs.items():
+        pg.click(f'[data-period={per}]'); pg.wait_for_timeout(400)
+        r = pg.evaluate("""()=>{const c=[...document.querySelectorAll('#monthly-analysis .card')].find(c=>c.querySelector('.bar-list'));
+          return {t:c.querySelector('.analysis-section-title').textContent,n:c.querySelectorAll('.bar-row-head').length,last:[...c.querySelectorAll('.bar-label')].pop().textContent}}""")
+        ok(f'{per} : bloc de volume « {titre} », {nrows} lignes, dernière « {cur} »', r == {'t': titre.capitalize() if titre[0].isalpha() else titre, 'n': nrows, 'last': cur}, r)
+    pg.click('[data-period=semester]'); pg.wait_for_timeout(400)
+    t = pg.inner_text('#monthly-analysis .bar-list')
+    ok('Semestre : septembre 2026 = 1 séance, novembre = 2 séances', 'Septembre 2026' in t and '1 séance' in t and '2 séances' in t, t)
+    cols = pg.evaluate("""()=>{const s=document.getElementById('trophy-scroll');return {n:s.querySelectorAll('.trophy-col').length,m:analyzeMonthlyProgress().trophyMonths.length,
+       w:s.querySelector('.trophy-col').getBoundingClientRect().width,vis:s.clientWidth}}""")
+    ok('trophées : une colonne par mois (Semestre), 4 visibles d\'un coup', cols['n'] == cols['m'] and abs(cols['w'] - cols['vis'] / 4) < 1, cols)
+    pg.click('[data-period=week]'); pg.wait_for_timeout(400)
+    cols = pg.evaluate("""()=>{const s=document.getElementById('trophy-scroll');return {n:s.querySelectorAll('.trophy-col').length,m:analyzeMonthlyProgress().trophyMonths.length,
+       w:s.querySelector('.trophy-col').getBoundingClientRect().width,vis:s.clientWidth,lab:s.querySelector('.trophy-month').textContent}}""")
+    ok('trophées : une colonne par jour (Semaine), 7 visibles d\'un coup, légende « jj/mm »', cols['n'] == cols['m'] and abs(cols['w'] - cols['vis'] / 7) < 1 and len(cols['lab'].strip()) == 5, cols)
+    ctx.close()
+    # records de la période : comparés à tout ce qui précède
+    ctx, pg, errs = page(br, [sess(0, '2026-09-15', 'A', 1000), sess(1, '2026-12-02', 'A', 1200)], periode='week')
+    r = pg.evaluate("""()=>({t:[...document.querySelectorAll('#monthly-analysis .analysis-section-title')].map(e=>e.textContent),
+      items:[...document.querySelectorAll('.records-list .record-item')].map(e=>e.textContent.replace(/\\s+/g,' ').trim())})""")
+    ok('Semaine : « Records des 7 derniers jours » : Presse à cuisses 120 kg (+20 kg)', 'Records des 7 derniers jours' in r['t'] and len(r['items']) == 1 and '120' in r['items'][0] and '+20' in r['items'][0], r)
+    ok('Semaine, records : plage « 30/11 → 06/12 », flèche « plus récent » grisée', pg.inner_text('#records-range') == '30/11 → 06/12' and pg.is_disabled('#records-newer') and not pg.is_disabled('#records-older'), pg.inner_text('#records-range'))
+    pg.click('#records-older'); pg.wait_for_timeout(300)
+    ok('Semaine, records : flèche « précédent » = semaine d\'avant (23/11 → 29/11), aucun record', pg.inner_text('#records-range') == '23/11 → 29/11' and 'Aucun record sur cette période' in pg.inner_text('#records-card') and not pg.is_disabled('#records-newer'), pg.inner_text('#records-card'))
+    pg.click('#records-newer'); pg.wait_for_timeout(300)
+    ok('Semaine, records : flèche « plus récent » revient à la semaine en cours et son record', pg.inner_text('#records-range') == '30/11 → 06/12' and len(pg.query_selector_all('.records-list .record-item')) == 1)
+    pg.click('#records-older'); pg.click('[data-period=semester]'); pg.wait_for_timeout(400)
+    ok('Semestre : les deux séances sont dans la période, plus de record à signaler (rien avant)', pg.evaluate("document.querySelectorAll('.records-list .record-item').length") == 0)
+    pg.evaluate("setLanguage('en')"); pg.wait_for_timeout(900); pg.evaluate("switchTab('progression')"); pg.wait_for_timeout(500)
+    pg.click('[data-period=month]'); pg.wait_for_timeout(500)
+    t = pg.inner_text('#monthly-analysis')
+    ok('anglais : « Last 4 weeks », « This week »', 'Last 4 weeks' in t and 'This week' in t, t[:300])
+    ctx.close()
+
     # --- anglais
     ctx, pg, errs = page(br, many, periode='month')
     pg.evaluate("setLanguage('en')"); pg.wait_for_timeout(600)

@@ -46,7 +46,7 @@ def run(br, base, scheme):
     pg.evaluate("delete state.bilanVu; window.__bilanNow = '2026-10-11T10:00:00'; renderProgramOverview()")
     assert pg.locator('.bilan-postit').count() == 0, 'post-it encore là le 11'
     # Progression : mois terminés cliquables, lien « Tous les bilans »
-    pg.evaluate("window.__bilanNow = '2026-10-04T10:00:00'; switchTab('progression')"); pg.wait_for_timeout(800)
+    pg.evaluate("window.__bilanNow = '2026-10-04T10:00:00'; switchTab('progression'); setStatsPeriod('semester')"); pg.wait_for_timeout(800)  # 1.8.148 : les lignes de mois = période Semestre
     links = pg.locator('#monthly-analysis .bar-row-link')
     assert links.count() >= 1
     assert pg.locator('#monthly-analysis .bar-row-link .bar-chevron').count() == links.count()

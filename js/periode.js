@@ -82,7 +82,32 @@ function periodVolumeDiff(hist) {
   return Math.round(((total(w.start, w.endEx) - prev) / prev) * 100);
 }
 
+// Graphiques clairs (exercice, cardio, poids) : points datés [{ date, … }] rangés dans les tranches de la période.
+// pick(liste des points d'une tranche) donne le point retenu ; idxOf[i] = tranche du point i (-1 si hors tranches).
+function bucketPoints(points, pick) {
+  const nums = points.map(p => dayNumOf(p.date));
+  const buckets = periodBuckets(nums.length ? Math.min(...nums) : null);
+  const groups = buckets.map(() => []);
+  const idxOf = points.map((p, i) => { const k = buckets.findIndex(b => nums[i] >= b.start && nums[i] < b.endEx); if (k >= 0) groups[k].push(p); return k; });
+  return { buckets, idxOf, picked: groups.map(g => g.length ? pick(g) : null) };
+}
+// Boîte défilante d'un graphique (ids prefix-scroll, prefix-scroll-inner) : largeur = tranches × largeur visible / tranches par période
+function periodScrollBox(prefix, count) {
+  const wrap = document.getElementById(prefix + '-scroll'), inner = document.getElementById(prefix + '-scroll-inner');
+  const spec = PERIODS[statsPeriod];
+  if (wrap && inner) {
+    wrap.classList.add('scrollable');
+    inner.style.width = Math.max(count * ((wrap.clientWidth || 300) / spec.n), wrap.clientWidth || 0) + 'px';
+  }
+  return { wrap, spec, many: spec.n > 7 };
+}
+function periodXScale(box, color) {
+  return { offset: true, ticks: { color, font: { size: box.many ? 9 : 10 }, maxRotation: 0, minRotation: 0, autoSkip: false, padding: 4.5 }, grid: { display: false }, border: { display: false } };
+}
+
+let recordsBack = 0; // 0 = période en cours, 1 = celle d'avant… (liste des records)
 function setStatsPeriod(p) {
+  recordsBack = 0;
   if (!PERIODS[p] || p === statsPeriod) return;
   statsPeriod = p;
   try { localStorage.setItem(PERIOD_KEY, p); } catch (e) { /* stockage indisponible : le choix vaut pour cette ouverture */ }
@@ -127,6 +152,24 @@ function regularityStats(hist = statsHistory()) {
     perWeek: round1(perWeek), delta: round1(perWeek - prevPerWeek), hasPrev: prevPerWeek > 0 || nums.some(x => x < w.start),
     active: unitKeys.size, total, dayMode, streak, best: Math.max(best, streak), any: nums.length > 0
   };
+}
+
+function dayKeyOf(num) { const d = dayDate(num); return `${d.getUTCFullYear()}-${two(d.getUTCMonth() + 1)}-${two(d.getUTCDate())}`; }
+// Records battus sur une période (jours numérotés [start, endEx[), comparés à tout ce qui précède
+function periodRecordsIn(hist, start, endEx) { return bilanRecordsIn(hist, null, { lo: dayKeyOf(start), hiEx: dayKeyOf(endEx) }); }
+// Libellé court d'une tranche (trophées) : « 07/12 » (jour, semaine) ou « déc. » (mois)
+function bucketShort(b, unit) {
+  const d = dayDate(b.start);
+  if (unit === 'month') return d.toLocaleDateString(uiLocale(), { month: 'short', timeZone: 'UTC' });
+  return `${two(d.getUTCDate())}/${two(d.getUTCMonth() + 1)}`;
+}
+// Libellé d'une ligne du bloc de volume : « Aujourd'hui », « Cette semaine », « Ce mois-ci » ou la tranche
+function bucketRowLabel(b, unit, current) {
+  if (current) return { day: "Aujourd'hui", week: 'Cette semaine', month: 'Ce mois-ci' }[unit];
+  const d = dayDate(b.start), en = getLang() === 'en';
+  if (unit === 'month') { const t = d.toLocaleDateString(uiLocale(), { month: 'long', year: 'numeric', timeZone: 'UTC' }); return t.charAt(0).toUpperCase() + t.slice(1); }
+  if (unit === 'day') return d.toLocaleDateString(uiLocale(), { weekday: 'short', timeZone: 'UTC' }).replace('.', '') + ` ${two(d.getUTCDate())}/${two(d.getUTCMonth() + 1)}`;
+  return (en ? 'Week of ' : 'Semaine du ') + `${two(d.getUTCDate())}/${two(d.getUTCMonth() + 1)}`;
 }
 
 function periodPhrase() {

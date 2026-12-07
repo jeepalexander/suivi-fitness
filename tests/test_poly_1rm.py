@@ -54,7 +54,7 @@ with Srv() as url, sync_playwright() as p:
         # --- 1RM estimé
         pg.evaluate("switchTab('progression')"); pg.wait_for_timeout(500)
         pg.select_option('#exercise-filter', 'Développé couché'); pg.wait_for_timeout(300)
-        ds = pg.evaluate("exerciseChart.data.datasets.map(d=>({l:d.label,data:d.data,dash:d.borderDash||null,fill:d.fill}))")
+        ds = pg.evaluate("exerciseChart.data.datasets.map(d=>({l:d.label,data:d.data.filter(v=>v!==null),dash:d.borderDash||null,fill:d.fill}))")
         exp = [round(max(70 * (1 + 8 / 30), 72.5 * (1 + 6 / 30)) * 2) / 2, round(60 * (1 + 10 / 30) * 2) / 2, round(max(80 * (1 + 8 / 30), 82 * (1 + 6 / 30)) * 2) / 2]  # [88.5, 80.0, 101.5] : 60 kg × 12 rép. compte comme 60 kg × 10 (1.8.147)
         ok(tag + "2 courbes : charge max + 1RM estimé en pointillé, sans remplissage", len(ds) == 2 and ds[1]['dash'] == [5, 5] and ds[1]['fill'] is False, ds)
         ok(tag + f"1RM Epley sur toutes les séries (au-delà de 10 reps : calculé comme 10, 1.8.147) : {exp}", ds[1]['data'] == exp, ds[1]['data'])
@@ -69,9 +69,9 @@ with Srv() as url, sync_playwright() as p:
             {id:'n1',date:'2026-11-01',type:'A',programId:'pNEW',exercises:[{name:'Développé couché',sets:[{weight:80,reps:5}]}]},
             {id:'n2',date:'2026-11-08',type:'A',programId:'pNEW',exercises:[{name:'Développé couché',sets:[{weight:85,reps:5}]}]}];
           statsScope='pNEW'; renderExerciseChart();
-          const a={data:exerciseChart.data.datasets[0].data, idx:exerciseChart.recordIdx.max, leg:document.getElementById('exercise-legend-max').textContent};
+          const a={data:exerciseChart.data.datasets[0].data.filter(v=>v!==null), idx:(i=>i<0?-1:exerciseChart.data.datasets[0].data.slice(0,i).filter(v=>v!==null).length)(exerciseChart.recordIdx.max), leg:document.getElementById('exercise-legend-max').textContent};
           state.history[2].exercises[0].sets[0].weight=92.5; renderExerciseChart();
-          const b={data:exerciseChart.data.datasets[0].data, idx:exerciseChart.recordIdx.max, leg:document.getElementById('exercise-legend-max').textContent};
+          const b={data:exerciseChart.data.datasets[0].data.filter(v=>v!==null), idx:(i=>i<0?-1:exerciseChart.data.datasets[0].data.slice(0,i).filter(v=>v!==null).length)(exerciseChart.recordIdx.max), leg:document.getElementById('exercise-legend-max').textContent};
           state.history=keep; statsScope=keepScope; renderExerciseChart(); return {a,b};})()""")
         ok(tag + "programme choisi : seulement ses séances ; record de 90 kg d'un autre programme : pas de coupe (1.8.111)",
            r['a']['data'] == [80, 85] and r['a']['idx'] == -1 and '90' in r['a']['leg'], r['a'])

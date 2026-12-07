@@ -1650,3 +1650,19 @@ nav button.live .nav-label { font-variant-numeric: tabular-nums; }
 .reg-next-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
 .reg-remaining { margin: 8px 0 0; font-size: 15px; color: var(--text-muted); }
 .reg-remaining-n { font-family: var(--font-display); font-weight: 700; color: var(--text); }
+
+/* 1.8.148 : graphiques clairs (exercice, cardio, poids) à la période choisie : défilement vers le passé, axe vertical fixe */
+.pc { position: relative; }
+.pc-scroll.scrollable { margin-left: 48px; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; overscroll-behavior-x: contain; }
+.pc-scroll.scrollable::-webkit-scrollbar { display: none; }
+.pc-scroll-inner { position: relative; height: var(--pc-h, 180px); }
+.pc-scroll-inner canvas { display: block; }
+.pc-yaxis { display: none; position: absolute; left: 0; top: 0; width: 44px; height: var(--pc-h, 180px); pointer-events: none; z-index: var(--z-raised); }
+.pc-yaxis.on { display: block; }
+.pc-yaxis span { position: absolute; right: 8px; transform: translateY(-50%); font-size: 12px; color: var(--chart-tick); font-variant-numeric: tabular-nums; }
+
+/* 1.8.148 : flèches de la liste des records (périodes précédentes) */
+.records-nav { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 8px; }
+.records-nav .ex-step { width: 40px; height: 40px; flex: none; }
+.records-nav .ex-step:disabled { opacity: 0.35; }
+.records-range { font-size: 14px; color: var(--text-muted); font-variant-numeric: tabular-nums; }

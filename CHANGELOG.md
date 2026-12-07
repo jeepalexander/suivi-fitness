@@ -8,6 +8,14 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.149] - 2026-12-07
+### Progression (co-auteur : Claude)
+- Étape 2 du filtre de période : les graphiques Progression par exercice, Suivi cardio et Poids corporel suivent Semaine / Mois / Semestre / Année (un point par jour, semaine ou mois, axe vertical fixe, défilement vers le passé comme le graphique du haut).
+- Le bloc de volume (7 jours, 4 semaines, 4 mois ou 12 mois) et les Trophées (une colonne par jour, semaine ou mois) suivent la période.
+- Records de la période, avec flèches pour consulter les périodes précédentes.
+
+---
+
 ## [1.8.148] - 2026-12-07
 ### Progression (co-auteur : Claude)
 - Filtre de période fixe en haut de l'onglet (Semaine = 7 jours, Mois = 4 semaines, Semestre = 4 mois, Année = 12 mois), qui reste visible au défilement ; le graphique « Poids total soulevé » se remonte dans le temps.

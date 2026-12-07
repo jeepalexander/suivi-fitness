@@ -7,7 +7,7 @@ REPO = Path(__file__).resolve().parent.parent
 DATA = json.load(open(REPO / 'tests' / 'fixture_data.json', encoding='utf-8'))  # jeu d'essai (le data.json de l'app est vide)
 
 # Éléments dont le texte déborde de leur boîte (hors graphiques et SVG) : doit rester vide
-OVERFLOW_JS = """()=>{const out=[];document.querySelectorAll('body *').forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&e.offsetParent!==null&&(e.scrollWidth>e.clientWidth+1)&&getComputedStyle(e).overflow==='visible'&&e.tagName!=='svg'&&!e.closest('svg')&&!e.closest('canvas'))out.push(e.tagName+'.'+e.className+' '+e.scrollWidth+'>'+e.clientWidth+' '+(e.textContent||'').trim().slice(0,30))});return {docW:document.documentElement.scrollWidth,vw:innerWidth,out:out.slice(0,10)}}"""
+OVERFLOW_JS = """()=>{const out=[];document.querySelectorAll('body *').forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&e.offsetParent!==null&&(e.scrollWidth>e.clientWidth+1)&&getComputedStyle(e).overflow==='visible'&&e.tagName!=='svg'&&!e.closest('svg')&&!e.closest('canvas')&&!e.closest('.trophy-scroll'))out.push(e.tagName+'.'+e.className+' '+e.scrollWidth+'>'+e.clientWidth+' '+(e.textContent||'').trim().slice(0,30))});return {docW:document.documentElement.scrollWidth,vw:innerWidth,out:out.slice(0,10)}}"""
 
 
 def _free_port():
