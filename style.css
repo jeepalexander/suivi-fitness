@@ -563,12 +563,11 @@ button.ed-add { background: none; color: var(--text); text-shadow: 0 1px 2px rgb
 
 /* Bloc héros indigo */
 .hero-card { position: relative; margin-bottom: 34px; padding: 21px 21px 13px; background: var(--hero-bg); color: var(--on-color); border-radius: 34px; box-shadow: var(--sh-card); }
-.hero-label { font-size: 15px; opacity: 0.85; }
+.hero-card .hero-label { color: var(--on-color); margin-top: 0; } /* 1.8.150 : titre du bloc au format des autres titres (analysis-section-title), en blanc sur l'indigo */
 .hero-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 13px; margin: 2px 0 8px; }
 .hero-index { font-family: var(--font-display); font-weight: 700; font-size: 72px; line-height: 1.05; letter-spacing: -0.02em; }
 /* Variation vs mois précédent : simple texte (sans fond, pour ne pas ressembler à un bouton), rapproché du chiffre */
 .hero-pill { background: none; padding: 0; margin-top: -8px; font-size: 15px; font-weight: 600; opacity: 0.95; }
-.hero-sub { font-size: 15px; opacity: 0.85; margin: 21px 0 8px; }
 .hero-card .filter-btn { padding: 8px 13px; background: var(--hero-chip); color: var(--on-color); box-shadow: none; }
 .hero-card .filter-btn.active { background: var(--on-color); color: var(--hero-ink); box-shadow: none; }
 .hero-chart { position: relative; margin-top: 13px; }
@@ -1628,9 +1627,10 @@ nav button.live .nav-label { font-variant-numeric: tabular-nums; }
   background: rgba(var(--nav-halo-rgb), 0.88); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 .period-bar .seg-group { margin-bottom: 0; }
 .period-bar .seg-group .filter-btn { font-size: 15px; padding: 0 4px; }
-.regularity-card .reg-period { margin: -4px 0 13px; font-size: 15px; color: var(--text-muted); }
+.regularity-card .reg-period { margin: -4px 0 13px; font-size: 15px; font-weight: 600; color: var(--warn); }
 .reg-list { display: flex; flex-direction: column; gap: 13px; }
-.reg-row { display: flex; justify-content: space-between; align-items: baseline; gap: 13px; font-size: 17px; }
+/* 1.8.150 : le chiffre vient avant son libellé, dans une colonne de largeur fixe (les libellés commencent tous au même endroit) */
+.reg-row { display: grid; grid-template-columns: 96px 1fr; align-items: baseline; gap: 13px; font-size: 17px; }
 .reg-row.sub { margin-top: -8px; font-size: 15px; color: var(--text-muted); }
 .reg-label { color: var(--text); font-weight: 600; }
 .reg-row.sub .reg-label { color: var(--text-muted); font-weight: 400; }

@@ -256,6 +256,7 @@ const TEXTES_EN = {
  "Réinitialisation impossible": "Couldn't reset",
  "Erreur lors de la réinitialisation.": "Error while resetting.",
  "Poids total soulevé": "Total weight lifted",
+ "Poids total soulevé (kg)": "Total weight lifted (kg)",
  "Volume total (kg)": "Total volume (kg)",
  "Semaine": "Week",
  "Semestre": "Semester",

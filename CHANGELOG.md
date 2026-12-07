@@ -8,6 +8,14 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.150] - 2026-12-07
+### Progression (co-auteur : Claude)
+- Graphique « Poids total soulevé » en barres (une par jour, semaine ou mois), les séances ne sont plus reliées entre elles.
+- Titre « Poids total soulevé (kg) » au format des autres titres de blocs ; l'ancien sous-titre « Volume total (kg) » est supprimé.
+- Régularité : sous-titre de la période en ambre, chiffres placés avant leur libellé.
+
+---
+
 ## [1.8.149] - 2026-12-07
 ### Progression (co-auteur : Claude)
 - Étape 2 du filtre de période : les graphiques Progression par exercice, Suivi cardio et Poids corporel suivent Semaine / Mois / Semestre / Année (un point par jour, semaine ou mois, axe vertical fixe, défilement vers le passé comme le graphique du haut).

@@ -228,7 +228,7 @@ with Srv() as base, sync_playwright() as p:
 
     # ---------- 9. Progression : périmètre par défaut = actif, sélecteur, Tous ----------
     pg.evaluate("switchTab('progression')"); pg.wait_for_timeout(500)
-    check('Progression : statistiques de l\'élément actif (Sèche) par défaut', 'Sèche' in pg.inner_text('#stats-scope-btn') and pg.inner_text('#tab-progression .hero-label') == 'Poids total soulevé')
+    check('Progression : statistiques de l\'élément actif (Sèche) par défaut', 'Sèche' in pg.inner_text('#stats-scope-btn') and pg.inner_text('#tab-progression .hero-label') == 'Poids total soulevé (kg)')
     check('filtre de séances : un seul bouton tournant, « Toutes les séances » au départ', pg.inner_text('#btn-vol-type') == 'Toutes les séances', pg.inner_text('#btn-vol-type'))
     check('graphique de volume limité à Sèche (même total que ses séances)', pg.evaluate("tonnageChart.data.datasets[0].data.reduce((a,b)=>a+b,0)") == pg.evaluate("statsHistory().reduce((a,e)=>a+(parseFloat(e.tonnage)||0),0)") > 0)
     check('Suivi cardio : menu limité au cardio de Sèche (Vélo elliptique, km/h)', 'Vélo elliptique' in pg.inner_text('#cardio-unit') and 'km/h' in pg.inner_text('#cardio-unit') and pg.inner_text('#cardio-current') == '16.5', pg.inner_text('#cardio-unit'))
@@ -246,7 +246,7 @@ with Srv() as base, sync_playwright() as p:
     pg.click('#btn-vol-type'); pg.wait_for_timeout(200)
     check('A / B / C : premier appui = séance A', pg.inner_text('#btn-vol-type') == 'Séance A')
     pg.click('#stats-scope-btn'); pg.click('.scope-item >> text=Tous les programmes'); pg.wait_for_timeout(500)
-    check('Tous : même titre « Poids total soulevé », filtre de lettres masqué, progression par programme', pg.inner_text('#tab-progression .hero-label') == 'Poids total soulevé' and not pg.is_visible('#btn-vol-type') and 'Progression par programme' in pg.inner_text('#monthly-analysis'))
+    check('Tous : même titre « Poids total soulevé », filtre de lettres masqué, progression par programme', pg.inner_text('#tab-progression .hero-label') == 'Poids total soulevé (kg)' and not pg.is_visible('#btn-vol-type') and 'Progression par programme' in pg.inner_text('#monthly-analysis'))
     check('Tous : Progression par exercice, tous programmes confondus (Tractions et exercices d\'Hypertrophie)', all(n in ex_opts() for n in ['Tractions', 'Presse à cuisses', 'Leg extension']), ex_opts())
 
     # ---------- 10. Déload : reporter puis annuler ----------

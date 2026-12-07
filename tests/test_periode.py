@@ -82,9 +82,9 @@ with Srv() as base, sync_playwright() as p:
     # --- régularité (fenêtre « Mois » : du 09/11 au 06/12)
     ctx, pg, errs = page(br, seed, periode='month')
     rows = pg.evaluate("[...document.querySelectorAll('.regularity-card .reg-row')].map(r=>r.innerText.replace(/\\s+/g,' ').trim())")
-    ok('Régularité : 1 séance par semaine (4 séances sur 4 semaines), « ▲ +1 vs 4 semaines précédentes »', rows[0] == 'Séances par semaine 1' and rows[1] == 'vs 4 semaines précédentes ▲ +1' and '4 dernières semaines' in pg.inner_text('.regularity-card'), rows)
+    ok('Régularité : 1 séance par semaine (4 séances sur 4 semaines), « ▲ +1 vs 4 semaines précédentes »', rows[0] == '1 Séances par semaine' and rows[1] == '▲ +1 vs 4 semaines précédentes' and '4 dernières semaines' in pg.inner_text('.regularity-card'), rows)
     ok('Régularité : 3 semaines actives sur 4', any('Semaines actives' in r and '3 / 4' in r for r in rows), rows)
-    ok('Régularité : 2 semaines d\'affilée, meilleure série 2', any('Semaines d’affilée' in r and r.endswith('2') for r in rows) and any('meilleure série' in r and r.endswith('2') for r in rows), rows)
+    ok('Régularité : 2 semaines d\'affilée, meilleure série 2', any('Semaines d’affilée' in r and r.startswith('2 ') for r in rows) and any('meilleure série' in r and r.startswith('2 ') for r in rows), rows)  # 1.8.150 : le chiffre avant le libellé
     pg.click('[data-period=week]'); pg.wait_for_timeout(400)
     rows = pg.evaluate("[...document.querySelectorAll('.regularity-card .reg-row')].map(r=>r.innerText.replace(/\\s+/g,' ').trim())")
     ok('Régularité en vue Semaine : « Jours actifs 2 / 7 »', any('Jours actifs' in r and '2 / 7' in r for r in rows), rows)

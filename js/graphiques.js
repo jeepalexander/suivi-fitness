@@ -79,7 +79,7 @@ function renderStatsScopeButton() {
     <span class="scope-text"><span class="scope-name">${escapeHtml(statsScopeName(scope))}</span><span class="scope-sub">${statsScopeStatusHtml(scope)}</span></span>
     <span class="scope-chevron">${CHEVRON_SVG}</span>`;
   const label = document.querySelector('#tab-progression .hero-label');
-  if (label) label.textContent = 'Poids total soulevé';   // 1.7.29 : même titre quel que soit le programme
+  if (label) label.textContent = 'Poids total soulevé (kg)';   // 1.7.29 : même titre quel que soit le programme ; 1.8.150 : titre au format des autres blocs, « (kg) » à la suite
   const typeBtn = document.getElementById('btn-vol-type');
   if (typeBtn) typeBtn.hidden = statsLetters(scope).length === 0;
 }
@@ -277,19 +277,19 @@ function renderTonnageChart() {
   const manyLabels = spec.n > 7;
 
   tonnageChart = new Chart(ctx1, {
-    type: 'line',
+    type: 'bar', // 1.8.150 : des barres (une par jour, semaine ou mois), les séances ne sont plus reliées entre elles
     data: {
       labels: labels,
       datasets: [{
         label: lineLabel,
         data: data,
-        borderColor: '#fff',
-        backgroundColor: 'rgba(255, 255, 255, 0.18)',
-        borderWidth: 2.5,
-        fill: true,
-        tension: 0,
-        pointBackgroundColor: '#fff',
-        pointRadius: manyLabels ? 3 : 4
+        backgroundColor: 'rgba(255, 255, 255, 0.9)',
+        borderWidth: 0,
+        borderRadius: 4,
+        borderSkipped: false,
+        maxBarThickness: 34,
+        categoryPercentage: 0.8,
+        barPercentage: 0.9
       }]
     },
     options: {

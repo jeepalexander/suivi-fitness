@@ -188,11 +188,11 @@ function regularityCardHtml() {
   return `<div class="card regularity-card"><h3 class="analysis-section-title">Régularité</h3>
     <p class="reg-period">${periodPhrase()}</p>
     <div class="reg-list">
-      <div class="reg-row"><span class="reg-label">Séances par semaine</span><span class="reg-value">${num(r.perWeek)}</span></div>
-      ${delta ? `<div class="reg-row sub"><span class="reg-label">${periodPrevPhrase()}</span>${delta}</div>` : ''}
-      <div class="reg-row"><span class="reg-label">${r.dayMode ? 'Jours actifs' : 'Semaines actives'}</span><span class="reg-value">${r.active}<span class="reg-of"> / ${r.total}</span></span></div>
-      <div class="reg-row"><span class="reg-label">Semaines d’affilée</span><span class="reg-value">${r.streak}</span></div>
-      <div class="reg-row sub"><span class="reg-label">Ta meilleure série</span><span class="reg-best">${r.best}</span></div>
+      <div class="reg-row"><span class="reg-value">${num(r.perWeek)}</span><span class="reg-label">Séances par semaine</span></div>
+      ${delta ? `<div class="reg-row sub">${delta}<span class="reg-label">${periodPrevPhrase()}</span></div>` : ''}
+      <div class="reg-row"><span class="reg-value">${r.active}<span class="reg-of"> / ${r.total}</span></span><span class="reg-label">${r.dayMode ? 'Jours actifs' : 'Semaines actives'}</span></div>
+      <div class="reg-row"><span class="reg-value">${r.streak}</span><span class="reg-label">Semaines d’affilée</span></div>
+      <div class="reg-row sub"><span class="reg-best">${r.best}</span><span class="reg-label">Ta meilleure série</span></div>
     </div></div>`;
 }
 
