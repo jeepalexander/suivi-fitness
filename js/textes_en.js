@@ -33,6 +33,9 @@ const TEXTES_EN = {
  "Un petit sportif en pixels s’entraîne au-dessus de ton programme. Il ne s’affiche pas si ton téléphone demande moins d’animations.": "A little pixel athlete trains above your program. It's hidden if your phone asks for reduced motion.",
  "Écran pendant la séance": "Screen during workouts",
  "Reste allumé": "Stays on",
+ "Semaine de décharge": "Deload week",
+ "Jamais": "Never",
+ "Aucune semaine de décharge n'est proposée. Tu peux la remettre quand tu veux.": "No deload week is suggested. You can turn it back on any time.",
  "Se met en veille": "Goes to sleep",
  "Pendant une séance en cours, ton écran ne s'éteint pas tout seul : plus besoin de déverrouiller ton téléphone entre deux séries. Il se remet en veille normalement à la fin de la séance.": "During a workout your screen doesn't switch off by itself: no need to unlock your phone between sets. It sleeps normally again when the workout ends.",
  "Pendant une séance en cours, ton écran ne s’éteint pas tout seul : plus besoin de déverrouiller ton téléphone entre deux séries. Il se remet en veille normalement à la fin de la séance.": "During a workout your screen doesn't switch off by itself: no need to unlock your phone between sets. It sleeps normally again when the workout ends.",
@@ -553,6 +556,11 @@ const pl = (n, w) => `${n} ${w}${+n > 1 ? 's' : ''}`;
 // Titre d'une séance de l'historique : « Séance C du 10/10 » -> « Workout C of 10/10 »
 const workoutTitle = s => s.replace(/^Séance libre du /, 'Free workout of ').replace(/^Séance (\S+) du /, 'Workout $1 of ').replace(/ du (?=\d)/, ' of ');
 const MOTIFS_EN = [
+  [/^Décharge dans (\d+) séances?$/, m => `Deload in ${m[1]} workout${m[1] === '1' ? '' : 's'}`],
+  [/^Décharge en cours$/, () => 'Deload in progress'],
+  [/^Séance (\d+) sur (\d+) avant la fin du cycle de décharge$/, m => `Workout ${m[1]} of ${m[2]} before the end of the deload cycle`],
+  [/^Choisis le nombre de séances entre deux décharges\. Une semaine de décharge \(−20 % sur les charges\) est proposée sur les 3 dernières séances de chaque série de (\d+)\. Tu peux toujours la reporter\.$/, m => `Choose how many workouts there are between deloads. A deload week (−20 % on weights) is suggested on the last 3 workouts of every ${m[1]}. You can always postpone it.`],
+  [/^La semaine de décharge est automatiquement proposée toutes les (\d+) séances\. Elle permet aux muscles de récupérer\. Si tu te sens vraiment bien, tu peux la reporter à la prochaine séance\.$/, m => `A deload week is suggested automatically every ${m[1]} workouts. It lets your muscles recover. If you feel really good, you can move it to the next workout.`],
   [/^(.+ · .+) · navigateur$/, m => `${m[1]} · browser`],
   [/^Version …$/, () => 'Version …'],
   [/^La version (.+) est prête\. Touche « Installer » pour l'utiliser\.$/, m => `Version ${m[1]} is ready. Tap “Install” to use it.`],

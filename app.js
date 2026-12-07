@@ -586,6 +586,7 @@ function normalizePrograms() {
   mergeRemovedExercises();
   if (!Array.isArray(state.programs)) state.programs = [];
   if (!state.deload || typeof state.deload !== 'object') state.deload = { shift: 0, postponedAt: null };
+  syncDeloadChoice();
   try { QuickLogic.adoptMemory(state, localStorage); } catch (e) { /* mémoire de la saisie rapide : facultative */ }
   let seenActive = false;
   state.programs.forEach(p => {
@@ -748,7 +749,53 @@ function lestText(lest) {
 // ============================================================
 // 5. DÉLOAD (SEMAINE DE RELÂCHE)
 // ============================================================
-// Déload global (tous programmes confondus) : séances 10, 11 et 12 de chaque cycle de 12.
+// Déload global (tous programmes confondus) : les 3 dernières séances de chaque cycle (10, 11 et 12 pour un cycle de 12).
+// 1.8.156 : la longueur du cycle se règle dans Réglages (state.deload.every : 8, 12 ou 16 ; 0 = jamais de décharge).
+const DELOAD_CHOICES = [0, 8, 12, 16];
+function deloadEvery() {
+  const e = state && state.deload ? state.deload.every : undefined;
+  return DELOAD_CHOICES.includes(e) ? e : 12;
+}
+// Place de la séance en cours dans le cycle de décharge : « 7 / 12 » (les 3 dernières sont des séances de décharge)
+function deloadCountdown() {
+  const e = deloadEvery();
+  if (!e || !state || !state.history) return null;
+  const n = deloadCycleNumber();
+  return { pos: n > 0 ? ((n - 1) % e) + 1 : 1, every: e, active: checkDeloadStatus() };
+}
+function setDeloadEvery(v) {
+  v = parseInt(v, 10);
+  if (!state || !DELOAD_CHOICES.includes(v)) return;
+  if (!state.deload) state.deload = { shift: 0, postponedAt: null };
+  state.deload.every = v;
+  saveState();
+  syncDeloadChoice();
+  if (editingOriginalId === null) refreshDeloadUi();
+}
+function syncDeloadChoice() {
+  const e = deloadEvery();
+  document.querySelectorAll('#deload-choice [data-deload-choice]').forEach(btn => {
+    const sel = parseInt(btn.dataset.deloadChoice, 10) === e;
+    btn.classList.toggle('active', sel);
+    btn.setAttribute('aria-checked', sel ? 'true' : 'false');
+  });
+  const next = document.getElementById('deload-next'), c = deloadCountdown();
+  if (next) {
+    next.hidden = !c;
+    if (c) {
+      next.classList.toggle('active', c.active);
+      document.getElementById('deload-next-fill').style.width = Math.round(100 * c.pos / c.every) + '%';
+      document.getElementById('deload-next-text').textContent = `${c.pos} / ${c.every}`;
+      const left = c.every - 2 - c.pos;
+      document.getElementById('deload-next-label').textContent = c.active ? 'Décharge en cours' : `Décharge dans ${left} séance${left > 1 ? 's' : ''}`;
+      next.setAttribute('aria-label', `Séance ${c.pos} sur ${c.every} avant la fin du cycle de décharge`);
+    }
+  }
+  const hint = document.getElementById('deload-hint');
+  if (hint) hint.textContent = e
+    ? `Choisis le nombre de séances entre deux décharges. Une semaine de décharge (−20 % sur les charges) est proposée sur les 3 dernières séances de chaque série de ${e}. Tu peux toujours la reporter.`
+    : "Aucune semaine de décharge n'est proposée. Tu peux la remettre quand tu veux.";
+}
 // « Reporter à la prochaine séance » décale le cycle d'une séance (state.deload.shift) ; tant que la séance en
 // cours n'est pas enregistrée (postponedAt = nombre de séances au moment du report), le report peut être annulé.
 function deloadCycleNumber() {
@@ -757,8 +804,10 @@ function deloadCycleNumber() {
 }
 function checkDeloadStatus() {
   if (!state || !state.history) return false;
+  const e = deloadEvery();
+  if (!e) return false;
   const n = deloadCycleNumber();
-  return n > 0 && (n % 12 === 0 || (n % 12 >= 10));
+  return n > 0 && (n % e === 0 || (n % e >= e - 2));
 }
 function isDeloadPostponed() {
   return !!(state && state.deload && state.deload.postponedAt !== null && state.deload.postponedAt !== undefined
@@ -767,7 +816,7 @@ function isDeloadPostponed() {
 async function openDeloadInfo() { // 1.7.96
   if (!isDeloadActive() || editingOriginalId !== null) return;
   const choix = await askSheet({ tone: 'info', title: 'Décharge −20 %',
-    text: 'La semaine de décharge est automatiquement proposée toutes les 12 séances. Elle permet aux muscles de récupérer. Si tu te sens vraiment bien, tu peux la reporter à la prochaine séance.',
+    text: `La semaine de décharge est automatiquement proposée toutes les ${deloadEvery()} séances. Elle permet aux muscles de récupérer. Si tu te sens vraiment bien, tu peux la reporter à la prochaine séance.`,
     ok: 'Suivre le conseil de décharge', cancel: 'Reporter', cancelValue: 'reporter' });
   if (choix === 'reporter') postponeDeload(); // « Suivre le conseil » ou fermer : le déload reste
 }
@@ -841,6 +890,7 @@ if (typeof ResizeObserver !== 'undefined') {
 let seanceFrom = 'programme';
 function switchTab(tabName) {
   if (tabName === 'seance') seanceFrom = editingOriginalId !== null ? 'historique' : 'programme';
+  if (tabName === 'reglages') syncDeloadChoice();
   if (tabName === 'reglages') loadGoogleIdentity(); // 1.7.65 : préchargé avant un appui sur « Se connecter »
   if (tabName === 'reglages') { const n = document.getElementById('settings-name'); if (n && typeof userName === 'function') n.value = userName(); } // 1.8.62
   document.querySelectorAll('.container').forEach(c => c.classList.remove('active'));

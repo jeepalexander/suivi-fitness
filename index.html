@@ -279,6 +279,17 @@
       </div>
       <p class="theme-hint">Un petit sportif en pixels s'entraîne au-dessus de ton programme. Il ne s'affiche pas si ton téléphone demande moins d'animations.</p>
     </div>
+    <div class="card deload-card">
+      <div class="card-title">Semaine de décharge</div>
+      <div class="filter-group seg-group" id="deload-choice" role="radiogroup" aria-label="Fréquence de la semaine de décharge">
+        <button type="button" class="filter-btn" role="radio" data-deload-choice="0" onclick="setDeloadEvery(0)">Jamais</button>
+        <button type="button" class="filter-btn" role="radio" data-deload-choice="8" onclick="setDeloadEvery(8)">8</button>
+        <button type="button" class="filter-btn" role="radio" data-deload-choice="12" onclick="setDeloadEvery(12)">12</button>
+        <button type="button" class="filter-btn" role="radio" data-deload-choice="16" onclick="setDeloadEvery(16)">16</button>
+      </div>
+      <div class="deload-next" id="deload-next" role="img" hidden><span id="deload-next-label" class="deload-next-label"></span><div class="progress-track"><div class="progress-fill" id="deload-next-fill"></div></div><strong id="deload-next-text"></strong></div>
+      <p class="theme-hint" id="deload-hint"></p>
+    </div>
     <div class="card wakelock-card">
       <div class="card-title">Écran pendant la séance</div>
       <div class="filter-group seg-group" id="wakelock-choice" role="radiogroup" aria-label="Écran pendant la séance">

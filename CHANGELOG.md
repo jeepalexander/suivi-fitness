@@ -8,6 +8,13 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.156] - 2026-12-07
+### Réglages (co-auteur : Claude)
+- Nouvelle carte « Semaine de décharge » : Jamais / 8 / 12 / 16 séances entre deux décharges (12 par défaut, comme avant).
+- Une barre de progression indique « Décharge dans x séances » et la place de la séance en cours dans le cycle (ambre pendant la décharge).
+
+---
+
 ## [1.8.155] - 2026-12-07
 ### Progression (co-auteur : Claude)
 - La barre Semaine / Mois / Semestre / Année et le choix du programme sont dans l'en-tête fixe (hors de la zone qui défile), fond plein et ombre dégradée comme l'onglet Séance : ils ne bougent plus quand on fait glisser l'écran.

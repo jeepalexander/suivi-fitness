@@ -1651,3 +1651,12 @@ body[data-tab="progression"] header::after { content: ''; position: absolute; le
 .period-bar .stats-scope { margin: 8px 0 0; }
 /* 1.8.155 : le temps d'entraînement sous le nom du programme (barre de période) est en ambre, comme le sous-titre de Régularité */
 .period-bar .scope-sub { color: var(--warn); font-weight: 600; }
+/* 1.8.156 : place de la séance en cours dans le cycle de décharge (Réglages) : barre + « 7 / 12 » sur une ligne ; ambre dans la zone de décharge */
+.deload-next { display: flex; align-items: center; gap: 13px; margin-top: 13px; }
+.deload-next[hidden] { display: none; }
+.deload-next .progress-track { flex: 1 1 auto; min-width: 24px; }
+.deload-next-label { flex: none; font-size: 15px; font-weight: 600; }
+.deload-next.active .deload-next-label { color: var(--warn); }
+.deload-next strong { flex: none; font-size: 15px; font-variant-numeric: tabular-nums; }
+.deload-next.active .progress-fill { background: var(--warn); }
+.deload-next.active strong { color: var(--warn); }

@@ -251,6 +251,28 @@ with Srv() as base, sync_playwright() as p:
 
     # ---------- 10. Déload : reporter puis annuler ----------
     pg.evaluate("activateProgram('hypertrophie'); switchTab('seance')"); pg.wait_for_timeout(300)
+    # 1.8.156 : fréquence réglable de la semaine de décharge (Réglages)
+    r = pg.evaluate("""()=>{const save=JSON.stringify(state.deload), out={};
+      for(const e of [0,8,12,16]){ state.deload.every=e; out[e]=[];
+        for(let n=1;n<=24;n++){ state.deload.shift=(state.history.length+1)-n; if(checkDeloadStatus()) out[e].push(n); } }
+      state.deload=JSON.parse(save); return out}""")
+    check('décharge : 12 = séances 10, 11, 12, 22, 23, 24 (comme avant)', r['12'] == [10, 11, 12, 22, 23, 24], r['12'])
+    check('décharge : 8 = 6, 7, 8, 14, 15, 16, 22, 23, 24 ; 16 = 14, 15, 16 ; Jamais = aucune', r['8'] == [6, 7, 8, 14, 15, 16, 22, 23, 24] and r['16'] == [14, 15, 16] and r['0'] == [], r)
+    pg.evaluate("switchTab('reglages')"); pg.wait_for_timeout(200)
+    pg.click('[data-deload-choice="16"]'); pg.wait_for_timeout(200)
+    check('Réglages : choisir 16 est gardé (état, bouton actif, texte)', pg.evaluate("state.deload.every") == 16 and pg.evaluate("document.querySelector('#deload-choice .active').dataset.deloadChoice") == '16' and 'de 16' in pg.inner_text('#deload-hint'), pg.inner_text('#deload-hint'))
+    txt = {}; pg.evaluate("state.deload.every=12")
+    for nn in (1, 9, 10, 12, 13):
+        pg.evaluate(f"state.deload.shift=(state.history.length+1)-{nn}; syncDeloadChoice()")
+        txt[nn] = [pg.inner_text('#deload-next-label'), pg.inner_text('#deload-next-text'), pg.evaluate("document.getElementById('deload-next-fill').style.width"), pg.evaluate("document.getElementById('deload-next').classList.contains('active')")]
+    pg.evaluate("state.deload.every=12; syncDeloadChoice()")
+    one = pg.evaluate("(()=>{const r=[...document.querySelectorAll('#deload-next > *')].map(e=>e.getBoundingClientRect().top); return Math.max(...r)-Math.min(...r)})()")
+    check('Réglages : barre « séance en cours / cycle » sur une ligne (1/12, 9/12, 10/12 et 12/12 en ambre, 13e = 1/12)',
+          txt == {1: ['Décharge dans 9 séances', '1 / 12', '8%', False], 9: ['Décharge dans 1 séance', '9 / 12', '75%', False], 10: ['Décharge en cours', '10 / 12', '83%', True], 12: ['Décharge en cours', '12 / 12', '100%', True], 13: ['Décharge dans 9 séances', '1 / 12', '8%', False]} and one < 12, [txt, one])
+    pg.click('[data-deload-choice="0"]'); pg.wait_for_timeout(200)
+    check('Réglages : Jamais = aucune décharge proposée, texte adapté', pg.evaluate("checkDeloadStatus()") is False and 'Aucune semaine de décharge' in pg.inner_text('#deload-hint'))
+    pg.click('[data-deload-choice="12"]'); pg.wait_for_timeout(200)
+    pg.evaluate("switchTab('seance')"); pg.wait_for_timeout(300)
     n = len(state(pg)['history']) + 1
     deload_now = n % 12 == 0 or n % 12 >= 10
     if not deload_now:
