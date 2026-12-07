@@ -63,6 +63,7 @@ FICHIERS = [
     ('js/textes_en.js', ['test_langue.py']),
     ('js/langue.js', ['test_langue.py', 'test_programmes.py', 'test_reglages.py']),
     ('js/installation.js', ['test_installation.py']),
+    ('js/periode.js', ['test_periode.py', 'test_progression_seance.py']),
     ('js/retours.js', ['test_retours.py']),
     ('js/qrcode.js', ['test_invitation.py', 'test_partage.py']),
     ('js/jsqr.min.js', ['test_scanner_jsqr.py']),

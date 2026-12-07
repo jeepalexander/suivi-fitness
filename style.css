@@ -741,13 +741,10 @@ button.ed-add { background: none; color: var(--text); text-shadow: 0 1px 2px rgb
 .toast strong { display: block; margin-bottom: 5px; font-size: 17px; }
 
 /* Progression globale : bascule « par jour » et défilement horizontal */
-.hero-toggle { position: absolute; top: 14px; right: 16px; z-index: var(--z-raised-2); display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: none; border-radius: 999px; background: var(--hero-chip); color: var(--on-color); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
-.hero-toggle[aria-pressed="true"] { background: var(--on-color); color: var(--hero-ink); }
 .hero-scroll { position: relative; }
 .hero-scroll.scrollable { margin-left: 48px; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; overscroll-behavior-x: contain; }
 .hero-scroll.scrollable::-webkit-scrollbar { display: none; }
 .hero-scroll-inner { position: relative; height: 210px; }
-.hero-toggle svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .hero-scroll-inner canvas { display: block; }
 
 /* Axe vertical fixe (vue par jour) : colonne à gauche qui ne défile pas */
@@ -1625,3 +1622,31 @@ nav button.live .nav-label { font-variant-numeric: tabular-nums; }
 .tr-pop small { display: block; font-size: 13px; line-height: 1.2; opacity: .75; }
 .tr-pop span { display: block; font-size: 21px; font-weight: 700; line-height: 1.25; }
 .exf-alt { margin: -4px 0 18px; text-align: center; font-size: 17px; color: var(--text-muted); }
+
+/* --- 1.8.148 : filtre de période fixé en haut de Progression, régularité et trophées de régularité --- */
+.period-bar { position: sticky; top: 0; z-index: var(--z-raised-2); margin: 0 calc(-1 * var(--gutter)) 13px; padding: 8px var(--gutter) 8px;
+  background: rgba(var(--nav-halo-rgb), 0.88); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.period-bar .seg-group { margin-bottom: 0; }
+.period-bar .seg-group .filter-btn { font-size: 15px; padding: 0 4px; }
+.regularity-card .reg-period { margin: -4px 0 13px; font-size: 15px; color: var(--text-muted); }
+.reg-list { display: flex; flex-direction: column; gap: 13px; }
+.reg-row { display: flex; justify-content: space-between; align-items: baseline; gap: 13px; font-size: 17px; }
+.reg-row.sub { margin-top: -8px; font-size: 15px; color: var(--text-muted); }
+.reg-label { color: var(--text); font-weight: 600; }
+.reg-row.sub .reg-label { color: var(--text-muted); font-weight: 400; }
+.reg-value { font-family: var(--font-display); font-weight: 700; font-size: 22px; color: var(--text); white-space: nowrap; }
+.reg-of { font-family: var(--font-body); font-weight: 400; font-size: 15px; color: var(--text-muted); }
+.reg-delta { font-family: var(--font-display); font-weight: 700; font-size: 15px; color: var(--text-muted); white-space: nowrap; }
+.reg-delta.positive { color: var(--success); }
+.reg-delta.negative { color: var(--danger); }
+.reg-best { font-family: var(--font-display); font-weight: 700; font-size: 15px; color: var(--text-muted); }
+.reg-trophies { display: flex; flex-wrap: wrap; gap: 8px; margin: 13px 0; }
+.reg-trophy { display: flex; flex-direction: column; align-items: center; min-width: 64px; padding: 8px 10px; background: var(--fill); border-radius: var(--radius-field); }
+.reg-trophy-ico { color: var(--trophy); display: flex; }
+.reg-trophy-ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.reg-trophy-n { font-family: var(--font-display); font-weight: 700; font-size: 17px; color: var(--text); }
+.reg-trophy-date { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+.reg-next { margin-top: 13px; }
+.reg-next-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.reg-remaining { margin: 8px 0 0; font-size: 15px; color: var(--text-muted); }
+.reg-remaining-n { font-family: var(--font-display); font-weight: 700; color: var(--text); }

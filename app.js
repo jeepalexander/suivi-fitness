@@ -265,8 +265,7 @@ let workoutSeconds = 0;
 
 // Graphiques : instances Chart.js (gardées pour les détruire avant de redessiner) et état des boutons de filtre
 let tonnageChart, exerciseChart, weightChart, cardioChart;
-let volumeCalendarMode = false; // false : un point par séance ; true : une colonne par jour (écarts visibles, défilement horizontal)
-let currentVolumeFilter = 'all'; // 'all' (séances), 'month' (par mois) ou 'type' (séance A/B/C)
+let currentVolumeFilter = 'all'; // 'all' (toutes les séances) ou 'type' (une séance du programme : A, B, C…)
 let currentSessionTypeFilter = 'A';
 let currentExMetricMode = 'max';
 

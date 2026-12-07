@@ -156,19 +156,24 @@
   </div>
 
   <div id="tab-progression" class="container">
+    <div id="period-bar" class="period-bar" role="group" aria-label="Période affichée">
+      <div class="filter-group seg-group">
+        <button type="button" class="filter-btn" data-period="week" onclick="setStatsPeriod('week')">Semaine</button>
+        <button type="button" class="filter-btn" data-period="month" onclick="setStatsPeriod('month')">Mois</button>
+        <button type="button" class="filter-btn" data-period="semester" onclick="setStatsPeriod('semester')">Semestre</button>
+        <button type="button" class="filter-btn" data-period="year" onclick="setStatsPeriod('year')">Année</button>
+      </div>
+    </div>
     <button type="button" id="stats-scope-btn" class="stats-scope" onclick="openStatsScopeSheet()" aria-label="Choisir le programme des statistiques"></button>
     <div class="hero-card">
-      <button type="button" id="btn-vol-calendar" class="hero-toggle" aria-pressed="false" aria-label="Afficher chaque jour écoulé" onclick="toggleVolumeCalendar()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18"/><path d="M5 18v-2M8.5 18v-2M12 18v-2M15.5 18v-2M19 18v-2"/><path d="M3.5 12.5l4-4.5 4 3.5 4.5-6 4.5 4"/></svg></button>
       <div class="hero-label">Poids total soulevé</div>
       <div class="hero-row">
         <span id="hero-index" class="hero-index">–</span>
         <span id="hero-pill" class="hero-pill" hidden></span>
       </div>
-      <div class="hero-sub">Volume total (kg) par :</div>
+      <div class="hero-sub">Volume total (kg)</div>
       <div class="filter-group">
-        <button class="filter-btn active" onclick="setVolumeFilter('all', this)">Séances</button>
-        <button class="filter-btn" id="btn-vol-type" onclick="cycleSessionTypeFilter(this)" title="Appuyer pour afficher successivement la séance A, B puis C">A / B / C</button>
-        <button class="filter-btn" onclick="setVolumeFilter('month', this)">Mois</button>
+        <button class="filter-btn" id="btn-vol-type" onclick="cycleSessionTypeFilter(this)" title="Appuyer pour passer à la séance suivante : toutes, puis chaque séance du programme">Toutes les séances</button>
       </div>
       <div class="hero-chart"><div id="hero-yaxis" class="hero-yaxis" aria-hidden="true"></div><div id="hero-scroll" class="hero-scroll"><div id="hero-scroll-inner" class="hero-scroll-inner"><canvas id="tonnageChart" height="200"></canvas></div></div></div>
     </div>
@@ -356,6 +361,7 @@
   <script src="js/historique.js"></script>
   <script src="js/graphiques.js"></script>
   <script src="js/analyse.js"></script>
+  <script src="js/periode.js"></script>
   <script src="js/drive.js"></script>
   <script src="js/sauvegarde.js"></script>
   <script src="js/mises-a-jour.js"></script>

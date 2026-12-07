@@ -104,8 +104,6 @@ function openStatsScopeSheet() {
 function setStatsScope(id) {
   statsScope = id;
   currentVolumeFilter = 'all';
-  const first = document.querySelector('.hero-card .filter-group .filter-btn');
-  if (first) highlightVolumeButton(first);
   updateSessionTypeButton();
   closeSheet();
   populateExerciseSelect();
@@ -188,71 +186,31 @@ function populateExerciseSelect() {
   if (names.includes(previous)) select.value = previous;
 }
 
-// Met en surbrillance le bouton choisi parmi les filtres du graphique de volume
-// (les boutons du graphique par exercice ne sont pas concernés)
-function highlightVolumeButton(btn) {
-  document.querySelectorAll('#tab-progression .filter-btn').forEach(b => {
-    if(b.id !== 'btn-mode-max' && b.id !== 'btn-mode-vol') b.classList.remove('active');
-  });
-  if (btn) btn.classList.add('active');
-}
-
-// Le bouton "par séance" affiche "A / B / C" au repos, puis la séance affichée (Séance A, B ou C)
+// Filtre unique du graphique « Poids total soulevé » (1.8.148) : un seul bouton qui tourne, à chaque appui :
+// toutes les séances, puis chaque séance du programme (A, B, C…), puis de nouveau toutes les séances.
 function updateSessionTypeButton() {
   const typeBtn = document.getElementById('btn-vol-type');
   if (!typeBtn) return;
-  const letters = statsFilterLetters();
-  typeBtn.innerText = currentVolumeFilter === 'type' ? `Séance ${currentSessionTypeFilter}` : (letters.length > 3 ? `${letters[0]} / … / ${letters[letters.length - 1]}` : letters.join(' / ') || 'A / B / C');
+  typeBtn.innerText = currentVolumeFilter === 'type' ? `Séance ${currentSessionTypeFilter}` : 'Toutes les séances';
+  typeBtn.classList.toggle('active', currentVolumeFilter === 'type');
 }
 
-// Bascule entre « un point par séance » et « chaque jour écoulé » (écart entre les séances)
-function toggleVolumeCalendar() {
-  volumeCalendarMode = !volumeCalendarMode;
-  if (volumeCalendarMode && currentVolumeFilter === 'month') {
-    // la vue par jour n'a pas de sens pour des totaux mensuels : retour à la vue par séance
-    currentVolumeFilter = 'all';
-    const first = document.querySelector('.hero-card .filter-group .filter-btn');
-    if (first) highlightVolumeButton(first);
-    updateSessionTypeButton();
-  }
-  renderTonnageChart();
-}
-
-function updateVolumeCalendarButton() {
-  const b = document.getElementById('btn-vol-calendar');
-  if (!b) return;
-  const label = volumeCalendarMode ? 'Revenir à un point par séance' : 'Afficher chaque jour écoulé pour voir l\'écart entre les séances';
-  b.setAttribute('aria-pressed', volumeCalendarMode ? 'true' : 'false');
-  b.setAttribute('aria-label', label);
-  b.title = label;
-}
-
-function setVolumeFilter(filter, btn) {
-  if (filter === 'month') volumeCalendarMode = false;
-  currentVolumeFilter = filter;
-  highlightVolumeButton(btn);
-  updateSessionTypeButton();
-  renderTonnageChart();
-  refreshSessionFilteredCharts();
-}
-
-// Chaque appui fait défiler les séances : A, puis B, puis C, puis A...
-// (le premier appui, depuis un autre filtre, démarre toujours sur A)
 function cycleSessionTypeFilter(btn) {
   const letters = statsFilterLetters();
   if (!letters.length) return;
   if (currentVolumeFilter === 'type' && letters.includes(currentSessionTypeFilter)) {
     const idx = letters.indexOf(currentSessionTypeFilter);
-    currentSessionTypeFilter = letters[(idx + 1) % letters.length];
+    if (idx + 1 < letters.length) currentSessionTypeFilter = letters[idx + 1];
+    else currentVolumeFilter = 'all';
   } else {
     currentVolumeFilter = 'type';
     currentSessionTypeFilter = letters[0];
   }
-  highlightVolumeButton(btn);
   updateSessionTypeButton();
   renderTonnageChart();
   refreshSessionFilteredCharts();
 }
+
 
 function setExMetricMode(mode, btn) {
   currentExMetricMode = mode;
@@ -285,106 +243,37 @@ function renderTonnageChart() {
   const ctx1 = canvas.getContext('2d');
   if (tonnageChart) tonnageChart.destroy();
 
-  let labels = [];
-  let data = [];
-  let deloadFlags = []; // 1.8.0 : séances de déload (plume sous le point)
   const hist = statsHistory();
-  if (currentVolumeFilter === 'type' && !statsFilterLetters().includes(currentSessionTypeFilter)) { currentVolumeFilter = 'all'; updateSessionTypeButton(); }
+  if (currentVolumeFilter === 'type' && !statsFilterLetters().includes(currentSessionTypeFilter)) { currentVolumeFilter = 'all'; }
+  updateSessionTypeButton();
   const keyOf = e => e.sessionKey || e.type;
+  const sessions = hist.filter(e => e.date && (currentVolumeFilter !== 'type' || keyOf(e) === currentSessionTypeFilter));
 
-  if (hist.length === 0) {
-    labels = ['Aucune donnée'];
-    data = [0];
-  } else if (currentVolumeFilter === 'month') {
-    // --- VUE PAR MOIS ---
-    let monthlyData = {};
-    hist.forEach(e => {
-      if (!e.date) return;
-      const monthKey = e.date.substring(0, 7); // Format 'AAAA-MM'
-      if (!monthlyData[monthKey]) monthlyData[monthKey] = 0;
-      monthlyData[monthKey] += (parseFloat(e.tonnage) || 0);
-    });
+  // 1.8.148 : un point par jour (Semaine), par semaine (Mois) ou par mois (Semestre, Année), du plus ancien au plus récent ;
+  // la période choisie fixe le nombre de points visibles d'un coup, on remonte le temps en défilant vers la gauche.
+  const spec = PERIODS[statsPeriod];
+  const nums = sessions.map(e => dayNumOf(e.date));
+  const buckets = periodBuckets(nums.length ? Math.min(...nums) : null);
+  const labels = buckets.map((b, i) => bucketTick(b, spec.unit, i === 0));
+  const data = buckets.map(() => 0);
+  const deloadFlags = buckets.map(() => false);
+  sessions.forEach(e => {
+    const x = dayNumOf(e.date);
+    const idx = buckets.findIndex(b => x >= b.start && x < b.endEx);
+    if (idx < 0) return;
+    data[idx] += parseFloat(e.tonnage) || 0;
+    if (e.isDeload) deloadFlags[idx] = true;
+  });
 
-    // Tri chronologique strict des mois
-    const sortedMonths = Object.keys(monthlyData).sort((a, b) => a.localeCompare(b));
-
-    const monthNames = {
-      "01": "Janvier", "02": "Février", "03": "Mars", "04": "Avril",
-      "05": "Mai", "06": "Juin", "07": "Juillet", "08": "Août",
-      "09": "Septembre", "10": "Octobre", "11": "Novembre", "12": "Décembre"
-    };
-
-    sortedMonths.forEach(m => {
-      const [y, mm] = m.split('-');
-      const monthLabel = monthNames[mm] || mm;
-      labels.push(`${monthLabel} ${y}`);
-      data.push(monthlyData[m]);
-    });
-  } else if (currentVolumeFilter === 'type') {
-    // --- VUE PAR TYPE DE SÉANCE (A, B ou C) ---
-    const typedHistory = [...hist]
-      .filter(e => keyOf(e) === currentSessionTypeFilter)
-      .sort((a, b) => new Date(a.date) - new Date(b.date));
-
-    if (typedHistory.length === 0) {
-      labels = ['Aucune donnée'];
-      data = [0];
-    } else {
-      labels = typedHistory.map(e => `${e.type} (${formatDate(e.date)})`);
-      data = typedHistory.map(e => parseFloat(e.tonnage) || 0);
-      deloadFlags = typedHistory.map(e => !!e.isDeload);
-    }
-  } else {
-    // --- VUE PAR SÉANCE (toutes les séances) ---
-    const sortedHistory = [...hist].sort((a, b) => new Date(a.date) - new Date(b.date));
-
-    labels = sortedHistory.map(e => `${e.type} (${formatDate(e.date)})`);
-    data = sortedHistory.map(e => parseFloat(e.tonnage) || 0);
-    deloadFlags = sortedHistory.map(e => !!e.isDeload);
-  }
-
-  // Courbe blanche sur le bloc héros indigo
   const lineLabel = currentVolumeFilter === 'type' ? `Tonnage séance ${currentSessionTypeFilter} (kg)` : 'Tonnage (kg)';
   const onHero = 'rgba(255, 255, 255, 0.8)';
-
-  // --- Mode « par jour » : une colonne par jour entre la 1re séance et aujourd'hui, défilement horizontal ---
   const wrap = document.getElementById('hero-scroll');
   const inner = document.getElementById('hero-scroll-inner');
-  const calendar = volumeCalendarMode && currentVolumeFilter !== 'month' && hist.length > 0;
-  updateVolumeCalendarButton();
-  let dayDetails = null;
-  if (calendar) {
-    const sessions = hist.filter(e => e.date && (currentVolumeFilter !== 'type' || keyOf(e) === currentSessionTypeFilter));
-    const byDay = {};
-    sessions.forEach(e => {
-      const d = byDay[e.date] || (byDay[e.date] = { tonnage: 0, types: [] });
-      d.tonnage += parseFloat(e.tonnage) || 0; d.types.push(e.type);
-      if (e.isDeload) d.deload = true;
-    });
-    const keys = Object.keys(byDay).sort();
-    if (keys.length > 0) {
-      const toUtc = k => { const [y, m, d] = k.split('-').map(Number); return Date.UTC(y, m - 1, d); };
-      const iso = t => new Date(t).toISOString().slice(0, 10);
-      const now = new Date();
-      const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-      const start = toUtc(keys[0]);
-      const end = Math.max(today, toUtc(keys[keys.length - 1]));
-      labels = []; data = []; dayDetails = []; deloadFlags = [];
-      for (let t = start; t <= end; t += 86400000) {
-        const k = iso(t);
-        labels.push(k);
-        data.push(byDay[k] ? byDay[k].tonnage : null);
-        dayDetails.push(byDay[k] || null);
-        deloadFlags.push(!!(byDay[k] && byDay[k].deload));
-      }
-    }
-  }
-  const dayMode = !!dayDetails;
-  const PX_PER_DAY = 9; // ~3 fois plus serré qu'à 26 px : plusieurs semaines visibles d'un coup
   if (wrap && inner) {
-    wrap.classList.toggle('scrollable', dayMode);
-    inner.style.width = dayMode ? Math.max(labels.length * PX_PER_DAY, wrap.clientWidth || 0) + 'px' : '';
+    wrap.classList.add('scrollable');
+    inner.style.width = Math.max(buckets.length * ((wrap.clientWidth || 300) / spec.n), wrap.clientWidth || 0) + 'px';
   }
+  const manyLabels = spec.n > 7;
 
   tonnageChart = new Chart(ctx1, {
     type: 'line',
@@ -397,38 +286,33 @@ function renderTonnageChart() {
         backgroundColor: 'rgba(255, 255, 255, 0.18)',
         borderWidth: 2.5,
         fill: true,
-        tension: dayMode ? 0 : 0.3,
-        spanGaps: true, // relie les séances à travers les jours sans séance
+        tension: 0,
         pointBackgroundColor: '#fff',
-        pointRadius: dayMode ? 4 : 3
+        pointRadius: manyLabels ? 3 : 4
       }]
     },
     options: {
       responsive: true,
-      maintainAspectRatio: false, // hauteur fixe (210 px, voir .hero-scroll-inner) : identique en vue par séance, par mois et par jour
-      layout: dayMode ? { padding: { left: 14, right: 22, top: 11 } } : {}, // top : compense les graduations Y (déportées dans l'axe fixe) pour garder la même zone de tracé // les dates des extrémités ne sont plus rognées
+      maintainAspectRatio: false, // hauteur fixe (210 px, voir .hero-scroll-inner)
+      layout: { padding: { left: 0, right: 0, top: 11 } },
       plugins: {
         legend: { display: false },
-        tooltip: dayMode ? { callbacks: {
-          title: items => { const k = labels[items[0].dataIndex]; const [y, m, d] = k.split('-'); return `${d}/${m}/${y}`; },
-          label: c => { const det = dayDetails[c.dataIndex]; return `${det ? det.types.join(' + ') + ' · ' : ''}${Math.round(c.parsed.y).toLocaleString(uiLocale())} kg`; }
-        } } : {}
+        tooltip: { callbacks: {
+          title: items => bucketTitle(buckets[items[0].dataIndex], spec.unit),
+          label: c => `${Math.round(c.parsed.y).toLocaleString(uiLocale())} kg`
+        } }
       },
       scales: {
-        x: dayMode
-          ? { ticks: { color: onHero, font: { size: 10 }, maxRotation: 0, minRotation: 0, autoSkip: false, padding: 4.5,
-                callback: (v, i) => (i % 7 === 0 ? formatDate(labels[i]) : '') },
-              grid: { display: true, color: c => (c.index % 7 === 0 ? 'rgba(255, 255, 255, 0.16)' : 'transparent'),
-                      drawTicks: true, tickLength: 5, tickColor: c => (c.index % 7 === 0 ? 'rgba(255, 255, 255, 0.7)' : 'rgba(255, 255, 255, 0.35)') }, border: { display: false } }
-          : { ticks: { color: onHero, font: { size: 10 }, maxTicksLimit: 6, maxRotation: 0, minRotation: 0, autoSkip: true }, grid: { display: false }, border: { display: false } },
-        y: { ticks: { color: onHero, maxTicksLimit: 5, display: !dayMode }, grid: { color: 'rgba(255, 255, 255, 0.15)' }, border: { display: false } }
+        x: { offset: true, ticks: { color: onHero, font: { size: manyLabels ? 9 : 10 }, maxRotation: 0, minRotation: 0, autoSkip: false, padding: 4.5 },
+             grid: { display: true, color: 'rgba(255, 255, 255, 0.1)', offset: false, drawTicks: true, tickLength: 5, tickColor: 'rgba(255, 255, 255, 0.35)' }, border: { display: false } },
+        y: { beginAtZero: true, ticks: { color: onHero, maxTicksLimit: 5, display: false }, grid: { color: 'rgba(255, 255, 255, 0.15)' }, border: { display: false } }
       }
     },
     plugins: [deloadMarksPlugin(deloadFlags, '#fff')]
   });
-  renderFixedYAxis(dayMode ? tonnageChart : null);
-  // vue par jour : on arrive sur les séances les plus récentes, on remonte le temps en défilant vers la gauche
-  if (dayMode && wrap) wrap.scrollLeft = wrap.scrollWidth;
+  renderFixedYAxis(tonnageChart);
+  // on arrive sur la période la plus récente, on remonte le temps en défilant vers la gauche
+  if (wrap) wrap.scrollLeft = wrap.scrollWidth;
 }
 
 // 1RM estimé d'une séance (formule d'Epley) : meilleure série de la séance ; null si aucune série valide.
@@ -757,6 +641,7 @@ function renderCardioChart() {
 }
 
 function renderCharts() {
+  renderPeriodBar();
   renderStatsScopeButton();
   updateSessionTypeButton();
   renderTonnageChart();

@@ -65,7 +65,7 @@ Un test seul : `python3 tests/test_validation.py` ou `python3 tests/run_tests.py
 | `test_rameur.py` | 28 | Rameur : exercice durée + distance sur une ligne en tête de séance (allure /500 m dans l'historique) |
 | `test_chrono_cardio.py` | 30 | 1.8.104–1.8.105 : chronomètre dans la pastille sous un cardio (lancer, pause, rechargement), temps reporté dans Durée à la validation, pastille pas plus large que le champ Distance ; série validée : la cadence remplace le chrono, sans débordement (stair climber à 360 px) |
 | `test_drive_reset.py` | 10 | Réinitialisation locale : la sauvegarde Google Drive n'est jamais écrasée par des données vides |
-| `test_progression_jours.py` | 23 | Progression : bascule « par jour » du graphique global (écarts entre séances, défilement horizontal) |
+| `test_periode.py` | 34 | Progression (1.8.148) : filtre de période fixé en haut (Semaine, Mois, Semestre, Année), « Poids total soulevé » regroupé par jour / semaine / mois et défilant vers le passé, filtre tournant Toutes / A / B / C, régularité, trophées de régularité, 360 et 390 px |
 | `test_modifier_pause.py` | 11 | Modification depuis l'Historique d'une séance d'un programme en pause : programme, séance et valeurs de la séance gardés (pas le programme en cours), même après un aller-retour d'onglet ; « Annuler » revient à la séance en cours ; message au tutoiement |
 | `test_supprimer_seance.py` | 13 | Suppression d'une séance : l'historique, les dernières charges et la sauvegarde Google Drive suivent |
 | `test_annuler_seance.py` | 14 | Annulation d'une séance en cours : chrono remis à zéro, brouillon supprimé, rien d'enregistré |

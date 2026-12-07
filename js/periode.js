@@ -1,0 +1,177 @@
+// Copyright (c) 2026 Jean-Philippe Alexander. Mon Carnet de Salle.
+// SPDX-License-Identifier: PolyForm-Strict-1.0.0 (voir LICENSE et NOTICE)
+// Période de l'onglet Progression (1.8.148, co-auteur : Claude) : filtre fixé en haut (Semaine, Mois, Semestre, Année)
+// qui règle la largeur affichée et le regroupement des graphiques (jours, semaines ou mois), indicateur de régularité
+// et trophées de régularité (séances cumulées). Les dates des séances sont des jours « AAAA-MM-JJ » : tous les calculs
+// se font en numéros de jour (UTC) pour éviter les décalages d'heure d'été.
+
+const PERIOD_KEY = 'h49_periode';
+// unit : ce que représente un point du graphique ; n : nombre de points visibles d'un coup
+const PERIODS = {
+  week: { unit: 'day', n: 7 },        // les 7 derniers jours
+  month: { unit: 'week', n: 4 },      // les 4 dernières semaines
+  semester: { unit: 'month', n: 4 },  // les 4 derniers mois
+  year: { unit: 'month', n: 12 }      // les 12 derniers mois
+};
+const DAY_MS = 86400000;
+let statsPeriod = (() => { try { const v = localStorage.getItem(PERIOD_KEY); return PERIODS[v] ? v : 'month'; } catch (e) { return 'month'; } })();
+
+function periodTodayNum() {
+  const d = window.__periodNow ? new Date(window.__periodNow) : new Date(); // __periodNow : pour les tests
+  return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY_MS;
+}
+function dayNumOf(key) { const [y, m, d] = String(key).split('-').map(Number); return Date.UTC(y, m - 1, d) / DAY_MS; }
+function dayDate(num) { return new Date(num * DAY_MS); }
+function mondayNum(num) { return num - ((dayDate(num).getUTCDay() + 6) % 7); }
+function monthShift(num, k) { const d = dayDate(num); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + k, 1) / DAY_MS; }
+function bucketStartNum(num, unit) { return unit === 'day' ? num : unit === 'week' ? mondayNum(num) : monthShift(num, 0); }
+function bucketNextNum(start, unit) { return unit === 'day' ? start + 1 : unit === 'week' ? start + 7 : monthShift(start, 1); }
+function bucketPrevNum(start, unit) { return unit === 'day' ? start - 1 : unit === 'week' ? start - 7 : monthShift(start, -1); }
+
+// Fenêtre visible : les n derniers points (back = 1 : la fenêtre juste avant, de même durée)
+function periodWindow(period = statsPeriod, back = 0) {
+  const { unit, n } = PERIODS[period];
+  let last = bucketStartNum(periodTodayNum(), unit);
+  for (let i = 0; i < back * n; i++) last = bucketPrevNum(last, unit);
+  let start = last;
+  for (let i = 1; i < n; i++) start = bucketPrevNum(start, unit);
+  const endEx = back === 0 ? periodTodayNum() + 1 : bucketNextNum(last, unit);
+  return { start, endEx, unit, n };
+}
+
+// Tous les points depuis le plus ancien entre la 1re séance et le début de la fenêtre, jusqu'au point en cours
+function periodBuckets(firstNum, period = statsPeriod) {
+  const { unit } = PERIODS[period];
+  const cur = bucketStartNum(periodTodayNum(), unit);
+  let start = periodWindow(period).start;
+  if (firstNum !== null && firstNum !== undefined) start = Math.min(start, bucketStartNum(firstNum, unit));
+  const out = [];
+  for (let s = start; s <= cur; s = bucketNextNum(s, unit)) out.push({ start: s, endEx: bucketNextNum(s, unit) });
+  return out;
+}
+
+function two(n) { return String(n).padStart(2, '0'); }
+// Légende sous le point : jour et semaine = « 07/12 » ; mois = « déc. » (l'année s'ajoute en janvier et au 1er point)
+function bucketTick(b, unit, first) {
+  const d = dayDate(b.start);
+  if (unit !== 'month') return `${two(d.getUTCDate())}/${two(d.getUTCMonth() + 1)}`;
+  const short = d.toLocaleDateString(uiLocale(), { month: 'short', timeZone: 'UTC' }).replace('.', '');
+  const FR3 = { janv: 'jan', févr: 'fév', mars: 'mar', avr: 'avr', mai: 'mai', juin: 'jun', juil: 'jul', août: 'aoû', sept: 'sep', oct: 'oct', nov: 'nov', déc: 'déc' };
+  const m = getLang() === 'en' ? short.slice(0, 3) : (FR3[short] || short.slice(0, 3)); // 3 lettres : 12 mois côte à côte
+  return (d.getUTCMonth() === 0 || first) ? [m, String(d.getUTCFullYear())] : m;
+}
+function bucketTitle(b, unit) {
+  const d = dayDate(b.start);
+  if (unit === 'month') return d.toLocaleDateString(uiLocale(), { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const full = `${two(d.getUTCDate())}/${two(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}`;
+  if (unit === 'day') return d.toLocaleDateString(uiLocale(), { weekday: 'long', timeZone: 'UTC' }) + ' ' + full;
+  return (getLang() === 'en' ? 'Week of ' : 'Semaine du ') + full;
+}
+
+// La séance de ce jour est-elle dans la fenêtre affichée (du début de la période à aujourd'hui) ?
+function periodContains(key) {
+  const w = periodWindow(), x = dayNumOf(key);
+  return x >= w.start && x < w.endEx;
+}
+// Volume de la fenêtre affichée contre celui de la période de même durée juste avant (null s'il n'y a rien à comparer)
+function periodVolumeDiff(hist) {
+  const w = periodWindow(), len = w.endEx - w.start;
+  const total = (lo, hiEx) => (hist || []).filter(h => h.date).reduce((s, h) => { const x = dayNumOf(h.date); return x >= lo && x < hiEx ? s + (parseFloat(h.tonnage) || 0) : s; }, 0);
+  const prev = total(w.start - len, w.start);
+  if (prev <= 0) return null;
+  return Math.round(((total(w.start, w.endEx) - prev) / prev) * 100);
+}
+
+function setStatsPeriod(p) {
+  if (!PERIODS[p] || p === statsPeriod) return;
+  statsPeriod = p;
+  try { localStorage.setItem(PERIOD_KEY, p); } catch (e) { /* stockage indisponible : le choix vaut pour cette ouverture */ }
+  renderPeriodBar();
+  renderCharts();
+}
+function renderPeriodBar() {
+  document.querySelectorAll('#period-bar [data-period]').forEach(b => {
+    const on = b.dataset.period === statsPeriod;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+
+// --- Régularité -------------------------------------------------------------------------------------------------
+
+function sessionDayNums(hist) { return (hist || []).filter(e => e.date).map(e => dayNumOf(e.date)); }
+function countIn(nums, lo, hiEx) { return nums.filter(x => x >= lo && x < hiEx).length; }
+
+function regularityStats(hist = statsHistory()) {
+  const nums = sessionDayNums(hist);
+  const w = periodWindow(), prev = periodWindow(statsPeriod, 1);
+  const weeksOf = win => Math.max(1, (win.endEx - win.start) / 7);
+  const perWeek = countIn(nums, w.start, w.endEx) / weeksOf(w);
+  const prevPerWeek = countIn(nums, prev.start, prev.endEx) / weeksOf(prev);
+  const round1 = v => Math.round(v * 10) / 10;
+  // semaines (jours pour la semaine) où il y a eu au moins une séance, dans la fenêtre
+  const dayMode = statsPeriod === 'week';
+  const unitKeys = new Set(nums.filter(x => x >= w.start && x < w.endEx).map(x => dayMode ? x : mondayNum(x)));
+  let total = 0;
+  if (dayMode) total = 7;
+  else { for (let s = mondayNum(w.start); s < w.endEx; s += 7) total++; }
+  // séries de semaines d'affilée sur tout l'historique du périmètre
+  const weeks = new Set(nums.map(mondayNum));
+  let cur = mondayNum(periodTodayNum());
+  if (!weeks.has(cur)) cur -= 7; // la semaine en cours n'est pas encore perdue
+  let streak = 0;
+  while (weeks.has(cur)) { streak++; cur -= 7; }
+  let best = 0, run = 0, last = null;
+  [...weeks].sort((a, b) => a - b).forEach(x => { run = (last !== null && x - last === 7) ? run + 1 : 1; best = Math.max(best, run); last = x; });
+  return {
+    perWeek: round1(perWeek), delta: round1(perWeek - prevPerWeek), hasPrev: prevPerWeek > 0 || nums.some(x => x < w.start),
+    active: unitKeys.size, total, dayMode, streak, best: Math.max(best, streak), any: nums.length > 0
+  };
+}
+
+function periodPhrase() {
+  return { week: '7 derniers jours', month: '4 dernières semaines', semester: '4 derniers mois', year: '12 derniers mois' }[statsPeriod];
+}
+function periodPrevPhrase() {
+  return { week: 'vs 7 jours précédents', month: 'vs 4 semaines précédentes', semester: 'vs 4 mois précédents', year: 'vs 12 mois précédents' }[statsPeriod];
+}
+
+function regularityCardHtml() {
+  const r = regularityStats();
+  if (!r.any) return '';
+  const num = v => fmtNum(v, { minimumFractionDigits: 0, maximumFractionDigits: 1 });
+  const d = r.delta;
+  const delta = r.hasPrev ? `<span class="reg-delta ${d > 0 ? 'positive' : d < 0 ? 'negative' : ''}">${d > 0 ? '▲ +' : d < 0 ? '▼ ' : '= '}${num(d)}</span>` : '';
+  return `<div class="card regularity-card"><h3 class="analysis-section-title">Régularité</h3>
+    <p class="reg-period">${periodPhrase()}</p>
+    <div class="reg-list">
+      <div class="reg-row"><span class="reg-label">Séances par semaine</span><span class="reg-value">${num(r.perWeek)}</span></div>
+      ${delta ? `<div class="reg-row sub"><span class="reg-label">${periodPrevPhrase()}</span>${delta}</div>` : ''}
+      <div class="reg-row"><span class="reg-label">${r.dayMode ? 'Jours actifs' : 'Semaines actives'}</span><span class="reg-value">${r.active}<span class="reg-of"> / ${r.total}</span></span></div>
+      <div class="reg-row"><span class="reg-label">Semaines d’affilée</span><span class="reg-value">${r.streak}</span></div>
+      <div class="reg-row sub"><span class="reg-label">Ta meilleure série</span><span class="reg-best">${r.best}</span></div>
+    </div></div>`;
+}
+
+// --- Trophées de régularité : séances cumulées ---------------------------------------------------------------------
+
+const SESSION_MILESTONES = [10, 25, 50, 100, 150, 200, 300, 400, 500, 750, 1000];
+
+function sessionTrophies(history = state.history) {
+  const dates = (history || []).filter(e => e.date).map(e => e.date).sort();
+  const earned = SESSION_MILESTONES.filter(m => m <= dates.length).map(m => ({ n: m, date: dates[m - 1] }));
+  const next = SESSION_MILESTONES.find(m => m > dates.length) || null;
+  return { count: dates.length, earned, next, previous: earned.length ? earned[earned.length - 1].n : 0 };
+}
+
+function sessionTrophiesHtml() {
+  const t = sessionTrophies();
+  if (!t.count) return '';
+  const chips = t.earned.slice().reverse().map(e => `<div class="reg-trophy"><span class="reg-trophy-ico">${TROPHY_SVG}</span><span class="reg-trophy-n">${e.n}</span><span class="reg-trophy-date">${formatDate(e.date)}</span></div>`).join('');
+  const next = t.next ? `<div class="reg-next"><div class="reg-next-head"><span class="reg-label">Prochain trophée</span><span class="reg-value">${t.next}<span class="reg-of"> séances</span></span></div>
+      <div class="bar-track"><div class="bar-fill current" style="width:${Math.round(100 * (t.count - t.previous) / (t.next - t.previous))}%"></div></div>
+      <p class="reg-remaining"><span class="reg-remaining-n">${t.next - t.count}</span> <span class="reg-remaining-t">${t.next - t.count > 1 ? 'séances à faire' : 'séance à faire'}</span></p></div>` : '';
+  return `<div class="card sessions-trophy-card"><h3 class="analysis-section-title">Trophées de régularité</h3>
+    <div class="weight-current"><span class="weight-value">${t.count}</span><span class="weight-unit">séances depuis le début</span></div>
+    ${t.earned.length ? `<div class="reg-trophies">${chips}</div>` : ''}${next}</div>`;
+}

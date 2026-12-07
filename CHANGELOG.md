@@ -8,6 +8,16 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.148] - 2026-12-07
+### Progression (co-auteur : Claude)
+- Filtre de période fixe en haut de l'onglet (Semaine = 7 jours, Mois = 4 semaines, Semestre = 4 mois, Année = 12 mois), qui reste visible au défilement ; le graphique « Poids total soulevé » se remonte dans le temps.
+- Bloc bleu : l'indice et la pastille suivent la période choisie (« vs 4 semaines précédentes », etc.).
+- Indicateur de régularité (trois chiffres en un bloc) et trophées de régularité (séances cumulées : 10, 25, 50… 1000).
+- Un seul filtre tournant pour le poids total : Toutes les séances / Séance A / B / C… ; boutons « Mois » et calendrier supprimés.
+- Pas encore adapté à la période : graphiques par exercice, cardio et poids du corps, blocs « 4 derniers mois », Trophées et Records (étape 2).
+
+---
+
 ## [1.8.147] - 2026-12-06
 ### Progression (co-auteur : Claude)
 - **Picto 1× et barres** : dans « Progression par programme », le picto 1× (programme libre) reprend les 32 px de la flèche des programmes (il était trop grand et touchait le nom) ; la colonne des pourcentages a une largeur fixe, donc toutes les barres commencent et finissent au même endroit (programmes et séances A, B, C).

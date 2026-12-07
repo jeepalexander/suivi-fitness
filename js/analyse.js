@@ -306,7 +306,26 @@ function analyzeMonthlyProgress(hist = statsHistory(), scope = currentStatsScope
     globalProgressIndex = average(Object.values(sessionProgress).map(x => x.percent).filter(v => v !== null));
   }
 
+  // 1.8.148 : chiffres du bloc bleu sur la période choisie en haut (Semaine, Mois, Semestre, Année) :
+  // indice = même calcul que ci-dessus (premières séances contre dernières) mais sur les séances de la fenêtre affichée ;
+  // pastille = volume de la fenêtre contre la période de même durée juste avant.
+  const windowHist = hist.filter(h => h.date && periodContains(h.date));
+  const indexOver = h => {
+    if (scope === 'all') {
+      const ids = [];
+      h.forEach(x => { if (x.programId && !ids.includes(x.programId)) ids.push(x.programId); });
+      return average(ids.map(id => {
+        const sessions = h.filter(x => x.programId === id);
+        return sessions[0] && sessions[0].kind === 'libre' ? null : programIndex(sessions, false);
+      }).filter(v => v !== null));
+    }
+    if (statsScopeIsLibre(scope)) return programIndex(h, true);
+    return average(statsLetters(scope).map(k => progressOf(h.filter(x => (x.sessionKey || x.type) === k)).percent).filter(v => v !== null));
+  };
+
   const overallStats = {
+    periodIndex: indexOver(windowHist),
+    periodVolumeDiffPercent: periodVolumeDiff(hist),
     lastVsPreviousDiffPercent: lastVsPreviousDiffPercent,
     globalProgressIndex: globalProgressIndex,
     sessionProgress: sessionProgress,
@@ -353,7 +372,7 @@ function analyzeMonthlyProgress(hist = statsHistory(), scope = currentStatsScope
   };
 }
 
-// Bloc héros : indice de progression global + pastille « X % vs mois précédent »
+// Bloc héros : indice de progression + pastille « X % vs <période précédente> », sur la période choisie (1.8.148)
 // « juillet 2026 » (1.7.68 : « depuis juillet 2026 » sous le total de trophées)
 function monthLabelLower(key) {
   const M = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
@@ -364,16 +383,16 @@ function renderHero(stats) {
   const idx = document.getElementById('hero-index');
   const pill = document.getElementById('hero-pill');
   if (idx) {
-    const g = stats ? stats.globalProgressIndex : null;
+    const g = stats ? stats.periodIndex : null;
     idx.textContent = (g === null || g === undefined) ? '–' : `${g > 0 ? '+' : ''}${g} %`;
   }
   if (pill) {
-    const d = stats ? stats.lastVsPreviousDiffPercent : null;
+    const d = stats ? stats.periodVolumeDiffPercent : null;
     if (d === null || d === undefined) {
       pill.hidden = true;
     } else {
       pill.hidden = false;
-      pill.textContent = `${d > 0 ? '▲ +' : d < 0 ? '▼ ' : ''}${d} % vs mois précédent`;
+      pill.textContent = `${d > 0 ? '▲ +' : d < 0 ? '▼ ' : ''}${d} % ${periodPrevPhrase()}`;
     }
   }
 }
@@ -396,6 +415,9 @@ function renderProgressAnalysis() {
       </div>`;
     return;
   }
+
+  // 1.8.148 : régularité et trophées de régularité (séances cumulées), avant les mois
+  html += regularityCardHtml() + sessionTrophiesHtml();
 
   // 1. 4 derniers mois : barres horizontales (le mois courant en indigo)
   const maxTonnage = Math.max(...analysis.monthlyData.map(m => m.totalTonnage), 1);
