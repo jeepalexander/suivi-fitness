@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.160] - 2026-12-07
+### Progression (co-auteur : Claude)
+- Quand on change le filtre temporel (ou le programme), la carte qu'on est en train de lire (Paliers, Records, Trophées, etc.) reste à la même place à l'écran, même si le contenu au-dessus change de hauteur.
+
+---
+
 ## [1.8.159] - 2026-12-07
 ### Progression (co-auteur : Claude)
 - Bloc violet : le bouton « Toutes les séances » (puis Séance A, B, C…) est au-dessus du chiffre de progression, et le chiffre et la pastille suivent maintenant la séance choisie.

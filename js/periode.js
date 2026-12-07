@@ -112,13 +112,37 @@ function periodTrainingTimeHtml() {
   return minutes > 0 ? `${escapeHtml(bilanHM(minutes))} d'entraînement` : 'Aucun entraînement';
 }
 
+// 1.8.159 : quand le contenu change de hauteur (nouvelle période, nouveau programme), la carte qu'on lisait reste à la même place à l'écran.
+function progressionSectionKey(el) {
+  if (el.id) return el.id;
+  const c = ['hero-card', 'regularity-card', 'sessions-trophy-card', 'trophy-card'].find(k => el.classList.contains(k));
+  if (c) return c;
+  const t = el.querySelector('.analysis-section-title');
+  return t ? t.textContent.trim().split(/\s+/).slice(0, 2).join(' ') : null;
+}
+function keepReadingPlace(change) {
+  const sc = document.getElementById('app-scroll'), head = document.querySelector('header');
+  const tab = document.getElementById('tab-progression');
+  if (!sc || !head || !tab || document.body.dataset.tab !== 'progression') { change(); return; }
+  const limit = head.getBoundingClientRect().bottom;
+  const secs = () => [...tab.querySelectorAll('.hero-card, .card')];
+  const cur = secs().find(el => !el.hidden && el.getBoundingClientRect().bottom > limit + 1);
+  const key = cur ? progressionSectionKey(cur) : null, off = cur ? cur.getBoundingClientRect().top - limit : 0;
+  change();
+  if (!key) return;
+  const fix = () => {
+    const el = secs().find(e => progressionSectionKey(e) === key && !e.hidden);
+    if (el) sc.scrollTop += el.getBoundingClientRect().top - limit - off;
+  };
+  fix();
+  requestAnimationFrame(fix);
+}
 function setStatsPeriod(p) {
   recordsBack = 0;
   if (!PERIODS[p] || p === statsPeriod) return;
   statsPeriod = p;
   try { localStorage.setItem(PERIOD_KEY, p); } catch (e) { /* stockage indisponible : le choix vaut pour cette ouverture */ }
-  renderPeriodBar();
-  renderCharts();
+  keepReadingPlace(() => { renderPeriodBar(); renderCharts(); });
 }
 function renderPeriodBar() {
   document.querySelectorAll('#period-bar [data-period]').forEach(b => {

@@ -252,5 +252,19 @@ with Srv() as base, sync_playwright() as p:
         vals.append(pg.inner_text('#btn-vol-type') + '|' + pg.inner_text('#hero-index') + '|' + pg.inner_text('#hero-pill'))
     ok('la pastille suit la séance choisie : A +100 %, B -25 %, toutes +23 %', '+100 %' in vals[1] and '-25 %' in vals[2] and '+23 %' in vals[0] and '+23 %' in vals[3], vals)
     ctx.close()
+    # 1.8.159 : changer de période garde à l'écran la carte qu'on lisait (le contenu au-dessus peut changer de hauteur)
+    ctx, pg, errs = page(br, many, periode='month')
+    def pos(sel):
+        return pg.evaluate("(s=>{const e=document.querySelector(s); return e? Math.round(e.getBoundingClientRect().top - document.querySelector('header').getBoundingClientRect().bottom) : null})(%r)" % sel)
+    moves = {}
+    for sel in ('.regularity-card', '.sessions-trophy-card'):
+        pg.click('[data-period=month]'); pg.wait_for_timeout(300)
+        pg.evaluate("(s=>{const sc=document.getElementById('app-scroll'), e=document.querySelector(s); sc.scrollTop += e.getBoundingClientRect().top - document.querySelector('header').getBoundingClientRect().bottom - 30})(%r)" % sel)
+        pg.wait_for_timeout(200); before = pos(sel)
+        for per in ('week', 'year', 'semester'):
+            pg.click(f'[data-period={per}]'); pg.wait_for_timeout(400)
+            moves[(sel, per)] = (before, pos(sel))
+    ok('changer de période : la carte lue reste à la même place (±2 px)', all(b is not None and a is not None and abs(a - b) <= 2 for b, a in moves.values()), moves)
+    ctx.close()
     br.close()
 print(f'{sum(res)} / {len(res)}'); sys.exit(0 if all(res) else 1)

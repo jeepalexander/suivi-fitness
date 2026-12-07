@@ -106,8 +106,7 @@ function setStatsScope(id) {
   currentVolumeFilter = 'all';
   updateSessionTypeButton();
   closeSheet();
-  populateExerciseSelect();
-  renderCharts();
+  keepReadingPlace(() => { populateExerciseSelect(); renderCharts(); });
 }
 
 // 1.8.46 : séance choisie dans la tuile de progression (filtre « A / B / C ») → ses exercices seulement
