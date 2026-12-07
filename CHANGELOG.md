@@ -8,6 +8,13 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.155] - 2026-12-07
+### Progression (co-auteur : Claude)
+- La barre Semaine / Mois / Semestre / Année et le choix du programme sont dans l'en-tête fixe (hors de la zone qui défile), fond plein et ombre dégradée comme l'onglet Séance : ils ne bougent plus quand on fait glisser l'écran.
+- Le temps d'entraînement sous le nom du programme est en ambre.
+
+---
+
 ## [1.8.154] - 2026-12-07
 ### Progression (co-auteur : Claude)
 - Records : les gains et valeurs en kg sont arrondis (« +22.3 kg » au lieu de « +22.2999999999999 kg »), le nom de l'exercice ne se coupe plus.

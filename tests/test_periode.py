@@ -66,9 +66,10 @@ with Srv() as base, sync_playwright() as p:
     ok('le choix de période est gardé à la réouverture (Année)', pg.evaluate("document.querySelector('#period-bar .active').dataset.period") == 'year')
     # --- filtre fixé : reste visible quand on défile
     pg.evaluate("document.querySelector('.sessions-trophy-card').scrollIntoView({block:'end'})"); pg.wait_for_timeout(300)
-    r = pg.evaluate("""(()=>{let e=document.getElementById('period-bar').parentElement;while(e&&!/(auto|scroll)/.test(getComputedStyle(e).overflowY))e=e.parentElement;
-      const bar=document.getElementById('period-bar').getBoundingClientRect().top, box=e?e.getBoundingClientRect().top:0;return {bar,box,scrolled:e?e.scrollTop:window.scrollY}})()""")
-    ok('le filtre de période reste collé en haut de la page quand on la fait défiler', r['scrolled'] > 100 and abs(r['bar'] - r['box']) <= 1, r)
+    r = pg.evaluate("""(()=>{const bar=document.getElementById('period-bar'), sc=document.getElementById('app-scroll'), h=document.querySelector('header');
+      return {inHeader:h.contains(bar), outScroll:!sc.contains(bar), scrolled:sc.scrollTop, barTop:bar.getBoundingClientRect().top, hdrBottom:h.getBoundingClientRect().bottom,
+        barBottom:bar.getBoundingClientRect().bottom, bg:getComputedStyle(h).backgroundColor, halo:getComputedStyle(h,'::after').height}})()""")
+    ok('le filtre de période est dans l\'en-tête fixe (hors de la zone qui défile), fond plein, ombre dégradée dessous', r['inHeader'] and r['outScroll'] and r['scrolled'] > 100 and abs(r['barBottom'] - r['hdrBottom']) <= 1 and r['barTop'] > 60 and r['halo'] == '44px' and r['bg'] != 'rgba(0, 0, 0, 0)', r)
     sc2 = pg.evaluate("document.getElementById('stats-scope-btn').getBoundingClientRect().top - document.getElementById('period-bar').getBoundingClientRect().top")
     ok('le choix du programme reste visible sous le filtre quand on défile (bas de la barre dans l\'écran)', 0 <= sc2 < 90 and pg.evaluate("document.getElementById('stats-scope-btn').getBoundingClientRect().bottom <= document.getElementById('period-bar').getBoundingClientRect().bottom + 1"), sc2)
     sub = pg.inner_text('#stats-scope-btn .scope-sub')

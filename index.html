@@ -128,7 +128,16 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
     </button>
     
-  </header>
+    <div id="period-bar" class="period-bar" role="group" aria-label="Période affichée">
+    <div class="filter-group seg-group">
+      <button type="button" class="filter-btn" data-period="week" onclick="setStatsPeriod('week')">Semaine</button>
+      <button type="button" class="filter-btn" data-period="month" onclick="setStatsPeriod('month')">Mois</button>
+      <button type="button" class="filter-btn" data-period="semester" onclick="setStatsPeriod('semester')">Semestre</button>
+      <button type="button" class="filter-btn" data-period="year" onclick="setStatsPeriod('year')">Année</button>
+    </div>
+    <button type="button" id="stats-scope-btn" class="stats-scope" onclick="openStatsScopeSheet()" aria-label="Choisir le programme des statistiques"></button>
+  </div>
+</header>
 
   <main id="app-scroll">
 
@@ -156,15 +165,6 @@
   </div>
 
   <div id="tab-progression" class="container">
-    <div id="period-bar" class="period-bar" role="group" aria-label="Période affichée">
-      <div class="filter-group seg-group">
-        <button type="button" class="filter-btn" data-period="week" onclick="setStatsPeriod('week')">Semaine</button>
-        <button type="button" class="filter-btn" data-period="month" onclick="setStatsPeriod('month')">Mois</button>
-        <button type="button" class="filter-btn" data-period="semester" onclick="setStatsPeriod('semester')">Semestre</button>
-        <button type="button" class="filter-btn" data-period="year" onclick="setStatsPeriod('year')">Année</button>
-      </div>
-      <button type="button" id="stats-scope-btn" class="stats-scope" onclick="openStatsScopeSheet()" aria-label="Choisir le programme des statistiques"></button>
-    </div>
     <div class="hero-card">
       <div class="filter-group hero-modes" id="hero-modes">
         <button type="button" class="filter-btn active" data-hero="weight" onclick="setHeroMode('weight')">Poids</button>

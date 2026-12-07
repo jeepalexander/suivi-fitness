@@ -1599,8 +1599,12 @@ nav button.live .nav-label { font-variant-numeric: tabular-nums; }
 .exf-alt { margin: -4px 0 18px; text-align: center; font-size: 17px; color: var(--text-muted); }
 
 /* --- 1.8.148 : filtre de période fixé en haut de Progression, régularité et trophées de régularité --- */
-.period-bar { position: sticky; top: 0; z-index: var(--z-raised-2); margin: 0 calc(-1 * var(--gutter)) 13px; padding: 8px var(--gutter) 8px;
-  background: rgba(var(--nav-halo-rgb), 0.88); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.period-bar { display: none; margin: 0 calc(-1 * var(--gutter)); padding: 13px var(--gutter) 13px; }
+/* 1.8.155 : la barre de période est dans l'en-tête fixe (hors de la zone qui défile), fond plein et halo comme l'onglet Séance */
+body[data-tab="progression"] .period-bar { display: block; }
+body[data-tab="progression"] header { padding-bottom: 0; box-shadow: var(--hdr-rim); }
+body[data-tab="progression"] header::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 44px; pointer-events: none; background: var(--hdr-halo); }
+:root[data-wallpaper] body[data-tab="progression"] header { background: var(--bg); }
 .period-bar .seg-group { margin-bottom: 0; }
 .period-bar .seg-group .filter-btn { font-size: 15px; padding: 0 4px; }
 .regularity-card .reg-period { margin: -4px 0 13px; font-size: 15px; font-weight: 600; color: var(--warn); }
@@ -1645,3 +1649,5 @@ nav button.live .nav-label { font-variant-numeric: tabular-nums; }
 
 /* 1.8.152 : le choix du programme reste collé sous le filtre de période (même barre) */
 .period-bar .stats-scope { margin: 8px 0 0; }
+/* 1.8.155 : le temps d'entraînement sous le nom du programme (barre de période) est en ambre, comme le sous-titre de Régularité */
+.period-bar .scope-sub { color: var(--warn); font-weight: 600; }
