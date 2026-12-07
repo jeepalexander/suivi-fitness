@@ -134,6 +134,7 @@ function regularityStats(hist = statsHistory()) {
   const perWeek = countIn(nums, w.start, w.endEx) / weeksOf(w);
   const prevPerWeek = countIn(nums, prev.start, prev.endEx) / weeksOf(prev);
   const round1 = v => Math.round(v * 10) / 10;
+  const count = countIn(nums, w.start, w.endEx), prevCount = countIn(nums, prev.start, prev.endEx);
   // semaines (jours pour la semaine) où il y a eu au moins une séance, dans la fenêtre
   const dayMode = statsPeriod === 'week';
   const unitKeys = new Set(nums.filter(x => x >= w.start && x < w.endEx).map(x => dayMode ? x : mondayNum(x)));
@@ -149,7 +150,7 @@ function regularityStats(hist = statsHistory()) {
   let best = 0, run = 0, last = null;
   [...weeks].sort((a, b) => a - b).forEach(x => { run = (last !== null && x - last === 7) ? run + 1 : 1; best = Math.max(best, run); last = x; });
   return {
-    perWeek: round1(perWeek), delta: round1(perWeek - prevPerWeek), hasPrev: prevPerWeek > 0 || nums.some(x => x < w.start),
+    count, countDelta: count - prevCount, perWeek: round1(perWeek), delta: round1(perWeek - prevPerWeek), hasPrev: prevPerWeek > 0 || nums.some(x => x < w.start),
     active: unitKeys.size, total, dayMode, streak, best: Math.max(best, streak), any: nums.length > 0
   };
 }
@@ -188,6 +189,8 @@ function regularityCardHtml() {
   return `<div class="card regularity-card"><h3 class="analysis-section-title">Régularité</h3>
     <p class="reg-period">${periodPhrase()}</p>
     <div class="reg-list">
+      <div class="reg-row"><span class="reg-value">${r.count}</span><span class="reg-label">${r.count > 1 ? 'Séances' : 'Séance'}</span></div>
+      ${r.hasPrev ? `<div class="reg-row sub"><span class="reg-delta ${r.countDelta > 0 ? 'positive' : r.countDelta < 0 ? 'negative' : ''}">${r.countDelta > 0 ? '▲ +' : r.countDelta < 0 ? '▼ ' : '= '}${r.countDelta}</span><span class="reg-label">${periodPrevPhrase()}</span></div>` : ''}
       <div class="reg-row"><span class="reg-value">${num(r.perWeek)}</span><span class="reg-label">Séances par semaine</span></div>
       ${delta ? `<div class="reg-row sub">${delta}<span class="reg-label">${periodPrevPhrase()}</span></div>` : ''}
       <div class="reg-row"><span class="reg-value">${r.active}<span class="reg-of"> / ${r.total}</span></span><span class="reg-label">${r.dayMode ? 'Jours actifs' : 'Semaines actives'}</span></div>

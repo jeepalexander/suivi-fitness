@@ -563,7 +563,12 @@ button.ed-add { background: none; color: var(--text); text-shadow: 0 1px 2px rgb
 
 /* Bloc héros indigo */
 .hero-card { position: relative; margin-bottom: 34px; padding: 21px 21px 13px; background: var(--hero-bg); color: var(--on-color); border-radius: 34px; box-shadow: var(--sh-card); }
-.hero-card .hero-label { color: var(--on-color); margin-top: 0; } /* 1.8.150 : titre du bloc au format des autres titres (analysis-section-title), en blanc sur l'indigo */
+.hero-card .hero-label { color: var(--on-color); margin-top: 0; }
+.hero-modes { margin-bottom: 13px; } /* 1.8.150 : gélules Poids / Cardio */
+.hero-unit { font-size: 28px; letter-spacing: 0; }
+.hero-time { display: flex; align-items: baseline; gap: 8px; margin: 13px 0 8px; font-size: 15px; } /* 1.8.150 */
+.hero-time b { font-family: var(--font-display); font-weight: 700; font-size: 17px; }
+.hero-time[hidden] { display: none; } /* 1.8.150 : titre du bloc au format des autres titres (analysis-section-title), en blanc sur l'indigo */
 .hero-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 13px; margin: 2px 0 8px; }
 .hero-index { font-family: var(--font-display); font-weight: 700; font-size: 72px; line-height: 1.05; letter-spacing: -0.02em; }
 /* Variation vs mois précédent : simple texte (sans fond, pour ne pas ressembler à un bouton), rapproché du chiffre */

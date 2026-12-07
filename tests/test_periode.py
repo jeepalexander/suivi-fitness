@@ -32,7 +32,7 @@ with Srv() as base, sync_playwright() as p:
     ok('filtre de période : Semaine, Mois, Semestre, Année ; « Mois » choisi au départ',
        pg.evaluate("[...document.querySelectorAll('#period-bar [data-period]')].map(b=>b.textContent+(b.classList.contains('active')?'*':''))") == ['Semaine', 'Mois*', 'Semestre', 'Année'])
     ok('le filtre est avant le choix du programme', pg.evaluate("document.getElementById('period-bar').compareDocumentPosition(document.getElementById('stats-scope-btn')) & Node.DOCUMENT_POSITION_FOLLOWING"))
-    ok('graphique : plus de bouton « Séances » ni « Mois », plus de bascule calendrier ; un seul filtre', pg.evaluate("document.querySelectorAll('.hero-card .filter-btn').length") == 1 and pg.evaluate("!document.getElementById('btn-vol-calendar')"))
+    ok('graphique : plus de bouton « Séances » ni « Mois », plus de bascule calendrier ; un seul filtre', pg.evaluate("document.querySelectorAll('.hero-card .filter-btn:not([data-hero])').length") == 1 and pg.evaluate("!document.getElementById('btn-vol-calendar')"))
     data = lambda: pg.evaluate("tonnageChart.data.datasets[0].data")
     labels = lambda: pg.evaluate("tonnageChart.data.labels")
 
@@ -82,7 +82,7 @@ with Srv() as base, sync_playwright() as p:
     # --- régularité (fenêtre « Mois » : du 09/11 au 06/12)
     ctx, pg, errs = page(br, seed, periode='month')
     rows = pg.evaluate("[...document.querySelectorAll('.regularity-card .reg-row')].map(r=>r.innerText.replace(/\\s+/g,' ').trim())")
-    ok('Régularité : 1 séance par semaine (4 séances sur 4 semaines), « ▲ +1 vs 4 semaines précédentes »', rows[0] == '1 Séances par semaine' and rows[1] == '▲ +1 vs 4 semaines précédentes' and '4 dernières semaines' in pg.inner_text('.regularity-card'), rows)
+    ok('Régularité : 1 séance par semaine (4 séances sur 4 semaines), « ▲ +1 vs 4 semaines précédentes »', rows[0] == '4 Séances' and rows[1] == '▲ +4 vs 4 semaines précédentes' and rows[2] == '1 Séances par semaine' and rows[3] == '▲ +1 vs 4 semaines précédentes' and '4 dernières semaines' in pg.inner_text('.regularity-card'), rows)
     ok('Régularité : 3 semaines actives sur 4', any('Semaines actives' in r and '3 / 4' in r for r in rows), rows)
     ok('Régularité : 2 semaines d\'affilée, meilleure série 2', any('Semaines d’affilée' in r and r.startswith('2 ') for r in rows) and any('meilleure série' in r and r.startswith('2 ') for r in rows), rows)  # 1.8.150 : le chiffre avant le libellé
     pg.click('[data-period=week]'); pg.wait_for_timeout(400)
@@ -180,6 +180,31 @@ with Srv() as base, sync_playwright() as p:
     pg.click('[data-period=month]'); pg.wait_for_timeout(500)
     t = pg.inner_text('#monthly-analysis')
     ok('anglais : « Last 4 weeks », « This week »', 'Last 4 weeks' in t and 'This week' in t, t[:300])
+    ctx.close()
+
+    # --- 1.8.150 : tracé (barres en Semaine, courbe sinon) et mode Cardio du bloc indigo
+    def rameur2(i, d, sec, m): return {"id": 900 + i, "date": d, "type": "A", "isDeload": False, "tonnage": 0, "duration": "30 min",
+                                       "exercises": [{"name": "Rameur", "cardio": True, "sets": [{"seconds": sec, "meters": m}]}]}
+    seed4 = seed + [rameur2(0, '2026-12-01', 600, 2000), rameur2(1, '2026-12-03', 600, 3000), rameur2(2, '2026-11-10', 600, 1000), rameur2(3, '2026-10-20', 600, 4000)]
+    ctx, pg, errs = page(br, seed4, periode='week')
+    ok('Semaine : barres', pg.evaluate("tonnageChart.config.type") == 'bar')
+    for per in ('month', 'semester', 'year'):
+        pg.click(f'[data-period={per}]'); pg.wait_for_timeout(400)
+        ok(f'{per} : tracé courbe (pas des segments droits)', pg.evaluate("tonnageChart.config.type") == 'line' and pg.evaluate("tonnageChart.data.datasets[0].tension") > 0 and pg.evaluate("tonnageChart.data.datasets[0].cubicInterpolationMode") == 'monotone')
+    ok('gélules Poids / Cardio, Poids actif', pg.evaluate("[...document.querySelectorAll('#hero-modes [data-hero]')].map(b=>b.textContent+(b.classList.contains('active')?'*':''))") == ['Poids*', 'Cardio'])
+    pg.click('[data-period=month]'); pg.wait_for_timeout(300)
+    pg.click('[data-hero=cardio]'); pg.wait_for_timeout(500)
+    ok('Cardio : titre « Cardio : distance (km) », bouton « Kilomètres »', pg.inner_text('.hero-label') == 'Cardio : distance (km)' and pg.inner_text('#btn-vol-type') == 'Kilomètres')
+    ok('Cardio, Mois : 6 km sur les 4 dernières semaines (1 + 2 + 3), pastille contre les 4 semaines d\'avant (4 km) : « ▲ +50 % »', pg.inner_text('#hero-index').startswith('6') and 'km' in pg.inner_text('#hero-index') and pg.inner_text('#hero-pill') == '▲ +50 % vs 4 semaines précédentes', (pg.inner_text('#hero-index'), pg.inner_text('#hero-pill')))
+    d = pg.evaluate("tonnageChart.data.datasets[0].data")
+    ok('Cardio, Mois : graphique en kilomètres par semaine (semaine du 30/11 = 5, du 09/11 = 1)', abs(sum(d) - 10) < 1e-6 and d[-1] == 5 and d[-4] == 1, d)
+    pg.click('#btn-vol-type'); pg.wait_for_timeout(400)
+    ok('Cardio : le bouton tourne vers « Durée », titre « Cardio : durée (min) », 30 min par séance', pg.inner_text('#btn-vol-type') == 'Durée' and pg.inner_text('.hero-label') == 'Cardio : durée (min)', pg.evaluate("tonnageChart.data.datasets[0].data"))
+    ok('Cardio, Durée : 3 séances de 10 min dans la fenêtre = « 30 min »', pg.inner_text('#hero-index') == '30 min', pg.inner_text('#hero-index'))
+    ok('Temps d\'entraînement sous le graphique (séances de la période)', pg.is_visible('#hero-time') and 'Temps d' in pg.inner_text('#hero-time'), pg.inner_text('#hero-time'))
+    pg.click('[data-hero=weight]'); pg.wait_for_timeout(500)
+    ok('retour à Poids : titre, bouton « Toutes les séances » et indice en %', pg.inner_text('.hero-label') == 'Poids total soulevé (kg)' and pg.inner_text('#btn-vol-type') == 'Toutes les séances' and pg.inner_text('#hero-index').endswith('%') or pg.inner_text('#hero-index') == '–', (pg.inner_text('.hero-label'), pg.inner_text('#hero-index')))
+    ok('aucune erreur JS', not errs, errs)
     ctx.close()
 
     # --- anglais

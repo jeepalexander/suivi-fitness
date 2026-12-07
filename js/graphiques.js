@@ -78,10 +78,9 @@ function renderStatsScopeButton() {
     <span class="mem-ico${libre ? ' libre' : ''}${scope === 'all' ? ' grid' : ''}">${scope === 'all' ? GRID_SVG : (libre ? '1×' : SWAP_SVG)}</span>
     <span class="scope-text"><span class="scope-name">${escapeHtml(statsScopeName(scope))}</span><span class="scope-sub">${statsScopeStatusHtml(scope)}</span></span>
     <span class="scope-chevron">${CHEVRON_SVG}</span>`;
-  const label = document.querySelector('#tab-progression .hero-label');
-  if (label) label.textContent = 'Poids total soulevé (kg)';   // 1.7.29 : même titre quel que soit le programme ; 1.8.150 : titre au format des autres blocs, « (kg) » à la suite
+  updateHeroTitle();
   const typeBtn = document.getElementById('btn-vol-type');
-  if (typeBtn) typeBtn.hidden = statsLetters(scope).length === 0;
+  if (typeBtn) typeBtn.hidden = heroMode !== 'cardio' && statsLetters(scope).length === 0;
 }
 
 function openStatsScopeSheet() {
@@ -189,14 +188,54 @@ function populateExerciseSelect() {
 
 // Filtre unique du graphique « Poids total soulevé » (1.8.148) : un seul bouton qui tourne, à chaque appui :
 // toutes les séances, puis chaque séance du programme (A, B, C…), puis de nouveau toutes les séances.
+// 1.8.150 : le bloc indigo parle du poids soulevé ou du cardio (deux gélules en haut) ; en cardio, le bouton tournant
+// passe de « Kilomètres » à « Durée ».
+let heroMode = 'weight';          // 'weight' ou 'cardio'
+let heroCardioMetric = 'km';      // 'km' ou 'min'
+
+function updateHeroTitle() {
+  const label = document.querySelector('#tab-progression .hero-label');
+  if (label) label.textContent = heroMode === 'cardio' ? (heroCardioMetric === 'km' ? 'Cardio : distance (km)' : 'Cardio : durée (min)') : 'Poids total soulevé (kg)'; // 1.7.29 : même titre quel que soit le programme
+  document.querySelectorAll('#hero-modes [data-hero]').forEach(b => b.classList.toggle('active', b.dataset.hero === heroMode));
+}
+
+function setHeroMode(m) {
+  if (m !== 'weight' && m !== 'cardio') return;
+  heroMode = m;
+  renderCharts();
+}
+
+// Cardio d'une séance : kilomètres (mètres des séries cardio réalisées) et minutes
+function sessionCardio(h) {
+  let m = 0, s = 0;
+  (h.exercises || []).forEach(e => {
+    if (!exInfo(e.name).cardio) return;
+    (e.sets || []).filter(isPerformedCardioSet).forEach(st => { m += Number(st.meters) || 0; s += Number(st.seconds) || 0; });
+  });
+  return { km: m / 1000, min: s / 60 };
+}
+function sessionMinutes(h) { const m = /(\d+)\s*min/.exec(h.duration || ''); return m ? Number(m[1]) : 0; }
+
 function updateSessionTypeButton() {
+  updateHeroTitle();
   const typeBtn = document.getElementById('btn-vol-type');
   if (!typeBtn) return;
+  if (heroMode === 'cardio') {
+    typeBtn.innerText = heroCardioMetric === 'km' ? 'Kilomètres' : 'Durée';
+    typeBtn.classList.remove('active');
+    typeBtn.hidden = false;
+    return;
+  }
   typeBtn.innerText = currentVolumeFilter === 'type' ? `Séance ${currentSessionTypeFilter}` : 'Toutes les séances';
   typeBtn.classList.toggle('active', currentVolumeFilter === 'type');
 }
 
 function cycleSessionTypeFilter(btn) {
+  if (heroMode === 'cardio') {
+    heroCardioMetric = heroCardioMetric === 'km' ? 'min' : 'km';
+    renderCharts();
+    return;
+  }
   const letters = statsFilterLetters();
   if (!letters.length) return;
   if (currentVolumeFilter === 'type' && letters.includes(currentSessionTypeFilter)) {
@@ -248,7 +287,9 @@ function renderTonnageChart() {
   if (currentVolumeFilter === 'type' && !statsFilterLetters().includes(currentSessionTypeFilter)) { currentVolumeFilter = 'all'; }
   updateSessionTypeButton();
   const keyOf = e => e.sessionKey || e.type;
-  const sessions = hist.filter(e => e.date && (currentVolumeFilter !== 'type' || keyOf(e) === currentSessionTypeFilter));
+  const cardioMode = heroMode === 'cardio';
+  const sessions = hist.filter(e => e.date && (cardioMode || currentVolumeFilter !== 'type' || keyOf(e) === currentSessionTypeFilter));
+  const valueOf = e => cardioMode ? sessionCardio(e)[heroCardioMetric] : (parseFloat(e.tonnage) || 0);
 
   // 1.8.148 : un point par jour (Semaine), par semaine (Mois) ou par mois (Semestre, Année), du plus ancien au plus récent ;
   // la période choisie fixe le nombre de points visibles d'un coup, on remonte le temps en défilant vers la gauche.
@@ -262,11 +303,11 @@ function renderTonnageChart() {
     const x = dayNumOf(e.date);
     const idx = buckets.findIndex(b => x >= b.start && x < b.endEx);
     if (idx < 0) return;
-    data[idx] += parseFloat(e.tonnage) || 0;
+    data[idx] += valueOf(e);
     if (e.isDeload) deloadFlags[idx] = true;
   });
 
-  const lineLabel = currentVolumeFilter === 'type' ? `Tonnage séance ${currentSessionTypeFilter} (kg)` : 'Tonnage (kg)';
+  const lineLabel = cardioMode ? (heroCardioMetric === 'km' ? 'Distance (km)' : 'Durée (min)') : currentVolumeFilter === 'type' ? `Tonnage séance ${currentSessionTypeFilter} (kg)` : 'Tonnage (kg)';
   const onHero = 'rgba(255, 255, 255, 0.8)';
   const wrap = document.getElementById('hero-scroll');
   const inner = document.getElementById('hero-scroll-inner');
@@ -275,12 +316,14 @@ function renderTonnageChart() {
     inner.style.width = Math.max(buckets.length * ((wrap.clientWidth || 300) / spec.n), wrap.clientWidth || 0) + 'px';
   }
   const manyLabels = spec.n > 7;
+  const asBars = statsPeriod === 'week';
 
   tonnageChart = new Chart(ctx1, {
-    type: 'bar', // 1.8.150 : des barres (une par jour, semaine ou mois), les séances ne sont plus reliées entre elles
+    type: asBars ? 'bar' : 'line',
     data: {
       labels: labels,
-      datasets: [{
+      // 1.8.150 : Semaine = une barre par jour ; Mois, Semestre, Année = tracé courbe (sans dépasser entre deux points)
+      datasets: [asBars ? {
         label: lineLabel,
         data: data,
         backgroundColor: 'rgba(255, 255, 255, 0.9)',
@@ -290,6 +333,17 @@ function renderTonnageChart() {
         maxBarThickness: 34,
         categoryPercentage: 0.8,
         barPercentage: 0.9
+      } : {
+        label: lineLabel,
+        data: data,
+        borderColor: '#fff',
+        backgroundColor: 'rgba(255, 255, 255, 0.18)',
+        borderWidth: 2.5,
+        fill: true,
+        tension: 0.4,
+        cubicInterpolationMode: 'monotone',
+        pointBackgroundColor: '#fff',
+        pointRadius: manyLabels ? 3 : 4
       }]
     },
     options: {
@@ -300,7 +354,7 @@ function renderTonnageChart() {
         legend: { display: false },
         tooltip: { callbacks: {
           title: items => bucketTitle(buckets[items[0].dataIndex], spec.unit),
-          label: c => `${Math.round(c.parsed.y).toLocaleString(uiLocale())} kg`
+          label: c => cardioMode ? (heroCardioMetric === 'km' ? `${fmtNum(c.parsed.y, { maximumFractionDigits: 1 })} km` : `${Math.round(c.parsed.y)} min`) : `${Math.round(c.parsed.y).toLocaleString(uiLocale())} kg`
         } }
       },
       scales: {

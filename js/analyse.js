@@ -396,6 +396,32 @@ function monthLabelLower(key) {
 function renderHero(stats) {
   const idx = document.getElementById('hero-index');
   const pill = document.getElementById('hero-pill');
+  // 1.8.150 : temps d'entraînement de la période, sous le graphique (poids et cardio)
+  const timeBox = document.getElementById('hero-time');
+  if (timeBox) {
+    const minutes = statsHistory().filter(h => h.date && periodContains(h.date)).reduce((t, h) => t + sessionMinutes(h), 0);
+    timeBox.hidden = minutes <= 0;
+    const tv = document.getElementById('hero-time-v');
+    if (tv && minutes > 0) tv.textContent = bilanHM(minutes);
+  }
+  if (heroMode === 'cardio') {
+    // cardio : total de la période (km ou durée) et variation contre la période d'avant
+    const hist = statsHistory().filter(h => h.date);
+    const sum = (lo, hiEx) => hist.reduce((t, h) => { const x = dayNumOf(h.date); return x >= lo && x < hiEx ? t + sessionCardio(h)[heroCardioMetric] : t; }, 0);
+    const w = periodWindow(), len = w.endEx - w.start;
+    const cur = sum(w.start, w.endEx), prev = sum(w.start - len, w.start);
+    if (idx) {
+      idx.innerHTML = cur <= 0 ? '–' : heroCardioMetric === 'km'
+        ? `${escapeHtml(fmtNum(cur, { maximumFractionDigits: 1 }))}<span class="hero-unit"> km</span>`
+        : escapeHtml(bilanHM(Math.round(cur)));
+    }
+    if (pill) {
+      const d = prev > 0 ? Math.round(((cur - prev) / prev) * 100) : null;
+      pill.hidden = d === null;
+      if (d !== null) pill.textContent = `${d > 0 ? '▲ +' : d < 0 ? '▼ ' : ''}${d} % ${periodPrevPhrase()}`;
+    }
+    return;
+  }
   if (idx) {
     const g = stats ? stats.periodIndex : null;
     idx.textContent = (g === null || g === undefined) ? '–' : `${g > 0 ? '+' : ''}${g} %`;

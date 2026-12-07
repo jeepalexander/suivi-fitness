@@ -8,6 +8,15 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.151] - 2026-12-07
+### Progression (co-auteur : Claude)
+- Bloc indigo : deux gélules « Poids » et « Cardio ». En Cardio, le graphique et le grand chiffre donnent la distance ou la durée de la période (le bouton tournant passe de « Kilomètres » à « Durée »), avec la variation contre la période d'avant.
+- Graphique du haut : une barre par jour en vue Semaine, tracé courbe en Mois, Semestre et Année.
+- Temps d'entraînement de la période affiché sous le graphique.
+- Régularité : nombre de séances de la période et sa variation en première ligne.
+
+---
+
 ## [1.8.150] - 2026-12-07
 ### Progression (co-auteur : Claude)
 - Graphique « Poids total soulevé » en barres (une par jour, semaine ou mois), les séances ne sont plus reliées entre elles.
