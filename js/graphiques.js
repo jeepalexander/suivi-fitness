@@ -249,6 +249,7 @@ function cycleSessionTypeFilter(btn) {
   updateSessionTypeButton();
   renderTonnageChart();
   refreshSessionFilteredCharts();
+  renderHero(analyzeMonthlyProgress().overallStats); // 1.8.159 : le chiffre suit la séance choisie
 }
 
 

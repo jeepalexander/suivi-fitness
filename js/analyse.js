@@ -305,7 +305,11 @@ function analyzeMonthlyProgress(hist = statsHistory(), scope = currentStatsScope
   // 1.8.148 : chiffres du bloc bleu sur la période choisie en haut (Semaine, Mois, Semestre, Année) :
   // indice = même calcul que ci-dessus (premières séances contre dernières) mais sur les séances de la fenêtre affichée ;
   // pastille = volume de la fenêtre contre la période de même durée juste avant.
-  const windowHist = hist.filter(h => h.date && periodContains(h.date));
+  // 1.8.159 : le bouton « Toutes les séances » (au-dessus du chiffre) filtre aussi l'indice et la pastille : A, B, C… = seulement cette séance
+  const typeKey = (typeof currentVolumeFilter !== 'undefined' && currentVolumeFilter === 'type' && scope !== 'all' && !statsScopeIsLibre(scope)
+    && statsFilterLetters(scope).includes(currentSessionTypeFilter)) ? currentSessionTypeFilter : null;
+  const heroHist = typeKey ? hist.filter(x => (x.sessionKey || x.type) === typeKey) : hist;
+  const windowHist = heroHist.filter(h => h.date && periodContains(h.date));
   const indexOver = h => {
     if (scope === 'all') {
       const ids = [];
@@ -321,7 +325,7 @@ function analyzeMonthlyProgress(hist = statsHistory(), scope = currentStatsScope
 
   const overallStats = {
     periodIndex: indexOver(windowHist),
-    periodVolumeDiffPercent: periodVolumeDiff(hist),
+    periodVolumeDiffPercent: periodVolumeDiff(heroHist),
     lastVsPreviousDiffPercent: lastVsPreviousDiffPercent,
     globalProgressIndex: globalProgressIndex,
     sessionProgress: sessionProgress,

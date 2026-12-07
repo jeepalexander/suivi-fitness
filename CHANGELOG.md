@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.159] - 2026-12-07
+### Progression (co-auteur : Claude)
+- Bloc violet : le bouton « Toutes les séances » (puis Séance A, B, C…) est au-dessus du chiffre de progression, et le chiffre et la pastille suivent maintenant la séance choisie.
+
+---
+
 ## [1.8.158] - 2026-12-07
 ### Progression (co-auteur : Claude)
 - Les boutons du filtre de période s'appellent Jour / Semaine / Mois / Année (avant : Semaine / Mois / Semestre / Année). Le fonctionnement est identique : Jour = 7 jours, Semaine = 4 semaines, Mois = 4 mois, Année = 12 mois.

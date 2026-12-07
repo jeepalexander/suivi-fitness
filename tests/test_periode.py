@@ -237,5 +237,20 @@ with Srv() as base, sync_playwright() as p:
         ok(f'{w} px {th} : aucun débordement dans les 4 périodes', not bad, str(bad)[:200])
         ok(f'{w} px {th} : aucune erreur JS', not errs, errs)
         ctx.close()
+    # 1.8.159 : « Toutes les séances » au-dessus du chiffre ; l'indice et la pastille suivent la séance choisie (A progresse, B recule)
+    def sw(i, d, t, w):
+        return {"id": 900 + i, "date": d, "type": t, "isDeload": False, "tonnage": w * 10, "duration": "40 min",
+                "exercises": [{"name": "Presse à cuisses" if t == 'A' else "Développé couché", "sets": [{"weight": w, "reps": 10}], "maxWeight": w, "totalVolume": w * 10}]}
+    h2 = [sw(0, '2026-11-02', 'A', 50), sw(1, '2026-11-03', 'B', 80), sw(2, '2026-11-30', 'A', 100), sw(3, '2026-12-01', 'B', 60)]
+    ctx, pg, errs = page(br, h2, periode='month')
+    pg.evaluate("setStatsScope && 0")
+    ordre = pg.evaluate("document.getElementById('btn-vol-type').compareDocumentPosition(document.getElementById('hero-index')) & Node.DOCUMENT_POSITION_FOLLOWING")
+    ok('« Toutes les séances » est au-dessus du chiffre de progression', ordre)
+    vals = [pg.inner_text('#hero-index') + '|' + pg.inner_text('#hero-pill')]
+    for _ in range(3):
+        pg.click('#btn-vol-type'); pg.wait_for_timeout(300)
+        vals.append(pg.inner_text('#btn-vol-type') + '|' + pg.inner_text('#hero-index') + '|' + pg.inner_text('#hero-pill'))
+    ok('la pastille suit la séance choisie : A +100 %, B -25 %, toutes +23 %', '+100 %' in vals[1] and '-25 %' in vals[2] and '+23 %' in vals[0] and '+23 %' in vals[3], vals)
+    ctx.close()
     br.close()
 print(f'{sum(res)} / {len(res)}'); sys.exit(0 if all(res) else 1)
