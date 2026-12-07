@@ -29,8 +29,8 @@ def page(br, hist, w=390, pref='light', periode=None):
 with Srv() as base, sync_playwright() as p:
     br = p.chromium.launch()
     ctx, pg, errs = page(br, seed)
-    ok('filtre de période : Semaine, Mois, Semestre, Année ; « Mois » choisi au départ',
-       pg.evaluate("[...document.querySelectorAll('#period-bar [data-period]')].map(b=>b.textContent+(b.classList.contains('active')?'*':''))") == ['Semaine', 'Mois*', 'Semestre', 'Année'])
+    ok('filtre de période : Jour, Semaine, Mois, Année (1.8.158 ; clés week/month/semester/year inchangées) ; « Semaine » (4 semaines) choisi au départ',
+       pg.evaluate("[...document.querySelectorAll('#period-bar [data-period]')].map(b=>b.textContent+(b.classList.contains('active')?'*':''))") == ['Jour', 'Semaine*', 'Mois', 'Année'])
     ok('le choix du programme est dans la barre fixe, après les boutons de période', pg.evaluate("document.querySelector('#period-bar .seg-group').compareDocumentPosition(document.querySelector('#period-bar #stats-scope-btn')) & Node.DOCUMENT_POSITION_FOLLOWING"))
     ok('graphique : plus de bouton « Séances » ni « Mois », plus de bascule calendrier ; un seul filtre', pg.evaluate("document.querySelectorAll('.hero-card .filter-btn:not([data-hero])').length") == 1 and pg.evaluate("!document.getElementById('btn-vol-calendar')"))
     data = lambda: pg.evaluate("tonnageChart.data.datasets[0].data")
@@ -219,7 +219,7 @@ with Srv() as base, sync_playwright() as p:
     pg.evaluate("setLanguage('en')"); pg.wait_for_timeout(600)
     pg.evaluate("switchTab('progression')"); pg.wait_for_timeout(500)
     en = lambda sel: pg.inner_text(sel).replace('\n', ' ')
-    ok('anglais : filtre de période', en('#period-bar .seg-group') == 'Week Month Semester Year', en('#period-bar .seg-group'))
+    ok('anglais : filtre de période', en('#period-bar .seg-group') == 'Day Week Month Year', en('#period-bar .seg-group'))
     ok('anglais : filtre tournant « All workouts »', pg.inner_text('#btn-vol-type') == 'All workouts', pg.inner_text('#btn-vol-type'))
     t = en('.regularity-card') + ' ' + en('.sessions-trophy-card')
     ok('anglais : régularité et trophées sans mot français', all(w in t for w in ['Consistency', 'Last 4 weeks', 'Workouts per week', 'Active weeks', 'Weeks in a row', 'Your best streak', 'Consistency trophies', 'Next trophy', 'workouts to go']) and not any(w in t for w in ['séance', 'Séance', 'Semaine', 'Régularité', 'trophée']), t)

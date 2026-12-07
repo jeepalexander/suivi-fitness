@@ -267,7 +267,7 @@ const TEXTES_EN = {
  "Temps d'entraînement": "Training time",
  "Volume total (kg)": "Total volume (kg)",
  "Semaine": "Week",
- "Semestre": "Semester",
+ "Jour": "Day",
  "Année": "Year",
  "Période affichée": "Period shown",
  "Toutes les séances": "All workouts",

@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.158] - 2026-12-07
+### Progression (co-auteur : Claude)
+- Les boutons du filtre de période s'appellent Jour / Semaine / Mois / Année (avant : Semaine / Mois / Semestre / Année). Le fonctionnement est identique : Jour = 7 jours, Semaine = 4 semaines, Mois = 4 mois, Année = 12 mois.
+
+---
+
 ## [1.8.157] - 2026-12-07
 ### Séance (co-auteur : Claude)
 - Décharge : « Reporter » décale bien tout le bloc de 3 séances, même quand on le fait à la 2e ou à la 3e séance de décharge (avant, la séance restait en décharge et le bloc comptait 4 séances). Annuler le report fonctionne depuis les 3 séances.
