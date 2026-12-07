@@ -272,6 +272,22 @@ with Srv() as base, sync_playwright() as p:
     pg.click('[data-deload-choice="0"]'); pg.wait_for_timeout(200)
     check('Réglages : Jamais = aucune décharge proposée, texte adapté', pg.evaluate("checkDeloadStatus()") is False and 'Aucune semaine de décharge' in pg.inner_text('#deload-hint'))
     pg.click('[data-deload-choice="12"]'); pg.wait_for_timeout(200)
+    # 1.8.157 : reporter décale tout le bloc de 3 séances, depuis n'importe laquelle des 3
+    r = pg.evaluate("""()=>{const save=JSON.stringify(state.deload), hist=state.history.slice(), out={};
+      for(const e of [12,8]) for(const at of [0,1,2]) {
+        state.history=[]; state.deload={shift:0,postponedAt:null,every:e}; const seq=[]; let k=-1, done=false, undo=null;
+        for(let i=0;i<e*2;i++){
+          let d=checkDeloadStatus();
+          if(d){ k++; if(k===at && !done){ postponeDeload(); done=true; d=checkDeloadStatus();
+              cancelDeloadPostpone(); undo=checkDeloadStatus(); postponeDeload(); } }
+          seq.push(d?'D':'.'); state.history.push({id:i,date:'2026-01-01',exercises:[]});
+        }
+        out[e+'/'+at]=[seq.join(''), undo];
+      }
+      state.deload=JSON.parse(save); state.history=hist; return out}""")
+    check('report de la décharge : depuis la 1re séance, tout le bloc de 3 est décalé d\'une séance', r['12/0'][0].startswith('..........DDD.') and r['8/0'][0].startswith('......DDD.'), r)
+    check('report depuis la 2e ou la 3e séance : séance suivante normale puis 3 séances de décharge', r['12/1'][0].startswith('.........D.DDD.') and r['12/2'][0].startswith('.........DD.DDD.') and r['8/2'][0].startswith('.....DD.DDD.'), r)
+    check('annuler le report remet la séance en décharge (quelle que soit la séance)', all(v[1] is True for v in r.values()), r)
     pg.evaluate("switchTab('seance')"); pg.wait_for_timeout(300)
     n = len(state(pg)['history']) + 1
     deload_now = n % 12 == 0 or n % 12 >= 10

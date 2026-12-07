@@ -823,15 +823,20 @@ async function openDeloadInfo() { // 1.7.96
 function postponeDeload() {
   if (!state || !checkDeloadStatus() || editingOriginalId !== null) return;
   if (!state.deload) state.deload = { shift: 0, postponedAt: null };
-  state.deload.shift = (parseInt(state.deload.shift, 10) || 0) + 1;
+  // 1.8.157 : reporter décale tout le bloc de 3 séances de décharge, quelle que soit celle où on le fait
+  // (1re : +1, 2e : +2, 3e : +3), pour que la prochaine séance soit normale et que les 3 de décharge suivent.
+  const e = deloadEvery(), r = deloadCycleNumber() % e;
+  const step = r === 0 ? 3 : Math.max(1, r - (e - 3));
+  state.deload.shift = (parseInt(state.deload.shift, 10) || 0) + step;
+  state.deload.postponedBy = step;
   state.deload.postponedAt = state.history.length;
   saveState();
   refreshDeloadUi();
 }
 function cancelDeloadPostpone() {
   if (!isDeloadPostponed()) return;
-  state.deload.shift = Math.max(0, (parseInt(state.deload.shift, 10) || 0) - 1);
-  state.deload.postponedAt = null;
+  state.deload.shift = Math.max(0, (parseInt(state.deload.shift, 10) || 0) - (parseInt(state.deload.postponedBy, 10) || 1));
+  state.deload.postponedAt = null; state.deload.postponedBy = null;
   saveState();
   refreshDeloadUi();
 }
