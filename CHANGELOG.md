@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.153] - 2026-12-07
+### Progression (co-auteur : Claude)
+- Retrait de la liste « volume par jour / semaine / mois » (dernier reste des bilans) : le graphique indigo et la Régularité donnent déjà ces chiffres.
+
+---
+
 ## [1.8.152] - 2026-12-07
 ### Progression (co-auteur : Claude)
 - Le choix du programme reste fixe sous les filtres de période quand on fait défiler la page.

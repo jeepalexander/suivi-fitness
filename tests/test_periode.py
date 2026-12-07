@@ -151,17 +151,12 @@ with Srv() as base, sync_playwright() as p:
     pg.click('[data-period=week]'); pg.wait_for_timeout(400)
     ok('Semaine, poids : 05/12 = 79, 01/12 = 80 (un point par jour)', pg.evaluate("weightChart.data.datasets[0].data.slice(-6)") == [None, 79, None] or pg.evaluate("weightChart.data.datasets[0].data.slice(-6)")[:1] == [80], pg.evaluate("weightChart.data.datasets[0].data.slice(-6)"))
     ok('info-bulle : titre de la tranche (jour)', pg.evaluate("exerciseChart.options.plugins.tooltip.callbacks.title([{dataIndex:exerciseChart.data.labels.length-1}])").endswith('06/12/2026'))
-    # blocs d'analyse
-    blocs = {'week': ('7 derniers jours', 7, "Aujourd'hui"), 'month': ('4 dernières semaines', 4, 'Cette semaine'),
-             'semester': ('4 derniers mois', 4, 'Ce mois-ci'), 'year': ('12 derniers mois', 12, 'Ce mois-ci')}
-    for per, (titre, nrows, cur) in blocs.items():
+    # 1.8.153 : la liste de volume par jour/semaine/mois (reste des bilans) n'existe plus
+    for per in ('week', 'month', 'semester', 'year'):
         pg.click(f'[data-period={per}]'); pg.wait_for_timeout(400)
-        r = pg.evaluate("""()=>{const c=[...document.querySelectorAll('#monthly-analysis .card')].find(c=>c.querySelector('.bar-list'));
-          return {t:c.querySelector('.analysis-section-title').textContent,n:c.querySelectorAll('.bar-row-head').length,last:[...c.querySelectorAll('.bar-label')].pop().textContent}}""")
-        ok(f'{per} : bloc de volume « {titre} », {nrows} lignes, dernière « {cur} »', r == {'t': titre.capitalize() if titre[0].isalpha() else titre, 'n': nrows, 'last': cur}, r)
+        n = pg.evaluate("document.querySelectorAll('#monthly-analysis .bar-list, #monthly-analysis .bar-row-head').length")
+        ok(f'{per} : plus de liste de volume par ligne', n == 0, n)
     pg.click('[data-period=semester]'); pg.wait_for_timeout(400)
-    t = pg.inner_text('#monthly-analysis .bar-list')
-    ok('Semestre : septembre 2026 = 1 séance, novembre = 2 séances', 'Septembre 2026' in t and '1 séance' in t and '2 séances' in t, t)
     cols = pg.evaluate("""()=>{const s=document.getElementById('trophy-scroll');return {n:s.querySelectorAll('.trophy-col').length,m:analyzeMonthlyProgress().trophyMonths.length,
        w:s.querySelector('.trophy-col').getBoundingClientRect().width,vis:s.clientWidth}}""")
     ok('trophées : une colonne par mois (Semestre), 4 visibles d\'un coup', cols['n'] == cols['m'] and abs(cols['w'] - cols['vis'] / 4) < 1, cols)
@@ -185,7 +180,7 @@ with Srv() as base, sync_playwright() as p:
     pg.evaluate("setLanguage('en')"); pg.wait_for_timeout(900); pg.evaluate("switchTab('progression')"); pg.wait_for_timeout(500)
     pg.click('[data-period=month]'); pg.wait_for_timeout(500)
     t = pg.inner_text('#monthly-analysis')
-    ok('anglais : « Last 4 weeks », « This week »', 'Last 4 weeks' in t and 'This week' in t, t[:300])
+    ok('anglais : « Last 4 weeks » (période des records)', 'Last 4 weeks' in t, t[:300])
     ctx.close()
 
     # --- 1.8.150 : tracé (barres en Semaine, courbe sinon) et mode Cardio du bloc indigo

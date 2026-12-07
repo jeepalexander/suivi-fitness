@@ -451,32 +451,7 @@ function renderProgressAnalysis() {
   // 1.8.148 : régularité et trophées de régularité (séances cumulées), avant les mois
   html += regularityCardHtml() + sessionTrophiesHtml();
 
-  // 1. Volume de la période : barres horizontales, une ligne par jour (Semaine), semaine (Mois) ou mois (Semestre, Année) ;
-  // la dernière ligne (en cours) en indigo. 1.8.148 : suit le filtre de période (avant : toujours les 4 derniers mois)
-  const pw = periodWindow(), pBuckets = periodBuckets(null), pUnit = pw.unit;
-  const pSessions = statsHistory().filter(h => h.date);
-  const pRows = pBuckets.map(b => {
-    const sess = pSessions.filter(h => { const x = dayNumOf(h.date); return x >= b.start && x < b.endEx; });
-    return { b, count: sess.length, tonnage: sess.reduce((t, h) => t + (parseFloat(h.tonnage) || 0), 0) };
-  });
-  const maxTonnage = Math.max(...pRows.map(r => r.tonnage), 1);
-  html += `<div class="card"><h3 class="analysis-section-title">${periodPhrase().replace(/^./, c => c.toUpperCase())}</h3><div class="bar-list">`;
-  pRows.forEach((row, i) => {
-    const tonnageInTonnes = fmtNum(row.tonnage / 1000, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-    const isCurrentMonth = i === pRows.length - 1;
-    const monthLabel = bucketRowLabel(row.b, pUnit, isCurrentMonth);
-    const width = Math.round((row.tonnage / maxTonnage) * 100);
-    html += `
-      <div>
-        <div class="bar-row-head">
-          <span><span class="bar-label">${monthLabel}</span> <span class="bar-meta">· ${row.count} séance${row.count > 1 ? 's' : ''}</span></span>
-          <span class="bar-value">${tonnageInTonnes} T</span>
-        </div>
-        <div class="bar-track"><div class="bar-fill${isCurrentMonth ? ' current' : ''}" style="width:${width}%"></div></div>
-      </div>`;
-  });
-  html += `</div>`;
-  html += `</div>`;
+  // 1.8.153 : la liste « volume par jour/semaine/mois » (reste des bilans) est retirée : le graphique indigo et la Régularité donnent déjà ces chiffres
 
   // 1.7.67–1.7.68 : Trophées — records battus chaque mois depuis le début du périmètre (planche 25d) : total en grand, barres fines
   // dorées terminées par un trophée et le nombre au-dessus ; un mois sans record = petit rond gris et « 0 »
