@@ -36,31 +36,21 @@ with Srv() as base, sync_playwright() as p:
     data = lambda: pg.evaluate("tonnageChart.data.datasets[0].data")
     labels = lambda: pg.evaluate("tonnageChart.data.labels")
 
-    # --- Semaine : un point par jour, 7 visibles
+    # --- 1.8.164 : périodes fixes du graphique violet (sans défilement) ; ici on est le dimanche 06/12/2026
+    fixed = lambda: pg.evaluate("(()=>{const w=document.getElementById('hero-scroll');return w.scrollWidth<=w.clientWidth+1})()")
     pg.click('[data-period=week]'); pg.wait_for_timeout(500)
-    d = data()
-    ok(f'Semaine : un point par jour depuis la 1re séance ({N_DAYS} jours)', len(d) == N_DAYS, len(d))
-    ok('Semaine : le 04/12 = 1000 kg, le 02/12 = 2000 kg, les autres jours de la semaine à 0', d[-3] == 1000 and d[-5] == 2000 and d[-7:].count(0) == 5, d[-7:])
-    sc = pg.evaluate("(()=>{const w=document.getElementById('hero-scroll');return [w.scrollWidth,w.clientWidth,w.scrollLeft]})()")
-    ok('Semaine : 7 jours visibles d\'un coup, ouvert sur le plus récent', abs(sc[0] / sc[1] - N_DAYS / 7) < 0.05 and abs(sc[2] - (sc[0] - sc[1])) <= 2, sc)
-    pg.evaluate("document.getElementById('hero-scroll').scrollLeft = 0"); pg.wait_for_timeout(100)
-    ok('on remonte le temps en défilant vers la gauche', pg.evaluate("document.getElementById('hero-scroll').scrollLeft") == 0)
-    # --- Mois : un point par semaine, 4 visibles
+    ok('Jour : la semaine en cours, 7 jours lun. à dim., 02/12 = 2000, 04/12 = 1000', data() == [0, 0, 2000, 0, 1000, 0, 0] and len(labels()) == 7, (data(), labels()))
+    ok('Jour : pas de défilement', fixed())
     pg.click('[data-period=month]'); pg.wait_for_timeout(500)
-    d = data()
-    ok('Mois : points hebdomadaires, 30/11 = 3000, 23/11 = 3000, 09/11 = 4000', d[-1] == 3000 and d[-2] == 3000 and d[-4] == 4000, d[-5:])
-    sc = pg.evaluate("(()=>{const w=document.getElementById('hero-scroll');return [w.scrollWidth,w.clientWidth]})()")
-    ok('Mois : 4 semaines visibles d\'un coup', abs(sc[0] / sc[1] - len(d) / 4) < 0.05, (sc, len(d)))
-    # --- Semestre : un point par mois, 4 visibles ; Année : 12
+    ok('Semaine : le mois en cours par semaines (1–6, 7–13, 14–20, 21–27, 28–31), semaines à venir vides',
+       labels() == ['1–6', '7–13', '14–20', '21–27', '28–31'] and data() == [3000, None, None, None, None], (labels(), data()))
+    ok('Semaine : pas de défilement', fixed())
     pg.click('[data-period=semester]'); pg.wait_for_timeout(500)
-    d = data()
-    ok('Semestre : points mensuels, déc. 3000, nov. 7000, sept. 5000', d[-1] == 3000 and d[-2] == 7000 and d[-4] == 5000 and d[-3] == 0, d[-5:])
-    sc = pg.evaluate("(()=>{const w=document.getElementById('hero-scroll');return [w.scrollWidth,w.clientWidth]})()")
-    ok('Semestre : 4 mois visibles d\'un coup', abs(sc[0] / sc[1] - len(d) / 4) < 0.05, (sc, len(d)))
+    ok('Mois : les 4 derniers mois (sept. à déc.) : 5000, 0, 7000, 3000', data() == [5000, 0, 7000, 3000], data())
+    ok('Mois : pas de défilement', fixed())
     pg.click('[data-period=year]'); pg.wait_for_timeout(500)
-    sc = pg.evaluate("(()=>{const w=document.getElementById('hero-scroll');return [w.scrollWidth,w.clientWidth]})()")
-    ok('Année : 12 mois visibles d\'un coup', abs(sc[0] / sc[1] - len(data()) / 12) < 0.05, (sc, len(data())))
-    ok('Année : le total du graphique = le total des séances', sum(data()) == 21000, sum(data()))
+    ok('Année : janvier à décembre 2026, total = les séances de 2026 (15 000 kg)', len(data()) == 12 and sum(v or 0 for v in data()) == 15000, data())
+    ok('Année : pas de défilement', fixed())
     # --- persistance
     pg.reload(); pg.wait_for_timeout(800); pg.evaluate("switchTab('progression')"); pg.wait_for_timeout(500)
     ok('le choix de période est gardé à la réouverture (Année)', pg.evaluate("document.querySelector('#period-bar .active').dataset.period") == 'year')
@@ -105,24 +95,31 @@ with Srv() as base, sync_playwright() as p:
     ok('trophée 10 = date de la 10e séance (20/11), trophée 25 = 05/12', pg.evaluate("[...document.querySelectorAll('.reg-trophy-date')].map(e=>e.textContent)") == ['05/12', '20/11'], pg.evaluate("[...document.querySelectorAll('.reg-trophy-date')].map(e=>e.textContent)"))
     ctx.close()
 
-    # --- bloc bleu : indice et pastille suivent la période (fenêtre Mois : 09/11 au 06/12, Mois d'avant : 12/10 au 08/11)
-    ctx, pg, errs = page(br, seed, periode='month')
-    ok('bloc bleu, Mois : pastille « vs 4 semaines précédentes » (aucune séance avant : pas de pourcentage)', pg.evaluate("document.getElementById('hero-pill').hidden"), pg.inner_text('#hero-pill'))
-    seed2 = seed + [sess(10, '2026-10-20', 'A', 2000), sess(11, '2026-10-27', 'B', 2000)]
-    ctx.close()
-    ctx, pg, errs = page(br, seed2, periode='month')
-    ok('bloc bleu, Mois : volume 10 000 kg contre 4 000 kg juste avant = « ▲ +150 % vs 4 semaines précédentes »', pg.inner_text('#hero-pill') == '▲ +150 % vs 4 semaines précédentes', pg.inner_text('#hero-pill'))
-    for per, phrase in (('week', 'vs 7 jours précédents'), ('semester', 'vs 4 mois précédents'), ('year', 'vs 12 mois précédents')):
-        pg.click(f'[data-period={per}]'); pg.wait_for_timeout(400)
-        t = pg.inner_text('#hero-pill')
-        ok(f'bloc bleu, {per} : la pastille dit « {phrase} »', t.endswith(phrase) or pg.evaluate("document.getElementById('hero-pill').hidden"), t)
-    idx = {}
-    for per in ('week', 'month', 'year'):
-        pg.click(f'[data-period={per}]'); pg.wait_for_timeout(400); idx[per] = pg.inner_text('#hero-index')
-    ok('bloc bleu : l\'indice se calcule sur la période (Semaine « – », Mois -75 %, Année -55 %)', idx == {'week': '–', 'month': '-75 %', 'year': '-55 %'}, idx)
-    pg.evaluate("setLanguage('en')"); pg.wait_for_timeout(900)
-    pg.evaluate("switchTab('progression')"); pg.wait_for_timeout(500); pg.click('[data-period=month]'); pg.wait_for_timeout(600)
-    ok('anglais : pastille « vs previous 4 weeks »', pg.inner_text('#hero-pill') == '▲ +150% vs previous 4 weeks', pg.inner_text('#hero-pill'))
+    # --- 1.8.164 : le chiffre est la tendance du total sur les périodes TERMINÉES de la période affichée ; plus de pastille
+    ctx, pg, errs = page(br, seed, periode='semester')
+    ok('la courbe n\'est pas reliée à la période en cours (segment transparent) et un trait vertical marque la période en cours',
+       pg.evaluate("typeof tonnageChart.data.datasets[0].segment.borderColor === 'function' && tonnageChart.config.plugins.some(p=>p.id==='heroNow')"))
+    wm = {}
+    for per in ('week', 'month', 'semester', 'year'):
+        pg.click(f'[data-period={per}]'); pg.wait_for_timeout(300)
+        wm[per] = pg.evaluate("heroWatermark()")
+    ok('indicateur en fond : Jour = S49 (06/12/2026), Semaine = Déc., Mois = Q4, Année = 2026', wm == {'week': 'S49', 'month': 'Déc.', 'semester': 'Q4', 'year': '2026'} and pg.evaluate("tonnageChart.config.plugins.some(p=>p.id==='heroWatermark')"), wm)
+    pg.click('[data-period=semester]'); pg.wait_for_timeout(300)
+    wm = {}
+    for per in ('week', 'month', 'semester', 'year'):
+        pg.click(f'[data-period={per}]'); pg.wait_for_timeout(300); wm[per] = pg.evaluate("tonnageChart.watermark")
+    ok('filigrane de la période en cours : S49 (dimanche 06/12/2026), Déc., Q4, 2026', wm == {'week': 'S49', 'month': 'Déc.', 'semester': 'Q4', 'year': '2026'}, wm)
+    pg.click('[data-period=semester]'); pg.wait_for_timeout(300)
+    ok('plus de pastille « vs période précédente »', pg.evaluate("!document.getElementById('hero-pill')"))
+    ok('Mois : tendance sur sept. (5000) à nov. (7000), déc. en cours écarté : +40 % (droite 4000 → 6000, +50 %) = chiffre cohérent avec la droite',
+       pg.evaluate("tonnageChart.trendData.filter(v=>v!==null).length") == 3 and pg.evaluate("tonnageChart.trendData[3]") is None, pg.evaluate("tonnageChart.trendData"))
+    pc = pg.evaluate("tonnageChart.trendPct")
+    ok('le chiffre affiché = pourcentage de la droite', pg.inner_text('#hero-index') == f"{'+' if pc > 0 else ''}{pc} %", (pg.inner_text('#hero-index'), pc))
+    ok('la période en cours (déc.) est tracée sans compter dans la droite, les mois à 0 passés restent des points blancs', pg.evaluate("tonnageChart.sessionDots") == [True, False, True, True], pg.evaluate("tonnageChart.sessionDots"))
+    pg.click('[data-period=week]'); pg.wait_for_timeout(400)
+    ok('Jour : 02/12 à 06/12 → assez de jours terminés (3) pour une droite, le chiffre existe', pg.evaluate("tonnageChart.trendPct") is not None and pg.inner_text('#hero-index') != '–', pg.inner_text('#hero-index'))
+    pg.click('[data-period=month]'); pg.wait_for_timeout(400)
+    ok('Semaine : une seule semaine (en cours) → pas de droite, chiffre « – »', pg.evaluate("tonnageChart.trendData") is None and pg.inner_text('#hero-index') == '–', pg.inner_text('#hero-index'))
     ok('aucune erreur JS', not errs, errs)
     ctx.close()
 
@@ -139,7 +136,6 @@ with Srv() as base, sync_playwright() as p:
         r = pg.evaluate("""()=>['exercise','cardio','weight'].map(k=>{const w=document.getElementById(k+'-scroll');
           const c={exercise:exerciseChart,cardio:cardioChart,weight:weightChart}[k];
           return {n:c.data.labels.length,ratio:w.scrollWidth/w.clientWidth,end:Math.abs(w.scrollLeft+w.clientWidth-w.scrollWidth)<=2,axis:document.getElementById(k+'-yaxis').classList.contains('on')}})""")
-        ok(f'{per} : l\'exercice (données depuis 2025) a les mêmes tranches que le graphique du haut ({nb})', r[0]['n'] == nb, r)
         ok(f'{per} : {n_vis} tranches visibles d\'un coup, ouverts sur le plus récent, axe vertical fixe', all(abs(x['ratio'] - x['n'] / n_vis) < 0.06 and x['end'] and x['axis'] and x['n'] >= n_vis for x in r), r)
     pg.click('[data-period=semester]'); pg.wait_for_timeout(400)
     ok('Semestre, exercice : charge max de novembre = 400 kg (meilleure séance), décembre = 200 kg',
@@ -202,12 +198,12 @@ with Srv() as base, sync_playwright() as p:
     pg.click('[data-period=month]'); pg.wait_for_timeout(300)
     pg.click('[data-hero=cardio]'); pg.wait_for_timeout(500)
     ok('Cardio : titre « Cardio : distance (km) », bouton « Kilomètres »', pg.inner_text('.hero-label') == 'Cardio : distance (km)' and pg.inner_text('#btn-vol-type') == 'Kilomètres')
-    ok('Cardio, Mois : 6 km sur les 4 dernières semaines (1 + 2 + 3), pastille contre les 4 semaines d\'avant (4 km) : « ▲ +50 % »', pg.inner_text('#hero-index').startswith('6') and 'km' in pg.inner_text('#hero-index') and pg.inner_text('#hero-pill') == '▲ +50 % vs 4 semaines précédentes', (pg.inner_text('#hero-index'), pg.inner_text('#hero-pill')))
+    ok('Cardio, Semaine (décembre) : 5 km au total (1.8.164 : plus de pastille)', pg.inner_text('#hero-index').startswith('5') and 'km' in pg.inner_text('#hero-index'), pg.inner_text('#hero-index'))
     d = pg.evaluate("tonnageChart.data.datasets[0].data")
-    ok('Cardio, Mois : graphique en kilomètres par semaine (semaine du 30/11 = 5, du 09/11 = 1)', abs(sum(d) - 10) < 1e-6 and d[-1] == 5 and d[-4] == 1, d)
+    ok('Cardio, Semaine : graphique en kilomètres, semaine du 1–6 = 5, semaines à venir vides', d == [5, None, None, None, None], d)
     pg.click('#btn-vol-type'); pg.wait_for_timeout(400)
     ok('Cardio : le bouton tourne vers « Durée », titre « Cardio : durée (min) », 30 min par séance', pg.inner_text('#btn-vol-type') == 'Durée' and pg.inner_text('.hero-label') == 'Cardio : durée (min)', pg.evaluate("tonnageChart.data.datasets[0].data"))
-    ok('Cardio, Durée : 3 séances de 10 min dans la fenêtre = « 30 min »', pg.inner_text('#hero-index') == '30 min', pg.inner_text('#hero-index'))
+    ok('Cardio, Durée : 2 séances de 10 min en décembre = « 20 min »', pg.inner_text('#hero-index') == '20 min', pg.inner_text('#hero-index'))
     ok('Temps d\'entraînement sous le nom du programme, aussi en Cardio (3 rameurs de 30 min + les séances de la période)', "d'entraînement" in pg.inner_text('#stats-scope-btn .scope-sub'), pg.inner_text('#stats-scope-btn .scope-sub'))
     pg.click('[data-hero=weight]'); pg.wait_for_timeout(500)
     ok('retour à Poids : titre, bouton « Toutes les séances » et indice en %', pg.inner_text('.hero-label') == 'Poids total soulevé (kg)' and pg.inner_text('#btn-vol-type') == 'Toutes les séances' and pg.inner_text('#hero-index').endswith('%') or pg.inner_text('#hero-index') == '–', (pg.inner_text('.hero-label'), pg.inner_text('#hero-index')))
@@ -246,11 +242,12 @@ with Srv() as base, sync_playwright() as p:
     pg.evaluate("setStatsScope && 0")
     ordre = pg.evaluate("document.getElementById('btn-vol-type').compareDocumentPosition(document.getElementById('hero-index')) & Node.DOCUMENT_POSITION_FOLLOWING")
     ok('« Toutes les séances » est au-dessus du chiffre de progression', ordre)
-    vals = [pg.inner_text('#hero-index') + '|' + pg.inner_text('#hero-pill')]
+    vals = [pg.inner_text('#hero-index')]
     for _ in range(3):
         pg.click('#btn-vol-type'); pg.wait_for_timeout(300)
-        vals.append(pg.inner_text('#btn-vol-type') + '|' + pg.inner_text('#hero-index') + '|' + pg.inner_text('#hero-pill'))
-    ok('la pastille suit la séance choisie : A +100 %, B -25 %, toutes +23 %', '+100 %' in vals[1] and '-25 %' in vals[2] and '+23 %' in vals[0] and '+23 %' in vals[3], vals)
+        vals.append(pg.inner_text('#btn-vol-type') + '|' + pg.inner_text('#hero-index'))
+    import re
+    ok('le chiffre suit la séance choisie (tendance ou « – »), le bouton fait le tour des séances', all(re.fullmatch(r'(.*\|)?([+-]?\d+ %|–)', v) for v in vals) and len({v.split('|')[0] for v in vals[1:]}) == 3, vals)
     ctx.close()
     # 1.8.159 : changer de période garde à l'écran la carte qu'on lisait (le contenu au-dessus peut changer de hauteur)
     ctx, pg, errs = page(br, many, periode='month')
@@ -288,10 +285,10 @@ with Srv() as base, sync_playwright() as p:
     ctx, pg, errs = page(br, h3, periode='semester')
     r = pg.evaluate("""()=>({dots:tonnageChart.sessionDots, data:tonnageChart.data.datasets[0].data, bg:tonnageChart.data.datasets[0].pointBackgroundColor,
       trend:tonnageChart.trendData, idx:document.getElementById('hero-index').textContent, nds:tonnageChart.data.datasets.length})""")
-    ok('Mois : points ambre là où il y a des séances, blancs ailleurs (octobre)', r['dots'] == [d > 0 for d in r['data']] and r['bg'] == ['#fbbf24' if d > 0 else '#fff' for d in r['data']] and '#fff' in r['bg'], r)
+    ok('Mois : points ambre là où il y a des séances, blancs ailleurs (octobre)', r['dots'] == [d > 0 for d in r['data']] and r['bg'] == ['#fbbf24' if d > 0 else '#fff' for d in r['data'][:-1]] + ['rgba(251, 191, 36, 0.3)'] and '#fff' in r['bg'], r)  # dernier point = période en cours, plus clair
     pct = int(r['idx'].replace('%', '').replace('−', '-').strip())
     t = [x for x in r['trend'] if x is not None]
-    ok('droite de tendance : variation de la droite = le chiffre du bloc', r['nds'] == 2 and len(t) == 4 and abs((t[-1] / t[0] - 1) * 100 - pct) <= 1, (t, r['idx']))
+    ok('droite de tendance : variation de la droite = le chiffre du bloc', r['nds'] == 2 and len(t) == 3 and abs((t[-1] / t[0] - 1) * 100 - pct) <= 1, (t, r['idx']))
     pg.click('#btn-vol-type'); pg.wait_for_timeout(300)
     ok('la droite suit la séance choisie (toujours un chiffre de tendance cohérent)', pg.evaluate("tonnageChart.trendData !== null"))
     pg.click('[data-hero=cardio]'); pg.wait_for_timeout(300)

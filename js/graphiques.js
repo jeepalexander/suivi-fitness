@@ -291,60 +291,50 @@ function renderTonnageChart() {
   const sessions = hist.filter(e => e.date && (cardioMode || currentVolumeFilter !== 'type' || keyOf(e) === currentSessionTypeFilter));
   const valueOf = e => cardioMode ? sessionCardio(e)[heroCardioMetric] : (parseFloat(e.tonnage) || 0);
 
-  // 1.8.148 : un point par jour (Semaine), par semaine (Mois) ou par mois (Semestre, Année), du plus ancien au plus récent ;
-  // la période choisie fixe le nombre de points visibles d'un coup, on remonte le temps en défilant vers la gauche.
-  const spec = PERIODS[statsPeriod];
-  const nums = sessions.map(e => dayNumOf(e.date));
-  const buckets = periodBuckets(nums.length ? Math.min(...nums) : null);
-  const labels = buckets.map((b, i) => bucketTick(b, spec.unit, i === 0));
-  const data = buckets.map(() => 0);
-  const deloadFlags = buckets.map(() => false);
+  // 1.8.164 : périodes fixes (voir heroCalendar) : pas de défilement ; les périodes à venir restent vides ;
+  // la tendance ne porte que sur les périodes terminées (la période en cours, pas finie, la fausserait)
+  const cal = heroCalendar();
+  const labels = cal.map(b => b.label);
+  const data = cal.map(() => 0);
+  const deloadFlags = cal.map(() => false);
   sessions.forEach(e => {
     const x = dayNumOf(e.date);
-    const idx = buckets.findIndex(b => x >= b.start && x < b.endEx);
+    const idx = cal.findIndex(b => x >= b.start && x < b.endEx);
     if (idx < 0) return;
     data[idx] += valueOf(e);
     if (e.isDeload) deloadFlags[idx] = true;
   });
-
-  // 1.8.163 : points colorés (ambre) là où il y a eu au moins une séance, blancs là où rien n'a été enregistré ;
-  // droite de tendance en pointillés sur la période affichée, qui porte le pourcentage du chiffre (premières séances → dernières)
+  const shown = data.map((v, i) => (cal[i].future ? null : v));
   const SESSION_DOT = '#fbbf24';
-  const hasSession = data.map(v => v > 0);
-  let trend = null;
-  if (!cardioMode) {
-    const os = analyzeMonthlyProgress().overallStats, p = os ? os.periodIndex : null;
-    const w0 = periodWindow().start;
-    const inWin = buckets.map(b => b.start >= w0);
-    const vals = data.filter((v, i) => inWin[i] && v > 0);
-    if (p !== null && p !== undefined && vals.length) {
-      const m = vals.reduce((a, b) => a + b, 0) / vals.length;
-      const y0 = (2 * m) / (2 + p / 100), y1 = y0 * (1 + p / 100);
-      const idx = inWin.map((f, i) => (f ? i : -1)).filter(i => i >= 0);
-      trend = buckets.map(() => null);
-      idx.forEach((i, k) => { trend[i] = idx.length > 1 ? y0 + (y1 - y0) * (k / (idx.length - 1)) : m; });
-    }
-  }
+  const dotColors = shown.map((v, i) => (v > 0 ? SESSION_DOT : '#fff'));
+  const th = cardioMode ? { values: null, pct: null } : heroTrend(cal, data);
+  const trend = th.values;
+  const idxEl = document.getElementById('hero-index');
+  if (idxEl && !cardioMode) idxEl.textContent = th.pct === null ? '–' : `${th.pct > 0 ? '+' : ''}${th.pct} %`;
+  const spec = { unit: 'x', n: cal.length };
   const lineLabel = cardioMode ? (heroCardioMetric === 'km' ? 'Distance (km)' : 'Durée (min)') : currentVolumeFilter === 'type' ? `Tonnage séance ${currentSessionTypeFilter} (kg)` : 'Tonnage (kg)';
   const onHero = 'rgba(255, 255, 255, 0.8)';
   const wrap = document.getElementById('hero-scroll');
   const inner = document.getElementById('hero-scroll-inner');
   if (wrap && inner) {
-    wrap.classList.add('scrollable');
-    inner.style.width = Math.max(buckets.length * ((wrap.clientWidth || 300) / spec.n), wrap.clientWidth || 0) + 'px';
+    wrap.classList.add('scrollable'); // sert à la marge de l'axe fixe ; la période est entière, il n'y a plus de défilement
+    inner.style.width = (wrap.clientWidth || 300) + 'px';
   }
-  const manyLabels = spec.n > 7;
+  const manyLabels = cal.length > 7;
   const asBars = statsPeriod === 'week';
+  const curIdx = cal.findIndex(b => b.current);
+  const watermark = heroWatermark();
+  // la période en cours (pas finie) est dessinée plus claire : creuse en courbe, barre translucide en barres
+  const curDot = shown.map((v, i) => (i === curIdx && v > 0 ? 'rgba(251, 191, 36, 0.3)' : dotColors[i]));
 
   tonnageChart = new Chart(ctx1, {
     type: asBars ? 'bar' : 'line',
     data: {
       labels: labels,
-      // 1.8.150 : Semaine = une barre par jour ; Mois, Semestre, Année = tracé courbe (sans dépasser entre deux points)
       datasets: [asBars ? {
         label: lineLabel,
-        data: data,
-        backgroundColor: 'rgba(255, 255, 255, 0.9)',
+        data: shown,
+        backgroundColor: shown.map((v, i) => (i === curIdx ? 'rgba(255, 255, 255, 0.5)' : 'rgba(255, 255, 255, 0.9)')),
         borderWidth: 0,
         borderRadius: 4,
         borderSkipped: false,
@@ -353,16 +343,19 @@ function renderTonnageChart() {
         barPercentage: 0.9
       } : {
         label: lineLabel,
-        data: data,
+        data: shown,
         borderColor: '#fff',
         backgroundColor: 'rgba(255, 255, 255, 0.18)',
         borderWidth: 2.5,
         fill: true,
         tension: 0.4,
         cubicInterpolationMode: 'monotone',
-        pointBackgroundColor: hasSession.map(h => h ? SESSION_DOT : '#fff'),
-        pointBorderColor: hasSession.map(h => h ? SESSION_DOT : '#fff'),
-        pointRadius: manyLabels ? 3 : 4
+        pointBackgroundColor: curDot,
+        pointBorderColor: shown.map((v, i) => (v > 0 && i !== curIdx ? SESSION_DOT : '#fff')), // période en cours : cercle blanc
+        pointBorderWidth: 2,
+        // la courbe s'arrête à la dernière période terminée ; le point de la période en cours reste isolé (non relié)
+        segment: { borderColor: c => (c.p1DataIndex === curIdx ? 'transparent' : undefined), backgroundColor: c => (c.p1DataIndex === curIdx ? 'transparent' : undefined) },
+        pointRadius: manyLabels ? 3.5 : 4.5
       }].concat(trend ? [{
         type: 'line', label: 'Tendance', data: trend, borderColor: SESSION_DOT, borderWidth: 2, borderDash: [6, 5],
         pointRadius: 0, pointHoverRadius: 0, fill: false, tension: 0, order: -1, spanGaps: false
@@ -374,8 +367,8 @@ function renderTonnageChart() {
       layout: { padding: { left: 0, right: 0, top: 11 } },
       plugins: {
         legend: { display: false },
-        tooltip: { filter: item => item.datasetIndex === 0, callbacks: {
-          title: items => bucketTitle(buckets[items[0].dataIndex], spec.unit),
+        tooltip: { filter: item => item.dataset.label !== 'Tendance', callbacks: {
+          title: items => cal[items[0].dataIndex].title,
           label: c => cardioMode ? (heroCardioMetric === 'km' ? `${fmtNum(c.parsed.y, { maximumFractionDigits: 1 })} km` : `${Math.round(c.parsed.y)} min`) : `${Math.round(c.parsed.y).toLocaleString(uiLocale())} kg`
         } }
       },
@@ -385,12 +378,37 @@ function renderTonnageChart() {
         y: { beginAtZero: true, ticks: { color: onHero, maxTicksLimit: 5, display: false }, grid: { color: 'rgba(255, 255, 255, 0.15)' }, border: { display: false } }
       }
     },
-    plugins: [deloadMarksPlugin(deloadFlags, '#fff')]
+    plugins: [deloadMarksPlugin(deloadFlags, '#fff'), {
+      // nom de la période en cours en grand, semi-transparent, derrière la courbe
+      id: 'heroWatermark',
+      beforeDatasetsDraw(ch) {
+        const a = ch.chartArea, c = ch.ctx;
+        c.save(); c.font = `800 ${Math.round(Math.min(90, a.height * 0.55))}px ${getComputedStyle(document.body).fontFamily}`;
+        c.fillStyle = 'rgba(255, 255, 255, 0.13)'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(watermark, (a.left + a.right) / 2, (a.top + a.bottom) / 2); c.restore();
+      }
+    }, {
+      // 1.8.164 : grand indicateur semi-transparent en fond (S50, Déc., Q4, 2026) qui rappelle la période affichée
+      id: 'heroWatermark',
+      beforeDatasetsDraw(ch) {
+        const a = ch.chartArea, c = ch.ctx;
+        c.save(); c.font = `800 ${Math.round(Math.min(90, a.height * 0.55))}px ${getComputedStyle(document.body).fontFamily}`;
+        c.fillStyle = 'rgba(255, 255, 255, 0.13)'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(heroWatermark(), (a.left + a.right) / 2, (a.top + a.bottom) / 2); c.restore();
+      }
+    }, {
+      // trait vertical en pointillés sur la période en cours (celle qui n'entre pas dans la tendance)
+      id: 'heroNow',
+      afterDatasetsDraw(ch) {
+        if (curIdx < 0) return;
+        const x = ch.scales.x.getPixelForValue(curIdx), a = ch.chartArea, c = ch.ctx;
+        c.save(); c.setLineDash([4, 4]); c.strokeStyle = 'rgba(255, 255, 255, 0.6)'; c.lineWidth = 1.5;
+        c.beginPath(); c.moveTo(x, a.top); c.lineTo(x, a.bottom); c.stroke(); c.restore();
+      }
+    }]
   });
-  tonnageChart.trendData = trend; tonnageChart.sessionDots = hasSession; // pour les tests
+  tonnageChart.trendData = trend; tonnageChart.trendPct = th.pct; tonnageChart.watermark = watermark; tonnageChart.heroCal = cal; tonnageChart.sessionDots = shown.map(v => v > 0); // pour les tests
   renderFixedYAxis(tonnageChart);
-  // on arrive sur la période la plus récente, on remonte le temps en défilant vers la gauche
-  if (wrap) wrap.scrollLeft = wrap.scrollWidth;
 }
 
 // 1RM estimé d'une séance (formule d'Epley) : meilleure série de la séance ; null si aucune série valide.

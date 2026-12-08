@@ -8,6 +8,16 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.164] - 2026-12-08
+### Progression (co-auteur : Claude)
+- Graphique violet refait sur des périodes fixes, sans défilement : Jour = la semaine en cours (barres), Semaine = le mois en cours par semaines, Mois = les 4 derniers mois, Année = janvier à décembre.
+- La courbe montre le total soulevé par période ; le gros chiffre est la tendance de ce total (droite en pointillés ambre) sur les périodes terminées. La période en cours est un point isolé à cercle blanc, repéré par un trait vertical en pointillés, et n'entre pas dans la tendance.
+- Points ambre là où il y a eu une séance, blancs là où rien n'a été enregistré. Plus d'axe secondaire ni de pastille « vs période précédente ».
+- Indicateur en filigrane de la période en cours : S49, Déc., Q4 ou 2026.
+- Cardio : le total est celui de la période affichée.
+
+---
+
 ## [1.8.163] - 2026-12-08
 ### Progression (co-auteur : Claude)
 - Bloc violet : les points sont en ambre là où il y a eu au moins une séance et restent blancs là où rien n'a été enregistré ; une droite de tendance en pointillés ambre montre la variation du chiffre (ex. −5 %) sur la période affichée. Pas de droite en mode Cardio.

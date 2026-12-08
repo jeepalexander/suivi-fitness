@@ -399,38 +399,18 @@ function monthLabelLower(key) {
 
 function renderHero(stats) {
   const idx = document.getElementById('hero-index');
-  const pill = document.getElementById('hero-pill');
   if (heroMode === 'cardio') {
-    // cardio : total de la période (km ou durée) et variation contre la période d'avant
+    // cardio : total de la période affichée (km ou durée) ; 1.8.164 : plus de comparaison avec la période d'avant
     const hist = statsHistory().filter(h => h.date);
-    const sum = (lo, hiEx) => hist.reduce((t, h) => { const x = dayNumOf(h.date); return x >= lo && x < hiEx ? t + sessionCardio(h)[heroCardioMetric] : t; }, 0);
-    const w = periodWindow(), len = w.endEx - w.start;
-    const cur = sum(w.start, w.endEx), prev = sum(w.start - len, w.start);
+    const cal = heroCalendar(), lo = cal[0].start, hiEx = cal[cal.length - 1].endEx;
+    const cur = hist.reduce((t, h) => { const x = dayNumOf(h.date); return x >= lo && x < hiEx ? t + sessionCardio(h)[heroCardioMetric] : t; }, 0);
     if (idx) {
       idx.innerHTML = cur <= 0 ? '–' : heroCardioMetric === 'km'
         ? `${escapeHtml(fmtNum(cur, { maximumFractionDigits: 1 }))}<span class="hero-unit"> km</span>`
         : escapeHtml(bilanHM(Math.round(cur)));
     }
-    if (pill) {
-      const d = prev > 0 ? Math.round(((cur - prev) / prev) * 100) : null;
-      pill.hidden = d === null;
-      if (d !== null) pill.textContent = `${d > 0 ? '▲ +' : d < 0 ? '▼ ' : ''}${d} % ${periodPrevPhrase()}`;
-    }
-    return;
   }
-  if (idx) {
-    const g = stats ? stats.periodIndex : null;
-    idx.textContent = (g === null || g === undefined) ? '–' : `${g > 0 ? '+' : ''}${g} %`;
-  }
-  if (pill) {
-    const d = stats ? stats.periodVolumeDiffPercent : null;
-    if (d === null || d === undefined) {
-      pill.hidden = true;
-    } else {
-      pill.hidden = false;
-      pill.textContent = `${d > 0 ? '▲ +' : d < 0 ? '▼ ' : ''}${d} % ${periodPrevPhrase()}`;
-    }
-  }
+  // en mode Poids, le chiffre (tendance du total sur la période affichée) est posé par renderTonnageChart
 }
 
 function renderProgressAnalysis() {

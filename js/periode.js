@@ -39,6 +39,77 @@ function periodWindow(period = statsPeriod, back = 0) {
   return { start, endEx, unit, n };
 }
 
+// 1.8.164 : périodes fixes du graphique violet (sans défilement) : Jour = la semaine en cours (lun. à dim.), Semaine = le mois en cours
+// par semaines, Mois = les 4 derniers mois (mois en cours compris), Année = l'année en cours (janv. à déc.).
+// future : pas encore arrivée ; current : en cours (pas finie, donc écartée de la tendance).
+function heroCalendar(period = statsPeriod) {
+  const today = periodTodayNum(), td = dayDate(today), out = [];
+  const add = (start, endEx, unit, label, title) => out.push({ start, endEx, unit, label, title, future: start > today, current: today >= start && today < endEx });
+  if (period === 'week') {
+    const mon = mondayNum(today);
+    for (let i = 0; i < 7; i++) {
+      const b = { start: mon + i, endEx: mon + i + 1 };
+      const d = dayDate(b.start), wd = d.toLocaleDateString(uiLocale(), { weekday: 'short', timeZone: 'UTC' }).replace('.', '').slice(0, 3);
+      add(b.start, b.endEx, 'day', wd, bucketTitle(b, 'day'));
+    }
+  } else if (period === 'month') {
+    const m0 = monthShift(today, 0), m1 = monthShift(today, 1);
+    const mois = dayDate(m0).toLocaleDateString(uiLocale(), { month: 'long', timeZone: 'UTC' });
+    for (let s = m0; s < m1;) {
+      const e = Math.min(mondayNum(s) + 7, m1), a = dayDate(s).getUTCDate(), z = dayDate(e - 1).getUTCDate();
+      add(s, e, 'week', a === z ? String(a) : `${a}–${z}`, a === z ? `${a} ${mois}` : `${a} – ${z} ${mois}`);
+      s = e;
+    }
+  } else {
+    const first = period === 'year' ? Date.UTC(td.getUTCFullYear(), 0, 1) / DAY_MS : monthShift(today, -3), n = period === 'year' ? 12 : 4;
+    for (let i = 0, s = first; i < n; i++, s = monthShift(s, 1)) {
+      const b = { start: s, endEx: monthShift(s, 1) };
+      add(b.start, b.endEx, 'month', bucketTick(b, 'month', false), bucketTitle(b, 'month'));
+    }
+  }
+  return out;
+}
+// Indicateur en fond du graphique violet : S50 (semaine ISO), mois abrégé, Q4 (trimestre), année
+function heroWatermark(period = statsPeriod) {
+  const td = dayDate(periodTodayNum());
+  if (period === 'week') {
+    const t = new Date(Date.UTC(td.getUTCFullYear(), td.getUTCMonth(), td.getUTCDate())), k = t.getUTCDay() || 7;
+    t.setUTCDate(t.getUTCDate() + 4 - k);
+    return 'S' + Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / DAY_MS + 1) / 7);
+  }
+  if (period === 'month') { const m = td.toLocaleDateString(uiLocale(), { month: 'short', timeZone: 'UTC' }).replace('.', ''); return m.charAt(0).toUpperCase() + m.slice(1) + '.'; }
+  if (period === 'semester') return 'Q' + (Math.floor(td.getUTCMonth() / 3) + 1);
+  return String(td.getUTCFullYear());
+}
+// 1.8.164 : indicateur en filigrane qui nomme la période en cours : Jour = « S50 » (n° de semaine ISO), Semaine = « Déc. » (mois),
+// Mois = « Q4 » (trimestre), Année = « 2026 »
+function heroWatermark(period = statsPeriod) {
+  const td = dayDate(periodTodayNum());
+  if (period === 'year') return String(td.getUTCFullYear());
+  if (period === 'semester') return 'Q' + (Math.floor(td.getUTCMonth() / 3) + 1);
+  if (period === 'month') { const m = td.toLocaleDateString(uiLocale(), { month: 'short', timeZone: 'UTC' }); return m.charAt(0).toUpperCase() + m.slice(1); }
+  const t = new Date(Date.UTC(td.getUTCFullYear(), td.getUTCMonth(), td.getUTCDate())), k = t.getUTCDay() || 7;
+  t.setUTCDate(t.getUTCDate() + 4 - k);
+  const wk = Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / DAY_MS + 1) / 7);
+  return (getLang() === 'en' ? 'W' : 'S') + wk;
+}
+// Droite de tendance (moindres carrés) sur les périodes TERMINÉES, à partir de la première où il y a eu du poids soulevé.
+// Renvoie { values (par période, null hors droite), pct } ; pct = variation de la droite entre ses deux extrémités (null si impossible).
+function heroTrend(cal, data) {
+  const done = cal.map((b, i) => (!b.future && !b.current ? i : -1)).filter(i => i >= 0);
+  const first = done.find(i => data[i] > 0);
+  const idx = first === undefined ? [] : done.filter(i => i >= first);
+  if (idx.length < 2) return { values: null, pct: null };
+  const n = idx.length, mx = idx.reduce((a, b) => a + b, 0) / n, my = idx.reduce((a, i) => a + data[i], 0) / n;
+  let sxy = 0, sxx = 0;
+  idx.forEach(i => { sxy += (i - mx) * (data[i] - my); sxx += (i - mx) ** 2; });
+  const sl = sxy / sxx, ic = my - sl * mx;
+  const values = cal.map(() => null);
+  idx.forEach(i => { values[i] = Math.max(0, ic + sl * i); });
+  const y0 = ic + sl * idx[0], y1 = ic + sl * idx[n - 1];
+  return { values, pct: y0 > 0 ? Math.round(((y1 - y0) / y0) * 100) : null };
+}
+
 // Tous les points depuis le plus ancien entre la 1re séance et le début de la fenêtre, jusqu'au point en cours
 function periodBuckets(firstNum, period = statsPeriod) {
   const { unit } = PERIODS[period];
