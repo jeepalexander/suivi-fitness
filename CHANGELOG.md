@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.161] - 2026-12-08
+### Progression (co-auteur : Claude)
+- Records : un record est possible dès la 2e séance. Quand un exercice n'a rien avant la période choisie (programme récent), il est comparé à sa première séance dans la période : un record vu sur « Jour » apparaît aussi sur « Semaine », « Mois » et « Année ». Même règle pour les Trophées.
+
+---
+
 ## [1.8.160] - 2026-12-07
 ### Progression (co-auteur : Claude)
 - Quand on change le filtre temporel (ou le programme), la carte qu'on est en train de lire (Paliers, Records, Trophées, etc.) reste à la même place à l'écran, même si le contenu au-dessus change de hauteur.

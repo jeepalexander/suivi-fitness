@@ -182,7 +182,7 @@ with Srv() as base, sync_playwright() as p:
     pg.click('#records-newer'); pg.wait_for_timeout(300)
     ok('Semaine, records : flèche « plus récent » revient à la semaine en cours et son record', pg.inner_text('#records-range') == '30/11 → 06/12' and len(pg.query_selector_all('.records-list .record-item')) == 1)
     pg.click('#records-older'); pg.click('[data-period=semester]'); pg.wait_for_timeout(400)
-    ok('Semestre : les deux séances sont dans la période, plus de record à signaler (rien avant)', pg.evaluate("document.querySelectorAll('.records-list .record-item').length") == 0)
+    ok('Mois (ex-semestre) : rien avant la période, le record est comparé à la 1re séance de la période (record dès la 2e séance, 1.8.161)', pg.evaluate("document.querySelectorAll('.records-list .record-item').length") == 1)
     pg.evaluate("setLanguage('en')"); pg.wait_for_timeout(900); pg.evaluate("switchTab('progression')"); pg.wait_for_timeout(500)
     pg.click('[data-period=month]'); pg.wait_for_timeout(500)
     t = pg.inner_text('#monthly-analysis')
@@ -265,6 +265,16 @@ with Srv() as base, sync_playwright() as p:
             pg.click(f'[data-period={per}]'); pg.wait_for_timeout(400)
             moves[(sel, per)] = (before, pos(sel))
     ok('changer de période : la carte lue reste à la même place (±2 px)', all(b is not None and a is not None and abs(a - b) <= 2 for b, a in moves.values()), moves)
+    ctx.close()
+    # 1.8.161 : un record est possible dès la 2e séance ; un exercice fait une seule fois n'en a pas
+    ctx, pg, errs = page(br, [], periode='month')
+    r = pg.evaluate("""()=>{
+      const mk=(d,ex,w)=>({id:d+ex,date:d,type:'A',exercises:[{name:ex,sets:[{weight:w,reps:8}]}]});
+      const H=[mk('2026-11-18','Développé couché',50),mk('2026-11-25','Développé couché',55),mk('2026-12-04','Développé couché',60),mk('2026-12-04','Oiseau',12)];
+      const f=(lo,hi)=>bilanRecordsIn(H,null,{lo,hiEx:hi}).map(r=>r.name+' '+r.value+'/'+r.prev);
+      return {jour:f('2026-12-02','2026-12-09'), mois:f('2026-11-16','2026-12-09'), unSeul:f('2026-12-04','2026-12-05'), debut:f('2026-11-18','2026-11-19')}}""")
+    ok('records dès la 2e séance : 7 jours 60 vs 55 ; période longue 60 vs 50 ; Oiseau fait une seule fois = aucun record',
+       r['jour'] == ['Développé couché 60/55'] and r['mois'] == ['Développé couché 60/50'] and r['unSeul'] == ['Développé couché 60/55'] and r['debut'] == [], r)
     ctx.close()
     br.close()
 print(f'{sum(res)} / {len(res)}'); sys.exit(0 if all(res) else 1)
