@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.166] - 2026-12-08
+### Divers (co-auteur : Claude)
+- Ménage du code : les fonctions `bilanRecordsIn`, `bilanRecordCountIn` et `bilanHM` (restes des bilans retirés en 1.8.152) deviennent `recordsBeatenIn`, `recordsBeatenCountIn` et `fmtHM`. Aucun changement visible.
+
+---
+
 ## [1.8.165] - 2026-12-08
 ### Divers (co-auteur : Claude)
 - Test de la couleur du choix du programme mis à jour pour son emplacement dans l'en-tête fixe (rouge sur GitHub depuis 1.8.162).

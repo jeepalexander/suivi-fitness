@@ -3,18 +3,18 @@
 // ============================================================
 // RECORDS ET DURÉES
 // (1.8.152 : les bilans du mois ont été retirés ; ce fichier garde la règle des records, commune à la liste « Records »
-// et aux Trophées de Progression, et le format des durées. Les noms bilan* sont conservés.)
+// et aux Trophées de Progression, et le format des durées. Renommé en 1.8.166 : bilanRecordsIn → recordsBeatenIn, bilanRecordCountIn → recordsBeatenCountIn, bilanHM → fmtHM.)
 // ============================================================
 // Records du mois : exercices dont la meilleure valeur du mois bat tout l'historique antérieur
 // (même règle que la fenêtre de fin de séance : charge, ou durée pour le cardio et les exercices au temps)
 // 1.7.68 : même règle, sur un historique donné (graphique Trophées de Progression)
-function bilanRecordCountIn(H, key) { return bilanRecordsIn(H, key).length; }
+function recordsBeatenCountIn(H, key) { return recordsBeatenIn(H, key).length; }
 
 // 1.7.69 (1.7.89 : allure ou vitesse pour le cardio, recordRule dans app.js) : le détail des records d'un mois, règle commune aux bilans, aux trophées et à la liste « Records battus
 // ce mois-ci » : pour un exercice déjà fait avant, meilleure charge, meilleur temps (cardio, exercices au temps) ou,
 // au poids du corps, meilleure série (plus de lest, ou plus de répétitions au même lest) qui bat tout l'historique précédent
 // 1.8.148 : range { lo, hiEx } (« AAAA-MM-JJ ») = records d'une période quelconque (jour, semaine, 4 semaines…) au lieu d'un mois
-function bilanRecordsIn(H, key, range) {
+function recordsBeatenIn(H, key, range) {
   const before = H.filter(h => (h.date || '') < (range ? range.lo : key + '-01'));
   const betterBw = (x, y) => !y || x.lest > y.lest || (x.lest === y.lest && x.reps > y.reps);
   const bwOf = sets => (typeof bestBodyweightSet === 'function'
@@ -78,4 +78,4 @@ function bilanRecordsIn(H, key, range) {
   return out;
 }
 
-function bilanHM(min) { const h = Math.floor(min / 60), m = min % 60; return h ? `${h} h ${String(m).padStart(2, '0')}` : `${m} min`; }
+function fmtHM(min) { const h = Math.floor(min / 60), m = min % 60; return h ? `${h} h ${String(m).padStart(2, '0')}` : `${m} min`; }

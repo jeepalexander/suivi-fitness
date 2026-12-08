@@ -163,9 +163,9 @@ function analyzeMonthlyProgress(hist = statsHistory(), scope = currentStatsScope
   };
   // 1.7.69 : même règle que les trophées (cardio et temps compris, pas de premier passage)
   // 1.8.148 : records de la période choisie (Semaine, Mois = 4 semaines, Semestre, Année), comparés à tout ce qui précède
-  const currentMonthRecords = typeof bilanRecordsIn !== 'function' ? (thisMonthData ? recordsForMonth(realMonthKey) : [])
+  const currentMonthRecords = typeof recordsBeatenIn !== 'function' ? (thisMonthData ? recordsForMonth(realMonthKey) : [])
     : periodRecordsList(hist, 0);
-  // 1.7.67–1.7.68 : trophées = records battus chaque mois, comptés par la règle des records (bilanRecordsIn,
+  // 1.7.67–1.7.68 : trophées = records battus chaque mois, comptés par la règle des records (recordsBeatenIn,
   // même périmètre que la page), depuis le premier mois du périmètre jusqu'au mois en cours
   // 1.8.148 : une colonne par jour, semaine ou mois selon la période choisie (key = « AAAA-MM » pour un mois, sinon le 1er jour)
   const trophyMonths = [];
@@ -174,7 +174,7 @@ function analyzeMonthlyProgress(hist = statsHistory(), scope = currentStatsScope
   if (firstKey) {
     const firstNum = Math.min(...hist.filter(h => h.date).map(h => dayNumOf(h.date)));
     periodBuckets(firstNum).forEach(b => {
-      const count = typeof bilanRecordsIn === 'function' ? periodRecordsIn(hist, b.start, b.endEx).length : 0;
+      const count = typeof recordsBeatenIn === 'function' ? periodRecordsIn(hist, b.start, b.endEx).length : 0;
       const kd = dayKeyOf(b.start);
       trophyMonths.push({ key: trophyUnit === 'month' ? kd.slice(0, 7) : kd, label: bucketShort(b, trophyUnit), count });
     });
@@ -407,7 +407,7 @@ function renderHero(stats) {
     if (idx) {
       idx.innerHTML = cur <= 0 ? '–' : heroCardioMetric === 'km'
         ? `${escapeHtml(fmtNum(cur, { maximumFractionDigits: 1 }))}<span class="hero-unit"> km</span>`
-        : escapeHtml(bilanHM(Math.round(cur)));
+        : escapeHtml(fmtHM(Math.round(cur)));
     }
   }
   // en mode Poids, le chiffre (tendance du total sur la période affichée) est posé par renderTonnageChart

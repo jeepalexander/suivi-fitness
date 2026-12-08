@@ -180,7 +180,7 @@ let recordsBack = 0; // 0 = période en cours, 1 = celle d'avant… (liste des r
 // 1.8.152 : temps d'entraînement de la période (durées des séances du périmètre choisi), affiché sous le nom du programme
 function periodTrainingTimeHtml() {
   const minutes = statsHistory().filter(h => h.date && periodContains(h.date)).reduce((t, h) => t + sessionMinutes(h), 0);
-  return minutes > 0 ? `${escapeHtml(bilanHM(minutes))} d'entraînement` : 'Aucun entraînement';
+  return minutes > 0 ? `${escapeHtml(fmtHM(minutes))} d'entraînement` : 'Aucun entraînement';
 }
 
 // 1.8.159 : quand le contenu change de hauteur (nouvelle période, nouveau programme), la carte qu'on lisait reste à la même place à l'écran.
@@ -258,7 +258,7 @@ function regularityStats(hist = statsHistory()) {
 
 function dayKeyOf(num) { const d = dayDate(num); return `${d.getUTCFullYear()}-${two(d.getUTCMonth() + 1)}-${two(d.getUTCDate())}`; }
 // Records battus sur une période (jours numérotés [start, endEx[), comparés à tout ce qui précède
-function periodRecordsIn(hist, start, endEx) { return bilanRecordsIn(hist, null, { lo: dayKeyOf(start), hiEx: dayKeyOf(endEx) }); }
+function periodRecordsIn(hist, start, endEx) { return recordsBeatenIn(hist, null, { lo: dayKeyOf(start), hiEx: dayKeyOf(endEx) }); }
 // Libellé court d'une tranche (trophées) : « 07/12 » (jour, semaine) ou « déc. » (mois)
 function bucketShort(b, unit) {
   const d = dayDate(b.start);

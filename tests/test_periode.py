@@ -268,7 +268,7 @@ with Srv() as base, sync_playwright() as p:
     r = pg.evaluate("""()=>{
       const mk=(d,ex,w)=>({id:d+ex,date:d,type:'A',exercises:[{name:ex,sets:[{weight:w,reps:8}]}]});
       const H=[mk('2026-11-18','Développé couché',50),mk('2026-11-25','Développé couché',55),mk('2026-12-04','Développé couché',60),mk('2026-12-04','Oiseau',12)];
-      const f=(lo,hi)=>bilanRecordsIn(H,null,{lo,hiEx:hi}).map(r=>r.name+' '+r.value+'/'+r.prev);
+      const f=(lo,hi)=>recordsBeatenIn(H,null,{lo,hiEx:hi}).map(r=>r.name+' '+r.value+'/'+r.prev);
       return {jour:f('2026-12-02','2026-12-09'), mois:f('2026-11-16','2026-12-09'), unSeul:f('2026-12-04','2026-12-05'), debut:f('2026-11-18','2026-11-19')}}""")
     ok('records dès la 2e séance : 7 jours 60 vs 55 ; période longue 60 vs 50 ; Oiseau fait une seule fois = aucun record',
        r['jour'] == ['Développé couché 60/55'] and r['mois'] == ['Développé couché 60/50'] and r['unSeul'] == ['Développé couché 60/55'] and r['debut'] == [], r)

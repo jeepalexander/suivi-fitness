@@ -31,7 +31,7 @@ with Srv() as url, sync_playwright() as p:
                 cols:[...c.querySelectorAll('.trophy-col')].map(x=>({n:x.querySelector('.trophy-n').textContent,m:x.querySelector('.trophy-month').textContent,
                   ico:!!x.querySelector('.trophy-ico svg'),dot:!!x.querySelector('.trophy-dot'),h:x.querySelector('.trophy-stem').getBoundingClientRect().height})),
                 months:analyzeMonthlyProgress().trophyMonths, scope:currentStatsScope(),
-                bilan:analyzeMonthlyProgress().trophyMonths.map(m=>bilanRecordCountIn(statsHistory(),m.key)),
+                bilan:analyzeMonthlyProgress().trophyMonths.map(m=>recordsBeatenCountIn(statsHistory(),m.key)),
                 first:statsHistory().map(h=>h.date.slice(0,7)).sort()[0]}}""")
             cols = data['cols']
             unit = 'tous programmes confondus' if data['scope'] == 'all' else 'depuis ' + pg.evaluate(f"monthLabelLower('{data['first']}')")
@@ -59,7 +59,7 @@ with Srv() as url, sync_playwright() as p:
     ok('données construites : 4 mois — 0 (1er passage), 2, 0, 1', ns == [0, 2, 0, 1], ns)
     ok('données construites : total 3', pg.evaluate("document.getElementById('trophy-total').textContent") == '3')
     ok('données construites : « tous programmes confondus » ou « depuis <1er mois> »', pg.evaluate("document.getElementById('trophy-since').textContent") == pg.evaluate("currentStatsScope()==='all'?'tous programmes confondus':'depuis '+monthLabelLower(analyzeMonthlyProgress().trophyMonths[0].key)"))
-    ok('données construites : identique à la règle des records', ns == pg.evaluate("analyzeMonthlyProgress().trophyMonths.map(m=>bilanRecordCountIn(statsHistory(),m.key))"))
+    ok('données construites : identique à la règle des records', ns == pg.evaluate("analyzeMonthlyProgress().trophyMonths.map(m=>recordsBeatenCountIn(statsHistory(),m.key))"))
     ok('aucune erreur JavaScript (données construites)', not errs, errs)
     ctx.close()
     # 1.7.69 : la liste « Records battus ce mois-ci » suit la règle des bilans (cardio compris, pas de 1er passage)
@@ -78,7 +78,7 @@ with Srv() as url, sync_playwright() as p:
     ok('liste : record de charge inchangé (85 kg, +5 kg)', ['Squat', '85 kg', '+5 kg'] in r['items'], r['items'])
     r2 = pg.evaluate("""(()=>{const H=[{date:'2026-09-03',exercises:[{name:'Rameur',cardio:true,sets:[{seconds:600,meters:2400}]},{name:'Vélo',cardio:true,sets:[{seconds:1800,meters:12000}]}]},
         {date:'2026-10-03',exercises:[{name:'Rameur',cardio:true,sets:[{seconds:1200,meters:4000}]},{name:'Vélo',cardio:true,sets:[{seconds:1800,meters:15000}]}]}];
-      const rec=bilanRecordsIn(H,'2026-10').map(r=>r.name);
+      const rec=recordsBeatenIn(H,'2026-10').map(r=>r.name);
       state.history=[H[0],Object.assign({id:'x'},H[1])];const fin=sessionRecords(state.history[1]).map(r=>r.name+' '+r.value);return {rec,fin}})()""")
     ok('cardio : ramer plus longtemps mais moins vite n\'est pas un record ; vélo plus rapide (km/h) en est un', r2['rec'] == ['Vélo'], r2)
     ok('fin de séance : même règle (vitesse, pas la durée)', r2['fin'] == ['Vélo 30.0 km/h'], r2)
