@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.171] - 2026-12-08
+### Progression (co-auteur : Claude)
+- Le temps d'entraînement sous le nom du programme porte maintenant sur la même période que le bloc violet (semaine en cours, mois en cours, 4 derniers mois, année en cours) au lieu d'une fenêtre glissante : plus d'écart entre « 2 h 38 d'entraînement » et « 0 kg ».
+
+---
+
 ## [1.8.170] - 2026-12-08
 ### Progression (co-auteur : Claude)
 - Graphique violet : la rangée de boutons « Tout », A, B, C… (A, B, C en rond) remplace le bouton tournant « Toutes les séances », juste sous Poids et Cardio. En Cardio, elle devient « Kilomètres » et « Durée ».

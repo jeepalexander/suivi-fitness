@@ -179,7 +179,9 @@ function periodXScale(box, color) {
 let recordsBack = 0; // 0 = période en cours, 1 = celle d'avant… (liste des records)
 // 1.8.152 : temps d'entraînement de la période (durées des séances du périmètre choisi), affiché sous le nom du programme
 function periodTrainingTimeHtml() {
-  const minutes = statsHistory().filter(h => h.date && periodContains(h.date)).reduce((t, h) => t + sessionMinutes(h), 0);
+  // 1.8.171 : même période que le bloc violet (périodes fixes : semaine, mois, 4 mois, année en cours)
+  const cal = heroCalendar(), lo = cal[0].start, hiEx = cal[cal.length - 1].endEx;
+  const minutes = statsHistory().filter(h => { if (!h.date) return false; const x = dayNumOf(h.date); return x >= lo && x < hiEx; }).reduce((t, h) => t + sessionMinutes(h), 0);
   return minutes > 0 ? `${escapeHtml(fmtHM(minutes))} d'entraînement` : 'Aucun entraînement';
 }
 

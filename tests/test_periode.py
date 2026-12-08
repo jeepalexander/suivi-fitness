@@ -54,6 +54,15 @@ with Srv() as base, sync_playwright() as p:
     pg.click('[data-period=year]'); pg.wait_for_timeout(500)
     ok('Année : janvier à décembre 2026, total = les séances de 2026 (15 000 kg)', len(data()) == 12 and sum(v or 0 for v in data()) == 15000, data())
     ok('Année : pas de défilement', fixed())
+    # 1.8.171 : le temps d'entraînement sous le programme porte sur la même période que le bloc violet
+    mn = pg.evaluate("statsHistory().filter(h=>h.date&&h.date.startsWith('2026')).reduce((t,h)=>t+sessionMinutes(h),0)")
+    sub = pg.inner_text('#stats-scope-btn .scope-sub')
+    ok('Année : temps d\'entraînement = séances de 2026 seulement (comme le bloc violet)', sub == (pg.evaluate("m=>fmtHM(m)", mn) + " d'entraînement" if mn > 0 else 'Aucun entraînement'), (sub, mn))
+    pg.click('[data-period=month]'); pg.wait_for_timeout(300)
+    mn = pg.evaluate("statsHistory().filter(h=>h.date&&h.date.startsWith('2026-12')).reduce((t,h)=>t+sessionMinutes(h),0)")
+    sub = pg.inner_text('#stats-scope-btn .scope-sub')
+    ok('Semaine (décembre) : temps d\'entraînement = séances de décembre seulement', sub == (pg.evaluate("m=>fmtHM(m)", mn) + " d'entraînement" if mn > 0 else 'Aucun entraînement'), (sub, mn))
+    pg.click('[data-period=year]'); pg.wait_for_timeout(300)
     # --- persistance
     pg.reload(); pg.wait_for_timeout(800); pg.evaluate("switchTab('progression')"); pg.wait_for_timeout(500)
     ok('le choix de période est gardé à la réouverture (Année)', pg.evaluate("document.querySelector('#period-bar .active').dataset.period") == 'year')
