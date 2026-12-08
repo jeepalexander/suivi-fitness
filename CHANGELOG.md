@@ -8,6 +8,16 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.170] - 2026-12-08
+### Progression (co-auteur : Claude)
+- Graphique violet : la rangée de boutons « Tout », A, B, C… (A, B, C en rond) remplace le bouton tournant « Toutes les séances », juste sous Poids et Cardio. En Cardio, elle devient « Kilomètres » et « Durée ».
+- Le titre donne le poids cumulé sur la période affichée : « Poids total soulevé : 12,4 t » (en tonnes au-delà de 1000 kg).
+- Dessous : « Tendance : ↗ +46 % » (↘ si ça baisse, = si ça ne bouge pas) en ambre, ou « Tendance : données insuffisantes » en gris. Le chiffre fait la taille du titre (22 px).
+- Points des séances en blanc, aucun point sur les périodes sans séance (la courbe passe par zéro) ; la droite de tendance reste ambre.
+- « 0 kg » (ou km, min) sur l'axe vertical ; espacements du bloc ajustés.
+
+---
+
 ## [1.8.169] - 2026-12-08
 ### Démarrage (co-auteur : Claude)
 - L'écran de démarrage ajouté en 1.8.167 est retiré (il ne plaisait pas) : l'app s'ouvre comme avant.

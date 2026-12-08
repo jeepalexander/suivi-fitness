@@ -170,11 +170,10 @@
         <button type="button" class="filter-btn active" data-hero="weight" onclick="setHeroMode('weight')"><svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(-45 12 12)" d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Poids</button>
         <button type="button" class="filter-btn" data-hero="cardio" onclick="setHeroMode('cardio')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Cardio</button>
       </div>
+      <div class="filter-group hero-filters" id="hero-filters"></div>
       <h3 class="analysis-section-title hero-label">Poids total soulevé (kg)</h3>
-      <div class="filter-group">
-        <button class="filter-btn" id="btn-vol-type" onclick="cycleSessionTypeFilter(this)" title="Appuyer pour passer à la séance suivante : toutes, puis chaque séance du programme">Toutes les séances</button>
-      </div>
       <div class="hero-row">
+        <span id="hero-trend-label" class="hero-trend-label" hidden>Tendance :</span>
         <span id="hero-index" class="hero-index">–</span>
       </div>
       <div class="hero-chart"><div id="hero-yaxis" class="hero-yaxis" aria-hidden="true"></div><div id="hero-scroll" class="hero-scroll"><div id="hero-scroll-inner" class="hero-scroll-inner"><canvas id="tonnageChart" height="200"></canvas></div></div></div>

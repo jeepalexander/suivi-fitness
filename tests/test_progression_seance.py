@@ -3,6 +3,7 @@
 et « Suivi cardio » (cardio de cette séance, carte cachée s'il n'y en a pas)."""
 import os, sys, tempfile
 from harness import Srv, newpage, sync_playwright
+ACT = "(document.querySelector('#hero-filters .filter-btn.active')||{}).textContent"
 
 SHOTS = os.environ.get('SHOTS_DIR') or tempfile.gettempdir()
 os.makedirs(SHOTS, exist_ok=True)
@@ -39,8 +40,8 @@ with Srv() as url, sync_playwright() as p:
     i = pg.evaluate(INFO)
     ok('sans filtre : tous les exercices, cardio affiché', len(i['ex']) > 8 and not i['exHidden'] and not i['cardioHidden'], i)
     seen = {}
-    for _ in range(6):
-        pg.click('#btn-vol-type'); pg.wait_for_timeout(300)
+    for k in ('A', 'B', 'C', 'D', 'E'):
+        pg.click(f'[data-hero-filter={k}]'); pg.wait_for_timeout(300)
         i = pg.evaluate(INFO); seen[i['letter']] = i
     a = seen.get('A', {})
     defA = pg.evaluate("getActiveProgram().sessions.find(s=>s.key==='A').exercises.map(e=>exInfo(e.exId).name).filter(n=>!exInfo(n).cardio)")
@@ -55,7 +56,8 @@ with Srv() as url, sync_playwright() as p:
     ok('séance E : la courbe du Curl biceps ne garde que son passage en séance E', e and len(e['labels']) == 1 and e['labels'][0].startswith('E'), e.get('labels'))
     ok('séance F jamais faite : absente du filtre tournant', 'F' not in seen and pg.evaluate("statsFilterLetters()") == ['A','B','C','D','E'], (list(seen), pg.evaluate("statsFilterLetters()")))
     # 1.8.148 : le 6e appui a fini le tour du filtre tournant (A à E) et revient à « Toutes les séances » : tout revient
-    ok('le filtre tournant revient à « Toutes les séances » après la dernière séance', pg.inner_text('#btn-vol-type') == 'Toutes les séances', pg.inner_text('#btn-vol-type'))
+    pg.click('[data-hero-filter=all]'); pg.wait_for_timeout(300)
+    ok('« Tout » revient à toutes les séances', pg.evaluate(ACT) == 'Tout', pg.evaluate(ACT))
     i = pg.evaluate(INFO)
     ok('retour à « Toutes les séances » : liste complète et deux cartes affichées', i['letter'] is None and len(i['ex']) > 8 and not i['exHidden'] and not i['cardioHidden'], i)
     # 1.8.48 : séance libre choisie dans « Voir les statistiques de », sans aucune donnée

@@ -79,8 +79,6 @@ function renderStatsScopeButton() {
     <span class="scope-text"><span class="scope-name">${escapeHtml(statsScopeName(scope))}</span><span class="scope-sub">${periodTrainingTimeHtml()}</span></span>
     <span class="scope-chevron">${CHEVRON_SVG}</span>`;
   updateHeroTitle();
-  const typeBtn = document.getElementById('btn-vol-type');
-  if (typeBtn) typeBtn.hidden = heroMode !== 'cardio' && statsLetters(scope).length === 0;
 }
 
 function openStatsScopeSheet() {
@@ -192,9 +190,10 @@ function populateExerciseSelect() {
 let heroMode = 'weight';          // 'weight' ou 'cardio'
 let heroCardioMetric = 'km';      // 'km' ou 'min'
 
+let heroTotalText = ''; // 1.8.170 : total de la période, posé par renderTonnageChart
 function updateHeroTitle() {
   const label = document.querySelector('#tab-progression .hero-label');
-  if (label) label.textContent = heroMode === 'cardio' ? (heroCardioMetric === 'km' ? 'Cardio : distance (km)' : 'Cardio : durée (min)') : 'Poids total soulevé (kg)'; // 1.7.29 : même titre quel que soit le programme
+  if (label) label.textContent = heroMode === 'cardio' ? (heroCardioMetric === 'km' ? 'Cardio : distance (km)' : 'Cardio : durée (min)') : 'Poids total soulevé' + (heroTotalText ? ' : ' + heroTotalText : ' (kg)'); // 1.7.29 : même titre quel que soit le programme
   document.querySelectorAll('#hero-modes [data-hero]').forEach(b => b.classList.toggle('active', b.dataset.hero === heroMode));
 }
 
@@ -215,36 +214,32 @@ function sessionCardio(h) {
 }
 function sessionMinutes(h) { const m = /(\d+)\s*min/.exec(h.duration || ''); return m ? Number(m[1]) : 0; }
 
+// 1.8.170 : rangée de boutons sous Poids / Cardio : « Tout », puis une lettre par séance déjà faite (A, B, C…) ;
+// en Cardio : « Kilomètres » et « Durée ». (Avant : un seul bouton tournant.)
 function updateSessionTypeButton() {
   updateHeroTitle();
-  const typeBtn = document.getElementById('btn-vol-type');
-  if (!typeBtn) return;
+  const box = document.getElementById('hero-filters');
+  if (!box) return;
+  let items;
   if (heroMode === 'cardio') {
-    typeBtn.innerText = heroCardioMetric === 'km' ? 'Kilomètres' : 'Durée';
-    typeBtn.classList.remove('active');
-    typeBtn.hidden = false;
-    return;
+    items = [['km', 'Kilomètres', heroCardioMetric === 'km'], ['min', 'Durée', heroCardioMetric === 'min']];
+  } else {
+    const letters = statsFilterLetters();
+    items = letters.length ? [['all', 'Tout', currentVolumeFilter !== 'type']].concat(letters.map(k => [k, k, currentVolumeFilter === 'type' && currentSessionTypeFilter === k])) : [];
   }
-  typeBtn.innerText = currentVolumeFilter === 'type' ? `Séance ${currentSessionTypeFilter}` : 'Toutes les séances';
-  typeBtn.classList.toggle('active', currentVolumeFilter === 'type');
+  box.hidden = items.length === 0;
+  box.innerHTML = items.map(([k, t, on]) => `<button type="button" class="filter-btn${k.length === 1 && heroMode !== 'cardio' ? ' letter' : ''}${on ? ' active' : ''}" data-hero-filter="${escapeHtml(k)}" onclick="setHeroFilter(this.dataset.heroFilter)">${escapeHtml(t)}</button>`).join('');
 }
 
-function cycleSessionTypeFilter(btn) {
+function setHeroFilter(k) {
   if (heroMode === 'cardio') {
-    heroCardioMetric = heroCardioMetric === 'km' ? 'min' : 'km';
+    heroCardioMetric = k === 'min' ? 'min' : 'km';
     renderCharts();
     return;
   }
-  const letters = statsFilterLetters();
-  if (!letters.length) return;
-  if (currentVolumeFilter === 'type' && letters.includes(currentSessionTypeFilter)) {
-    const idx = letters.indexOf(currentSessionTypeFilter);
-    if (idx + 1 < letters.length) currentSessionTypeFilter = letters[idx + 1];
-    else currentVolumeFilter = 'all';
-  } else {
-    currentVolumeFilter = 'type';
-    currentSessionTypeFilter = letters[0];
-  }
+  if (k === 'all') currentVolumeFilter = 'all';
+  else if (statsFilterLetters().includes(k)) { currentVolumeFilter = 'type'; currentSessionTypeFilter = k; }
+  else return;
   updateSessionTypeButton();
   renderTonnageChart();
   refreshSessionFilteredCharts();
@@ -305,12 +300,23 @@ function renderTonnageChart() {
     if (e.isDeload) deloadFlags[idx] = true;
   });
   const shown = data.map((v, i) => (cal[i].future ? null : v));
-  const SESSION_DOT = '#fbbf24';
-  const dotColors = shown.map((v, i) => (v > 0 ? SESSION_DOT : '#fff'));
+  const SESSION_DOT = '#fff'; // 1.8.170 : points des séances en blanc (la tendance reste en ambre)
+  const TREND_COLOR = '#fbbf24';
+  const dotColors = shown.map(v => (v > 0 ? SESSION_DOT : '#fff'));
   const th = cardioMode ? { values: null, pct: null } : heroTrend(cal, data);
   const trend = th.values;
   const idxEl = document.getElementById('hero-index');
-  if (idxEl && !cardioMode) idxEl.textContent = th.pct === null ? '–' : `${th.pct > 0 ? '+' : ''}${th.pct} %`;
+  const trLabel = document.getElementById('hero-trend-label');
+  if (idxEl && !cardioMode) {
+    // 1.8.170 : « Tendance : ↗ +12 % » (↘ si ça baisse, = si ça ne bouge pas), ou « données insuffisantes »
+    if (trLabel) trLabel.hidden = false;
+    idxEl.className = th.pct === null ? 'hero-index trend-none' : 'hero-index trend';
+    idxEl.textContent = th.pct === null ? 'données insuffisantes' : th.pct === 0 ? '= 0 %' : `${th.pct > 0 ? '↗ +' : '↘ '}${th.pct} %`;
+  }
+  // 1.8.170 : le titre donne le poids cumulé sur la période affichée (en tonnes au-delà de 1000 kg)
+  const totalKg = data.reduce((t, v) => t + v, 0);
+  heroTotalText = cardioMode ? '' : totalKg > 1000 ? `${fmtNum(totalKg / 1000, { maximumFractionDigits: 1 })} t` : `${Math.round(totalKg).toLocaleString(uiLocale())} kg`;
+  updateHeroTitle();
   const spec = { unit: 'x', n: cal.length };
   const lineLabel = cardioMode ? (heroCardioMetric === 'km' ? 'Distance (km)' : 'Durée (min)') : currentVolumeFilter === 'type' ? `Tonnage séance ${currentSessionTypeFilter} (kg)` : 'Tonnage (kg)';
   const onHero = 'rgba(255, 255, 255, 0.8)';
@@ -325,7 +331,7 @@ function renderTonnageChart() {
   const curIdx = cal.findIndex(b => b.current);
   const watermark = heroWatermark();
   // la période en cours (pas finie) est dessinée plus claire : creuse en courbe, barre translucide en barres
-  const curDot = shown.map((v, i) => (i === curIdx && v > 0 ? 'rgba(251, 191, 36, 0.3)' : dotColors[i]));
+  const curDot = shown.map((v, i) => (i === curIdx && v > 0 ? 'rgba(255, 255, 255, 0.3)' : dotColors[i]));
 
   tonnageChart = new Chart(ctx1, {
     type: asBars ? 'bar' : 'line',
@@ -351,13 +357,15 @@ function renderTonnageChart() {
         tension: 0.4,
         cubicInterpolationMode: 'monotone',
         pointBackgroundColor: curDot,
-        pointBorderColor: shown.map((v, i) => (v > 0 && i !== curIdx ? SESSION_DOT : '#fff')), // période en cours : cercle blanc
+        pointHoverBackgroundColor: curDot,
+        pointBorderColor: '#fff',
         pointBorderWidth: 2,
         // la courbe s'arrête à la dernière période terminée ; le point de la période en cours reste isolé (non relié)
         segment: { borderColor: c => (c.p1DataIndex === curIdx ? 'transparent' : undefined), backgroundColor: c => (c.p1DataIndex === curIdx ? 'transparent' : undefined) },
-        pointRadius: manyLabels ? 3.5 : 4.5
+        pointRadius: shown.map(v => (v > 0 ? (manyLabels ? 3.5 : 4.5) : 0)), // 1.8.170 : pas de point sans séance, la courbe passe par zéro
+        pointHoverRadius: shown.map(v => (v > 0 ? 5.5 : 0))
       }].concat(trend ? [{
-        type: 'line', label: 'Tendance', data: trend, borderColor: SESSION_DOT, borderWidth: 2, borderDash: [6, 5],
+        type: 'line', label: 'Tendance', data: trend, borderColor: TREND_COLOR, borderWidth: 2, borderDash: [6, 5],
         pointRadius: 0, pointHoverRadius: 0, fill: false, tension: 0, order: -1, spanGaps: false
       }] : [])
     },
@@ -408,7 +416,8 @@ function renderTonnageChart() {
     }]
   });
   tonnageChart.trendData = trend; tonnageChart.trendPct = th.pct; tonnageChart.watermark = watermark; tonnageChart.heroCal = cal; tonnageChart.sessionDots = shown.map(v => v > 0); // pour les tests
-  renderFixedYAxis(tonnageChart);
+  const unit = cardioMode ? (heroCardioMetric === 'km' ? 'km' : 'min') : 'kg';
+  renderFixedYAxis(tonnageChart, 'hero-yaxis', v => (v === 0 ? `0 ${unit}` : fmtNum(v, { maximumFractionDigits: 2 }))); // 1.8.170 : l'unité derrière le 0 de l'axe
 }
 
 // 1RM estimé d'une séance (formule d'Epley) : meilleure série de la séance ; null si aucune série valide.

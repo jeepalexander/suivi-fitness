@@ -404,7 +404,9 @@ function renderHero(stats) {
     const hist = statsHistory().filter(h => h.date);
     const cal = heroCalendar(), lo = cal[0].start, hiEx = cal[cal.length - 1].endEx;
     const cur = hist.reduce((t, h) => { const x = dayNumOf(h.date); return x >= lo && x < hiEx ? t + sessionCardio(h)[heroCardioMetric] : t; }, 0);
+    const trLabel = document.getElementById('hero-trend-label'); if (trLabel) trLabel.hidden = true;
     if (idx) {
+      idx.className = 'hero-index';
       idx.innerHTML = cur <= 0 ? '–' : heroCardioMetric === 'km'
         ? `${escapeHtml(fmtNum(cur, { maximumFractionDigits: 1 }))}<span class="hero-unit"> km</span>`
         : escapeHtml(fmtHM(Math.round(cur)));

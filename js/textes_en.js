@@ -258,7 +258,7 @@ const TEXTES_EN = {
  "Les données d’origine ont été rechargées.": "The original data has been reloaded.",
  "Réinitialisation impossible": "Couldn't reset",
  "Erreur lors de la réinitialisation.": "Error while resetting.",
- "Poids total soulevé": "Total weight lifted",
+ "Poids total soulevé": "Total weight lifted", "Tendance :": "Trend:", "Tout": "All", "données insuffisantes": "not enough data",
  "Poids total soulevé (kg)": "Total weight lifted (kg)",
  "Aucun entraînement": "No training",
  "Kilomètres": "Kilometers",
@@ -556,6 +556,7 @@ const pl = (n, w) => `${n} ${w}${+n > 1 ? 's' : ''}`;
 // Titre d'une séance de l'historique : « Séance C du 10/10 » -> « Workout C of 10/10 »
 const workoutTitle = s => s.replace(/^Séance libre du /, 'Free workout of ').replace(/^Séance (\S+) du /, 'Workout $1 of ').replace(/ du (?=\d)/, ' of ');
 const MOTIFS_EN = [
+  [/^Poids total soulevé : (.+)$/, m => `Total weight lifted: ${m[1]}`],
   [/^Décharge dans (\d+) séances?$/, m => `Deload in ${m[1]} workout${m[1] === '1' ? '' : 's'}`],
   [/^Décharge en cours$/, () => 'Deload in progress'],
   [/^Séance (\d+) sur (\d+) avant la fin du cycle de décharge$/, m => `Workout ${m[1]} of ${m[2]} before the end of the deload cycle`],
