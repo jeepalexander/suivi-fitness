@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.169] - 2026-12-08
+### Démarrage (co-auteur : Claude)
+- L'écran de démarrage ajouté en 1.8.167 est retiré (il ne plaisait pas) : l'app s'ouvre comme avant.
+
+---
+
 ## [1.8.168] - 2026-12-08
 ### Démarrage (co-auteur : Claude)
 - La dernière ligne de l'écran de démarrage devient « et surtout gratuit ! ».

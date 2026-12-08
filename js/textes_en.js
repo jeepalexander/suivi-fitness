@@ -856,6 +856,5 @@ Object.assign(TEXTES_EN, {
   "Active un programme ou une séance libre dans l'onglet Programme, ou crée-en un pour commencer.": "Activate a program or a free workout in the Programs tab, or create one to get started.",
   "Active un programme ou une séance libre dans l’onglet Programme, ou crée-en un pour commencer.": "Activate a program or a free workout in the Programs tab, or create one to get started.",
   "Créer un programme ou une séance": "Create a program or a workout",
-  "pratique": "practical", "ergonomique": "ergonomic", "confidentiel": "private", "et surtout gratuit !": "and above all, free!",
   "Annuler la modification": "Cancel editing", "Retour aux réglages": "Back to settings"
 });
