@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.163] - 2026-12-08
+### Progression (co-auteur : Claude)
+- Bloc violet : les points sont en ambre là où il y a eu au moins une séance et restent blancs là où rien n'a été enregistré ; une droite de tendance en pointillés ambre montre la variation du chiffre (ex. −5 %) sur la période affichée. Pas de droite en mode Cardio.
+
+---
+
 ## [1.8.162] - 2026-12-08
 ### Progression (co-auteur : Claude)
 - Bloc violet : les gélules Poids et Cardio ont un picto (haltère comme la navigation, tracé de pouls pour le cardio).

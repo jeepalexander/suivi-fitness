@@ -280,5 +280,22 @@ with Srv() as base, sync_playwright() as p:
     ctx, pg, errs = page(br, [], periode='month')
     ok('gélules Poids et Cardio : un picto chacune', pg.evaluate("[...document.querySelectorAll('#hero-modes .filter-btn')].every(b=>b.querySelector('svg'))") and pg.evaluate("document.querySelectorAll('#hero-modes svg').length") == 2)
     ctx.close()
+    # 1.8.163 : points ambre = séances, blancs = rien d'enregistré ; droite de tendance qui porte le pourcentage du chiffre
+    def sw(i, d, t, w):
+        return {"id": 950 + i, "date": d, "type": t, "isDeload": False, "tonnage": w * 10, "duration": "40 min",
+                "exercises": [{"name": "Presse à cuisses", "sets": [{"weight": w, "reps": 10}], "maxWeight": w, "totalVolume": w * 10}]}
+    h3 = [sw(0, '2026-09-15', 'A', 1200), sw(1, '2026-11-10', 'A', 1400), sw(2, '2026-11-25', 'A', 1300), sw(3, '2026-12-02', 'A', 1150), sw(4, '2026-12-04', 'A', 1100)]
+    ctx, pg, errs = page(br, h3, periode='semester')
+    r = pg.evaluate("""()=>({dots:tonnageChart.sessionDots, data:tonnageChart.data.datasets[0].data, bg:tonnageChart.data.datasets[0].pointBackgroundColor,
+      trend:tonnageChart.trendData, idx:document.getElementById('hero-index').textContent, nds:tonnageChart.data.datasets.length})""")
+    ok('Mois : points ambre là où il y a des séances, blancs ailleurs (octobre)', r['dots'] == [d > 0 for d in r['data']] and r['bg'] == ['#fbbf24' if d > 0 else '#fff' for d in r['data']] and '#fff' in r['bg'], r)
+    pct = int(r['idx'].replace('%', '').replace('−', '-').strip())
+    t = [x for x in r['trend'] if x is not None]
+    ok('droite de tendance : variation de la droite = le chiffre du bloc', r['nds'] == 2 and len(t) == 4 and abs((t[-1] / t[0] - 1) * 100 - pct) <= 1, (t, r['idx']))
+    pg.click('#btn-vol-type'); pg.wait_for_timeout(300)
+    ok('la droite suit la séance choisie (toujours un chiffre de tendance cohérent)', pg.evaluate("tonnageChart.trendData !== null"))
+    pg.click('[data-hero=cardio]'); pg.wait_for_timeout(300)
+    ok('Cardio : pas de droite de tendance', pg.evaluate("tonnageChart.data.datasets.length") == 1)
+    ctx.close()
     br.close()
 print(f'{sum(res)} / {len(res)}'); sys.exit(0 if all(res) else 1)

@@ -307,6 +307,24 @@ function renderTonnageChart() {
     if (e.isDeload) deloadFlags[idx] = true;
   });
 
+  // 1.8.163 : points colorés (ambre) là où il y a eu au moins une séance, blancs là où rien n'a été enregistré ;
+  // droite de tendance en pointillés sur la période affichée, qui porte le pourcentage du chiffre (premières séances → dernières)
+  const SESSION_DOT = '#fbbf24';
+  const hasSession = data.map(v => v > 0);
+  let trend = null;
+  if (!cardioMode) {
+    const os = analyzeMonthlyProgress().overallStats, p = os ? os.periodIndex : null;
+    const w0 = periodWindow().start;
+    const inWin = buckets.map(b => b.start >= w0);
+    const vals = data.filter((v, i) => inWin[i] && v > 0);
+    if (p !== null && p !== undefined && vals.length) {
+      const m = vals.reduce((a, b) => a + b, 0) / vals.length;
+      const y0 = (2 * m) / (2 + p / 100), y1 = y0 * (1 + p / 100);
+      const idx = inWin.map((f, i) => (f ? i : -1)).filter(i => i >= 0);
+      trend = buckets.map(() => null);
+      idx.forEach((i, k) => { trend[i] = idx.length > 1 ? y0 + (y1 - y0) * (k / (idx.length - 1)) : m; });
+    }
+  }
   const lineLabel = cardioMode ? (heroCardioMetric === 'km' ? 'Distance (km)' : 'Durée (min)') : currentVolumeFilter === 'type' ? `Tonnage séance ${currentSessionTypeFilter} (kg)` : 'Tonnage (kg)';
   const onHero = 'rgba(255, 255, 255, 0.8)';
   const wrap = document.getElementById('hero-scroll');
@@ -342,9 +360,13 @@ function renderTonnageChart() {
         fill: true,
         tension: 0.4,
         cubicInterpolationMode: 'monotone',
-        pointBackgroundColor: '#fff',
+        pointBackgroundColor: hasSession.map(h => h ? SESSION_DOT : '#fff'),
+        pointBorderColor: hasSession.map(h => h ? SESSION_DOT : '#fff'),
         pointRadius: manyLabels ? 3 : 4
-      }]
+      }].concat(trend ? [{
+        type: 'line', label: 'Tendance', data: trend, borderColor: SESSION_DOT, borderWidth: 2, borderDash: [6, 5],
+        pointRadius: 0, pointHoverRadius: 0, fill: false, tension: 0, order: -1, spanGaps: false
+      }] : [])
     },
     options: {
       responsive: true,
@@ -352,7 +374,7 @@ function renderTonnageChart() {
       layout: { padding: { left: 0, right: 0, top: 11 } },
       plugins: {
         legend: { display: false },
-        tooltip: { callbacks: {
+        tooltip: { filter: item => item.datasetIndex === 0, callbacks: {
           title: items => bucketTitle(buckets[items[0].dataIndex], spec.unit),
           label: c => cardioMode ? (heroCardioMetric === 'km' ? `${fmtNum(c.parsed.y, { maximumFractionDigits: 1 })} km` : `${Math.round(c.parsed.y)} min`) : `${Math.round(c.parsed.y).toLocaleString(uiLocale())} kg`
         } }
@@ -365,6 +387,7 @@ function renderTonnageChart() {
     },
     plugins: [deloadMarksPlugin(deloadFlags, '#fff')]
   });
+  tonnageChart.trendData = trend; tonnageChart.sessionDots = hasSession; // pour les tests
   renderFixedYAxis(tonnageChart);
   // on arrive sur la période la plus récente, on remonte le temps en défilant vers la gauche
   if (wrap) wrap.scrollLeft = wrap.scrollWidth;
