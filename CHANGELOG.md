@@ -8,6 +8,13 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.174] - 2026-12-08
+### Progression (co-auteur : Claude)
+- Cardio : l'axe de droite (durée) n'affiche que des chiffres, pour laisser la place aux noms de mois.
+- Vue Année : plus de « 2026 » sous « jan » dans le graphique violet.
+
+---
+
 ## [1.8.173] - 2026-12-08
 ### Progression (co-auteur : Claude)
 - Filtre de période renommé : Semaine, Mois, Semestre, Année.

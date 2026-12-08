@@ -64,7 +64,8 @@ function heroCalendar(period = statsPeriod) {
     const first = period === 'year' ? Date.UTC(td.getUTCFullYear(), 0, 1) / DAY_MS : monthShift(today, -5), n = period === 'year' ? 12 : 6;
     for (let i = 0, s = first; i < n; i++, s = monthShift(s, 1)) {
       const b = { start: s, endEx: monthShift(s, 1) };
-      add(b.start, b.endEx, 'month', bucketTick(b, 'month', false), bucketTitle(b, 'month'));
+      const tick = bucketTick(b, 'month', false);
+      add(b.start, b.endEx, 'month', period === 'year' && Array.isArray(tick) ? tick[0] : tick, bucketTitle(b, 'month')); // 1.8.174 : en Année, pas de « 2026 » sous jan (le filigrane le dit)
     }
   }
   return out;

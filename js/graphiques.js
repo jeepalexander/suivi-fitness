@@ -344,7 +344,7 @@ function renderTonnageChart() {
   if (cardioMode) {
     // 1.8.172 : deuxième axe (durée, en minutes) à droite, en ambre comme sa courbe
     scales.y2 = { position: 'right', beginAtZero: true, grid: { drawOnChartArea: false }, border: { display: false },
-      ticks: { color: AMBER, maxTicksLimit: 5, font: { size: 13 }, callback: v => (v === 0 ? '0 min' : fmtNum(v, { maximumFractionDigits: 0 })) } };
+      ticks: { color: AMBER, maxTicksLimit: 5, font: { size: 12 }, padding: 2, callback: v => fmtNum(v, { maximumFractionDigits: 0 }) } }; // 1.8.174 : chiffres seuls (l'unité est dans « Durée totale ») pour garder la place des mois
   }
 
   tonnageChart = new Chart(ctx1, {
