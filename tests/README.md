@@ -80,6 +80,7 @@ Un test seul : `python3 tests/test_validation.py` ou `python3 tests/run_tests.py
 | `test_activer_seance.py` | 22 | Activer / Réactiver un programme pendant une séance (1.8.116) : double confirmation, séance perdue seulement après les deux « oui » |
 | `test_poly_1rm.py` | 48 | Filtre « Polyarticulaires » (34 exercices) et 1RM estimé en pointillé, légende et phrase (1.7.34) |
 | `test_noms_seance.py` | 8 | Aucun nom d'exercice (français et anglais) ne déborde dans l'onglet Séance, à 360 et 390 px, exercice fermé et ouvert (1.8.146) |
+| `test_demarrage.py` | 8 | Écran de démarrage (1.8.167) : logo, nom, quatre arguments en manuscrit, fond du thème clair / sombre, retiré une fois l'app prête |
 | `test_barres_programme.py` | 24 | « Progression par programme » / « par séance » : picto 1× à 32 px comme la flèche, barres alignées (début et fin identiques), 360 et 390 px, clair et sombre (1.8.147) |
 | `test_fleches_exercice.py` | 59 | Flèches précédent / suivant à la suite du choix d'exercice (Progression et Suivi cardio, 1.8.145) : parcours de la liste, inactives aux extrémités, ronds de 48 px, clair / sombre, 360 et 390 px |
 | `test_poids_du_corps.py` | 39 | Poids du corps (1.7.35) : graphique en répétitions, légende, info-bulle avec le lest, records en répétitions ou en lest ; restauration limitée aux `.json` (1.7.36) |

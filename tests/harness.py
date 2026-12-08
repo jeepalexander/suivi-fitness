@@ -41,7 +41,7 @@ def newpage(br, w=390, h=844, scheme='light', sw='block', pref=None, seed=True, 
     # Téléphone en français (l'app s'ouvre en anglais sinon, au premier lancement) : locale='fr-FR' ci-dessus
     # 1.8.34 : l'interface est agrandie selon la largeur de l'écran ; les tests historiques mesurent la mise en page
     # à 100 % (zoom=1). zoom=None : agrandissement réel de l'app (test_agrandissement.py).
-    init = '' if zoom is None else 'window.__uiZoom=%s;' % zoom
+    init = 'window.__splashMin=0;' + ('' if zoom is None else 'window.__uiZoom=%s;' % zoom)
     if seed:
         init += "if(!localStorage.getItem('h49_state'))localStorage.setItem('h49_state', %s);" % json.dumps(json.dumps(DATA))
     if pref:

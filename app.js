@@ -1111,6 +1111,16 @@ async function initApp() {
   // Ajout de la vérification du déload au chargement
   displayDeloadNotificationIfNeeded();
   receiveProgramFromLocation(); // 1.7.52 : app ouverte par le lien d'un programme partagé
+  hideSplash();
 }
+
+// 1.8.167 : l'écran de démarrage reste au moins 0,8 s (sinon il ne ferait que clignoter), puis s'efface en fondu
+function hideSplash() {
+  const s = document.getElementById('splash');
+  if (!s || s.classList.contains('gone')) return;
+  const wait = Math.max(0, (window.__splashMin === undefined ? 800 : window.__splashMin) - (window.performance ? performance.now() : 800));
+  setTimeout(() => { s.classList.add('gone'); setTimeout(() => s.remove(), 450); }, wait);
+}
+setTimeout(() => hideSplash(), 5000); // filet de sécurité si le démarrage échoue
 
 document.addEventListener('DOMContentLoaded', initApp);
