@@ -229,7 +229,7 @@ with Srv() as base, sync_playwright() as p:
     # ---------- 9. Progression : périmètre par défaut = actif, sélecteur, Tous ----------
     pg.evaluate("switchTab('progression')"); pg.wait_for_timeout(500)
     check('Progression : statistiques de l\'élément actif (Sèche) par défaut', 'Sèche' in pg.inner_text('#stats-scope-btn') and pg.inner_text('#tab-progression .hero-label').startswith('Poids total soulevé'))
-    check('filtre de séances : rangée Tout / A / B…, « Tout » choisi au départ', pg.evaluate("(document.querySelector('#hero-filters .filter-btn.active')||{}).textContent") == 'Tout', pg.inner_text('#hero-filters'))
+    check('plus de filtre de séances (1.8.172) : toutes les séances', pg.evaluate("!document.getElementById('hero-filters')"))
     check('graphique de volume limité à Sèche (même total que ses séances)', pg.evaluate("tonnageChart.data.datasets[0].data.reduce((a,b)=>a+b,0)") == pg.evaluate("statsHistory().reduce((a,e)=>a+(parseFloat(e.tonnage)||0),0)") > 0)
     check('Suivi cardio : menu limité au cardio de Sèche (Vélo elliptique, km/h)', 'Vélo elliptique' in pg.inner_text('#cardio-unit') and 'km/h' in pg.inner_text('#cardio-unit') and pg.inner_text('#cardio-current') == '16.5', pg.inner_text('#cardio-unit'))
     # 1.8.81 : la liste ne garde que les exercices faits dans le périmètre choisi ; « Tous » reprend tout l'historique (1.8.82)
@@ -242,11 +242,9 @@ with Srv() as base, sync_playwright() as p:
     pg.click('.scope-item >> text=Hypertrophie'); pg.wait_for_timeout(500)
     pg.click('[data-period=year]'); pg.wait_for_timeout(400)
     idx = pg.inner_text('#hero-index')
-    check('Hypertrophie : indice calculé (période Année), filtre tournant', (idx.endswith('%') or idx == 'données insuffisantes') and pg.evaluate("(document.querySelector('#hero-filters .filter-btn.active')||{}).textContent") == 'Tout', idx)
-    pg.click('#hero-filters [data-hero-filter=A]'); pg.wait_for_timeout(200)
-    check('A / B / C : le bouton A choisit la séance A', pg.evaluate("(document.querySelector('#hero-filters .filter-btn.active')||{}).textContent") == 'A')
+    check('Hypertrophie : indice calculé (période Année)', idx.endswith('%') or idx == 'données insuffisantes', idx)
     pg.click('#stats-scope-btn'); pg.click('.scope-item >> text=Tous les programmes'); pg.wait_for_timeout(500)
-    check('Tous : même titre « Poids total soulevé », filtre de lettres masqué, progression par programme', pg.inner_text('#tab-progression .hero-label').startswith('Poids total soulevé') and not pg.is_visible('#hero-filters') and 'Progression par programme' in pg.inner_text('#monthly-analysis'))
+    check('Tous : même titre « Poids total soulevé », progression par programme', pg.inner_text('#tab-progression .hero-label').startswith('Poids total soulevé') and 'Progression par programme' in pg.inner_text('#monthly-analysis'))
     check('Tous : Progression par exercice, tous programmes confondus (Tractions et exercices d\'Hypertrophie)', all(n in ex_opts() for n in ['Tractions', 'Presse à cuisses', 'Leg extension']), ex_opts())
 
     # ---------- 10. Déload : reporter puis annuler ----------

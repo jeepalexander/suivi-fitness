@@ -8,6 +8,16 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.173] - 2026-12-08
+### Progression (co-auteur : Claude)
+- Filtre de période renommé : Semaine, Mois, Semestre, Année.
+- Semestre = 6 derniers mois (graphique, régularité, records, trophées) ; filigrane « 6 mois ».
+- Bloc violet : plus de choix de séance (Tout / A / B / C), toujours toutes les séances.
+- Cardio : double échelle (distance à gauche, durée à droite) ; lignes « Distance parcourue » et « Durée totale ».
+- « Tendance » et « Durée totale » en ambre ; durée d'entraînement du programme en vert, aussi dans le choix « Voir les statistiques de ».
+
+---
+
 ## [1.8.171] - 2026-12-08
 ### Progression (co-auteur : Claude)
 - Le temps d'entraînement sous le nom du programme porte maintenant sur la même période que le bloc violet (semaine en cours, mois en cours, 4 derniers mois, année en cours) au lieu d'une fenêtre glissante : plus d'écart entre « 2 h 38 d'entraînement » et « 0 kg ».

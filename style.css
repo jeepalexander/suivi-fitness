@@ -567,10 +567,9 @@ button.ed-add { background: none; color: var(--text); text-shadow: 0 1px 2px rgb
 .hero-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 13px; margin: -4px 0 8px; }
 .hero-index { font-family: var(--font-display); font-weight: 700; font-size: 72px; line-height: 1.05; letter-spacing: -0.02em; }
 /* 1.8.170 : en mode Poids, « Tendance : » (17 px) puis flèche et % en ambre (44 px, une taille sous les 72 px) ; sans donnée : texte de 17 px */
-.hero-filters { flex-wrap: wrap; margin-bottom: 21px; } /* 1.8.170 : Tout / A / B / C sous Poids et Cardio */
-.hero-trend-label { font-family: var(--font-display); font-size: 22px; font-weight: 700; } /* même taille que le titre du bloc */
+.hero-trend-label { font-family: var(--font-display); font-size: 22px; font-weight: 700; color: #fbbf24; } /* même taille que le titre du bloc */
 .hero-index.trend { font-size: 22px; color: #fbbf24; } /* même taille que le chiffre du titre */
-.hero-filters .filter-btn.letter { width: 44px; padding: 0; justify-content: center; } /* 1.8.170 : A, B, C… en rond (44 px comme la hauteur), « Tout » reste une gélule */
+.hero-index.plain { color: #fbbf24; font-size: 22px; letter-spacing: 0; line-height: 1.2; } /* 1.8.172 : « Durée totale : … » en Cardio */
 .hero-index.trend-none { color: #B0B0B8; font-size: 17px; font-weight: 600; letter-spacing: 0; line-height: 1.2; }
 /* Variation vs mois précédent : simple texte (sans fond, pour ne pas ressembler à un bouton), rapproché du chiffre */
 .hero-pill { background: none; padding: 0; margin-top: -8px; font-size: 15px; font-weight: 600; opacity: 0.95; }
@@ -1656,7 +1655,7 @@ body[data-tab="progression"] header::after { content: ''; position: absolute; le
 /* 1.8.152 : le choix du programme reste collé sous le filtre de période (même barre) */
 .period-bar .stats-scope { margin: 8px 0 0; }
 /* 1.8.155 : le temps d'entraînement sous le nom du programme (barre de période) est en ambre, comme le sous-titre de Régularité */
-.period-bar .scope-sub { color: var(--warn); font-weight: 600; }
+.period-bar .scope-sub { color: var(--success); font-weight: 600; }
 /* 1.8.156 : place de la séance en cours dans le cycle de décharge (Réglages) : barre + « 7 / 12 » sur une ligne ; ambre dans la zone de décharge */
 .deload-next { display: flex; align-items: center; gap: 13px; margin-top: 13px; }
 .deload-next[hidden] { display: none; }
@@ -1669,3 +1668,5 @@ body[data-tab="progression"] header::after { content: ''; position: absolute; le
 /* 1.8.162 : pictos dans les gélules Poids / Cardio du bloc violet (haltère comme la navigation, cœur pour le cardio) */
 .hero-modes .filter-btn { display: inline-flex; align-items: center; gap: 8px; }
 .hero-modes .filter-btn svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.scope-time { color: var(--success); font-weight: 600; } /* 1.8.172 : durée d'entraînement sous chaque programme du choix « Voir les statistiques de » */

@@ -20,7 +20,7 @@ with Srv() as url, sync_playwright() as p:
         for w in (390, 360):
             ctx, pg, errs = newpage(br, w=w, pref=scheme, scheme=scheme)
             pg.goto(url + 'index.html'); pg.wait_for_timeout(500)
-            pg.evaluate("switchTab('progression'); setStatsPeriod('semester')"); pg.wait_for_timeout(700)  # 1.8.148 : une colonne par mois = période « Semestre » (4 mois)
+            pg.evaluate("switchTab('progression'); setStatsPeriod('semester')"); pg.wait_for_timeout(700)  # 1.8.148 : une colonne par mois = période « Semestre » (6 mois)
             card = pg.query_selector('.trophy-card')
             ok(f'[{scheme} {w}] carte « Trophées » affichée', card is not None)
             if not card:
@@ -56,9 +56,9 @@ with Srv() as url, sync_playwright() as p:
     pg.goto(url + 'index.html'); pg.wait_for_timeout(500)
     pg.evaluate("switchTab('progression'); setStatsPeriod('semester')"); pg.wait_for_timeout(600)
     ns = pg.evaluate("[...document.querySelectorAll('.trophy-col .trophy-n')].map(e=>+e.textContent)")
-    ok('données construites : 4 mois — 0 (1er passage), 2, 0, 1', ns == [0, 2, 0, 1], ns)
+    ok('données construites : 6 mois (1.8.172) — 2 mois avant la 1re séance à 0, puis 0 (1er passage), 2, 0, 1', ns == [0, 0, 0, 2, 0, 1], ns)
     ok('données construites : total 3', pg.evaluate("document.getElementById('trophy-total').textContent") == '3')
-    ok('données construites : « tous programmes confondus » ou « depuis <1er mois> »', pg.evaluate("document.getElementById('trophy-since').textContent") == pg.evaluate("currentStatsScope()==='all'?'tous programmes confondus':'depuis '+monthLabelLower(analyzeMonthlyProgress().trophyMonths[0].key)"))
+    ok('données construites : « tous programmes confondus » ou « depuis <1er mois> »', pg.evaluate("document.getElementById('trophy-since').textContent") == pg.evaluate("currentStatsScope()==='all'?'tous programmes confondus':'depuis '+monthLabelLower(analyzeMonthlyProgress().trophySince || analyzeMonthlyProgress().trophyMonths[0].key.slice(0,7))"))
     ok('données construites : identique à la règle des records', ns == pg.evaluate("analyzeMonthlyProgress().trophyMonths.map(m=>recordsBeatenCountIn(statsHistory(),m.key))"))
     ok('aucune erreur JavaScript (données construites)', not errs, errs)
     ctx.close()

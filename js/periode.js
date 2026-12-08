@@ -10,7 +10,7 @@ const PERIOD_KEY = 'h49_periode';
 const PERIODS = {
   week: { unit: 'day', n: 7 },        // les 7 derniers jours
   month: { unit: 'week', n: 4 },      // les 4 dernières semaines
-  semester: { unit: 'month', n: 4 },  // les 4 derniers mois
+  semester: { unit: 'month', n: 6 },  // les 6 derniers mois (1.8.172 : 4 -> 6)
   year: { unit: 'month', n: 12 }      // les 12 derniers mois
 };
 const DAY_MS = 86400000;
@@ -40,7 +40,7 @@ function periodWindow(period = statsPeriod, back = 0) {
 }
 
 // 1.8.164 : périodes fixes du graphique violet (sans défilement) : Jour = la semaine en cours (lun. à dim.), Semaine = le mois en cours
-// par semaines, Mois = les 4 derniers mois (mois en cours compris), Année = l'année en cours (janv. à déc.).
+// par semaines, Semestre = les 6 derniers mois (mois en cours compris), Année = l'année en cours (janv. à déc.).
 // future : pas encore arrivée ; current : en cours (pas finie, donc écartée de la tendance).
 function heroCalendar(period = statsPeriod) {
   const today = periodTodayNum(), td = dayDate(today), out = [];
@@ -61,7 +61,7 @@ function heroCalendar(period = statsPeriod) {
       s = e;
     }
   } else {
-    const first = period === 'year' ? Date.UTC(td.getUTCFullYear(), 0, 1) / DAY_MS : monthShift(today, -3), n = period === 'year' ? 12 : 4;
+    const first = period === 'year' ? Date.UTC(td.getUTCFullYear(), 0, 1) / DAY_MS : monthShift(today, -5), n = period === 'year' ? 12 : 6;
     for (let i = 0, s = first; i < n; i++, s = monthShift(s, 1)) {
       const b = { start: s, endEx: monthShift(s, 1) };
       add(b.start, b.endEx, 'month', bucketTick(b, 'month', false), bucketTitle(b, 'month'));
@@ -69,24 +69,12 @@ function heroCalendar(period = statsPeriod) {
   }
   return out;
 }
-// Indicateur en fond du graphique violet : S50 (semaine ISO), mois abrégé, Q4 (trimestre), année
-function heroWatermark(period = statsPeriod) {
-  const td = dayDate(periodTodayNum());
-  if (period === 'week') {
-    const t = new Date(Date.UTC(td.getUTCFullYear(), td.getUTCMonth(), td.getUTCDate())), k = t.getUTCDay() || 7;
-    t.setUTCDate(t.getUTCDate() + 4 - k);
-    return 'S' + Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / DAY_MS + 1) / 7);
-  }
-  if (period === 'month') { const m = td.toLocaleDateString(uiLocale(), { month: 'short', timeZone: 'UTC' }).replace('.', ''); return m.charAt(0).toUpperCase() + m.slice(1) + '.'; }
-  if (period === 'semester') return 'Q' + (Math.floor(td.getUTCMonth() / 3) + 1);
-  return String(td.getUTCFullYear());
-}
-// 1.8.164 : indicateur en filigrane qui nomme la période en cours : Jour = « S50 » (n° de semaine ISO), Semaine = « Déc. » (mois),
-// Mois = « Q4 » (trimestre), Année = « 2026 »
+// 1.8.164 : indicateur en filigrane qui nomme la période en cours : Semaine = « S50 » (n° de semaine ISO), Mois = « Déc. »,
+// Semestre = « 6 mois », Année = « 2026 »
 function heroWatermark(period = statsPeriod) {
   const td = dayDate(periodTodayNum());
   if (period === 'year') return String(td.getUTCFullYear());
-  if (period === 'semester') return 'Q' + (Math.floor(td.getUTCMonth() / 3) + 1);
+  if (period === 'semester') return getLang() === 'en' ? '6 mo.' : '6 mois';
   if (period === 'month') { const m = td.toLocaleDateString(uiLocale(), { month: 'short', timeZone: 'UTC' }); return m.charAt(0).toUpperCase() + m.slice(1); }
   const t = new Date(Date.UTC(td.getUTCFullYear(), td.getUTCMonth(), td.getUTCDate())), k = t.getUTCDay() || 7;
   t.setUTCDate(t.getUTCDate() + 4 - k);
@@ -178,10 +166,10 @@ function periodXScale(box, color) {
 
 let recordsBack = 0; // 0 = période en cours, 1 = celle d'avant… (liste des records)
 // 1.8.152 : temps d'entraînement de la période (durées des séances du périmètre choisi), affiché sous le nom du programme
-function periodTrainingTimeHtml() {
+function periodTrainingTimeHtml(scope) {
   // 1.8.171 : même période que le bloc violet (périodes fixes : semaine, mois, 4 mois, année en cours)
   const cal = heroCalendar(), lo = cal[0].start, hiEx = cal[cal.length - 1].endEx;
-  const minutes = statsHistory().filter(h => { if (!h.date) return false; const x = dayNumOf(h.date); return x >= lo && x < hiEx; }).reduce((t, h) => t + sessionMinutes(h), 0);
+  const minutes = statsHistory(scope).filter(h => { if (!h.date) return false; const x = dayNumOf(h.date); return x >= lo && x < hiEx; }).reduce((t, h) => t + sessionMinutes(h), 0);
   return minutes > 0 ? `${escapeHtml(fmtHM(minutes))} d'entraînement` : 'Aucun entraînement';
 }
 
@@ -277,10 +265,10 @@ function bucketRowLabel(b, unit, current) {
 }
 
 function periodPhrase() {
-  return { week: '7 derniers jours', month: '4 dernières semaines', semester: '4 derniers mois', year: '12 derniers mois' }[statsPeriod];
+  return { week: '7 derniers jours', month: '4 dernières semaines', semester: '6 derniers mois', year: '12 derniers mois' }[statsPeriod];
 }
 function periodPrevPhrase() {
-  return { week: 'vs 7 jours précédents', month: 'vs 4 semaines précédentes', semester: 'vs 4 mois précédents', year: 'vs 12 mois précédents' }[statsPeriod];
+  return { week: 'vs 7 jours précédents', month: 'vs 4 semaines précédentes', semester: 'vs 6 mois précédents', year: 'vs 12 mois précédents' }[statsPeriod];
 }
 
 function regularityCardHtml() {

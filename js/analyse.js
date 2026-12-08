@@ -398,21 +398,7 @@ function monthLabelLower(key) {
 }
 
 function renderHero(stats) {
-  const idx = document.getElementById('hero-index');
-  if (heroMode === 'cardio') {
-    // cardio : total de la période affichée (km ou durée) ; 1.8.164 : plus de comparaison avec la période d'avant
-    const hist = statsHistory().filter(h => h.date);
-    const cal = heroCalendar(), lo = cal[0].start, hiEx = cal[cal.length - 1].endEx;
-    const cur = hist.reduce((t, h) => { const x = dayNumOf(h.date); return x >= lo && x < hiEx ? t + sessionCardio(h)[heroCardioMetric] : t; }, 0);
-    const trLabel = document.getElementById('hero-trend-label'); if (trLabel) trLabel.hidden = true;
-    if (idx) {
-      idx.className = 'hero-index';
-      idx.innerHTML = cur <= 0 ? '–' : heroCardioMetric === 'km'
-        ? `${escapeHtml(fmtNum(cur, { maximumFractionDigits: 1 }))}<span class="hero-unit"> km</span>`
-        : escapeHtml(fmtHM(Math.round(cur)));
-    }
-  }
-  // en mode Poids, le chiffre (tendance du total sur la période affichée) est posé par renderTonnageChart
+  // 1.8.172 : les deux lignes sous les gélules (Poids : total + tendance ; Cardio : distance + durée) sont posées par renderTonnageChart
 }
 
 function renderProgressAnalysis() {

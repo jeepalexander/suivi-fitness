@@ -267,7 +267,7 @@ const TEXTES_EN = {
  "Temps d'entraînement": "Training time",
  "Volume total (kg)": "Total volume (kg)",
  "Semaine": "Week",
- "Jour": "Day",
+ "Jour": "Day", "Semestre": "Semester", "6 derniers mois": "Last 6 months", "vs 6 mois précédents": "vs previous 6 months", "Records des 6 derniers mois": "Records from the last 6 months", "Durée totale :": "Total duration:",
  "Année": "Year",
  "Période affichée": "Period shown",
  "Toutes les séances": "All workouts",
@@ -556,6 +556,7 @@ const pl = (n, w) => `${n} ${w}${+n > 1 ? 's' : ''}`;
 // Titre d'une séance de l'historique : « Séance C du 10/10 » -> « Workout C of 10/10 »
 const workoutTitle = s => s.replace(/^Séance libre du /, 'Free workout of ').replace(/^Séance (\S+) du /, 'Workout $1 of ').replace(/ du (?=\d)/, ' of ');
 const MOTIFS_EN = [
+  [/^Distance parcourue : (.+)$/, m => `Distance covered: ${m[1]}`],
   [/^Poids total soulevé : (.+)$/, m => `Total weight lifted: ${m[1]}`],
   [/^Décharge dans (\d+) séances?$/, m => `Deload in ${m[1]} workout${m[1] === '1' ? '' : 's'}`],
   [/^Décharge en cours$/, () => 'Deload in progress'],
@@ -590,7 +591,7 @@ const MOTIFS_EN = [
   [/^· (\d+) séances?$/, m => `· ${pl(m[1], 'workout')}`],
   [/^(\d+) séances?$/, m => pl(m[1], 'workout')],
   [/^(\d+ h \d{2}|\d+ min) d'entraînement$/, m => `${m[1]} of training`],
-  [/^(▲ \+|▼ )?(.+) % vs (7 jours|4 semaines|4 mois|12 mois) précédent(?:e)?s$/, m => `${m[1] || ''}${m[2]}% vs previous ${({'7 jours': '7 days', '4 semaines': '4 weeks', '4 mois': '4 months', '12 mois': '12 months'})[m[3]]}`],
+  [/^(▲ \+|▼ )?(.+) % vs (7 jours|4 semaines|6 mois|12 mois) précédent(?:e)?s$/, m => `${m[1] || ''}${m[2]}% vs previous ${({'7 jours': '7 days', '4 semaines': '4 weeks', '6 mois': '6 months', '12 mois': '12 months'})[m[3]]}`],
   [/^depuis (.+)$/, (m, t) => `since ${t(m[1])}`],
   [/^En pause depuis le (.+)$/, (m, t) => `Saved since ${t(m[1])}`],
   [/^Trophées par mois : (.+)$/, (m, t) => `Trophies by month: ${t(m[1])}`],
