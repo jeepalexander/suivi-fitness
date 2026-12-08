@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.168] - 2026-12-08
+### Démarrage (co-auteur : Claude)
+- La dernière ligne de l'écran de démarrage devient « et surtout gratuit ! ».
+
+---
+
 ## [1.8.167] - 2026-12-08
 ### Démarrage (co-auteur : Claude)
 - Écran de démarrage dans l'app : le logo, « Mon Carnet de Salle » dessous, puis en manuscrit « pratique », « ergonomique », « confidentiel » et « et surtout gratuit », aux couleurs du thème clair ou sombre. Il reste au moins 0,8 s, puis s'efface en fondu quand l'app est prête.
