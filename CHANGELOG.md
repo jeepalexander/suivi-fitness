@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.162] - 2026-12-08
+### Progression (co-auteur : Claude)
+- Bloc violet : les gélules Poids et Cardio ont un picto (haltère comme la navigation, tracé de pouls pour le cardio).
+
+---
+
 ## [1.8.161] - 2026-12-08
 ### Progression (co-auteur : Claude)
 - Records : un record est possible dès la 2e séance. Quand un exercice n'a rien avant la période choisie (programme récent), il est comparé à sa première séance dans la période : un record vu sur « Jour » apparaît aussi sur « Semaine », « Mois » et « Année ». Même règle pour les Trophées.

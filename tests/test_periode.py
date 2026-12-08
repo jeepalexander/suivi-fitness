@@ -276,5 +276,9 @@ with Srv() as base, sync_playwright() as p:
     ok('records dès la 2e séance : 7 jours 60 vs 55 ; période longue 60 vs 50 ; Oiseau fait une seule fois = aucun record',
        r['jour'] == ['Développé couché 60/55'] and r['mois'] == ['Développé couché 60/50'] and r['unSeul'] == ['Développé couché 60/55'] and r['debut'] == [], r)
     ctx.close()
+    # 1.8.162 : pictos dans les gélules Poids et Cardio
+    ctx, pg, errs = page(br, [], periode='month')
+    ok('gélules Poids et Cardio : un picto chacune', pg.evaluate("[...document.querySelectorAll('#hero-modes .filter-btn')].every(b=>b.querySelector('svg'))") and pg.evaluate("document.querySelectorAll('#hero-modes svg').length") == 2)
+    ctx.close()
     br.close()
 print(f'{sum(res)} / {len(res)}'); sys.exit(0 if all(res) else 1)
