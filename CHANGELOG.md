@@ -8,6 +8,13 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.165] - 2026-12-08
+### Divers (co-auteur : Claude)
+- Test de la couleur du choix du programme mis à jour pour son emplacement dans l'en-tête fixe (rouge sur GitHub depuis 1.8.162).
+- Phrases de la fenêtre « Nouvelle version » pour 1.8.146 à 1.8.164.
+
+---
+
 ## [1.8.164] - 2026-12-08
 ### Progression (co-auteur : Claude)
 - Graphique violet refait sur des périodes fixes, sans défilement : Jour = la semaine en cours (barres), Semaine = le mois en cours par semaines, Mois = les 4 derniers mois, Année = janvier à décembre.
