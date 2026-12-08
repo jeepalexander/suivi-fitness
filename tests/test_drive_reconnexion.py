@@ -16,7 +16,7 @@ GOOGLE = """window.__req=[]; window.__grant=true; window.google={accounts:{oauth
   window.__req.push(o||{}); setTimeout(()=>{ if(window.__grant) cfg.callback({access_token:'tokR',expires_in:3599}); else cfg.callback({error:'interaction_required'}); },50); }}),revoke(){}}}};"""
 
 def page(br, base, wanted=True):
-    ctx = br.new_context(viewport={'width': 390, 'height': 844}, user_agent=UA_FF)
+    ctx = br.new_context(locale='fr-FR', viewport={'width': 390, 'height': 844}, user_agent=UA_FF)
     pg = ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.route('**/accounts.google.com/**', lambda r: r.abort())

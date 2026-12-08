@@ -1,4 +1,4 @@
-"""Progression : une séance choisie dans la tuile (filtre « A / B / C », 1.8.46) filtre aussi
+"""Progression : une séance choisie dans la tuile (filtre tournant Toutes / A / B / C…, 1.8.46) filtre aussi
 « Progression par exercice » (exercices de cette séance seulement, carte cachée pour une séance de cardio seul)
 et « Suivi cardio » (cardio de cette séance, carte cachée s'il n'y en a pas)."""
 import os, sys, tempfile
@@ -18,7 +18,7 @@ INFO = """()=>({letter: statsSessionFilterLetter(),
   exHidden: getComputedStyle(document.getElementById('exercise-card')).display === 'none',
   cardio: [...document.getElementById('cardio-filter').options].map(o=>o.value),
   cardioHidden: getComputedStyle(document.getElementById('cardio-card')).display === 'none',
-  labels: exerciseChart ? exerciseChart.data.labels.slice() : []})"""
+  labels: exerciseChart ? exerciseChart.sessionLabels.slice() : []})"""
 
 with Srv() as url, sync_playwright() as p:
     br = p.chromium.launch()
@@ -53,11 +53,11 @@ with Srv() as url, sync_playwright() as p:
     e = seen.get('E', {})
     ok('séance E (sans cardio) : « Suivi cardio » caché, exercices Curl biceps et Dips', e and e['cardioHidden'] and e['ex'][:2] == ['Curl biceps', 'Dips'] and not e['exHidden'], e)
     ok('séance E : la courbe du Curl biceps ne garde que son passage en séance E', e and len(e['labels']) == 1 and e['labels'][0].startswith('E'), e.get('labels'))
-    ok('séance F jamais faite : absente du filtre « A / B / C »', 'F' not in seen and pg.evaluate("statsFilterLetters()") == ['A','B','C','D','E'], (list(seen), pg.evaluate("statsFilterLetters()")))
-    # retour à « Séances » (tous) : tout revient
-    pg.click('.hero-card .filter-group .filter-btn'); pg.wait_for_timeout(300)
+    ok('séance F jamais faite : absente du filtre tournant', 'F' not in seen and pg.evaluate("statsFilterLetters()") == ['A','B','C','D','E'], (list(seen), pg.evaluate("statsFilterLetters()")))
+    # 1.8.148 : le 6e appui a fini le tour du filtre tournant (A à E) et revient à « Toutes les séances » : tout revient
+    ok('le filtre tournant revient à « Toutes les séances » après la dernière séance', pg.inner_text('#btn-vol-type') == 'Toutes les séances', pg.inner_text('#btn-vol-type'))
     i = pg.evaluate(INFO)
-    ok('retour au filtre « Séances » : liste complète et deux cartes affichées', i['letter'] is None and len(i['ex']) > 8 and not i['exHidden'] and not i['cardioHidden'], i)
+    ok('retour à « Toutes les séances » : liste complète et deux cartes affichées', i['letter'] is None and len(i['ex']) > 8 and not i['exHidden'] and not i['cardioHidden'], i)
     # 1.8.48 : séance libre choisie dans « Voir les statistiques de », sans aucune donnée
     pg.evaluate("""()=>{const id=n=>CATALOGUE.find(e=>e.name===n).id;
       state.programs.push({id:'lt',name:'Libre test',kind:'libre',status:'new',createdAt:new Date().toISOString(),
@@ -67,7 +67,7 @@ with Srv() as url, sync_playwright() as p:
     pg.evaluate("setStatsScope('lt')"); pg.wait_for_timeout(400)
     i = pg.evaluate(INFO)
     ok('séance libre sans donnée : ses exercices seulement, courbe vide, « Suivi cardio » caché',
-       i['ex'] == ['Curl biceps', 'Dips'] and not i['exHidden'] and i['labels'] == ['Aucune donnée'] and i['cardioHidden'], i)
+       i['ex'] == ['Curl biceps', 'Dips'] and not i['exHidden'] and i['labels'] == [] and i['cardioHidden'], i)
     pg.evaluate("setStatsScope('lc')"); pg.wait_for_timeout(400)
     i = pg.evaluate(INFO)
     ok('séance libre de cardio seul : « Progression par exercice » cachée, cardio = Rameur', i['exHidden'] and i['cardio'] == ['Rameur'] and not i['cardioHidden'], i)

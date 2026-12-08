@@ -134,7 +134,7 @@ function analyzeMonthlyProgress(hist = statsHistory(), scope = currentStatsScope
             newMax: byLest ? cur.lest : cur.reps,
             improvement: byLest ? cur.lest - prev.lest : cur.reps - prev.reps,
             valueText: byLest ? lestText(cur.lest) : repsText(cur.reps),
-            improvementText: byLest ? `+${String(cur.lest - prev.lest).replace('.', ',')} kg` : `+${cur.reps - prev.reps} rép.`
+            improvementText: byLest ? `+${String(cur.lest - prev.lest)} kg` : `+${cur.reps - prev.reps} rép.`
           });
         }
         return;
@@ -161,27 +161,23 @@ function analyzeMonthlyProgress(hist = statsHistory(), scope = currentStatsScope
     });
     return out;
   };
-  // 1.7.69 : même règle que les bilans et les trophées (cardio et temps compris, pas de premier passage)
-  const currentMonthRecords = !thisMonthData ? [] : typeof bilanRecordsIn !== 'function' ? recordsForMonth(realMonthKey)
-    : bilanRecordsIn(hist, realMonthKey).map(r => r.bw
-      ? (r.cur.lest > r.prevBw.lest
-        ? { exercise: r.name, newMax: r.cur.lest, improvement: r.cur.lest - r.prevBw.lest, valueText: lestText(r.cur.lest), improvementText: `+${String(r.cur.lest - r.prevBw.lest).replace('.', ',')} kg` }
-        : { exercise: r.name, newMax: r.cur.reps, improvement: r.cur.reps - r.prevBw.reps, valueText: repsText(r.cur.reps), improvementText: `+${r.cur.reps - r.prevBw.reps} rép.` })
-      : r.rule && r.rule.kind !== 'weight'   // 1.7.89 : durée ou allure / vitesse (cardio)
-      ? (t => ({ exercise: r.name, newMax: r.value, improvement: Math.abs(r.value - r.prev), valueText: t.value, improvementText: t.gain }))(recordTexts(r.name, r.rule, r.value, r.prev))
-      : { exercise: r.name, newMax: r.value, improvement: r.value - r.prev });
-  // 1.7.67–1.7.68 : trophées = records battus chaque mois, comptés comme les bilans du mois (bilanRecordCountIn,
+  // 1.7.69 : même règle que les trophées (cardio et temps compris, pas de premier passage)
+  // 1.8.148 : records de la période choisie (Semaine, Mois = 4 semaines, Semestre, Année), comparés à tout ce qui précède
+  const currentMonthRecords = typeof bilanRecordsIn !== 'function' ? (thisMonthData ? recordsForMonth(realMonthKey) : [])
+    : periodRecordsList(hist, 0);
+  // 1.7.67–1.7.68 : trophées = records battus chaque mois, comptés par la règle des records (bilanRecordsIn,
   // même périmètre que la page), depuis le premier mois du périmètre jusqu'au mois en cours
-  const SHORT_MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+  // 1.8.148 : une colonne par jour, semaine ou mois selon la période choisie (key = « AAAA-MM » pour un mois, sinon le 1er jour)
   const trophyMonths = [];
   const firstKey = hist.map(h => (h.date || '').slice(0, 7)).filter(k => /^\d{4}-\d{2}$/.test(k)).sort()[0];
+  const trophyUnit = PERIODS[statsPeriod].unit;
   if (firstKey) {
-    for (let off = 0; off < 600; off++) {
-      const key = monthKeyFromOffset(off);
-      if (key < firstKey) break;
-      const count = typeof bilanRecordCountIn === 'function' ? bilanRecordCountIn(hist, key) : recordsForMonth(key).length;
-      trophyMonths.unshift({ key, label: SHORT_MONTHS[Number(key.slice(5, 7)) - 1], count });
-    }
+    const firstNum = Math.min(...hist.filter(h => h.date).map(h => dayNumOf(h.date)));
+    periodBuckets(firstNum).forEach(b => {
+      const count = typeof bilanRecordsIn === 'function' ? periodRecordsIn(hist, b.start, b.endEx).length : 0;
+      const kd = dayKeyOf(b.start);
+      trophyMonths.push({ key: trophyUnit === 'month' ? kd.slice(0, 7) : kd, label: bucketShort(b, trophyUnit), count });
+    });
   }
 
   // 4. Détecter les paliers : pour chaque exercice, sur ses 4 dernières séances réalisées
@@ -306,7 +302,30 @@ function analyzeMonthlyProgress(hist = statsHistory(), scope = currentStatsScope
     globalProgressIndex = average(Object.values(sessionProgress).map(x => x.percent).filter(v => v !== null));
   }
 
+  // 1.8.148 : chiffres du bloc bleu sur la période choisie en haut (Semaine, Mois, Semestre, Année) :
+  // indice = même calcul que ci-dessus (premières séances contre dernières) mais sur les séances de la fenêtre affichée ;
+  // pastille = volume de la fenêtre contre la période de même durée juste avant.
+  // 1.8.159 : le bouton « Toutes les séances » (au-dessus du chiffre) filtre aussi l'indice et la pastille : A, B, C… = seulement cette séance
+  const typeKey = (typeof currentVolumeFilter !== 'undefined' && currentVolumeFilter === 'type' && scope !== 'all' && !statsScopeIsLibre(scope)
+    && statsFilterLetters(scope).includes(currentSessionTypeFilter)) ? currentSessionTypeFilter : null;
+  const heroHist = typeKey ? hist.filter(x => (x.sessionKey || x.type) === typeKey) : hist;
+  const windowHist = heroHist.filter(h => h.date && periodContains(h.date));
+  const indexOver = h => {
+    if (scope === 'all') {
+      const ids = [];
+      h.forEach(x => { if (x.programId && !ids.includes(x.programId)) ids.push(x.programId); });
+      return average(ids.map(id => {
+        const sessions = h.filter(x => x.programId === id);
+        return sessions[0] && sessions[0].kind === 'libre' ? null : programIndex(sessions, false);
+      }).filter(v => v !== null));
+    }
+    if (statsScopeIsLibre(scope)) return programIndex(h, true);
+    return average(statsLetters(scope).map(k => progressOf(h.filter(x => (x.sessionKey || x.type) === k)).percent).filter(v => v !== null));
+  };
+
   const overallStats = {
+    periodIndex: indexOver(windowHist),
+    periodVolumeDiffPercent: periodVolumeDiff(heroHist),
     lastVsPreviousDiffPercent: lastVsPreviousDiffPercent,
     globalProgressIndex: globalProgressIndex,
     sessionProgress: sessionProgress,
@@ -347,14 +366,32 @@ function analyzeMonthlyProgress(hist = statsHistory(), scope = currentStatsScope
     currentMonthKey: realMonthKey,
     currentMonthRecords: currentMonthRecords,
     trophyMonths: trophyMonths,
+    trophySince: firstKey || null,
     plateaus: plateaus,
     overallStats: overallStats,
     advice: advice
   };
 }
 
-// Bloc héros : indice de progression global + pastille « X % vs mois précédent »
+// Bloc héros : indice de progression + pastille « X % vs <période précédente> », sur la période choisie (1.8.148)
 // « juillet 2026 » (1.7.68 : « depuis juillet 2026 » sous le total de trophées)
+// 1.8.148 : records de la période choisie (back = 0) ou des périodes d'avant (back = 1, 2…), mis en forme pour la liste
+function periodRecordsList(hist, back) {
+  const w = periodWindow(statsPeriod, back);
+  return periodRecordsIn(hist, w.start, w.endEx).map(r => r.bw
+    ? (r.cur.lest > r.prevBw.lest
+      ? { exercise: r.name, newMax: r.cur.lest, improvement: r.cur.lest - r.prevBw.lest, valueText: lestText(r.cur.lest), improvementText: `+${fmtNum(r.cur.lest - r.prevBw.lest, { maximumFractionDigits: 2 })} kg` }
+      : { exercise: r.name, newMax: r.cur.reps, improvement: r.cur.reps - r.prevBw.reps, valueText: repsText(r.cur.reps), improvementText: `+${r.cur.reps - r.prevBw.reps} rép.` })
+    : r.rule && r.rule.kind !== 'weight'   // 1.7.89 : durée ou allure / vitesse (cardio)
+    ? (t => ({ exercise: r.name, newMax: r.value, improvement: Math.abs(r.value - r.prev), valueText: t.value, improvementText: t.gain }))(recordTexts(r.name, r.rule, r.value, r.prev))
+    : { exercise: r.name, newMax: r.value, improvement: r.value - r.prev });
+}
+// Remonter / redescendre d'une période dans la liste des records
+function stepRecords(d) {
+  recordsBack = Math.max(0, recordsBack - d);
+  renderProgressAnalysis();
+}
+
 function monthLabelLower(key) {
   const M = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
   return M[Number(key.slice(5, 7)) - 1] + ' ' + key.slice(0, 4);
@@ -362,20 +399,18 @@ function monthLabelLower(key) {
 
 function renderHero(stats) {
   const idx = document.getElementById('hero-index');
-  const pill = document.getElementById('hero-pill');
-  if (idx) {
-    const g = stats ? stats.globalProgressIndex : null;
-    idx.textContent = (g === null || g === undefined) ? '–' : `${g > 0 ? '+' : ''}${g} %`;
-  }
-  if (pill) {
-    const d = stats ? stats.lastVsPreviousDiffPercent : null;
-    if (d === null || d === undefined) {
-      pill.hidden = true;
-    } else {
-      pill.hidden = false;
-      pill.textContent = `${d > 0 ? '▲ +' : d < 0 ? '▼ ' : ''}${d} % vs mois précédent`;
+  if (heroMode === 'cardio') {
+    // cardio : total de la période affichée (km ou durée) ; 1.8.164 : plus de comparaison avec la période d'avant
+    const hist = statsHistory().filter(h => h.date);
+    const cal = heroCalendar(), lo = cal[0].start, hiEx = cal[cal.length - 1].endEx;
+    const cur = hist.reduce((t, h) => { const x = dayNumOf(h.date); return x >= lo && x < hiEx ? t + sessionCardio(h)[heroCardioMetric] : t; }, 0);
+    if (idx) {
+      idx.innerHTML = cur <= 0 ? '–' : heroCardioMetric === 'km'
+        ? `${escapeHtml(fmtNum(cur, { maximumFractionDigits: 1 }))}<span class="hero-unit"> km</span>`
+        : escapeHtml(bilanHM(Math.round(cur)));
     }
   }
+  // en mode Poids, le chiffre (tendance du total sur la période affichée) est posé par renderTonnageChart
 }
 
 function renderProgressAnalysis() {
@@ -397,29 +432,10 @@ function renderProgressAnalysis() {
     return;
   }
 
-  // 1. 4 derniers mois : barres horizontales (le mois courant en indigo)
-  const maxTonnage = Math.max(...analysis.monthlyData.map(m => m.totalTonnage), 1);
-  html += `<div class="card"><h3 class="analysis-section-title">4 derniers mois</h3><div class="bar-list">`;
-  analysis.monthlyData.forEach(month => {
-    const tonnageInTonnes = (month.totalTonnage / 1000).toFixed(1);
-    const isCurrentMonth = month.year + '-' + month.month === analysis.currentMonthKey;
-    const monthLabel = isCurrentMonth ? 'Ce mois-ci' : `${month.monthName} ${month.year}`;
-    const width = Math.round((month.totalTonnage / maxTonnage) * 100);
-    // 1.7.50 : un mois terminé avec des séances ouvre son bilan
-    const monthKey = month.year + '-' + String(month.month).padStart(2, '0');
-    const link = !isCurrentMonth && month.sessionCount > 0;
-    html += `
-      <div${link ? ` class="bar-row-link" role="button" tabindex="0" onclick="openBilan('${monthKey}', false)" onkeydown="if(event.key==='Enter')openBilan('${monthKey}', false)" aria-label="Bilan ${bilanDeMois(monthKey)} ${month.year}"` : ''}>
-        <div class="bar-row-head">
-          <span><span class="bar-label">${monthLabel}</span> <span class="bar-meta">· ${month.sessionCount} séance${month.sessionCount > 1 ? 's' : ''}</span></span>
-          <span class="bar-value">${tonnageInTonnes} T${link ? `<span class="bar-chevron">${BILAN_CHEVRON}</span>` : ''}</span>
-        </div>
-        <div class="bar-track"><div class="bar-fill${isCurrentMonth ? ' current' : ''}" style="width:${width}%"></div></div>
-      </div>`;
-  });
-  html += `</div>`;
-  if (bilanDoneKeys(true).length) html += `<div class="bilan-all"><button type="button" class="link-btn" onclick="openAllBilans()">Tous les bilans</button></div>`; // 1.7.50
-  html += `</div>`;
+  // 1.8.148 : régularité et trophées de régularité (séances cumulées), avant les mois
+  html += regularityCardHtml() + sessionTrophiesHtml();
+
+  // 1.8.153 : la liste « volume par jour/semaine/mois » (reste des bilans) est retirée : le graphique indigo et la Régularité donnent déjà ces chiffres
 
   // 1.7.67–1.7.68 : Trophées — records battus chaque mois depuis le début du périmètre (planche 25d) : total en grand, barres fines
   // dorées terminées par un trophée et le nombre au-dessus ; un mois sans record = petit rond gris et « 0 »
@@ -429,7 +445,7 @@ function renderProgressAnalysis() {
     const max = Math.max(1, ...tm.map(m => m.count));
     const aria = 'Trophées par mois : ' + tm.map(m => `${m.label} ${m.count}`).join(', ');
     html += `<div class="card trophy-card"><h3 class="analysis-section-title">Trophées</h3>
-      <div class="weight-current"><span class="weight-value" id="trophy-total">${total}</span><span class="weight-unit" id="trophy-since">${currentStatsScope() === 'all' ? 'tous programmes confondus' : 'depuis ' + monthLabelLower(tm[0].key)}</span></div>
+      <div class="weight-current"><span class="weight-value" id="trophy-total">${total}</span><span class="weight-unit" id="trophy-since">${currentStatsScope() === 'all' ? 'tous programmes confondus' : 'depuis ' + monthLabelLower(analysis.trophySince || tm[0].key.slice(0, 7))}</span></div>
       <div class="trophy-chart" role="img" aria-label="${escapeHtml(aria)}"><div class="trophy-grid" aria-hidden="true"><span></span><span></span><span></span></div><div class="trophy-scroll" id="trophy-scroll"><div class="trophy-cols">`;
     tm.forEach(m => {
       const h = m.count ? Math.round(84 * m.count / max) : 0;
@@ -441,18 +457,31 @@ function renderProgressAnalysis() {
     html += `</div></div></div></div>`;
   }
 
-  // 2. Records battus ce mois-ci
-  if (analysis.currentMonthRecords.length > 0) {
-    html += `<div class="card"><h3 class="analysis-section-title">Records battus ce mois-ci</h3><div class="records-list">`;
-    analysis.currentMonthRecords.forEach(record => {
-      html += `
+  // 2. Records de la période, avec flèches pour remonter aux périodes d'avant (1.8.148)
+  {
+    const w = periodWindow(statsPeriod, recordsBack);
+    const firstNum = Math.min(...statsHistory().filter(h => h.date).map(h => dayNumOf(h.date)));
+    const list = recordsBack === 0 ? analysis.currentMonthRecords : periodRecordsList(statsHistory(), recordsBack);
+    const canOlder = isFinite(firstNum) && w.start > firstNum;
+    if (list.length > 0 || recordsBack > 0 || canOlder) {
+      const lastDay = recordsBack === 0 ? periodTodayNum() : w.endEx - 1;
+      const dm = n => { const d = dayDate(n); return `${two(d.getUTCDate())}/${two(d.getUTCMonth() + 1)}`; };
+      html += `<div class="card" id="records-card"><h3 class="analysis-section-title">Records des ${periodPhrase()}</h3>
+        <div class="records-nav"><button type="button" class="ex-step" id="records-older" onclick="stepRecords(-1)" aria-label="Période précédente"${canOlder ? '' : ' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+        <span class="records-range" id="records-range">${dm(w.start)} → ${dm(lastDay)}</span>
+        <button type="button" class="ex-step" id="records-newer" onclick="stepRecords(1)" aria-label="Période suivante"${recordsBack > 0 ? '' : ' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>
+        <div class="records-list">`;
+      if (!list.length) html += `<p class="analysis-none">Aucun record sur cette période</p>`;
+      list.forEach(record => {
+        html += `
         <div class="record-item">
           <span class="record-exercise">${record.exercise}</span>
-          <span class="record-value">${record.valueText || record.newMax + ' kg'}</span>
-          <span class="record-improvement">${record.improvementText || '+' + record.improvement + ' kg'}</span>
+          <span class="record-value">${record.valueText || fmtNum(record.newMax, { maximumFractionDigits: 2 }) + ' kg'}</span>
+          <span class="record-improvement">${record.improvementText || '+' + fmtNum(record.improvement, { maximumFractionDigits: 2 }) + ' kg'}</span>
         </div>`;
-    });
-    html += `</div></div>`;
+      });
+      html += `</div></div>`;
+    }
   }
 
   // 3. Paliers détectés (1.7.88 : une ligne par palier, nom et charge, dans un seul bloc ambré)
@@ -522,5 +551,10 @@ function renderProgressAnalysis() {
   container.innerHTML = html;
   // 1.7.68 : si les mois débordent, on arrive sur le mois en cours (à droite)
   const ts = document.getElementById('trophy-scroll');
-  if (ts) ts.scrollLeft = ts.scrollWidth;
+  if (ts) {
+    // 1.8.148 : autant de colonnes visibles que la période (7 jours, 4 semaines, 4 ou 12 mois)
+    const colW = Math.max(ts.clientWidth, 1) / PERIODS[statsPeriod].n;
+    ts.querySelectorAll('.trophy-col').forEach(c => { c.style.flex = `0 0 ${colW}px`; c.style.minWidth = '0'; });
+    ts.scrollLeft = ts.scrollWidth;
+  }
 }

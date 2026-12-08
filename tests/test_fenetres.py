@@ -32,8 +32,8 @@ with Srv() as url, sync_playwright() as p:
         pg.evaluate("programDraft.name='Changé'")
         pg.click('#program-overview .ed-back'); pg.wait_for_timeout(250)
         a = ask(pg)
-        ok(tag + "retour avec saisie : volet « Attention », texte court, Revenir / Rester",
-           a and a['tone'] == 'warn' and a['title'] == 'Attention' and a['text'] == 'Revenir en arrière annulera la saisie. Continuer ?'
+        ok(tag + "retour avec saisie : volet « Revenir en arrière ? », texte court, Revenir / Rester",
+           a and a['tone'] == 'warn' and a['title'] == 'Revenir en arrière ?' and a['text'] == 'Revenir en arrière annulera la saisie. Continuer ?'
            and a['ok'] == 'Revenir en arrière' and a['cancel'] == 'Rester sur le programme' and a['onTop'], a)
         if SHOTS: pg.wait_for_timeout(250); pg.screenshot(path=f'/tmp/claude-0/fen_retour_{w}_{theme}.png')
         ov = pg.evaluate(OVERFLOW_JS)
@@ -44,7 +44,7 @@ with Srv() as url, sync_playwright() as p:
         pg.mouse.click(w / 2, 40); pg.wait_for_timeout(200)
         ok(tag + "toucher le fond = renoncer", ask(pg) is None and pg.evaluate("programView") == 'editor')
         pg.click('#nav-programme'); pg.wait_for_timeout(200)
-        ok(tag + "bouton Programmes avec saisie : même volet", (ask(pg) or {}).get('title') == 'Attention')
+        ok(tag + "bouton Programmes avec saisie : même volet", (ask(pg) or {}).get('title') == 'Revenir en arrière ?')
         pg.click('#ask-ok'); pg.wait_for_timeout(250)
         ok(tag + "« Revenir en arrière » : page de départ, rien d'enregistré", pg.evaluate("programView") == 'home' and pg.evaluate("getActiveProgram().name") != 'Changé')
 
@@ -94,9 +94,9 @@ with Srv() as url, sync_playwright() as p:
         pg.evaluate("document.getElementById('workout-form').requestSubmit()"); pg.wait_for_timeout(250)
         a = ask(pg)
         ok(tag + "séries non cochées : volet « Séries non cochées », « 1 série cochée sera enregistrée »",
-           a and a['title'] == 'Séries non cochées' and a['text'].startswith('1 série cochée sera enregistrée.') and a['ok'] == 'Enregistrer' and a['cancel'] == 'Revenir à la séance', a)
+           a and a['title'] == 'Séries non cochées' and a['text'].startswith('1 série cochée sera enregistrée.') and a['ok'] == 'Enregistrer' and a['cancel'] == 'Non, revenir à la séance', a)
         pg.click('#ask-cancel'); pg.wait_for_timeout(200)
-        ok(tag + "« Revenir à la séance » : rien d'enregistré", pg.evaluate("state.history.length") == h0 and not pg.evaluate("!!document.getElementById('finish-overlay')"))
+        ok(tag + "« Non, revenir à la séance » : rien d'enregistré", pg.evaluate("state.history.length") == h0 and not pg.evaluate("!!document.getElementById('finish-overlay')"))
         pg.evaluate("document.getElementById('workout-form').requestSubmit()"); pg.wait_for_timeout(200); pg.click('#ask-ok'); pg.wait_for_timeout(400)
         ok(tag + "« Enregistrer » : séance enregistrée, fenêtre de fin", pg.evaluate("state.history.length") == h0 + 1 and pg.evaluate("!!document.getElementById('finish-overlay')"))
         pg.evaluate("closeFinishDialog()")

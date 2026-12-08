@@ -1,7 +1,7 @@
 """Petit bonhomme pixel (1.8.97, co-auteur : Claude) : sur l'accueil Programmes seulement, entre l'accueil manuscrit et
 « Programme actif » ; piste d'un bord de l'écran à l'autre, sans débordement ; couleur du texte ; interrupteur
 « Petit bonhomme » des Réglages (Affiché / Masqué) ; absent si le téléphone demande moins d'animations ; demi-tour avant
-le post-it du bilan (porte seulement à gauche) ; porte à la marge de la page ; jamais deux fois la même animation ; humeur déload et record.
+porte à la marge de la page ; jamais deux fois la même animation ; humeur déload et record.
 390 et 360 px, clair et sombre. Captures dans /tmp/bonhomme."""
 import os, sys
 from harness import Srv, sync_playwright, newpage, ouvrir, debordements, Bilan, variantes
@@ -17,8 +17,7 @@ const t=getComputedStyle(document.documentElement).getPropertyValue('--text').tr
 const v=x.getImageData(0,0,1,1).data;return {ink:(cnt[v[0]+','+v[1]+','+v[2]]||0)}})()"""
 # 1.8.100 : caché = ni la piste ni le dessin du bonhomme à l'écran (le dessin forçait sa visibilité et restait figé)
 CACHE = "(()=>{const l=document.querySelector('.bh-lane'),m=document.querySelector('.bh-man');if(!l||!l.isConnected||getComputedStyle(l).display==='none')return true;return getComputedStyle(m).visibility!=='visible'})()"
-POSTIT = ("bilanPostitHtml=()=>'<div class=\"bilan-postit-row\"><button type=\"button\" class=\"bilan-postit\">"
-          "<span class=\"bilan-postit-text\">Ton bilan<br>du mois<br>d\\'octobre</span></button></div>';renderProgramOverview()")
+
 
 with Srv() as url, sync_playwright() as p:
     br = p.chromium.launch()
@@ -82,19 +81,13 @@ with Srv() as url, sync_playwright() as p:
         b.ok(tag + 'animations rétablies : il revient', pg.evaluate(VISIBLE))
         ctx.close()
 
-    # Post-it du bilan, humeurs, pas de répétition (390, clair)
+    # Porte, humeurs, pas de répétition (390, clair)
     ctx, pg, errs = newpage(br, 390, 844)
     pg.add_init_script("localStorage.setItem('h49_bonhomme','on')")   # 1.8.130 : masqué par défaut
     pg.goto(url + 'index.html'); pg.wait_for_timeout(800)
-    ouvrir(pg, 'programmes', 300); pg.evaluate(POSTIT); pg.wait_for_timeout(600)
-    pl = pg.evaluate("bhPostitLeft()")
-    b.ok('post-it : limite de la promenade avant le post-it', pl is not None and pg.evaluate("bhMaxX()") <= pl - 40, (pl, pg.evaluate("bhMaxX()")))
-    pg.evaluate("bonhomme.queue=[];bonhomme.hidden=false;bonhomme.mode='walk';bonhomme.left=40;bonhomme.dir=1;bonhomme.cx=bhMaxX()-9")
-    pg.wait_for_timeout(2000)
-    b.ok('post-it : il fait demi-tour sans passer dessous', pg.evaluate("bonhomme.cx<=bhMaxX()&&bonhomme.dir===-1"), pg.evaluate("[bonhomme.cx,bonhomme.dir,bhMaxX()]"))
-    b.ok('post-it : la porte n\'apparaît qu\'à gauche', pg.evaluate("[bhSetSide(true),bonhomme.door.side]") == [False, -1])
+    ouvrir(pg, 'programmes', 300); pg.wait_for_timeout(600)
+    pg.evaluate("bhSetSide(false)")
     b.ok('porte à gauche : la marge de la page entre la porte et le bord (1.8.98)', pg.evaluate("bonhomme.door.x-16") == 26)
-    pg.evaluate("bilanPostitHtml=()=>'';renderProgramOverview()"); pg.wait_for_timeout(300)
     b.ok('porte à droite : la marge de la page entre la porte et le bord (1.8.98)', pg.evaluate("[bhSetSide(true),bonhomme.W-(bonhomme.door.x+16)]") == [True, 26])
     # 1.8.103 : courts trajets, deux allers-retours, départ par la porte d'arrivée, absence d'au moins 60 s
     pg.evaluate("clearTimeout(bonhomme.timer);bonhomme.timer=1")
@@ -119,8 +112,7 @@ with Srv() as url, sync_playwright() as p:
     b.ok('séance du jour : il dort sur place, visible, sans porte', len(zz) == 1 and zz[0].startswith('sleep|') and zz[0].endswith('|false|false'), zz)
     pg.evaluate("(()=>{state.history=state.history.filter(h=>h.id!=='auj');renderProgramOverview();const B=bonhomme;clearTimeout(B.timer);B.timer=null;bhTick();clearTimeout(B.timer);B.timer=1})()")
     b.ok('sans séance du jour, il se réveille et repart', pg.evaluate("bonhomme.mode") != 'sleep', pg.evaluate("bonhomme.mode"))
-    b.ok('post-it au-dessus de la piste, sans débordement (1.8.98 : le post-it penché ne dépasse plus)', not debordements(pg), debordements(pg))
-    pg.screenshot(path=f'{OUT}/postit.png')
+    b.ok('piste sans débordement', not debordements(pg), debordements(pg))
     b.ok('jamais deux fois la même animation de suite',
          pg.evaluate("(()=>{for(let i=0;i<200;i++){const a=bhPick();if(a===bonhomme.last)return false;bonhomme.last=a}return true})()"))
     b.ok('les 13 exercices existent', pg.evaluate("BH.ALL.length===13&&BH.ALL.every(a=>BH.ACT[a])"))

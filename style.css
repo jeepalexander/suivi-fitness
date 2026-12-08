@@ -24,6 +24,7 @@
   --bg: #FFFFFF;
   --card-bg: #FFFFFF;
   --fill: #F3F3F5;             /* champs, pastilles, pistes */
+  --soft: #F3F3F5;             /* 1.8.140 : boutons secondaires et champs de saisie : gris clair en clair, anthracite en sombre */
   --icon-pastille: #E4E4E9;    /* pastille ronde derrière les icônes d'exercice */
   --icon-pastille-rim: none;   /* 1.8.4 : liseré du haut des pastilles de Séance (sombre seulement) */
   /* 1.8.52 (co-auteur : Claude) : éléments inversés sur le fond — foncés en clair, clairs en sombre :
@@ -132,8 +133,6 @@
   --sand-ink: #4A3818;
   --sand-muted: #6B5A3A;
   --sand-line: #A8761F;        /* pointillés de la pastille 1×, « Nouveau » et « En pause » */
-  --postit: #FFE58A;           /* 1.7.50 : post-it du bilan du mois (même jaune en sombre : c'est un objet collé) */
-  --postit-ink: #3A2E0A;
   --pill-ico: rgba(255, 255, 255, 0.14);
   --live: #34C26E;             /* point « actif » */
   --danger-tint: #FBE4E5;
@@ -172,6 +171,7 @@
   --bg: #0E0E11;
   --card-bg: #17171C;
   --fill: #1A1A1F;
+  --soft: #2A2A32;              /* 1.8.141 : gris des boutons secondaires, des champs et des lignes des fenêtres : celui des gélules en attente (--set-field) */
   --icon-pastille: #2C2C33;
   --icon-pastille-rim: inset 0 1px 0 rgba(255, 255, 255, 0.12); /* 1.8.4 : liseré du haut, comme la gélule de la série en cours (7 %), un peu plus visible */
   --inv-surface: #E4E4E9; --inv-row: #E4E4E9; --inv-field: #EDEDF1; --inv-text: #111114; --inv-muted: #55555D; --inv-todo: #66666E;
@@ -255,7 +255,7 @@
 html { zoom: var(--ui-zoom); }
 html, body { height: 100%; overflow: hidden; overscroll-behavior-y: none; }
 body { background-color: var(--bg); color: var(--text); font-size: 17px; height: calc(100vh / var(--ui-zoom)); height: var(--app-h); display: flex; flex-direction: column; }
-#app-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding-bottom: 112px; }
+#app-scroll { overflow-anchor: none; flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding-bottom: 112px; }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .set-input:focus-visible, select.filter-select:focus-visible { outline: none; } /* 1.8.58 : plus de liseré rouge autour du choix d'exercice (Progression) */
@@ -340,19 +340,26 @@ nav button.active.has-update::after { right: 5px; top: 6px; }
 .analysis-section-title { color: var(--text); }
 
 /* Boutons */
-.btn { width: 100%; height: 56px; margin-top: 13px; padding: 0 13px; display: flex; align-items: center; justify-content: center; background: var(--primary-strong); color: var(--on-strong); border: none; border-radius: 999px; box-shadow: var(--sh-btn); font-size: 17px; font-weight: 700; cursor: pointer; }
+.btn { width: 100%; height: 56px; margin-top: 13px; padding: 0 13px; display: flex; align-items: center; justify-content: center; background: var(--inv-surface); color: var(--inv-text); /* 1.8.140 : anthracite partout, plus de noir profond */ border: none; border-radius: 999px; box-shadow: var(--sh-btn); font-size: 17px; font-weight: 700; cursor: pointer; }
 .btn:active { opacity: 0.8; }
-.btn-secondary { height: 56px; margin-top: 8px; background: var(--fill); color: var(--text); border: none; box-shadow: none; font-weight: 600; }
-.btn-danger { height: 56px; margin-top: 8px; background: var(--fill); color: var(--danger); border: none; box-shadow: none; font-weight: 600; }
+.btn-secondary { height: 56px; margin-top: 8px; background: var(--soft); color: var(--text); border: none; box-shadow: none; font-weight: 600; }
+.btn-danger { height: 56px; margin-top: 8px; background: var(--soft); color: var(--danger); border: none; box-shadow: none; font-weight: 600; }
 
 /* Champs */
 select.filter-select { width: 100%; height: 56px; margin-bottom: 8px; padding: 0 21px; background: var(--fill); border: none; border-radius: var(--radius-field); color: var(--text); font-size: 17px; }
+/* 1.8.145 : flèches précédent / suivant à la suite du choix d'exercice (Progression) : même gris inversé que le champ, boutons ronds de 48 px centrés sur sa hauteur ; inactives aux extrémités de la liste. */
+.ex-picker { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.ex-picker[hidden] { display: none; }
+.ex-picker select.filter-select { flex: 1; min-width: 0; margin-bottom: 0; padding-left: 18px; padding-right: 44px; background-position: right 14px center; text-overflow: ellipsis; }
+.ex-step { flex: none; width: 48px; height: 48px; padding: 0; display: flex; align-items: center; justify-content: center; background: var(--inv-surface); color: var(--inv-text); border: none; border-radius: 50%; cursor: pointer; }
+.ex-step svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ex-step:disabled { opacity: 0.35; cursor: default; }
 /* 1.8.86 : flèche des choix d'exercice (Progression, Suivi cardio) : chevron de 20 px comme « Voir les statistiques de »,
    à la place de la petite flèche du navigateur ; couleur = texte de la gélule (gris inversé) dans chaque thème. */
 select.filter-select { -webkit-appearance: none; appearance: none; padding-right: 50px; background-repeat: no-repeat; background-position: right 18px center; background-size: 20px 20px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F2F2F4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
 :root[data-theme="dark"] select.filter-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111114' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
-.weight-field { flex: 1; min-width: 0; height: 56px; padding: 0 21px; background: var(--fill); border: none; border-radius: var(--radius-field); color: var(--text); font-size: 17px; font-family: inherit; }
+.weight-field { flex: 1; min-width: 0; height: 56px; padding: 0 21px; background: var(--soft); border: none; border-radius: var(--radius-field); color: var(--text); font-size: 17px; font-family: inherit; }
 
 /* Sélecteurs segmentés et filtres */
 .filter-group { display: flex; gap: 8px; }
@@ -403,7 +410,7 @@ select.filter-select { -webkit-appearance: none; appearance: none; padding-right
 .analysis-empty { text-align: center; color: var(--text-muted); }
 
 .danger-zone { margin-top: 34px; padding-top: 13px; text-align: center; }
-.btn-danger-link { background: none; border: none; color: var(--text-muted); font-size: 13px; text-decoration: underline; cursor: pointer; }
+.btn-danger-link { background: none; border: none; color: var(--danger); font-size: 13px; text-decoration: underline; cursor: pointer; } /* 1.8.140 : rouge (irréversible) */
 
 /* ============================================
    6. PROGRAMME
@@ -517,7 +524,7 @@ nav, .set-row.current, .btn-set-count, .cardio-pace {
 .exercise-item .ex-icon-badge::before { box-shadow: none; }
 /* 1.8.53 : gélules de Progression, Historique et Réglages (choix du programme, Clair / Sombre / Auto, Fond d'écran,
    champs) au gris inversé ; le segment choisi s'inverse comme dans le menu. Les boutons et l'en-tête gardent leurs couleurs. */
-:is(#tab-progression, #tab-historique, #tab-reglages) :is(.seg-group, .stats-scope, .wallpaper-row, select.filter-select, .weight-field) {
+:is(#tab-progression, #tab-historique, #tab-reglages) :is(.seg-group, .stats-scope, .wallpaper-row, select.filter-select) { /* 1.8.140 : .weight-field en gris clair */
   --fill: var(--inv-surface); --surface: var(--inv-surface); --text: var(--inv-text); --text-muted: var(--inv-muted);
   --primary-strong: var(--inv-strong); --on-strong: var(--inv-on-strong); --primary: var(--inv-text);
 }
@@ -527,11 +534,11 @@ nav, .set-row.current, .btn-set-count, .cardio-pace {
 :is(#tab-progression, #tab-historique, #tab-reglages) .btn:not(.btn-delete):not(.support-btn):not(.install),
 #settings-back, button.ed-back { background: var(--inv-surface); color: var(--inv-text); }
 /* 1.8.55 : « Déconnecter » (Drive) et « Restaurer » (Historique) : gris clair d'avant (`fill`) en clair, anthracite #2E2E35 en sombre */
-:root :is(#tab-reglages #drive-disconnect-btn, #tab-historique .btn.btn-secondary) { background: var(--fill); color: var(--text); }
-:root[data-theme="dark"] :is(#tab-reglages #drive-disconnect-btn, #tab-historique .btn.btn-secondary) { background: #2E2E35; color: #F2F2F4; }
+:root :is(#tab-reglages #drive-disconnect-btn, #tab-historique .btn.btn-secondary) { background: var(--soft); color: var(--text); } /* 1.8.140 : jeton --soft (anthracite en sombre) */
 /* 1.8.54 : gélules de l'éditeur (nom du programme, A / B / C, nom de la séance, « Ajouter un exercice ») et gélules
    sous le nom de l'exercice dans sa fiche ; « Fermer » de la fiche inchangé */
-.ed-field, .ed-seg, .exf-chip {
+/* 1.8.140 : les champs (.ed-field) passent en gris clair, comme la recherche d'exercice */
+.ed-seg, .exf-chip {
   --accent: var(--inv-accent); --fill: var(--inv-surface); --surface: var(--inv-surface); --text: var(--inv-text); --text-muted: var(--inv-muted); --todo: var(--inv-muted);
   --primary-strong: var(--inv-strong); --on-strong: var(--inv-on-strong); --primary: var(--inv-text);
 }
@@ -554,12 +561,13 @@ button.ed-add { background: none; color: var(--text); text-shadow: 0 1px 2px rgb
 
 /* Bloc héros indigo */
 .hero-card { position: relative; margin-bottom: 34px; padding: 21px 21px 13px; background: var(--hero-bg); color: var(--on-color); border-radius: 34px; box-shadow: var(--sh-card); }
-.hero-label { font-size: 15px; opacity: 0.85; }
+.hero-card .hero-label { color: var(--on-color); margin-top: 0; }
+.hero-modes { margin-bottom: 13px; } /* 1.8.150 : gélules Poids / Cardio */
+.hero-unit { font-size: 28px; letter-spacing: 0; } /* 1.8.150 : titre du bloc au format des autres titres (analysis-section-title), en blanc sur l'indigo */
 .hero-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 13px; margin: 2px 0 8px; }
 .hero-index { font-family: var(--font-display); font-weight: 700; font-size: 72px; line-height: 1.05; letter-spacing: -0.02em; }
 /* Variation vs mois précédent : simple texte (sans fond, pour ne pas ressembler à un bouton), rapproché du chiffre */
 .hero-pill { background: none; padding: 0; margin-top: -8px; font-size: 15px; font-weight: 600; opacity: 0.95; }
-.hero-sub { font-size: 15px; opacity: 0.85; margin: 21px 0 8px; }
 .hero-card .filter-btn { padding: 8px 13px; background: var(--hero-chip); color: var(--on-color); box-shadow: none; }
 .hero-card .filter-btn.active { background: var(--on-color); color: var(--hero-ink); box-shadow: none; }
 .hero-chart { position: relative; margin-top: 13px; }
@@ -606,7 +614,7 @@ button.ed-add { background: none; color: var(--text); text-shadow: 0 1px 2px rgb
 .plateau-value { font-family: var(--font-display); font-weight: 700; font-size: 17px; color: var(--text); white-space: nowrap; }
 
 /* Progression par séance */
-.progress-row { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 13px; }
+.progress-row { display: grid; grid-template-columns: 44px 1fr 66px; align-items: center; gap: 13px; } /* 1.8.147 : colonne du pourcentage de largeur fixe, pour que toutes les barres aient le même début et la même fin */
 .progress-row + .progress-row { margin-top: 13px; }
 .stat-value { font-family: var(--font-display); font-weight: 700; color: var(--text); white-space: nowrap; font-size: 17px; }
 .stat-value.positive { color: var(--success); }
@@ -674,7 +682,6 @@ button.ed-add { background: none; color: var(--text); text-shadow: 0 1px 2px rgb
    10. RÉGLAGES (Apparence + Application)
    ============================================ */
 .theme-card .seg-group { margin-bottom: 0; }
-#tab-reglages .theme-card { margin-bottom: 13px; }
 #tab-reglages .update-card { margin-bottom: 0; }
 .theme-hint { margin-top: 13px; font-size: 13px; color: var(--text-muted); line-height: 1.35; }
 
@@ -733,13 +740,10 @@ button.ed-add { background: none; color: var(--text); text-shadow: 0 1px 2px rgb
 .toast strong { display: block; margin-bottom: 5px; font-size: 17px; }
 
 /* Progression globale : bascule « par jour » et défilement horizontal */
-.hero-toggle { position: absolute; top: 14px; right: 16px; z-index: var(--z-raised-2); display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: none; border-radius: 999px; background: var(--hero-chip); color: var(--on-color); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
-.hero-toggle[aria-pressed="true"] { background: var(--on-color); color: var(--hero-ink); }
 .hero-scroll { position: relative; }
 .hero-scroll.scrollable { margin-left: 48px; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; overscroll-behavior-x: contain; }
 .hero-scroll.scrollable::-webkit-scrollbar { display: none; }
 .hero-scroll-inner { position: relative; height: 210px; }
-.hero-toggle svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .hero-scroll-inner canvas { display: block; }
 
 /* Axe vertical fixe (vue par jour) : colonne à gauche qui ne défile pas */
@@ -767,7 +771,7 @@ button.ed-add { background: none; color: var(--text); text-shadow: 0 1px 2px rgb
 .link-btn { padding: 0; background: none; border: none; color: var(--text); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
 
 /* Bouton + de l'en-tête (accueil Programme) */
-.hdr-btn-add { background: var(--primary-strong); color: var(--on-strong); box-shadow: var(--sh-btn); } /* noir (1.7.18) */
+.hdr-btn-add { background: var(--inv-surface); color: var(--inv-text); box-shadow: var(--sh-btn); } /* 1.8.140 : anthracite (noir depuis la 1.7.18) */
 .hdr-btn-add svg { stroke-width: 2.6; }
 body[data-tab="programme"][data-pview="editor"] header h1,
 body[data-tab="programme"][data-pview="choose"] header h1,
@@ -840,7 +844,7 @@ body[data-tab="programme"][data-pview="detail"] header h1 { display: none; } /* 
 /* Écran 1 : rien de prévu */
 .prog-empty { position: relative; min-height: calc(var(--app-h) - 180px); padding-top: 90px; display: flex; flex-direction: column; justify-content: flex-end; } /* 1.8.29 : texte en bas, loin de l'image */
 .prog-empty .prog-greet-welcome { position: absolute; top: 0; left: 0; margin-top: 8px; } /* 1.7.78 : premier lancement */
-.prog-empty-plus { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin: -5px 2px 0; vertical-align: middle; border-radius: 999px; background: var(--primary-strong); color: var(--on-strong); box-shadow: var(--sh-btn); } /* 1.8.29 : même icône que le bouton + */
+.prog-empty-plus { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin: -5px 2px 0; vertical-align: middle; border-radius: 999px; background: var(--inv-surface); color: var(--inv-text); box-shadow: var(--sh-btn); } /* 1.8.29 : même icône que le bouton + (anthracite 1.8.140) */
 button.prog-empty-plus { position: relative; padding: 0; border: none; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; } /* 1.8.136 (co-auteur : Claude) : + du texte cliquable, même aspect */
 button.prog-empty-plus::after { content: ""; position: absolute; inset: -10px; border-radius: 999px; } /* zone de toucher de 44 px */
 .prog-empty-plus svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
@@ -869,7 +873,7 @@ button.prog-empty-plus::after { content: ""; position: absolute; inset: -10px; b
 .choose-card.libre .btn-start { width: 44px; height: 44px; }
 
 /* --- Éditeur --- */
-.ed-field { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 13px 0 21px; border-radius: 999px; background: var(--fill); cursor: text; }
+.ed-field { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 13px 0 21px; border-radius: 999px; background: var(--soft); cursor: text; }
 .ed-field input { flex: 1; min-width: 0; height: 100%; padding: 0; border: none; background: none; color: var(--text); outline: none; }
 .ed-field input::placeholder { color: var(--todo); }
 .ed-name input { font-family: var(--font-display); font-size: 22px; font-weight: 700; }
@@ -906,6 +910,7 @@ button.prog-empty-plus::after { content: ""; position: absolute; inset: -10px; b
 .ed-delete svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .btn.btn-sand { background: var(--sand-ink); color: var(--on-color); box-shadow: var(--sh-sand); }
 .btn:disabled { opacity: 0.4; cursor: default; }
+.btn:disabled:not(.btn-secondary):not(.btn-danger) { opacity: 1; box-shadow: none; } /* 1.8.140 : le bouton principal inactif garde son anthracite et son texte blanc (lisibilité) */
 .btn.btn-delete { background: var(--danger-strong); color: var(--on-color); box-shadow: var(--sh-danger); }
 
 /* --- Feuilles du bas --- */
@@ -927,7 +932,7 @@ button.prog-empty-plus::after { content: ""; position: absolute; inset: -10px; b
 .sheet-icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .sheet-actions { flex: none; padding-top: 8px; }
 
-.add-search { flex: none; display: flex; align-items: center; gap: 13px; height: 44px; margin: 5px 0 13px; padding: 0 21px; border-radius: 999px; background: var(--fill); color: var(--text-muted); }
+.add-search { flex: none; display: flex; align-items: center; gap: 13px; height: 44px; margin: 5px 0 13px; padding: 0 21px; border-radius: 999px; background: var(--soft); color: var(--text-muted); }
 .add-search svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .add-search input { flex: 1; min-width: 0; height: 100%; border: none; background: none; color: var(--text); font: inherit; font-size: 17px; outline: none; }
 .add-chips { flex: none; display: flex; gap: 8px; margin: 0 calc(-1 * var(--gutter)) 13px; padding: 0 var(--gutter) 5px; overflow-x: auto; scrollbar-width: none; }
@@ -947,6 +952,7 @@ button.prog-empty-plus::after { content: ""; position: absolute; inset: -10px; b
 /* 1.7.59 : un exercice déjà présent reste choisissable ; seule sa mention passe en vert */
 
 .restore-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; overflow-y: auto; min-height: 0; }
+.restore-list.list-end { margin-bottom: 0; } /* 1.8.140 : « Fermer » ajouté dessous, sa marge du haut suffit */
 .restore-item { width: 100%; display: flex; align-items: center; gap: 13px; min-height: 64px; padding: 13px 13px; border: 2px solid transparent; border-radius: 21px; background: var(--fill); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .restore-item.on { border-color: var(--text); background: var(--surface); }
 .restore-item:disabled { opacity: 0.5; cursor: default; }
@@ -994,7 +1000,9 @@ body[data-seance="empty"] .seance-sticky { display: none; }
 .scope-chevron { display: flex; color: var(--text-muted); transform: rotate(90deg); }
 .scope-chevron svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .filter-btn[hidden] { display: none; }
-.progress-row.named { grid-template-columns: 32px minmax(0, 1fr) minmax(60px, 30%) auto; }
+.progress-row.named { grid-template-columns: 32px minmax(0, 1fr) minmax(60px, 30%) 66px; }
+.progress-row .stat-value { text-align: right; }
+.progress-row.named .type-pill.small { width: 32px; height: 32px; font-size: 15px; box-sizing: border-box; } /* 1.8.147 : le picto 1× (programme libre) reprend les 32 px de la flèche des programmes */
 .progress-name { font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .progress-row .mem-ico { background: var(--primary-strong); color: var(--on-strong); }
 #cardio-card[hidden], #exercise-card[hidden] { display: none; } /* 1.8.46 : #exercise-card caché pour une séance de cardio seul */
@@ -1203,40 +1211,16 @@ body[data-tab="seance"] #page-title { overflow-wrap: anywhere; }
 .prog-pause-btn svg { width: 20px; height: 20px; fill: currentColor; stroke: none; }
 .prog-tile.libre .prog-pause-btn { background: var(--sand-ico); color: var(--sand-ink); }
 
-/* ============================================
-   BILAN DU MOIS (1.7.50) — maquette, planches 35 et 25
-   ============================================ */
-.bilan-postit-row { display: flex; justify-content: flex-end; margin: -8px 5px 13px 0; padding-right: 3px; } /* 1.8.98 : les 3 px du post-it penché tombent dans la marge intérieure (plus de débordement, même place) */
 /* 1.8.97 : petit bonhomme pixel. La zone entoure le post-it ; le bonhomme marche sur son bas, d'un bord de l'écran à l'autre. */
 .bh-zone { position: relative; }
 .bh-zone.on { min-height: 77px; padding-bottom: 13px; } /* 64 px de piste + 13 px avant « Programme actif » (un seul écart, sans marge) */
 #tab-programme { position: relative; } /* repère de la piste du bonhomme, qui va d'un bord de l'écran à l'autre */
-.bh-zone.on .bilan-postit-row { position: relative; z-index: var(--z-raised); margin-bottom: 0; }
 .bh-lane { position: absolute; left: 0; right: 0; top: 0; height: 64px; overflow: hidden; pointer-events: none; }
 .bh-lane canvas { position: absolute; bottom: 0; image-rendering: pixelated; }
 .bh-ropes { left: 0; width: 390px; height: 64px; }
 .bh-door { bottom: 2px !important; width: 32px; height: 60px; opacity: 0; transition: opacity 0.6s ease; } /* apparition et disparition de la porte en fondu (0,6 s, à sa demande) */
 .bh-man { width: 128px; height: 64px; }
 @media (prefers-reduced-motion: reduce) { .bh-lane { display: none; } .bh-zone.on { min-height: 0; padding-bottom: 0; } }
-.bilan-postit { position: relative; width: 100px; height: 100px; padding: 8px; display: flex; flex-direction: column; justify-content: center; border: 0; border-radius: 2px 2px 13px 2px; background: var(--postit); color: var(--postit-ink); font-family: var(--font-hand); font-weight: 600; text-align: left; transform: rotate(3deg); box-shadow: 0 1px 2px rgba(17, 17, 20, 0.2), 0 10px 14px -6px rgba(17, 17, 20, 0.35); cursor: pointer; }
-.bilan-postit-tape { position: absolute; top: -8px; left: 50%; width: 36px; height: 11px; margin-left: -21px; background: rgba(255, 255, 255, 0.55); box-shadow: 0 1px 2px rgba(17, 17, 20, 0.12); transform: rotate(-4deg); }
-.bilan-postit-text { display: block; font-family: inherit; font-size: 1.125rem; line-height: 1.05; } /* « * » impose la police du texte à chaque élément */
-.bilan-overlay { display: flex; }
-.bilan-sheet { text-align: left; }
-.bilan-title { margin: 0 0 5px; }
-.bilan-sub { margin: 0 0 8px; }
-.bilan-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 13px 0; border-bottom: 1px solid var(--border); }
-.bilan-label { font-size: 17px; font-weight: 600; }
-.bilan-val { white-space: nowrap; }
-.bilan-val b { font-family: var(--font-display); font-size: 17px; font-weight: 700; }
-.bilan-delta { margin-left: 8px; font-size: 13px; font-weight: 600; color: var(--success); }
-.bilan-ok { margin-top: 21px; }
-.bar-row-link { cursor: pointer; }
-.bar-row-link .bar-value { display: inline-flex; align-items: center; gap: 5px; }
-.bar-chevron, .bilan-chevron { flex: none; display: flex; color: var(--text-muted); }
-.bar-chevron svg, .bilan-chevron svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.bilan-all { margin-top: 13px; text-align: center; }
-.bilan-scope { margin: -5px 0 13px; }
 
 /* ============================================
    PARTAGER ET RECEVOIR UN PROGRAMME (1.7.52)
@@ -1248,7 +1232,8 @@ body[data-tab="seance"] #page-title { overflow-wrap: anywhere; }
 .choose-card:has(+ .choose-recv) { margin-bottom: 0; }   /* 1.7.70 : 24 px au-dessus de « Recevoir », en une seule marge (16 + 8 avant) */
 .choose-recv { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 44px; margin-top: 21px; border: 0; background: none; color: var(--text); font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; }
 .recv-field + .btn { margin-top: 0; }   /* 1.7.70 : 24 px sous le champ, en une seule marge (12 + 12 avant) */
-.recv-field { width: 100%; height: 56px; padding: 0 21px; margin: 0 0 21px; border: 0; border-radius: var(--radius-field, 25px); background: var(--fill); color: var(--text); font: inherit; font-size: 17px; }
+.sheet .recv-close { margin-top: 21px; } /* 1.8.140 : « Fermer » écarté de « Télécharger le programme » */
+.recv-field { width: 100%; height: 56px; padding: 0 21px; margin: 0 0 21px; border: 0; border-radius: var(--radius-field, 25px); background: var(--soft); color: var(--text); font: inherit; font-size: 17px; }
 .qr-cam { position: relative; width: 100%; max-width: 280px; aspect-ratio: 1; margin: 5px auto 13px; border-radius: 21px; overflow: hidden; background: #111114; }
 .qr-cam video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .qr-frame { position: absolute; inset: 18%; border: 3px solid rgba(255, 255, 255, 0.9); border-radius: 13px; box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.25); }
@@ -1273,12 +1258,17 @@ body[data-tab="seance"] #page-title { overflow-wrap: anywhere; }
 .exf-hero .ex-icon-badge { width: 220px; height: 220px; }
 .exf-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 21px; }
 .exf-chip { height: 32px; padding: 0 13px; border-radius: var(--radius-pill, 999px); background: var(--fill); color: var(--text); font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; }
+@media (max-width: 340px) { .exf-chips { gap: 5px; } .exf-chip { padding: 0 8px; font-size: 12px; } } /* écrans de 320 px : les pastilles tiennent sur une ligne */
 .exf-h { font-family: var(--font-display); font-weight: 700; font-size: 22px; margin: 0 0 8px; }
 .exf-list { margin: 0 0 21px; padding-left: 21px; font-size: 15px; line-height: 1.6; color: var(--text); }
 .exf-list li { margin-bottom: 5px; }
 .exf-list.avoid { list-style: none; padding-left: 0; }
 .exf-list.avoid li { display: flex; gap: 8px; }
 .exf-list.avoid li::before { content: '×'; color: var(--danger); font-weight: 700; }
+.exf-src { font-size: 13px; line-height: 1.6; color: var(--text-muted); margin: 0; }
+.exf-src span { font-weight: 600; }
+.exf-src ul { list-style: none; margin: 3px 0 0; padding: 0; }
+.exf-src a { color: inherit; text-decoration: underline; }
 .ex-icon-badge img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 
 /* 1.8.62 (co-auteur : Claude) : accueil du premier lancement, + qui clignote, « C'est parti » en vert, marges de l'accueil */
@@ -1383,7 +1373,7 @@ body.intro .onb { animation: introOut 0.3s ease-in both; }
 .onb-app { display: block; margin-top: 5px; font-family: var(--font-display); font-weight: 700; font-size: 28px; line-height: 1.05; text-transform: uppercase; }
 .onb-row { --hr: max(var(--app-h), 100vw / var(--ui-zoom) / 0.5762); position: fixed; left: var(--gutter); right: var(--gutter); top: calc(var(--app-h) / 2 + (0.836 - 0.5) * var(--hr) - 26px); display: flex; align-items: center; gap: 13px; }
 .onb-row .onb-field { flex: 1; min-width: 0; }
-.onb-go { flex: none; width: 56px; height: 56px; padding: 0; display: flex; align-items: center; justify-content: center; border: none; border-radius: 50%; background: var(--primary-strong); color: var(--on-strong); box-shadow: var(--sh-btn); cursor: pointer; }
+.onb-go { flex: none; width: 56px; height: 56px; padding: 0; display: flex; align-items: center; justify-content: center; border: none; border-radius: 50%; background: var(--inv-surface); color: var(--inv-text); box-shadow: var(--sh-btn); cursor: pointer; } /* 1.8.140 : anthracite */
 .onb-go svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .onb-go:disabled { opacity: 0.4; box-shadow: none; cursor: default; }
 
@@ -1395,6 +1385,7 @@ body[data-pview="aide"]::after { display: none; }
 body[data-pview="aide"] #app-scroll { padding-bottom: calc(21px + var(--safe-bottom)); }
 body[data-tab="programme"][data-pview="aide"] header h1 { display: none; }
 .aide-head { display: flex; flex-direction: column; gap: 8px; margin-bottom: 21px; }
+.aide-head .aide-top { margin: 5px 0 5px; } /* 1.8.140 : flèche de retour devant le titre */
 .aide-bar { display: flex; gap: 5px; }
 .aide-bar span { flex: 1; height: 6px; border-radius: 3px; background: var(--fill); }
 .aide-bar span.on { background: var(--inv-surface); }
@@ -1414,9 +1405,9 @@ body[data-tab="programme"][data-pview="aide"] header h1 { display: none; }
 .aide-sub .aide-tick, .aide-sub .aide-tick svg { width: 24px; height: 24px; }
 .aide-nav { display: flex; gap: 8px; align-items: center; }
 .aide-nav .btn { margin: 0; height: 56px; }
-.aide-nav .btn:not(.btn-secondary) { flex: 1; background: var(--inv-surface); color: var(--inv-text); }
-.aide-nav .btn.btn-secondary { flex: 0 0 34%; background: var(--fill); color: var(--text); box-shadow: none; font-weight: 600; }
-.aide-nav .btn:disabled { opacity: 0.4; cursor: default; }
+.aide-nav .btn:not(.btn-secondary) { flex: 1; }
+.aide-nav .btn.btn-secondary { flex: 0 0 34%; background: var(--soft); color: var(--text); box-shadow: none; font-weight: 600; }
+.aide-nav .btn.btn-secondary:disabled { opacity: 0.4; cursor: default; }
 .aide-amber { align-items: center; color: var(--text); }
 .aide-amber .advice-text { color: var(--text); }
 .aide-amber-ico { flex: none; width: 24px; height: 24px; color: var(--warn); }
@@ -1580,8 +1571,12 @@ nav button.live .nav-label { font-variant-numeric: tabular-nums; }
 .fb-rows { margin-bottom: 13px; }
 .fb-rows .aide-row { min-height: 44px; padding: 0; }
 .fb-rows .aide-row-t b { font-size: 15px; }
-.fb-area { --fill: var(--inv-surface); --text: var(--inv-text); --todo: var(--inv-muted); flex: none; display: block; width: 100%; height: 89px; margin-bottom: 8px; padding: 13px 21px; border: none; border-radius: var(--radius-field); background: var(--fill); color: var(--text); font: inherit; font-size: 15px; line-height: 1.6; resize: none; outline: none; box-sizing: border-box; }
+.fb-area { --fill: var(--soft); flex: none; display: block; width: 100%; height: 89px; margin-bottom: 8px; padding: 13px 21px; border: none; border-radius: var(--radius-field); background: var(--fill); color: var(--text); font: inherit; font-size: 15px; line-height: 1.6; resize: none; outline: none; box-sizing: border-box; }
 .fb-area::placeholder { color: var(--todo); }
+/* 1.8.140 : en sombre, dans les fenêtres, les gris (lignes de liste, filtres, encadrés) prennent le même gris que les boutons secondaires ; la saisie rapide garde ses teintes */
+:root[data-theme="dark"] :is(.sheet:not(.qs), .modal-sheet) { --fill: var(--soft); --text-muted: #B0B0B8; } /* texte secondaire 6,6:1 sur ce gris (variante 2 choisie le 6 déc.) */
+/* 1.8.140 : texte indicatif lisible sur le gris --soft des champs en sombre */
+:root[data-theme="dark"] :is(.ed-field input, .weight-field, .add-search input, .recv-field, .fb-area)::placeholder { color: var(--text-muted); }
 .fb-mail { flex: none; margin-bottom: 13px; }
 .fb-diag { flex: none; margin: 0 0 21px; padding: 13px 21px; border-radius: var(--radius-field); background: var(--fill); font-size: 13px; line-height: 1.6; color: var(--text-muted); overflow-wrap: anywhere; }
 .fb-diag b { display: block; margin-bottom: 2px; color: var(--text); font-weight: 600; }
@@ -1593,3 +1588,78 @@ nav button.live .nav-label { font-variant-numeric: tabular-nums; }
 /* 1.8.133 : icône de l'app seule sous le texte (« déjà installée », « C'est installé ! ») */
 .inst-solo { display: flex; justify-content: center; margin: 0 0 21px; }
 .inst-solo .inst-app { margin: 0; }
+
+/* Langue : drapeaux du réglage et pop-up de traduction posé sur le titre du volet d'ajout */
+#lang-choice .filter-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.flag { width: 24px; height: 16px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(128, 128, 128, .45); flex: none; }
+.sheet-head:has(.tr-pop) { position: relative; }
+.tr-pop { position: absolute; left: -8px; right: 52px; top: 50%; transform: translateY(-50%); z-index: 2; background: #2e2f36; color: #fff; border-radius: 22px; padding: 10px 18px; box-shadow: 0 8px 20px rgba(0, 0, 0, .25); }
+.tr-pop small { display: block; font-size: 13px; line-height: 1.2; opacity: .75; }
+.tr-pop span { display: block; font-size: 21px; font-weight: 700; line-height: 1.25; }
+.exf-alt { margin: -4px 0 18px; text-align: center; font-size: 17px; color: var(--text-muted); }
+
+/* --- 1.8.148 : filtre de période fixé en haut de Progression, régularité et trophées de régularité --- */
+.period-bar { display: none; margin: 0 calc(-1 * var(--gutter)); padding: 13px var(--gutter) 13px; }
+/* 1.8.155 : la barre de période est dans l'en-tête fixe (hors de la zone qui défile), fond plein et halo comme l'onglet Séance */
+body[data-tab="progression"] .period-bar { display: block; }
+body[data-tab="progression"] header { padding-bottom: 0; box-shadow: var(--hdr-rim); }
+body[data-tab="progression"] header::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 44px; pointer-events: none; background: var(--hdr-halo); }
+:root[data-wallpaper] body[data-tab="progression"] header { background: var(--bg); }
+.period-bar .seg-group { margin-bottom: 0; }
+.period-bar .seg-group .filter-btn { font-size: 15px; padding: 0 4px; }
+.regularity-card .reg-period { margin: -4px 0 13px; font-size: 15px; font-weight: 600; color: var(--warn); }
+.reg-list { display: flex; flex-direction: column; gap: 13px; }
+/* 1.8.150 : le chiffre vient avant son libellé, dans une colonne de largeur fixe (les libellés commencent tous au même endroit) */
+.reg-row { display: grid; grid-template-columns: 96px 1fr; align-items: baseline; gap: 13px; font-size: 17px; }
+.reg-row.sub { margin-top: -8px; font-size: 15px; color: var(--text-muted); }
+.reg-label { color: var(--text); font-weight: 600; }
+.reg-row.sub .reg-label { color: var(--text-muted); font-weight: 400; }
+.reg-value { font-family: var(--font-display); font-weight: 700; font-size: 22px; color: var(--text); white-space: nowrap; }
+.reg-of { font-family: var(--font-body); font-weight: 400; font-size: 15px; color: var(--text-muted); }
+.reg-delta { font-family: var(--font-display); font-weight: 700; font-size: 15px; color: var(--text-muted); white-space: nowrap; }
+.reg-delta.positive { color: var(--success); }
+.reg-delta.negative { color: var(--danger); }
+.reg-best { font-family: var(--font-display); font-weight: 700; font-size: 15px; color: var(--text-muted); }
+.reg-trophies { display: flex; flex-wrap: wrap; gap: 8px; margin: 13px 0; }
+.reg-trophy { display: flex; flex-direction: column; align-items: center; min-width: 64px; padding: 8px 10px; background: var(--fill); border-radius: var(--radius-field); }
+.reg-trophy-ico { color: var(--trophy); display: flex; }
+.reg-trophy-ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.reg-trophy-n { font-family: var(--font-display); font-weight: 700; font-size: 17px; color: var(--text); }
+.reg-trophy-date { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+.reg-next { margin-top: 13px; }
+.reg-next-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.reg-remaining { margin: 8px 0 0; font-size: 15px; color: var(--text-muted); }
+.reg-remaining-n { font-family: var(--font-display); font-weight: 700; color: var(--text); }
+
+/* 1.8.148 : graphiques clairs (exercice, cardio, poids) à la période choisie : défilement vers le passé, axe vertical fixe */
+.pc { position: relative; }
+.pc-scroll.scrollable { margin-left: 48px; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; overscroll-behavior-x: contain; }
+.pc-scroll.scrollable::-webkit-scrollbar { display: none; }
+.pc-scroll-inner { position: relative; height: var(--pc-h, 180px); }
+.pc-scroll-inner canvas { display: block; }
+.pc-yaxis { display: none; position: absolute; left: 0; top: 0; width: 44px; height: var(--pc-h, 180px); pointer-events: none; z-index: var(--z-raised); }
+.pc-yaxis.on { display: block; }
+.pc-yaxis span { position: absolute; right: 8px; transform: translateY(-50%); font-size: 12px; color: var(--chart-tick); font-variant-numeric: tabular-nums; }
+
+/* 1.8.148 : flèches de la liste des records (périodes précédentes) */
+.records-nav { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 8px; }
+.records-nav .ex-step { width: 40px; height: 40px; flex: none; }
+.records-nav .ex-step:disabled { opacity: 0.35; }
+.records-range { font-size: 14px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+/* 1.8.152 : le choix du programme reste collé sous le filtre de période (même barre) */
+.period-bar .stats-scope { margin: 8px 0 0; }
+/* 1.8.155 : le temps d'entraînement sous le nom du programme (barre de période) est en ambre, comme le sous-titre de Régularité */
+.period-bar .scope-sub { color: var(--warn); font-weight: 600; }
+/* 1.8.156 : place de la séance en cours dans le cycle de décharge (Réglages) : barre + « 7 / 12 » sur une ligne ; ambre dans la zone de décharge */
+.deload-next { display: flex; align-items: center; gap: 13px; margin-top: 13px; }
+.deload-next[hidden] { display: none; }
+.deload-next .progress-track { flex: 1 1 auto; min-width: 24px; }
+.deload-next-label { flex: none; font-size: 15px; font-weight: 600; }
+.deload-next.active .deload-next-label { color: var(--warn); }
+.deload-next strong { flex: none; font-size: 15px; font-variant-numeric: tabular-nums; }
+.deload-next.active .progress-fill { background: var(--warn); }
+.deload-next.active strong { color: var(--warn); }
+/* 1.8.162 : pictos dans les gélules Poids / Cardio du bloc violet (haltère comme la navigation, cœur pour le cardio) */
+.hero-modes .filter-btn { display: inline-flex; align-items: center; gap: 8px; }
+.hero-modes .filter-btn svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

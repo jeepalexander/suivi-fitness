@@ -190,7 +190,7 @@ function fbNoteError(text, file, line) {
   const el = document.getElementById('toast');
   if (el) el.onclick = () => {
     const title = el.querySelector('strong');
-    if (title && title.textContent === FEEDBACK_ERR_TITLE) openFeedback({ type: 'bug', err: fbLastError });
+    if (title && title.textContent === translateText(FEEDBACK_ERR_TITLE)) openFeedback({ type: 'bug', err: fbLastError });
   };
 }
 

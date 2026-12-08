@@ -179,7 +179,7 @@ function renderProgramOverview() {
   const others = programs.filter(p => p !== active);
   // Les tuiles sont alignées vers le bas de l'écran, au-dessus de la barre de navigation (maquette)
   let html = programGreetingHtml(active) + '<div class="prog-spacer" aria-hidden="true"></div>';
-  html += typeof bonhommeZoneHtml === 'function' ? bonhommeZoneHtml(bilanPostitHtml()) : bilanPostitHtml(); // 1.7.50 : post-it du bilan du mois, du 1er au 10 ; 1.8.97 : zone du petit bonhomme autour
+  html += typeof bonhommeZoneHtml === 'function' ? bonhommeZoneHtml('') : ''; // 1.7.50 : post-it du bilan du mois, du 1er au 10 ; 1.8.97 : zone du petit bonhomme autour
   // 1.8.118 : « + de détail » ouvre la page du programme actif (comme la fin de « Avec notre aide »), avec son origine
   if (active && programDetailOpen) {
     document.body.dataset.pview = 'detail';
@@ -219,9 +219,8 @@ const GREET = {
   vide: ['On commence quand tu veux !', 'Première séance en vue ?', 'Tout commence ici.'],
   aucunActif: ["Choisis ton programme, et c'est parti !", 'Un programme à activer, et on y va ?', 'Réactive un programme pour reprendre.'],
   faite: ["Belle séance aujourd'hui. Place à la récup !", "Mission accomplie pour aujourd'hui !", 'Bien joué ! Repos et protéines.', 'Séance validée. Tes muscles te remercient.'],
-  bilan: [m => `Ton bilan ${m.de} t'attend !`, m => `${m.Nom} est bouclé : jette un œil à ton bilan.`, m => `Ton bilan ${m.de} est prêt. Alors, ce mois ?`],
   retour: ["Content de te revoir ! On s'y remet ?", 'Te revoilà ! On reprend en douceur ?', 'Ça fait un moment… Prêt à repartir ?'],
-  deload: ['Semaine de déload : on récupère pour mieux repartir.', 'Semaine de déload : charges légères, technique propre.', 'Semaine de déload : on lève le pied, pas les bras.'],
+  deload: ['Semaine de décharge : on récupère pour mieux repartir.', 'Semaine de décharge : charges légères, technique propre.', 'Semaine de décharge : on lève le pied, pas les bras.'],
   premiere: ['Prêt pour ta première séance ?', 'Première séance : on pose les bases !'],
   motivation: ["Prêt à te dépasser aujourd'hui ?", "Une série après l'autre.", "Aujourd'hui compte. On y va ?", 'Chaque séance te rapproche du but.',
     'La régularité fait la force.', "Un peu plus fort qu'hier ?", "Ta meilleure série t'attend.", "Pas d'excuse, juste des séries."]
@@ -241,18 +240,12 @@ function programGreeting(active, now = new Date()) {
   const daysSince = last ? Math.round((Date.UTC(...today.split('-').map((v, i) => i === 1 ? v - 1 : +v)) - Date.UTC(...last.split('-').map((v, i) => i === 1 ? v - 1 : +v))) / 86400000) : null;
   const day = Math.round(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
   const pick = list => list[day % list.length];
-  const bilanKey = (typeof bilanPostitKey === 'function') ? bilanPostitKey() : null;
   let line;
   const progs = (typeof getPrograms === 'function') ? getPrograms() : [];
   let kind;
   if (!progs.length) { kind = 'vide'; line = pick(GREET.vide); } // 1.8.62 : rien encore créé
   else if (!active) { kind = 'aucunActif'; line = pick(GREET.aucunActif); }
   else if (last === today) { kind = 'faite'; line = pick(GREET.faite); }
-  else if (bilanKey) {
-    kind = 'bilan';
-    const nom = bilanMonthName(bilanKey);
-    line = pick(GREET.bilan)({ de: bilanDeMois(bilanKey), Nom: nom.charAt(0).toUpperCase() + nom.slice(1) });
-  }
   else if (daysSince !== null && daysSince >= 10) { kind = 'retour'; line = pick(GREET.retour); }
   else if (!isLibre(active) && typeof checkDeloadStatus === 'function' && checkDeloadStatus()) { kind = 'deload'; line = pick(GREET.deload); }
   else if (!hist.length) { kind = 'premiere'; line = pick(GREET.premiere); }
@@ -293,7 +286,7 @@ function activeTileHtml(p) {
   const def = currentSessionDef();
   const session = def ? def.session : p.sessions[0];
   const libre = isLibre(p);
-  const deload = checkDeloadStatus() ? `<span class="deload-pill deload-inline">${DELOAD_SVG}Déload −20 %</span>` : '';
+  const deload = checkDeloadStatus() ? `<span class="deload-pill deload-inline">${DELOAD_SVG}Décharge −20 %</span>` : '';
   // 1.7.25 (planche validée) : pictogramme + nom du programme ; pastille de séance de même taille, nom de la séance
   // aligné sur celui du programme (déload dessous) ; trait pointillé de l'icône jusqu'à
   // « + de détail » (programme seulement) ; « + de détail » en bas à gauche, démarrer en bas à droite.
@@ -458,9 +451,7 @@ function programDetailHtml(p) {
       ${p.aideReasons.map(([t, src]) => `<p>${escapeHtml(t)}<small>${escapeHtml(src)}</small></p>`).join('')}</div>` : '';
   return `<div class="ed-top"><button type="button" class="ed-back" aria-label="Retour" onclick="toggleProgramDetail()">${BACK_SVG}</button><span class="choose-head">${libre ? 'Ta séance libre' : 'Ton programme'}</span></div>
     <div class="ed-kind">${ico}<div><div class="ed-kind-title">${escapeHtml(p.name)}</div><div class="ed-kind-sub">${escapeHtml(sub)}</div></div>${libre ? detailTimeHtml(p.sessions[0], p.goal) : ''}</div>
-    ${content}${originHtml}${reasons}
-    <div class="prog-spacer" aria-hidden="true"></div>
-    <div class="aide-nav"><button type="button" class="btn btn-secondary" onclick="toggleProgramDetail()">Retour</button></div>`;
+    ${content}${originHtml}${reasons}`;   // 1.8.140 : plus de bouton « Retour » en bas, la flèche du haut suffit
 }
 
 // Déplie / replie la liste des exercices d'une séance dans « Ensuite »
@@ -664,7 +655,7 @@ function exerciseSubText(e) {
     if (info.mode === 'time') return 'Cardio · durée';
     if (info.name === ROWER_NAME) {
       const sg = getSuggestedCardioValues(info.name, ROWER_DEFAULTS.seconds, ROWER_DEFAULTS.meters);
-      return `Cardio · ${formatDurationMS(sg.seconds)} · ${Number(sg.meters).toLocaleString('fr-FR')} m`;
+      return `Cardio · ${formatDurationMS(sg.seconds)} · ${Number(sg.meters).toLocaleString(uiLocale())} m`;
     }
     return info.mode === 'floors' ? 'Cardio · durée, étages' : 'Cardio · durée, distance';
   }
@@ -919,7 +910,7 @@ function exerciseMenuHtml(i) {
     <button type="button" class="btn btn-secondary" id="ed-move-up" ${i === 0 ? 'disabled' : ''} onclick="moveDraftExercise(${i}, -1)">Monter</button>
     <button type="button" class="btn btn-secondary" id="ed-move-down" ${i === s.exercises.length - 1 ? 'disabled' : ''} onclick="moveDraftExercise(${i}, 1)">Descendre</button>
     <button type="button" class="btn btn-danger" onclick="removeDraftExercise(${i})">Retirer de la séance</button>
-    <button type="button" class="btn btn-secondary" onclick="closeSheet()">Fermer</button>`;
+    <button type="button" class="btn" onclick="closeSheet()">Fermer</button>`;
 }
 
 function openExerciseMenu(i) {
@@ -959,7 +950,6 @@ function addSheetHtml() {
   return `
     <div class="sheet-head">
       <h3 class="sheet-title">${title}</h3>
-      <button type="button" class="sheet-close" aria-label="Fermer" onclick="cancelAddExercise()">${CLOSE_SVG}</button>
     </div>
     <label class="add-search">${SEARCH_SVG}<input id="add-search" type="search" placeholder="Rechercher un exercice" autocomplete="off" aria-label="Rechercher un exercice"></label>
     <div class="add-chips" role="tablist">${EXERCISE_FILTERS.map(f => `<button type="button" class="filter-btn${f === 'Tous' ? ' active' : ''}" data-f="${f}">${f}</button>`).join('')}</div>
@@ -982,7 +972,9 @@ function addListHtml() {
   const s = draftSession();
   const inSession = new Set(s.exercises.map(e => e.exId));
   const q = normalizeSearch(addSheet.query);
-  const items = CATALOGUE.filter(e => (addSheet.filter === 'Tous' || (addSheet.filter === 'Polyarticulaires' ? !!e.poly : e.group === addSheet.filter)) && (!q || normalizeSearch(e.name).includes(q)));
+  const items = CATALOGUE.filter(e => (addSheet.filter === 'Tous' || (addSheet.filter === 'Polyarticulaires' ? !!e.poly : e.group === addSheet.filter)) && (!q || exerciseMatch(e, q).score));
+  if (q) items.sort((a, b) => exerciseMatch(b, q).score - exerciseMatch(a, q).score); // le plus proche en tête
+  updateTranslationPop(items);
   if (!items.length) {
     // 1.8.132 : un exercice introuvable peut être demandé (js/retours.js)
     const asked = String(addSheet.query || '').trim().slice(0, 60);
@@ -995,7 +987,7 @@ function addListHtml() {
     return `
       <button type="button" class="add-item${already ? ' already' : ''}${on ? ' on' : ''}" data-id="${e.id}" aria-pressed="${on}">
         <span class="ex-icon-badge">${getIcon(e.name, true)}</span>
-        <span class="add-text"><span class="add-name">${escapeHtml(e.name)}</span><span class="add-meta">${already ? 'Déjà dans la séance · ajouter encore' : addMetaText(e)}</span></span>
+        <span class="add-text"><span class="add-name">${escapeHtml(exLabel(e.id))}</span><span class="add-meta">${already ? 'Déjà dans la séance · ajouter encore' : addMetaText(e)}</span></span>
         <span class="add-check">${on ? CHECK_SVG : PLUS_SVG}</span>
       </button>`;
   }).join('');
@@ -1004,7 +996,7 @@ function addListHtml() {
 function addActionsHtml() {
   const n = addSheet ? addSheet.selected.size : 0;
   return (n ? `<button type="button" class="btn" onclick="confirmAddExercise()">${n === 1 ? 'Ajouter l’exercice' : `Ajouter les ${n} exercices`}</button>` : '')
-    + `<button type="button" class="btn btn-secondary" onclick="cancelAddExercise()">Annuler</button>`;
+    + `<button type="button" class="btn btn-danger" onclick="cancelAddExercise()">Annuler</button>`;   // 1.8.140 : rouge
 }
 
 function refreshAddSheet() {
@@ -1046,7 +1038,7 @@ function confirmAddExercise() {
 
 async function cancelAddExercise() {
   const n = addSheet ? addSheet.selected.size : 0;
-  if (n && !await askSheet({ tone: 'warn', title: 'Abandonner la sélection ?',
+  if (n && !await askSheet({ tone: 'warn', danger: true, title: 'Abandonner la sélection ?',
     text: n === 1 ? "L'exercice coché ne sera pas ajouté à la séance." : `Les ${n} exercices cochés ne seront pas ajoutés à la séance.`,
     ok: 'Abandonner', cancel: 'Continuer la sélection' })) return;
   closeSheet();
@@ -1130,7 +1122,7 @@ function resumeProgramRestoreIfPending() {
 async function loadProgramRestoreList() {
   const token = getDriveToken();
   if (!token) return;
-  openSheet(`<h3 class="sheet-title">Restaurer un programme</h3><p class="sheet-text">Recherche de tes programmes sur Google Drive…</p>`);
+  openSheet(`<h3 class="sheet-title">Restaurer un programme</h3><p class="sheet-text">Recherche de tes programmes sur Google Drive…</p><button type="button" class="btn" onclick="closeSheet()">Fermer</button>`);
   try {
     const folderId = await ensureDriveFolder(token.access_token);
     const files = await listDriveBackups(token.access_token, folderId);
@@ -1141,12 +1133,12 @@ async function loadProgramRestoreList() {
     restoreCandidates = (data.programs || []).filter(p => p && p.id && Array.isArray(p.sessions) && p.sessions.length);
     restoreSelected = new Set();
     if (!restoreCandidates.length) {
-      openSheet(`<h3 class="sheet-title">Restaurer un programme</h3><p class="sheet-text">La dernière sauvegarde de ton Drive ne contient aucun programme.</p><button type="button" class="btn btn-secondary" onclick="closeSheet()">Fermer</button>`);
+      openSheet(`<h3 class="sheet-title">Restaurer un programme</h3><p class="sheet-text">La dernière sauvegarde de ton Drive ne contient aucun programme.</p><button type="button" class="btn" onclick="closeSheet()">Fermer</button>`);
       return;
     }
     renderProgramRestoreList();
   } catch (e) {
-    openSheet(`<h3 class="sheet-title">Restaurer un programme</h3><p class="sheet-text">Aucun programme trouvé sur ton Drive (${escapeHtml(e && e.message ? e.message : 'erreur réseau')}).</p><button type="button" class="btn btn-secondary" onclick="closeSheet()">Fermer</button>`);
+    openSheet(`<h3 class="sheet-title">Restaurer un programme</h3><p class="sheet-text">Aucun programme trouvé sur ton Drive (${escapeHtml(e && e.message ? e.message : 'erreur réseau')}).</p><button type="button" class="btn" onclick="closeSheet()">Fermer</button>`);
   }
 }
 
@@ -1325,7 +1317,7 @@ function appAlert(title, text = '', tone = 'info') {
   return askSheet({ tone, title, text, ok: 'OK' });
 }
 
-const LEAVE_EDITOR_ASK = { tone: 'warn', title: 'Attention', text: 'Revenir en arrière annulera la saisie. Continuer ?', ok: 'Revenir en arrière', cancel: 'Rester sur le programme' };
+const LEAVE_EDITOR_ASK = { tone: 'warn', danger: true, title: 'Revenir en arrière ?', text: 'Revenir en arrière annulera la saisie. Continuer ?', ok: 'Revenir en arrière', cancel: 'Rester sur le programme' };
 
 function closeSheet() {
   const overlay = document.getElementById('sheet-overlay');

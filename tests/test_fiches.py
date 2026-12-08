@@ -1,5 +1,5 @@
 """Fiches d'exercice (1.7.84) : appui long sur n'importe quelle image d'exercice → fiche (grande image, groupe,
-séries, « Bien faire », « À éviter », « Muscles », Fermer). Une fiche par exercice du catalogue. 1.8.118 : le toucher
+séries, temps de repos, « Bien faire », « À éviter », Fermer). Une fiche par exercice du catalogue. 1.8.118 : le toucher
 simple sur l'image ouvre aussi la fiche (sans ouvrir la ligne ni cocher l'exercice) ; la fiche s'ouvre au-dessus d'un
 volet (Ajouter un exercice) sans le fermer. 390 et 360 px, clair et sombre."""
 import sys
@@ -37,8 +37,8 @@ with Srv() as url, sync_playwright() as p:
             long_press(pg, badge)
             ok(tag + 'Séance : appui long sur l\'image → fiche', pg.evaluate(FICHE_OPEN))
             name = pg.evaluate("document.querySelector('#exercises-list .exercise-item .ex-icon-badge [data-ex]').dataset.ex")
-            ok(tag + 'fiche au nom de l\'exercice, avec Bien faire / À éviter / Muscles',
-               pg.inner_text('#fiche-title') == name and pg.locator('.fiche-sheet .exf-h').count() == 3 and pg.locator('.fiche-sheet ol.exf-list li').count() >= 4, name)
+            ok(tag + 'fiche au nom de l\'exercice, avec Bien faire / À éviter, sans Muscles',
+               pg.inner_text('#fiche-title') == name and pg.locator('.fiche-sheet .exf-h').count() == 2 and pg.locator('.fiche-sheet ol.exf-list li').count() >= 4, name)
             ok(tag + 'l\'appui long n\'a pas ouvert ni fermé la ligne', pg.evaluate("[...document.querySelectorAll('#exercises-list .exercise-item.open')].length") == open_before)
             ov = pg.evaluate(OVERFLOW_JS)
             ok(tag + 'fiche : rien ne déborde', ov['docW'] <= ov['vw'], ov)
@@ -92,7 +92,7 @@ with Srv() as url, sync_playwright() as p:
     # 1.7.86 : la fiche défile au doigt (téléphone)
     import json
     from harness import DATA
-    ctx = br.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2.625, is_mobile=True, has_touch=True, service_workers='block')
+    ctx = br.new_context(locale='fr-FR', viewport={'width': 390, 'height': 844}, device_scale_factor=2.625, is_mobile=True, has_touch=True, service_workers='block')
     pg = ctx.new_page(); pg.add_init_script("localStorage.setItem('h49_state', %s)" % json.dumps(json.dumps(DATA)))
     pg.goto(url + 'index.html'); pg.wait_for_timeout(500)
     pg.evaluate("switchTab('seance'); openFiche('Développé couché'); 0"); pg.wait_for_timeout(300)

@@ -10,7 +10,7 @@ with Srv() as url, sync_playwright() as p:
     br = p.chromium.launch()
     for w, scheme in ((390, 'light'), (360, 'light'), (390, 'dark'), (1280, 'light')):
         tag = f'{w} px {scheme} : '
-        ctx = br.new_context(viewport={'width': w, 'height': 844}, color_scheme=scheme)
+        ctx = br.new_context(locale='fr-FR', viewport={'width': w, 'height': 844}, color_scheme=scheme)
         pg = ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
         r = pg.goto(url + 'presentation.html'); pg.wait_for_timeout(400)

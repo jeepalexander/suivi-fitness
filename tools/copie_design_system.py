@@ -25,7 +25,7 @@ def main():
     tok = json.load(open(os.path.join(d, 'tokens.json')))
     out = ['# Design system « Mon Carnet de Salle » (copie)', '',
            '*Copie générée par `tools/copie_design_system.py` à partir des fichiers en ligne. Le design system en ligne fait foi.*', '',
-           'Lien : https://claude.ai/artifact/3S2EA84PKvSPvWeee4QpKK', '', '## Livre de marque', '', brand.strip(), '',
+           'Lien : https://claude.ai/artifact/TVa61jVbRPiedGFtC82mVz', '', '## Livre de marque', '', brand.strip(), '',
            '## Couleurs (`tokens.json`)', '', '| Jeton | Clair | Sombre | Usage |', '|---|---|---|---|']
     for t in tok['color']['tokens']:
         v = t['value']

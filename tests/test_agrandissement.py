@@ -66,11 +66,13 @@ with Srv() as url, sync_playwright() as p:
                     return [cv.width, Math.round(cv.clientWidth*devicePixelRatio*z)]}""", got)
                 ok(f'{t} graphique dessiné à la résolution agrandie (net)', abs(c[0] - c[1]) <= 2, c)
                 pg.evaluate("document.getElementById('exerciseChart').scrollIntoView({block:'center'})"); pg.wait_for_timeout(300)
-                pt = pg.evaluate("""z=>{const ch=Chart.getChart('exerciseChart');const m=ch.getDatasetMeta(0).data;const i=Math.floor(m.length/2);
-                    const r=ch.canvas.getBoundingClientRect();return [i, r.left+m[i].x*z, r.top+m[i].y*z, m.length]}""", got)
+                # 1.8.148 : un point par tranche de la période (certaines vides) : on prend les tranches qui ont une valeur
+                nn = pg.evaluate("Chart.getChart('exerciseChart').data.datasets[0].data.map((v,i)=>v!==null?i:-1).filter(i=>i>=0)")
+                pt = [nn[len(nn) // 2], 0, 0, len(nn)]
                 acts = []
-                for k in (pt[0], 1, pt[3] - 2):  # milieu, début et fin du graphique (l'écart grandissait vers la droite)
+                for k in (nn[len(nn) // 2], nn[0], nn[-1]):  # milieu, début et fin du graphique (l'écart grandissait vers la droite)
                     q = pg.evaluate("""([z,i])=>{const ch=Chart.getChart('exerciseChart');const m=ch.getDatasetMeta(0).data[i];
+                        const w=document.getElementById('exercise-scroll');w.scrollLeft=Math.max(0,m.x-w.clientWidth/2);
                         const r=ch.canvas.getBoundingClientRect();return [r.left+m.x*z, r.top+m.y*z]}""", [got, k])
                     pg.mouse.click(q[0], q[1]); pg.wait_for_timeout(250)
                     acts.append((k, pg.evaluate("(Chart.getChart('exerciseChart').tooltip.getActiveElements()||[]).map(a=>a.index)")))

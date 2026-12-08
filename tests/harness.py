@@ -7,7 +7,7 @@ REPO = Path(__file__).resolve().parent.parent
 DATA = json.load(open(REPO / 'tests' / 'fixture_data.json', encoding='utf-8'))  # jeu d'essai (le data.json de l'app est vide)
 
 # Éléments dont le texte déborde de leur boîte (hors graphiques et SVG) : doit rester vide
-OVERFLOW_JS = """()=>{const out=[];document.querySelectorAll('body *').forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&e.offsetParent!==null&&(e.scrollWidth>e.clientWidth+1)&&getComputedStyle(e).overflow==='visible'&&e.tagName!=='svg'&&!e.closest('svg')&&!e.closest('canvas'))out.push(e.tagName+'.'+e.className+' '+e.scrollWidth+'>'+e.clientWidth+' '+(e.textContent||'').trim().slice(0,30))});return {docW:document.documentElement.scrollWidth,vw:innerWidth,out:out.slice(0,10)}}"""
+OVERFLOW_JS = """()=>{const out=[];document.querySelectorAll('body *').forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&e.offsetParent!==null&&(e.scrollWidth>e.clientWidth+1)&&getComputedStyle(e).overflow==='visible'&&e.tagName!=='svg'&&!e.closest('svg')&&!e.closest('canvas')&&!e.closest('.trophy-scroll'))out.push(e.tagName+'.'+e.className+' '+e.scrollWidth+'>'+e.clientWidth+' '+(e.textContent||'').trim().slice(0,30))});return {docW:document.documentElement.scrollWidth,vw:innerWidth,out:out.slice(0,10)}}"""
 
 
 def _free_port():
@@ -31,13 +31,14 @@ class Srv:
 
 def newpage(br, w=390, h=844, scheme='light', sw='block', pref=None, seed=True, native_dialogs=True, zoom=1):
     """Page neuve avec les données du jeu d'essai (tests/fixture_data.json) dans localStorage ; pref = thème forcé ('light' / 'dark' / 'auto')."""
-    ctx = br.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2, service_workers=sw, color_scheme=scheme)
+    ctx = br.new_context(locale='fr-FR', viewport={'width': w, 'height': h}, device_scale_factor=2, service_workers=sw, color_scheme=scheme)
     # Le script Google Identity (sauvegarde Drive) n'est jamais chargé pour de vrai dans les tests.
     ctx.route('**/accounts.google.com/**', lambda r: r.fulfill(status=200, content_type='application/javascript', body=''))
     pg = ctx.new_page()
     errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
+    # Téléphone en français (l'app s'ouvre en anglais sinon, au premier lancement) : locale='fr-FR' ci-dessus
     # 1.8.34 : l'interface est agrandie selon la largeur de l'écran ; les tests historiques mesurent la mise en page
     # à 100 % (zoom=1). zoom=None : agrandissement réel de l'app (test_agrandissement.py).
     init = '' if zoom is None else 'window.__uiZoom=%s;' % zoom
@@ -60,8 +61,7 @@ def newpage(br, w=390, h=844, scheme='light', sw='block', pref=None, seed=True, 
 
 # Écrans de l'app : nom court -> JavaScript qui l'ouvre depuis n'importe quel autre écran (jeu d'essai chargé).
 _RAZ = ("document.querySelectorAll('.modal-overlay').forEach(m=>m.style.display='none');"
-        "if(typeof closeSheet==='function')closeSheet();if(typeof closeFiche==='function')closeFiche();"
-        "if(typeof closeBilan==='function')closeBilan();")
+        "if(typeof closeSheet==='function')closeSheet();if(typeof closeFiche==='function')closeFiche();")
 ECRANS = {
     'programmes':  "switchTab('programme'); setProgramView('home')",
     'plus':        "switchTab('programme'); setProgramView('home'); openProgramChooser()",

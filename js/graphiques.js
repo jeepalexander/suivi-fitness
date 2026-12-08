@@ -76,12 +76,11 @@ function renderStatsScopeButton() {
   const active = scope !== 'all' && getProgram(scope) && getProgram(scope).status === 'active';
   btn.innerHTML = `
     <span class="mem-ico${libre ? ' libre' : ''}${scope === 'all' ? ' grid' : ''}">${scope === 'all' ? GRID_SVG : (libre ? '1×' : SWAP_SVG)}</span>
-    <span class="scope-text"><span class="scope-name">${escapeHtml(statsScopeName(scope))}</span><span class="scope-sub">${statsScopeStatusHtml(scope)}</span></span>
+    <span class="scope-text"><span class="scope-name">${escapeHtml(statsScopeName(scope))}</span><span class="scope-sub">${periodTrainingTimeHtml()}</span></span>
     <span class="scope-chevron">${CHEVRON_SVG}</span>`;
-  const label = document.querySelector('#tab-progression .hero-label');
-  if (label) label.textContent = 'Indice de progression';   // 1.7.29 : même titre quel que soit le programme
+  updateHeroTitle();
   const typeBtn = document.getElementById('btn-vol-type');
-  if (typeBtn) typeBtn.hidden = statsLetters(scope).length === 0;
+  if (typeBtn) typeBtn.hidden = heroMode !== 'cardio' && statsLetters(scope).length === 0;
 }
 
 function openStatsScopeSheet() {
@@ -98,18 +97,16 @@ function openStatsScopeSheet() {
         <span class="restore-box round">${on ? CHECK_SVG : ''}</span>
       </button>`;
   };
-  openSheet(`<h3 class="sheet-title">Voir les statistiques de</h3><div class="restore-list">${items.map(row).join('')}${row({ id: 'all', name: 'Tous les programmes', has: true })}</div>`, { tall: true });
+  openSheet(`<h3 class="sheet-title">Voir les statistiques de</h3><div class="restore-list list-end">${items.map(row).join('')}${row({ id: 'all', name: 'Tous les programmes', has: true })}</div><button type="button" class="btn" onclick="closeSheet()">Fermer</button>`, { tall: true });
 }
 
 function setStatsScope(id) {
+  recordsBack = 0;
   statsScope = id;
   currentVolumeFilter = 'all';
-  const first = document.querySelector('.hero-card .filter-group .filter-btn');
-  if (first) highlightVolumeButton(first);
   updateSessionTypeButton();
   closeSheet();
-  populateExerciseSelect();
-  renderCharts();
+  keepReadingPlace(() => { populateExerciseSelect(); renderCharts(); });
 }
 
 // 1.8.46 : séance choisie dans la tuile de progression (filtre « A / B / C ») → ses exercices seulement
@@ -188,71 +185,72 @@ function populateExerciseSelect() {
   if (names.includes(previous)) select.value = previous;
 }
 
-// Met en surbrillance le bouton choisi parmi les filtres du graphique de volume
-// (les boutons du graphique par exercice ne sont pas concernés)
-function highlightVolumeButton(btn) {
-  document.querySelectorAll('#tab-progression .filter-btn').forEach(b => {
-    if(b.id !== 'btn-mode-max' && b.id !== 'btn-mode-vol') b.classList.remove('active');
-  });
-  if (btn) btn.classList.add('active');
+// Filtre unique du graphique « Poids total soulevé » (1.8.148) : un seul bouton qui tourne, à chaque appui :
+// toutes les séances, puis chaque séance du programme (A, B, C…), puis de nouveau toutes les séances.
+// 1.8.150 : le bloc indigo parle du poids soulevé ou du cardio (deux gélules en haut) ; en cardio, le bouton tournant
+// passe de « Kilomètres » à « Durée ».
+let heroMode = 'weight';          // 'weight' ou 'cardio'
+let heroCardioMetric = 'km';      // 'km' ou 'min'
+
+function updateHeroTitle() {
+  const label = document.querySelector('#tab-progression .hero-label');
+  if (label) label.textContent = heroMode === 'cardio' ? (heroCardioMetric === 'km' ? 'Cardio : distance (km)' : 'Cardio : durée (min)') : 'Poids total soulevé (kg)'; // 1.7.29 : même titre quel que soit le programme
+  document.querySelectorAll('#hero-modes [data-hero]').forEach(b => b.classList.toggle('active', b.dataset.hero === heroMode));
 }
 
-// Le bouton "par séance" affiche "A / B / C" au repos, puis la séance affichée (Séance A, B ou C)
+function setHeroMode(m) {
+  if (m !== 'weight' && m !== 'cardio') return;
+  heroMode = m;
+  renderCharts();
+}
+
+// Cardio d'une séance : kilomètres (mètres des séries cardio réalisées) et minutes
+function sessionCardio(h) {
+  let m = 0, s = 0;
+  (h.exercises || []).forEach(e => {
+    if (!exInfo(e.name).cardio) return;
+    (e.sets || []).filter(isPerformedCardioSet).forEach(st => { m += Number(st.meters) || 0; s += Number(st.seconds) || 0; });
+  });
+  return { km: m / 1000, min: s / 60 };
+}
+function sessionMinutes(h) { const m = /(\d+)\s*min/.exec(h.duration || ''); return m ? Number(m[1]) : 0; }
+
 function updateSessionTypeButton() {
+  updateHeroTitle();
   const typeBtn = document.getElementById('btn-vol-type');
   if (!typeBtn) return;
-  const letters = statsFilterLetters();
-  typeBtn.innerText = currentVolumeFilter === 'type' ? `Séance ${currentSessionTypeFilter}` : (letters.length > 3 ? `${letters[0]} / … / ${letters[letters.length - 1]}` : letters.join(' / ') || 'A / B / C');
-}
-
-// Bascule entre « un point par séance » et « chaque jour écoulé » (écart entre les séances)
-function toggleVolumeCalendar() {
-  volumeCalendarMode = !volumeCalendarMode;
-  if (volumeCalendarMode && currentVolumeFilter === 'month') {
-    // la vue par jour n'a pas de sens pour des totaux mensuels : retour à la vue par séance
-    currentVolumeFilter = 'all';
-    const first = document.querySelector('.hero-card .filter-group .filter-btn');
-    if (first) highlightVolumeButton(first);
-    updateSessionTypeButton();
+  if (heroMode === 'cardio') {
+    typeBtn.innerText = heroCardioMetric === 'km' ? 'Kilomètres' : 'Durée';
+    typeBtn.classList.remove('active');
+    typeBtn.hidden = false;
+    return;
   }
-  renderTonnageChart();
+  typeBtn.innerText = currentVolumeFilter === 'type' ? `Séance ${currentSessionTypeFilter}` : 'Toutes les séances';
+  typeBtn.classList.toggle('active', currentVolumeFilter === 'type');
 }
 
-function updateVolumeCalendarButton() {
-  const b = document.getElementById('btn-vol-calendar');
-  if (!b) return;
-  const label = volumeCalendarMode ? 'Revenir à un point par séance' : 'Afficher chaque jour écoulé pour voir l\'écart entre les séances';
-  b.setAttribute('aria-pressed', volumeCalendarMode ? 'true' : 'false');
-  b.setAttribute('aria-label', label);
-  b.title = label;
-}
-
-function setVolumeFilter(filter, btn) {
-  if (filter === 'month') volumeCalendarMode = false;
-  currentVolumeFilter = filter;
-  highlightVolumeButton(btn);
-  updateSessionTypeButton();
-  renderTonnageChart();
-  refreshSessionFilteredCharts();
-}
-
-// Chaque appui fait défiler les séances : A, puis B, puis C, puis A...
-// (le premier appui, depuis un autre filtre, démarre toujours sur A)
 function cycleSessionTypeFilter(btn) {
+  if (heroMode === 'cardio') {
+    heroCardioMetric = heroCardioMetric === 'km' ? 'min' : 'km';
+    renderCharts();
+    return;
+  }
   const letters = statsFilterLetters();
   if (!letters.length) return;
   if (currentVolumeFilter === 'type' && letters.includes(currentSessionTypeFilter)) {
     const idx = letters.indexOf(currentSessionTypeFilter);
-    currentSessionTypeFilter = letters[(idx + 1) % letters.length];
+    if (idx + 1 < letters.length) currentSessionTypeFilter = letters[idx + 1];
+    else currentVolumeFilter = 'all';
   } else {
     currentVolumeFilter = 'type';
     currentSessionTypeFilter = letters[0];
   }
-  highlightVolumeButton(btn);
   updateSessionTypeButton();
   renderTonnageChart();
   refreshSessionFilteredCharts();
+  renderHero(analyzeMonthlyProgress().overallStats); // 1.8.159 : le chiffre suit la séance choisie
 }
+
 
 function setExMetricMode(mode, btn) {
   currentExMetricMode = mode;
@@ -264,8 +262,8 @@ function setExMetricMode(mode, btn) {
 
 // Axe vertical fixe de la vue « par jour » : le graphique défile, pas les graduations.
 // Les graduations sont celles de Chart.js, repositionnées dans une colonne à gauche qui ne défile pas.
-function renderFixedYAxis(chart) {
-  const box = document.getElementById('hero-yaxis');
+function renderFixedYAxis(chart, boxId = 'hero-yaxis', fmt = v => fmtNum(v, { maximumFractionDigits: 2 })) {
+  const box = document.getElementById(boxId);
   if (!box) return;
   box.innerHTML = '';
   box.classList.toggle('on', !!chart);
@@ -273,7 +271,7 @@ function renderFixedYAxis(chart) {
   const y = chart.scales.y;
   y.ticks.forEach(t => {
     const span = document.createElement('span');
-    span.textContent = Number(t.value).toLocaleString('fr-FR');
+    span.textContent = fmt(t.value);
     span.style.top = y.getPixelForValue(t.value) + 'px';
     box.appendChild(span);
   });
@@ -285,159 +283,143 @@ function renderTonnageChart() {
   const ctx1 = canvas.getContext('2d');
   if (tonnageChart) tonnageChart.destroy();
 
-  let labels = [];
-  let data = [];
-  let deloadFlags = []; // 1.8.0 : séances de déload (plume sous le point)
   const hist = statsHistory();
-  if (currentVolumeFilter === 'type' && !statsFilterLetters().includes(currentSessionTypeFilter)) { currentVolumeFilter = 'all'; updateSessionTypeButton(); }
+  if (currentVolumeFilter === 'type' && !statsFilterLetters().includes(currentSessionTypeFilter)) { currentVolumeFilter = 'all'; }
+  updateSessionTypeButton();
   const keyOf = e => e.sessionKey || e.type;
+  const cardioMode = heroMode === 'cardio';
+  const sessions = hist.filter(e => e.date && (cardioMode || currentVolumeFilter !== 'type' || keyOf(e) === currentSessionTypeFilter));
+  const valueOf = e => cardioMode ? sessionCardio(e)[heroCardioMetric] : (parseFloat(e.tonnage) || 0);
 
-  if (hist.length === 0) {
-    labels = ['Aucune donnée'];
-    data = [0];
-  } else if (currentVolumeFilter === 'month') {
-    // --- VUE PAR MOIS ---
-    let monthlyData = {};
-    hist.forEach(e => {
-      if (!e.date) return;
-      const monthKey = e.date.substring(0, 7); // Format 'AAAA-MM'
-      if (!monthlyData[monthKey]) monthlyData[monthKey] = 0;
-      monthlyData[monthKey] += (parseFloat(e.tonnage) || 0);
-    });
-
-    // Tri chronologique strict des mois
-    const sortedMonths = Object.keys(monthlyData).sort((a, b) => a.localeCompare(b));
-
-    const monthNames = {
-      "01": "Janvier", "02": "Février", "03": "Mars", "04": "Avril",
-      "05": "Mai", "06": "Juin", "07": "Juillet", "08": "Août",
-      "09": "Septembre", "10": "Octobre", "11": "Novembre", "12": "Décembre"
-    };
-
-    sortedMonths.forEach(m => {
-      const [y, mm] = m.split('-');
-      const monthLabel = monthNames[mm] || mm;
-      labels.push(`${monthLabel} ${y}`);
-      data.push(monthlyData[m]);
-    });
-  } else if (currentVolumeFilter === 'type') {
-    // --- VUE PAR TYPE DE SÉANCE (A, B ou C) ---
-    const typedHistory = [...hist]
-      .filter(e => keyOf(e) === currentSessionTypeFilter)
-      .sort((a, b) => new Date(a.date) - new Date(b.date));
-
-    if (typedHistory.length === 0) {
-      labels = ['Aucune donnée'];
-      data = [0];
-    } else {
-      labels = typedHistory.map(e => `${e.type} (${formatDate(e.date)})`);
-      data = typedHistory.map(e => parseFloat(e.tonnage) || 0);
-      deloadFlags = typedHistory.map(e => !!e.isDeload);
-    }
-  } else {
-    // --- VUE PAR SÉANCE (toutes les séances) ---
-    const sortedHistory = [...hist].sort((a, b) => new Date(a.date) - new Date(b.date));
-
-    labels = sortedHistory.map(e => `${e.type} (${formatDate(e.date)})`);
-    data = sortedHistory.map(e => parseFloat(e.tonnage) || 0);
-    deloadFlags = sortedHistory.map(e => !!e.isDeload);
-  }
-
-  // Courbe blanche sur le bloc héros indigo
-  const lineLabel = currentVolumeFilter === 'type' ? `Tonnage séance ${currentSessionTypeFilter} (kg)` : 'Tonnage (kg)';
+  // 1.8.164 : périodes fixes (voir heroCalendar) : pas de défilement ; les périodes à venir restent vides ;
+  // la tendance ne porte que sur les périodes terminées (la période en cours, pas finie, la fausserait)
+  const cal = heroCalendar();
+  const labels = cal.map(b => b.label);
+  const data = cal.map(() => 0);
+  const deloadFlags = cal.map(() => false);
+  sessions.forEach(e => {
+    const x = dayNumOf(e.date);
+    const idx = cal.findIndex(b => x >= b.start && x < b.endEx);
+    if (idx < 0) return;
+    data[idx] += valueOf(e);
+    if (e.isDeload) deloadFlags[idx] = true;
+  });
+  const shown = data.map((v, i) => (cal[i].future ? null : v));
+  const SESSION_DOT = '#fbbf24';
+  const dotColors = shown.map((v, i) => (v > 0 ? SESSION_DOT : '#fff'));
+  const th = cardioMode ? { values: null, pct: null } : heroTrend(cal, data);
+  const trend = th.values;
+  const idxEl = document.getElementById('hero-index');
+  if (idxEl && !cardioMode) idxEl.textContent = th.pct === null ? '–' : `${th.pct > 0 ? '+' : ''}${th.pct} %`;
+  const spec = { unit: 'x', n: cal.length };
+  const lineLabel = cardioMode ? (heroCardioMetric === 'km' ? 'Distance (km)' : 'Durée (min)') : currentVolumeFilter === 'type' ? `Tonnage séance ${currentSessionTypeFilter} (kg)` : 'Tonnage (kg)';
   const onHero = 'rgba(255, 255, 255, 0.8)';
-
-  // --- Mode « par jour » : une colonne par jour entre la 1re séance et aujourd'hui, défilement horizontal ---
   const wrap = document.getElementById('hero-scroll');
   const inner = document.getElementById('hero-scroll-inner');
-  const calendar = volumeCalendarMode && currentVolumeFilter !== 'month' && hist.length > 0;
-  updateVolumeCalendarButton();
-  let dayDetails = null;
-  if (calendar) {
-    const sessions = hist.filter(e => e.date && (currentVolumeFilter !== 'type' || keyOf(e) === currentSessionTypeFilter));
-    const byDay = {};
-    sessions.forEach(e => {
-      const d = byDay[e.date] || (byDay[e.date] = { tonnage: 0, types: [] });
-      d.tonnage += parseFloat(e.tonnage) || 0; d.types.push(e.type);
-      if (e.isDeload) d.deload = true;
-    });
-    const keys = Object.keys(byDay).sort();
-    if (keys.length > 0) {
-      const toUtc = k => { const [y, m, d] = k.split('-').map(Number); return Date.UTC(y, m - 1, d); };
-      const iso = t => new Date(t).toISOString().slice(0, 10);
-      const now = new Date();
-      const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-      const start = toUtc(keys[0]);
-      const end = Math.max(today, toUtc(keys[keys.length - 1]));
-      labels = []; data = []; dayDetails = []; deloadFlags = [];
-      for (let t = start; t <= end; t += 86400000) {
-        const k = iso(t);
-        labels.push(k);
-        data.push(byDay[k] ? byDay[k].tonnage : null);
-        dayDetails.push(byDay[k] || null);
-        deloadFlags.push(!!(byDay[k] && byDay[k].deload));
-      }
-    }
-  }
-  const dayMode = !!dayDetails;
-  const PX_PER_DAY = 9; // ~3 fois plus serré qu'à 26 px : plusieurs semaines visibles d'un coup
   if (wrap && inner) {
-    wrap.classList.toggle('scrollable', dayMode);
-    inner.style.width = dayMode ? Math.max(labels.length * PX_PER_DAY, wrap.clientWidth || 0) + 'px' : '';
+    wrap.classList.add('scrollable'); // sert à la marge de l'axe fixe ; la période est entière, il n'y a plus de défilement
+    inner.style.width = (wrap.clientWidth || 300) + 'px';
   }
+  const manyLabels = cal.length > 7;
+  const asBars = statsPeriod === 'week';
+  const curIdx = cal.findIndex(b => b.current);
+  const watermark = heroWatermark();
+  // la période en cours (pas finie) est dessinée plus claire : creuse en courbe, barre translucide en barres
+  const curDot = shown.map((v, i) => (i === curIdx && v > 0 ? 'rgba(251, 191, 36, 0.3)' : dotColors[i]));
 
   tonnageChart = new Chart(ctx1, {
-    type: 'line',
+    type: asBars ? 'bar' : 'line',
     data: {
       labels: labels,
-      datasets: [{
+      datasets: [asBars ? {
         label: lineLabel,
-        data: data,
+        data: shown,
+        backgroundColor: shown.map((v, i) => (i === curIdx ? 'rgba(255, 255, 255, 0.5)' : 'rgba(255, 255, 255, 0.9)')),
+        borderWidth: 0,
+        borderRadius: 4,
+        borderSkipped: false,
+        maxBarThickness: 34,
+        categoryPercentage: 0.8,
+        barPercentage: 0.9
+      } : {
+        label: lineLabel,
+        data: shown,
         borderColor: '#fff',
         backgroundColor: 'rgba(255, 255, 255, 0.18)',
         borderWidth: 2.5,
         fill: true,
-        tension: dayMode ? 0 : 0.3,
-        spanGaps: true, // relie les séances à travers les jours sans séance
-        pointBackgroundColor: '#fff',
-        pointRadius: dayMode ? 4 : 3
-      }]
+        tension: 0.4,
+        cubicInterpolationMode: 'monotone',
+        pointBackgroundColor: curDot,
+        pointBorderColor: shown.map((v, i) => (v > 0 && i !== curIdx ? SESSION_DOT : '#fff')), // période en cours : cercle blanc
+        pointBorderWidth: 2,
+        // la courbe s'arrête à la dernière période terminée ; le point de la période en cours reste isolé (non relié)
+        segment: { borderColor: c => (c.p1DataIndex === curIdx ? 'transparent' : undefined), backgroundColor: c => (c.p1DataIndex === curIdx ? 'transparent' : undefined) },
+        pointRadius: manyLabels ? 3.5 : 4.5
+      }].concat(trend ? [{
+        type: 'line', label: 'Tendance', data: trend, borderColor: SESSION_DOT, borderWidth: 2, borderDash: [6, 5],
+        pointRadius: 0, pointHoverRadius: 0, fill: false, tension: 0, order: -1, spanGaps: false
+      }] : [])
     },
     options: {
       responsive: true,
-      maintainAspectRatio: false, // hauteur fixe (210 px, voir .hero-scroll-inner) : identique en vue par séance, par mois et par jour
-      layout: dayMode ? { padding: { left: 14, right: 22, top: 11 } } : {}, // top : compense les graduations Y (déportées dans l'axe fixe) pour garder la même zone de tracé // les dates des extrémités ne sont plus rognées
+      maintainAspectRatio: false, // hauteur fixe (210 px, voir .hero-scroll-inner)
+      layout: { padding: { left: 0, right: 0, top: 11 } },
       plugins: {
         legend: { display: false },
-        tooltip: dayMode ? { callbacks: {
-          title: items => { const k = labels[items[0].dataIndex]; const [y, m, d] = k.split('-'); return `${d}/${m}/${y}`; },
-          label: c => { const det = dayDetails[c.dataIndex]; return `${det ? det.types.join(' + ') + ' · ' : ''}${Math.round(c.parsed.y).toLocaleString('fr-FR')} kg`; }
-        } } : {}
+        tooltip: { filter: item => item.dataset.label !== 'Tendance', callbacks: {
+          title: items => cal[items[0].dataIndex].title,
+          label: c => cardioMode ? (heroCardioMetric === 'km' ? `${fmtNum(c.parsed.y, { maximumFractionDigits: 1 })} km` : `${Math.round(c.parsed.y)} min`) : `${Math.round(c.parsed.y).toLocaleString(uiLocale())} kg`
+        } }
       },
       scales: {
-        x: dayMode
-          ? { ticks: { color: onHero, font: { size: 10 }, maxRotation: 0, minRotation: 0, autoSkip: false, padding: 4.5,
-                callback: (v, i) => (i % 7 === 0 ? formatDate(labels[i]) : '') },
-              grid: { display: true, color: c => (c.index % 7 === 0 ? 'rgba(255, 255, 255, 0.16)' : 'transparent'),
-                      drawTicks: true, tickLength: 5, tickColor: c => (c.index % 7 === 0 ? 'rgba(255, 255, 255, 0.7)' : 'rgba(255, 255, 255, 0.35)') }, border: { display: false } }
-          : { ticks: { color: onHero, font: { size: 10 }, maxTicksLimit: 6, maxRotation: 0, minRotation: 0, autoSkip: true }, grid: { display: false }, border: { display: false } },
-        y: { ticks: { color: onHero, maxTicksLimit: 5, display: !dayMode }, grid: { color: 'rgba(255, 255, 255, 0.15)' }, border: { display: false } }
+        x: { offset: true, ticks: { color: onHero, font: { size: manyLabels ? 9 : 10 }, maxRotation: 0, minRotation: 0, autoSkip: false, padding: 4.5 },
+             grid: { display: true, color: 'rgba(255, 255, 255, 0.1)', offset: false, drawTicks: true, tickLength: 5, tickColor: 'rgba(255, 255, 255, 0.35)' }, border: { display: false } },
+        y: { beginAtZero: true, ticks: { color: onHero, maxTicksLimit: 5, display: false }, grid: { color: 'rgba(255, 255, 255, 0.15)' }, border: { display: false } }
       }
     },
-    plugins: [deloadMarksPlugin(deloadFlags, '#fff')]
+    plugins: [deloadMarksPlugin(deloadFlags, '#fff'), {
+      // nom de la période en cours en grand, semi-transparent, derrière la courbe
+      id: 'heroWatermark',
+      beforeDatasetsDraw(ch) {
+        const a = ch.chartArea, c = ch.ctx;
+        c.save(); c.font = `800 ${Math.round(Math.min(90, a.height * 0.55))}px ${getComputedStyle(document.body).fontFamily}`;
+        c.fillStyle = 'rgba(255, 255, 255, 0.13)'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(watermark, (a.left + a.right) / 2, (a.top + a.bottom) / 2); c.restore();
+      }
+    }, {
+      // 1.8.164 : grand indicateur semi-transparent en fond (S50, Déc., Q4, 2026) qui rappelle la période affichée
+      id: 'heroWatermark',
+      beforeDatasetsDraw(ch) {
+        const a = ch.chartArea, c = ch.ctx;
+        c.save(); c.font = `800 ${Math.round(Math.min(90, a.height * 0.55))}px ${getComputedStyle(document.body).fontFamily}`;
+        c.fillStyle = 'rgba(255, 255, 255, 0.13)'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(heroWatermark(), (a.left + a.right) / 2, (a.top + a.bottom) / 2); c.restore();
+      }
+    }, {
+      // trait vertical en pointillés sur la période en cours (celle qui n'entre pas dans la tendance)
+      id: 'heroNow',
+      afterDatasetsDraw(ch) {
+        if (curIdx < 0) return;
+        const x = ch.scales.x.getPixelForValue(curIdx), a = ch.chartArea, c = ch.ctx;
+        c.save(); c.setLineDash([4, 4]); c.strokeStyle = 'rgba(255, 255, 255, 0.6)'; c.lineWidth = 1.5;
+        c.beginPath(); c.moveTo(x, a.top); c.lineTo(x, a.bottom); c.stroke(); c.restore();
+      }
+    }]
   });
-  renderFixedYAxis(dayMode ? tonnageChart : null);
-  // vue par jour : on arrive sur les séances les plus récentes, on remonte le temps en défilant vers la gauche
-  if (dayMode && wrap) wrap.scrollLeft = wrap.scrollWidth;
+  tonnageChart.trendData = trend; tonnageChart.trendPct = th.pct; tonnageChart.watermark = watermark; tonnageChart.heroCal = cal; tonnageChart.sessionDots = shown.map(v => v > 0); // pour les tests
+  renderFixedYAxis(tonnageChart);
 }
 
-// 1RM estimé d'une séance (formule d'Epley) : meilleure série faite en 10 répétitions ou moins ; null si aucune
+// 1RM estimé d'une séance (formule d'Epley) : meilleure série de la séance ; null si aucune série valide.
+// 1.8.147 : une série de plus de 10 répétitions compte aussi, calculée comme une série de 10.
 function estimateOneRepMax(sets) {
   let best = null;
   (sets || []).forEach(s => {
     const w = parseFloat(s.weight) || 0, r = Math.round(parseFloat(s.reps) || 0);
-    if (w <= 0 || r < 1 || r > 10) return;
-    const rm = r === 1 ? w : w * (1 + r / 30);
+    if (w <= 0 || r < 1) return;
+    const reps = Math.min(r, 10);
+    const rm = reps === 1 ? w : w * (1 + reps / 30);
     if (best === null || rm > best) best = rm;
   });
   return best === null ? null : Math.round(best * 2) / 2;
@@ -459,10 +441,32 @@ function bestBodyweightSet(sets) {
 function repsText(n) { return `${n} rép.`; }
 
 function formatKgHalf(v) {
-  return (Math.round((Number(v) || 0) * 2) / 2).toLocaleString('fr-FR') + ' kg';
+  return fmtNum(Math.round((Number(v) || 0) * 2) / 2, { maximumFractionDigits: 1 }) + ' kg';
 }
 
+// 1.8.145 (co-auteur : Claude) : flèches à la suite du choix d'exercice (Progression et Suivi cardio) : précédent / suivant
+// dans la liste ; inactives aux deux extrémités.
+function stepSelect(selectId, dir, render) {
+  const select = document.getElementById(selectId);
+  if (!select) return;
+  const i = select.selectedIndex + dir;
+  if (i < 0 || i >= select.options.length) return;
+  select.selectedIndex = i;
+  render();
+}
+function updateSteppers(selectId, prevId, nextId) {
+  const select = document.getElementById(selectId);
+  const prev = document.getElementById(prevId), next = document.getElementById(nextId);
+  if (!select || !prev || !next) return;
+  prev.disabled = select.selectedIndex <= 0;
+  next.disabled = select.selectedIndex < 0 || select.selectedIndex >= select.options.length - 1;
+}
+function stepExercise(dir) { stepSelect('exercise-filter', dir, renderExerciseChart); }
+function stepCardio(dir) { stepSelect('cardio-filter', dir, renderCardioChart); }
+function updateExerciseSteppers() { updateSteppers('exercise-filter', 'exercise-prev', 'exercise-next'); }
+
 function renderExerciseChart() {
+  updateExerciseSteppers();
   const canvas = document.getElementById('exerciseChart');
   if(!canvas) return;
   const ctx = canvas.getContext('2d');
@@ -520,12 +524,21 @@ function renderExerciseChart() {
   const shown = exSeries(statsFocusHistory() || statsHistory(), true);
   const whole = exSeries(state.history, false);
   const labels = shown.labels, chartData = shown.data, dates = shown.dates, rmData = shown.rm;
+  // 1.8.148 : la courbe suit la période choisie : un point par jour, semaine ou mois (charge max ou record de la tranche, volume additionné)
+  const bx = bucketPoints(dates.map((d, i) => ({ date: d, v: chartData[i], rm: showRm ? rmData[i] : null, lest: repsMode ? lestData[i] : 0, deload: !!exDeload[i] })), g => {
+    const rms = g.map(p => p.rm).filter(v => v !== null && v !== undefined);
+    const best = g.reduce((a, p) => p.v >= a.v ? p : a);
+    return { v: currentExMetricMode === 'volume' ? g.reduce((s, p) => s + p.v, 0) : best.v, rm: rms.length ? Math.max(...rms) : null, lest: best.lest, deload: g.some(p => p.deload) };
+  });
+  const bData = bx.picked.map(p => p ? p.v : null), bRm = bx.picked.map(p => p ? p.rm : null);
+  const bDeload = bx.picked.map(p => !!(p && p.deload)), bLest = bx.picked.map(p => p ? p.lest : 0);
+  const toB = i => i >= 0 ? bx.idxOf[i] : -1;
 
   // Bande ambre : séances du palier en cours pour cet exercice (règle des 4 dernières séances)
   let plateauStart = -1;
   try {
     const plateau = analyzeMonthlyProgress(state.history).plateaus.find(p => isSelected(p.exercise));
-    if (plateau) plateauStart = dates.findIndex(d => d >= plateau.sinceDate);
+    if (plateau) plateauStart = toB(dates.findIndex(d => d >= plateau.sinceDate));
   } catch (e) { plateauStart = -1; }
   const note = document.getElementById('exercise-plateau-note');
   if (note) note.hidden = plateauStart < 0;
@@ -533,9 +546,9 @@ function renderExerciseChart() {
   const bandPlugin = {
     id: 'plateauBand',
     beforeDatasetsDraw(chart) {
-      if (plateauStart < 0 || chartData.length === 0) return;
+      if (plateauStart < 0 || !bData.some(v => v !== null)) return;
       const { ctx: c, chartArea, scales } = chart;
-      const step = chartData.length > 1 ? (scales.x.getPixelForValue(1) - scales.x.getPixelForValue(0)) : 0;
+      const step = bData.length > 1 ? (scales.x.getPixelForValue(1) - scales.x.getPixelForValue(0)) : 0;
       const left = Math.max(chartArea.left, scales.x.getPixelForValue(plateauStart) - step / 2);
       c.save();
       c.fillStyle = CHART_COLORS.band;
@@ -544,14 +557,14 @@ function renderExerciseChart() {
     }
   };
 
-  const hasRm = showRm && rmData.some(v => v !== null);
+  const hasRm = showRm && bRm.some(v => v !== null);
   // 1.8.11 : records de l'exercice (charge max et meilleur 1RM estimé de tout l'historique), dernier en date si égalité
   // 1.8.111 : records de tout l'historique ; la marque ne se pose que si la séance du record est affichée
   const recMaxW = whole.data.length ? Math.max(...whole.data) : null;
-  const recMaxIdx = hasRm ? shown.ids.indexOf(whole.ids[whole.data.lastIndexOf(recMaxW)]) : -1;
+  const recMaxIdx = hasRm ? toB(shown.ids.indexOf(whole.ids[whole.data.lastIndexOf(recMaxW)])) : -1;
   const recRmAll = whole.rm.filter(v => v !== null);
   const recRm = recRmAll.length ? Math.max(...recRmAll) : null;
-  const recRmIdx = hasRm ? shown.ids.indexOf(whole.ids[whole.rm.lastIndexOf(recRm)]) : -1;
+  const recRmIdx = hasRm ? toB(shown.ids.indexOf(whole.ids[whole.rm.lastIndexOf(recRm)])) : -1;
   const hasReps = repsMode && chartData.length > 0;
   const legend = document.getElementById('exercise-legend');
   const rmNote = document.getElementById('exercise-rm-note');
@@ -561,7 +574,7 @@ function renderExerciseChart() {
     legend.classList.toggle('reps', hasReps);
     if (hasRm) {
       // 1.8.11 : deux records indépendants : charge max (trophée) et meilleur 1RM estimé (étoile).
-      // Le 1RM ne se calcule que sur des séries de 10 rép. ou moins : il ne peut pas toujours venir de la charge max.
+      // Le 1RM ne vient pas toujours de la séance de la charge max (1.8.147 : les séries au-delà de 10 rép. comptent pour 10).
       document.getElementById('exercise-legend-max-label').textContent = 'Charge max';
       document.getElementById('exercise-legend-rm-label').textContent = '1RM estimé';
       document.getElementById('exercise-legend-max').innerHTML = escapeHtml(formatKgHalf(recMaxW)) + '<span class="ex-legend-mark">' + BADGE_SVG + '</span>';
@@ -579,13 +592,15 @@ function renderExerciseChart() {
   const labelTitle = currentExMetricMode === 'volume' ? 'Volume Cumulé (kg)' : (repsMode ? 'Répétitions' : 'Charge Max (kg)');
   const color = currentExMetricMode === 'volume' ? CHART_COLORS.volume : CHART_COLORS.primary;
 
+  const sbox = periodScrollBox('exercise', bx.buckets.length);
   exerciseChart = new Chart(ctx, {
     type: 'line',
     data: {
-      labels: labels.length ? labels : ['Aucune donnée'],
+      labels: bx.buckets.map((b, i) => bucketTick(b, sbox.spec.unit, i === 0)),
       datasets: [{
         label: labelTitle,
-        data: chartData.length ? chartData : [0],
+        data: bData,
+        spanGaps: true,
         borderColor: color,
         backgroundColor: `${color}22`,
         borderWidth: 2.5,
@@ -594,7 +609,7 @@ function renderExerciseChart() {
         pointRadius: 3
       }].concat(hasRm ? [{
         label: '1RM estimé (kg)',
-        data: rmData,
+        data: bRm,
         borderColor: color,
         borderDash: [5, 5],
         borderWidth: 2,
@@ -607,20 +622,25 @@ function renderExerciseChart() {
     },
     options: {
       responsive: true,
-      layout: { padding: { top: hasRm ? 24 : 0 } }, // 1.8.11 : place pour le trophée et l'étoile
+      maintainAspectRatio: false, // hauteur fixe (--pc-h, voir .pc-scroll-inner)
+      layout: { padding: { top: hasRm ? 24 : 6 } }, // 1.8.11 : place pour le trophée et l'étoile
       plugins: {
         legend: { display: false },
         // Poids du corps : « 12 rép. », et le lest quand il y en a un (« 12 rép. · PDC +5 kg »)
-        tooltip: repsMode ? { callbacks: { label: c => repsText(c.parsed.y) + (lestData[c.dataIndex] ? ' · ' + lestText(lestData[c.dataIndex]) : '') } } : {}
+        tooltip: { callbacks: Object.assign({ title: items => bucketTitle(bx.buckets[items[0].dataIndex], sbox.spec.unit) },
+          repsMode ? { label: c => repsText(c.parsed.y) + (bLest[c.dataIndex] ? ' · ' + lestText(bLest[c.dataIndex]) : '') } : {}) }
       },
       scales: {
-        x: { ticks: { color: CHART_COLORS.tick, font: { size: 10 }, maxTicksLimit: 6, maxRotation: 0, minRotation: 0, autoSkip: true }, grid: { display: false } },
-        y: { beginAtZero: repsMode, ticks: { color: CHART_COLORS.tick, maxTicksLimit: 5, precision: repsMode ? 0 : undefined }, grid: { color: CHART_COLORS.grid }, border: { display: false } }
+        x: periodXScale(sbox, CHART_COLORS.tick),
+        y: { beginAtZero: repsMode, ticks: { color: CHART_COLORS.tick, maxTicksLimit: 5, precision: repsMode ? 0 : undefined, display: false }, grid: { color: CHART_COLORS.grid }, border: { display: false } }
       }
     },
-    plugins: [bandPlugin, deloadMarksPlugin(exDeload, CHART_COLORS.warn), recordMarksPlugin(recMaxIdx, recRmIdx, CHART_COLORS.trophy)]
+    plugins: [bandPlugin, deloadMarksPlugin(bDeload, CHART_COLORS.warn), recordMarksPlugin(recMaxIdx, recRmIdx, CHART_COLORS.trophy)]
   });
   exerciseChart.recordIdx = { max: recMaxIdx, rm: recRmIdx }; // 1.8.111 : pour les tests
+  exerciseChart.sessionData = chartData; exerciseChart.sessionRm = rmData; exerciseChart.sessionLabels = labels; // 1.8.148 : un point par séance, pour les tests
+  renderFixedYAxis(exerciseChart, 'exercise-yaxis');
+  if (sbox.wrap) sbox.wrap.scrollLeft = sbox.wrap.scrollWidth; // on arrive sur la période la plus récente
 }
 
 function addWeight() {
@@ -664,6 +684,9 @@ function renderCardioChart() {
     select.innerHTML = names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)} · ${cardioUnit(n).suffix}</option>`).join('');
     select.value = names.includes(prev) ? prev : names[0];
     select.hidden = names.length < 2;
+    const picker = document.getElementById('cardio-picker');
+    if (picker) picker.hidden = names.length < 2; // un seul exercice cardio : ni choix ni flèches
+    updateSteppers('cardio-filter', 'cardio-prev', 'cardio-next');
   }
   const name = select && select.value ? select.value : names[0];
   const unit = cardioUnit(name);
@@ -698,18 +721,24 @@ function renderCardioChart() {
     empty.textContent = `Pas encore de séance avec « ${name} ». ${unit.label === 'Allure' ? `L'allure ${unit.suffix} s'affichera ici (plus bas = plus rapide).` : `${unit.label === 'Vitesse' ? 'La vitesse' : 'Le rythme'} (${unit.suffix}) s'affichera ici.`}`;
   }
   canvas.hidden = points.length === 0;
+  const pcBox = document.getElementById('cardio-pc');
+  if (pcBox) pcBox.hidden = points.length === 0;
   const cur = document.getElementById('cardio-current');
   if (cur) cur.textContent = points.length ? unit.fmt(points[points.length - 1].v) : '–';
   const unitEl = document.getElementById('cardio-unit');
   if (unitEl) unitEl.textContent = `${unit.suffix} · ${name}`;
   if (!points.length) return;
+  // 1.8.148 : un point par tranche de la période (la meilleure série de la tranche, selon la règle des records)
+  const bx = bucketPoints(points, g => g.reduce((a, p) => (rule.lower ? p.v < a.v : p.v > a.v) ? p : a));
+  const sbox = periodScrollBox('cardio', bx.buckets.length);
   cardioChart = new Chart(canvas.getContext('2d'), {
     type: 'line',
     data: {
-      labels: points.map(p => formatDate(p.date)),
+      labels: bx.buckets.map((b, i) => bucketTick(b, sbox.spec.unit, i === 0)),
       datasets: [{
         label: `${unit.label} (${unit.suffix})`,
-        data: points.map(p => Math.round(p.v * 10) / 10),
+        data: bx.picked.map(p => p ? Math.round(p.v * 10) / 10 : null),
+        spanGaps: true,
         borderColor: CHART_COLORS.success,
         backgroundColor: CHART_COLORS.success + '22',
         borderWidth: 2.5, pointRadius: 3, fill: true, tension: 0.2
@@ -717,19 +746,24 @@ function renderCardioChart() {
     },
     options: {
       responsive: true,
+      maintainAspectRatio: false,
       layout: { padding: { top: 24 } }, // 1.8.112 : place pour la coupe du record
-      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${unit.fmt(c.parsed.y)} ${unit.suffix}` } } },
+      plugins: { legend: { display: false }, tooltip: { callbacks: { title: items => bucketTitle(bx.buckets[items[0].dataIndex], sbox.spec.unit), label: c => `${unit.fmt(c.parsed.y)} ${unit.suffix}` } } },
       scales: {
-        x: { ticks: { color: CHART_COLORS.tick, maxTicksLimit: 6, maxRotation: 0, minRotation: 0, autoSkip: true }, grid: { display: false } },
-        y: { ticks: { color: CHART_COLORS.tick, maxTicksLimit: 5, callback: v => unit.fmt(v) }, grid: { color: CHART_COLORS.grid }, border: { display: false } }
+        x: periodXScale(sbox, CHART_COLORS.tick),
+        y: { ticks: { color: CHART_COLORS.tick, maxTicksLimit: 5, display: false }, grid: { color: CHART_COLORS.grid }, border: { display: false } }
       }
     },
-    plugins: [deloadMarksPlugin(points.map(p => p.deload), CHART_COLORS.warn), recordMarksPlugin(recIdx, -1, CHART_COLORS.trophy)]
+    plugins: [deloadMarksPlugin(bx.picked.map(p => !!(p && p.deload)), CHART_COLORS.warn), recordMarksPlugin(recIdx >= 0 ? bx.idxOf[recIdx] : -1, -1, CHART_COLORS.trophy)]
   });
-  cardioChart.recordIdx = recIdx; // 1.8.112 : pour les tests
+  cardioChart.recordIdx = recIdx >= 0 ? bx.idxOf[recIdx] : -1; // 1.8.112 : pour les tests
+  cardioChart.sessionData = points.map(p => Math.round(p.v * 10) / 10); // 1.8.148 : un point par séance, pour les tests
+  renderFixedYAxis(cardioChart, 'cardio-yaxis', v => unit.fmt(v));
+  if (sbox.wrap) sbox.wrap.scrollLeft = sbox.wrap.scrollWidth;
 }
 
 function renderCharts() {
+  renderPeriodBar();
   renderStatsScopeButton();
   updateSessionTypeButton();
   renderTonnageChart();
@@ -748,13 +782,17 @@ function renderCharts() {
     wcur.textContent = last === null ? '–' : last;
   }
 
+  // 1.8.148 : un point par tranche de la période (la dernière pesée de la tranche)
+  const wx = bucketPoints((state.weights || []).filter(w => w.date).slice().sort((a, b) => String(a.date).localeCompare(String(b.date))), g => g[g.length - 1]);
+  const sbox = periodScrollBox('weight', wx.buckets.length);
   weightChart = new Chart(ctx2, {
     type: 'line',
     data: {
-      labels: state.weights.map(w => formatDate(w.date)),
+      labels: wx.buckets.map((b, i) => bucketTick(b, sbox.spec.unit, i === 0)),
       datasets: [{
         label: 'Poids (kg)',
-        data: state.weights.map(w => w.weight),
+        data: wx.picked.map(p => p ? p.weight : null),
+        spanGaps: true,
         borderColor: CHART_COLORS.success,
         backgroundColor: CHART_COLORS.success + '22',
         borderWidth: 2.5,
@@ -765,11 +803,15 @@ function renderCharts() {
     },
     options: {
       responsive: true,
-      plugins: { legend: { display: false } },
+      maintainAspectRatio: false,
+      layout: { padding: { top: 6 } },
+      plugins: { legend: { display: false }, tooltip: { callbacks: { title: items => bucketTitle(wx.buckets[items[0].dataIndex], sbox.spec.unit) } } },
       scales: {
-        x: { ticks: { color: CHART_COLORS.tick, maxTicksLimit: 6, maxRotation: 0, minRotation: 0, autoSkip: true }, grid: { display: false } },
-        y: { ticks: { color: CHART_COLORS.tick, maxTicksLimit: 5 }, grid: { color: CHART_COLORS.grid }, border: { display: false } }
+        x: periodXScale(sbox, CHART_COLORS.tick),
+        y: { ticks: { color: CHART_COLORS.tick, maxTicksLimit: 5, display: false }, grid: { color: CHART_COLORS.grid }, border: { display: false } }
       }
     }
   });
+  renderFixedYAxis(weightChart, 'weight-yaxis');
+  if (sbox.wrap) sbox.wrap.scrollLeft = sbox.wrap.scrollWidth;
 }

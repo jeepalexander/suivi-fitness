@@ -6,7 +6,7 @@ Usage : python3 tools/assembler_site.py <dossier main> <dossier dev> <dossier si
 """
 import json, os, shutil, sys
 
-IGNORE = shutil.ignore_patterns('.git', '.github', 'tests', 'tools', 'docs', '__pycache__', '*.pyc', '.gitignore')
+IGNORE = shutil.ignore_patterns('.git', '.github', 'tests', 'tools', 'docs', 'CLAUDE.md', '__pycache__', '*.pyc', '.gitignore')
 
 
 def copy(src, dst):

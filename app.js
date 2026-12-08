@@ -168,6 +168,9 @@ function deloadMarksPlugin(flags, color) {
 if (typeof Chart !== 'undefined') {
   Chart.defaults.font.family = "'Figtree', system-ui, sans-serif";
   Chart.defaults.font.size = 13; // 12 par défaut, +1 comme le reste de l'interface
+  // 1.8.140 : graduations et bulles des graphiques avec le point décimal, comme le reste de l'app
+  Chart.defaults.scales.linear.ticks.callback = v => fmtNum(v, { maximumFractionDigits: 2 });
+  Chart.defaults.plugins.tooltip.callbacks.label = c => `${c.dataset.label ? c.dataset.label + ' : ' : ''}${fmtNum(c.parsed.y, { maximumFractionDigits: 2 })}`;
   // 1.8.34 : l'interface est agrandie par un zoom CSS (--ui-zoom) : les graphiques sont dessinés d'autant plus finement,
   // sinon ils seraient agrandis comme une image (légèrement flous).
   try {
@@ -262,8 +265,7 @@ let workoutSeconds = 0;
 
 // Graphiques : instances Chart.js (gardées pour les détruire avant de redessiner) et état des boutons de filtre
 let tonnageChart, exerciseChart, weightChart, cardioChart;
-let volumeCalendarMode = false; // false : un point par séance ; true : une colonne par jour (écarts visibles, défilement horizontal)
-let currentVolumeFilter = 'all'; // 'all' (séances), 'month' (par mois) ou 'type' (séance A/B/C)
+let currentVolumeFilter = 'all'; // 'all' (toutes les séances) ou 'type' (une séance du programme : A, B, C…)
 let currentSessionTypeFilter = 'A';
 let currentExMetricMode = 'max';
 
@@ -584,6 +586,7 @@ function normalizePrograms() {
   mergeRemovedExercises();
   if (!Array.isArray(state.programs)) state.programs = [];
   if (!state.deload || typeof state.deload !== 'object') state.deload = { shift: 0, postponedAt: null };
+  syncDeloadChoice();
   try { QuickLogic.adoptMemory(state, localStorage); } catch (e) { /* mémoire de la saisie rapide : facultative */ }
   let seenActive = false;
   state.programs.forEach(p => {
@@ -634,8 +637,8 @@ function paceSecPerKm(seconds, meters) {
 const CARDIO_UNITS = {
   pace500: { label: 'Allure', suffix: '/500 m', lowerIsBetter: true, value: (sec, amt) => (sec > 0 && amt > 0 ? sec * 500 / amt : 0), fmt: v => formatDurationMS(v) },
   pacekm: { label: 'Allure', suffix: '/km', lowerIsBetter: true, value: (sec, amt) => (sec > 0 && amt > 0 ? sec * 1000 / amt : 0), fmt: v => formatDurationMS(v) },
-  kmh: { label: 'Vitesse', suffix: 'km/h', lowerIsBetter: false, value: (sec, amt) => (sec > 0 && amt > 0 ? (amt / 1000) / (sec / 3600) : 0), fmt: v => v.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) },
-  floorsmin: { label: 'Rythme', suffix: 'étages/min', lowerIsBetter: false, value: (sec, amt) => (sec > 0 && amt > 0 ? amt / (sec / 60) : 0), fmt: v => v.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) }
+  kmh: { label: 'Vitesse', suffix: 'km/h', lowerIsBetter: false, value: (sec, amt) => (sec > 0 && amt > 0 ? (amt / 1000) / (sec / 3600) : 0), fmt: v => fmtNum(v, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) },
+  floorsmin: { label: 'Rythme', suffix: 'étages/min', lowerIsBetter: false, value: (sec, amt) => (sec > 0 && amt > 0 ? amt / (sec / 60) : 0), fmt: v => fmtNum(v, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) }
 };
 function cardioUnit(name) { return CARDIO_UNITS[exInfo(name).unit] || null; }
 // Distance saisie en kilomètres pour le tapis et les vélos, en mètres pour le rameur et le ski trainer
@@ -671,7 +674,7 @@ function recordBest(rule, sets) {
 function recordBeats(rule, cur, prev) { return cur > 0 && (rule.lower ? (prev > 0 && cur < prev) : cur > prev); }
 // Textes d'un record : valeur et gain (« 2:05 /500 m » et « −0:03 », « 85 kg » et « +2,5 kg »)
 function recordTexts(name, rule, cur, prev) {
-  const kg = v => `${String(Math.round(v * 100) / 100).replace('.', ',')} kg`;
+  const kg = v => `${String(Math.round(v * 100) / 100)} kg`;
   if (rule.kind === 'pace') {
     const u = cardioUnit(name);
     const d = Math.abs(cur - prev);
@@ -740,13 +743,59 @@ function latestBodyWeight() {
 function lestText(lest) {
   const l = parseFloat(lest) || 0;
   if (l === 0) return 'PDC';
-  return `PDC ${l > 0 ? '+' : '−'}${String(Math.abs(l)).replace('.', ',')} kg`;
+  return `PDC ${l > 0 ? '+' : '−'}${String(Math.abs(l))} kg`;
 }
 
 // ============================================================
 // 5. DÉLOAD (SEMAINE DE RELÂCHE)
 // ============================================================
-// Déload global (tous programmes confondus) : séances 10, 11 et 12 de chaque cycle de 12.
+// Déload global (tous programmes confondus) : les 3 dernières séances de chaque cycle (10, 11 et 12 pour un cycle de 12).
+// 1.8.156 : la longueur du cycle se règle dans Réglages (state.deload.every : 8, 12 ou 16 ; 0 = jamais de décharge).
+const DELOAD_CHOICES = [0, 8, 12, 16];
+function deloadEvery() {
+  const e = state && state.deload ? state.deload.every : undefined;
+  return DELOAD_CHOICES.includes(e) ? e : 12;
+}
+// Place de la séance en cours dans le cycle de décharge : « 7 / 12 » (les 3 dernières sont des séances de décharge)
+function deloadCountdown() {
+  const e = deloadEvery();
+  if (!e || !state || !state.history) return null;
+  const n = deloadCycleNumber();
+  return { pos: n > 0 ? ((n - 1) % e) + 1 : 1, every: e, active: checkDeloadStatus() };
+}
+function setDeloadEvery(v) {
+  v = parseInt(v, 10);
+  if (!state || !DELOAD_CHOICES.includes(v)) return;
+  if (!state.deload) state.deload = { shift: 0, postponedAt: null };
+  state.deload.every = v;
+  saveState();
+  syncDeloadChoice();
+  if (editingOriginalId === null) refreshDeloadUi();
+}
+function syncDeloadChoice() {
+  const e = deloadEvery();
+  document.querySelectorAll('#deload-choice [data-deload-choice]').forEach(btn => {
+    const sel = parseInt(btn.dataset.deloadChoice, 10) === e;
+    btn.classList.toggle('active', sel);
+    btn.setAttribute('aria-checked', sel ? 'true' : 'false');
+  });
+  const next = document.getElementById('deload-next'), c = deloadCountdown();
+  if (next) {
+    next.hidden = !c;
+    if (c) {
+      next.classList.toggle('active', c.active);
+      document.getElementById('deload-next-fill').style.width = Math.round(100 * c.pos / c.every) + '%';
+      document.getElementById('deload-next-text').textContent = `${c.pos} / ${c.every}`;
+      const left = c.every - 2 - c.pos;
+      document.getElementById('deload-next-label').textContent = c.active ? 'Décharge en cours' : `Décharge dans ${left} séance${left > 1 ? 's' : ''}`;
+      next.setAttribute('aria-label', `Séance ${c.pos} sur ${c.every} avant la fin du cycle de décharge`);
+    }
+  }
+  const hint = document.getElementById('deload-hint');
+  if (hint) hint.textContent = e
+    ? `Choisis le nombre de séances entre deux décharges. Une semaine de décharge (−20 % sur les charges) est proposée sur les 3 dernières séances de chaque série de ${e}. Tu peux toujours la reporter.`
+    : "Aucune semaine de décharge n'est proposée. Tu peux la remettre quand tu veux.";
+}
 // « Reporter à la prochaine séance » décale le cycle d'une séance (state.deload.shift) ; tant que la séance en
 // cours n'est pas enregistrée (postponedAt = nombre de séances au moment du report), le report peut être annulé.
 function deloadCycleNumber() {
@@ -755,8 +804,10 @@ function deloadCycleNumber() {
 }
 function checkDeloadStatus() {
   if (!state || !state.history) return false;
+  const e = deloadEvery();
+  if (!e) return false;
   const n = deloadCycleNumber();
-  return n > 0 && (n % 12 === 0 || (n % 12 >= 10));
+  return n > 0 && (n % e === 0 || (n % e >= e - 2));
 }
 function isDeloadPostponed() {
   return !!(state && state.deload && state.deload.postponedAt !== null && state.deload.postponedAt !== undefined
@@ -764,23 +815,28 @@ function isDeloadPostponed() {
 }
 async function openDeloadInfo() { // 1.7.96
   if (!isDeloadActive() || editingOriginalId !== null) return;
-  const choix = await askSheet({ tone: 'info', title: 'Déload −20 %',
-    text: 'Le déload (appelé semaine de décharge) est automatiquement proposé toutes les 12 séances. Il permet aux muscles de récupérer. Si tu te sens vraiment bien, tu peux le reporter à la prochaine séance.',
-    ok: 'Suivre le conseil de déload', cancel: 'Reporter', cancelValue: 'reporter' });
+  const choix = await askSheet({ tone: 'info', title: 'Décharge −20 %',
+    text: `La semaine de décharge est automatiquement proposée toutes les ${deloadEvery()} séances. Elle permet aux muscles de récupérer. Si tu te sens vraiment bien, tu peux la reporter à la prochaine séance.`,
+    ok: 'Suivre le conseil de décharge', cancel: 'Reporter', cancelValue: 'reporter' });
   if (choix === 'reporter') postponeDeload(); // « Suivre le conseil » ou fermer : le déload reste
 }
 function postponeDeload() {
   if (!state || !checkDeloadStatus() || editingOriginalId !== null) return;
   if (!state.deload) state.deload = { shift: 0, postponedAt: null };
-  state.deload.shift = (parseInt(state.deload.shift, 10) || 0) + 1;
+  // 1.8.157 : reporter décale tout le bloc de 3 séances de décharge, quelle que soit celle où on le fait
+  // (1re : +1, 2e : +2, 3e : +3), pour que la prochaine séance soit normale et que les 3 de décharge suivent.
+  const e = deloadEvery(), r = deloadCycleNumber() % e;
+  const step = r === 0 ? 3 : Math.max(1, r - (e - 3));
+  state.deload.shift = (parseInt(state.deload.shift, 10) || 0) + step;
+  state.deload.postponedBy = step;
   state.deload.postponedAt = state.history.length;
   saveState();
   refreshDeloadUi();
 }
 function cancelDeloadPostpone() {
   if (!isDeloadPostponed()) return;
-  state.deload.shift = Math.max(0, (parseInt(state.deload.shift, 10) || 0) - 1);
-  state.deload.postponedAt = null;
+  state.deload.shift = Math.max(0, (parseInt(state.deload.shift, 10) || 0) - (parseInt(state.deload.postponedBy, 10) || 1));
+  state.deload.postponedAt = null; state.deload.postponedBy = null;
   saveState();
   refreshDeloadUi();
 }
@@ -839,6 +895,7 @@ if (typeof ResizeObserver !== 'undefined') {
 let seanceFrom = 'programme';
 function switchTab(tabName) {
   if (tabName === 'seance') seanceFrom = editingOriginalId !== null ? 'historique' : 'programme';
+  if (tabName === 'reglages') syncDeloadChoice();
   if (tabName === 'reglages') loadGoogleIdentity(); // 1.7.65 : préchargé avant un appui sur « Se connecter »
   if (tabName === 'reglages') { const n = document.getElementById('settings-name'); if (n && typeof userName === 'function') n.value = userName(); } // 1.8.62
   document.querySelectorAll('.container').forEach(c => c.classList.remove('active'));

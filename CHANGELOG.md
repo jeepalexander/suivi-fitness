@@ -8,6 +8,219 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.165] - 2026-12-08
+### Divers (co-auteur : Claude)
+- Test de la couleur du choix du programme mis à jour pour son emplacement dans l'en-tête fixe (rouge sur GitHub depuis 1.8.162).
+- Phrases de la fenêtre « Nouvelle version » pour 1.8.146 à 1.8.164.
+
+---
+
+## [1.8.164] - 2026-12-08
+### Progression (co-auteur : Claude)
+- Graphique violet refait sur des périodes fixes, sans défilement : Jour = la semaine en cours (barres), Semaine = le mois en cours par semaines, Mois = les 4 derniers mois, Année = janvier à décembre.
+- La courbe montre le total soulevé par période ; le gros chiffre est la tendance de ce total (droite en pointillés ambre) sur les périodes terminées. La période en cours est un point isolé à cercle blanc, repéré par un trait vertical en pointillés, et n'entre pas dans la tendance.
+- Points ambre là où il y a eu une séance, blancs là où rien n'a été enregistré. Plus d'axe secondaire ni de pastille « vs période précédente ».
+- Indicateur en filigrane de la période en cours : S49, Déc., Q4 ou 2026.
+- Cardio : le total est celui de la période affichée.
+
+---
+
+## [1.8.163] - 2026-12-08
+### Progression (co-auteur : Claude)
+- Bloc violet : les points sont en ambre là où il y a eu au moins une séance et restent blancs là où rien n'a été enregistré ; une droite de tendance en pointillés ambre montre la variation du chiffre (ex. −5 %) sur la période affichée. Pas de droite en mode Cardio.
+
+---
+
+## [1.8.162] - 2026-12-08
+### Progression (co-auteur : Claude)
+- Bloc violet : les gélules Poids et Cardio ont un picto (haltère comme la navigation, tracé de pouls pour le cardio).
+
+---
+
+## [1.8.161] - 2026-12-08
+### Progression (co-auteur : Claude)
+- Records : un record est possible dès la 2e séance. Quand un exercice n'a rien avant la période choisie (programme récent), il est comparé à sa première séance dans la période : un record vu sur « Jour » apparaît aussi sur « Semaine », « Mois » et « Année ». Même règle pour les Trophées.
+
+---
+
+## [1.8.160] - 2026-12-07
+### Progression (co-auteur : Claude)
+- Quand on change le filtre temporel (ou le programme), la carte qu'on est en train de lire (Paliers, Records, Trophées, etc.) reste à la même place à l'écran, même si le contenu au-dessus change de hauteur.
+
+---
+
+## [1.8.159] - 2026-12-07
+### Progression (co-auteur : Claude)
+- Bloc violet : le bouton « Toutes les séances » (puis Séance A, B, C…) est au-dessus du chiffre de progression, et le chiffre et la pastille suivent maintenant la séance choisie.
+
+---
+
+## [1.8.158] - 2026-12-07
+### Progression (co-auteur : Claude)
+- Les boutons du filtre de période s'appellent Jour / Semaine / Mois / Année (avant : Semaine / Mois / Semestre / Année). Le fonctionnement est identique : Jour = 7 jours, Semaine = 4 semaines, Mois = 4 mois, Année = 12 mois.
+
+---
+
+## [1.8.157] - 2026-12-07
+### Séance (co-auteur : Claude)
+- Décharge : « Reporter » décale bien tout le bloc de 3 séances, même quand on le fait à la 2e ou à la 3e séance de décharge (avant, la séance restait en décharge et le bloc comptait 4 séances). Annuler le report fonctionne depuis les 3 séances.
+
+---
+
+## [1.8.156] - 2026-12-07
+### Réglages (co-auteur : Claude)
+- Nouvelle carte « Semaine de décharge » : Jamais / 8 / 12 / 16 séances entre deux décharges (12 par défaut, comme avant).
+- Une barre de progression indique « Décharge dans x séances » et la place de la séance en cours dans le cycle (ambre pendant la décharge).
+
+---
+
+## [1.8.155] - 2026-12-07
+### Progression (co-auteur : Claude)
+- La barre Semaine / Mois / Semestre / Année et le choix du programme sont dans l'en-tête fixe (hors de la zone qui défile), fond plein et ombre dégradée comme l'onglet Séance : ils ne bougent plus quand on fait glisser l'écran.
+- Le temps d'entraînement sous le nom du programme est en ambre.
+
+---
+
+## [1.8.154] - 2026-12-07
+### Progression (co-auteur : Claude)
+- Records : les gains et valeurs en kg sont arrondis (« +22.3 kg » au lieu de « +22.2999999999999 kg »), le nom de l'exercice ne se coupe plus.
+
+---
+
+## [1.8.153] - 2026-12-07
+### Progression (co-auteur : Claude)
+- Retrait de la liste « volume par jour / semaine / mois » (dernier reste des bilans) : le graphique indigo et la Régularité donnent déjà ces chiffres.
+
+---
+
+## [1.8.152] - 2026-12-07
+### Progression (co-auteur : Claude)
+- Le choix du programme reste fixe sous les filtres de période quand on fait défiler la page.
+- Sous le nom du programme : le temps d'entraînement de la période (à la place de « en cours » ou « en pause »). Il n'est plus dans le bloc indigo.
+
+### Divers (co-auteur : Claude)
+- Les bilans du mois sont retirés : post-it de l'écran Programmes, fenêtre de bilan, mois cliquables dans le volume, lien « Tous les bilans » et phrase d'accueil. Leurs chiffres sont dans Progression.
+
+---
+
+## [1.8.151] - 2026-12-07
+### Progression (co-auteur : Claude)
+- Bloc indigo : deux gélules « Poids » et « Cardio ». En Cardio, le graphique et le grand chiffre donnent la distance ou la durée de la période (le bouton tournant passe de « Kilomètres » à « Durée »), avec la variation contre la période d'avant.
+- Graphique du haut : une barre par jour en vue Semaine, tracé courbe en Mois, Semestre et Année.
+- Temps d'entraînement de la période affiché sous le graphique.
+- Régularité : nombre de séances de la période et sa variation en première ligne.
+
+---
+
+## [1.8.150] - 2026-12-07
+### Progression (co-auteur : Claude)
+- Graphique « Poids total soulevé » en barres (une par jour, semaine ou mois), les séances ne sont plus reliées entre elles.
+- Titre « Poids total soulevé (kg) » au format des autres titres de blocs ; l'ancien sous-titre « Volume total (kg) » est supprimé.
+- Régularité : sous-titre de la période en ambre, chiffres placés avant leur libellé.
+
+---
+
+## [1.8.149] - 2026-12-07
+### Progression (co-auteur : Claude)
+- Étape 2 du filtre de période : les graphiques Progression par exercice, Suivi cardio et Poids corporel suivent Semaine / Mois / Semestre / Année (un point par jour, semaine ou mois, axe vertical fixe, défilement vers le passé comme le graphique du haut).
+- Le bloc de volume (7 jours, 4 semaines, 4 mois ou 12 mois) et les Trophées (une colonne par jour, semaine ou mois) suivent la période.
+- Records de la période, avec flèches pour consulter les périodes précédentes.
+
+---
+
+## [1.8.148] - 2026-12-07
+### Progression (co-auteur : Claude)
+- Filtre de période fixe en haut de l'onglet (Semaine = 7 jours, Mois = 4 semaines, Semestre = 4 mois, Année = 12 mois), qui reste visible au défilement ; le graphique « Poids total soulevé » se remonte dans le temps.
+- Bloc bleu : l'indice et la pastille suivent la période choisie (« vs 4 semaines précédentes », etc.).
+- Indicateur de régularité (trois chiffres en un bloc) et trophées de régularité (séances cumulées : 10, 25, 50… 1000).
+- Un seul filtre tournant pour le poids total : Toutes les séances / Séance A / B / C… ; boutons « Mois » et calendrier supprimés.
+- Pas encore adapté à la période : graphiques par exercice, cardio et poids du corps, blocs « 4 derniers mois », Trophées et Records (étape 2).
+
+---
+
+## [1.8.147] - 2026-12-06
+### Progression (co-auteur : Claude)
+- **Picto 1× et barres** : dans « Progression par programme », le picto 1× (programme libre) reprend les 32 px de la flèche des programmes (il était trop grand et touchait le nom) ; la colonne des pourcentages a une largeur fixe, donc toutes les barres commencent et finissent au même endroit (programmes et séances A, B, C).
+- **1RM estimé** : calculé sur toutes les séries, y compris au-delà de 10 répétitions (comptées comme 10). Texte sous le graphique inchangé, à sa demande.
+- **Titre** : « Indice de progression » devient « Poids total soulevé » (FR et EN : « Total weight lifted »).
+### Sauvegarde (co-auteur : Claude)
+- Le bouton du volet « Sauvegarder » (sur ce téléphone) dit « Sauvegarder le fichier » au lieu de « Télécharger le fichier » (EN : « Save the file »).
+
+---
+
+## [1.8.146] - 2026-12-06
+### Langue (co-auteur : Claude)
+- Noms d'exercices en français raccourcis pour tenir sur une ligne dans l'onglet Séance (deux étaient coupés par « … ») : « SDT jambes tendues » et « Haussements épaules haltères ». Leg curl : « Flexion jambes allongées » et « Flexion jambes assises » (au lieu d'« Ischios allongé / assis »). Seul l'affichage change. Nouveau test `test_noms_seance.py` : aucun nom, français ou anglais, ne déborde à 360 et 390 px.
+
+---
+
+## [1.8.145] - 2026-12-06
+### Progression (co-auteur : Claude)
+- Deux flèches rondes (48 px) à la suite du choix d'exercice, pour passer à l'exercice précédent ou suivant : graphique par exercice et Suivi cardio. Inactives au premier et au dernier de la liste ; masquées avec le choix s'il n'y a qu'un seul exercice cardio. Nouveau test `test_fleches_exercice.py` (59 contrôles).
+
+---
+
+## [1.8.144] - 2026-12-06
+### Langue (co-auteur : Claude)
+- Noms d'exercices en français revus avec elle (6 déc.) : « Squat », « Squat haltères », « Squat goblet » et « Hack squat » reviennent à leur nom d'usage ; « Squat bulgare » s'affiche « Fente bulgare » ; « Pull-over » et « Pull-over poulie » remplacent « Passé par-dessus tête ». Seul l'affichage change (le nom du catalogue reste la clé enregistrée). Test des trophées mis à jour.
+
+---
+
+## [1.8.143] - 2026-12-06
+### Interface (co-auteur : Claude)
+- Ménage dans style.css : un commentaire remis à sa place (aucun changement visible).
+
+---
+
+## [1.8.142] - 2026-12-06
+### Interface (co-auteur : Claude)
+- Volet « Revenir en arrière ? » (à la place de « Attention ») quand on quitte l'éditeur sans enregistrer.
+- « Non, revenir à la séance » partout (séries non cochées comprises).
+- Titre « Avec notre aide » sur les écrans du questionnaire (une seule ligne à côté de la flèche).
+
+---
+
+## [1.8.141] - 2026-12-06
+### Interface (co-auteur : Claude)
+- Thème sombre (variante 2 choisie) : boutons secondaires, champs et lignes des fenêtres au gris des gélules en attente (`--soft` #2A2A32 au lieu de #41414A), texte secondaire des fenêtres #B0B0B8 ; rouge d'origine (`--danger`) rétabli sur ce gris (5,7:1).
+
+---
+
+## [1.8.140] - 2026-12-06
+### Interface (co-auteur : Claude)
+- Règles de cohérence (audit du 6 déc.) : tous les boutons principaux en anthracite (`--inv-surface`), plus de noir profond ; bouton + de l'accueil aussi.
+- « Fermer » seul dans une fenêtre (menu d'un exercice, Partager, QR, Inviter, Tous les bilans, Voir les statistiques de) en anthracite ; un bouton pour fermer dans chaque fenêtre (ajouté à Tous les bilans, Voir les statistiques de, Recevoir un programme, recherche Drive).
+- Plus de croix dans « Ajouter un exercice » (« Annuler » en bas).
+- Champs de saisie en gris clair partout (prénom, poids, éditeur, lien, message).
+- Actions irréversibles en rouge : « Annuler la séance » et « Réinitialiser les données d'origine » en texte rouge ; confirmations Restaurer une sauvegarde Drive, Abandonner la sélection et Quitter l'éditeur en bouton rouge.
+- Retour : flèche en haut à gauche, plus de bouton « Retour » (Ton programme) ; questionnaire « Avec notre aide » : flèche en haut, « Annuler » en bas (quitte vers l'accueil).
+- Nombres avec le point décimal partout (`fmtNum`, `js/langue.js`) : tonnes, kg, km, vitesses, graphiques, pavé de saisie (touche « . »). Données enregistrées inchangées (déjà des nombres).
+- Thème sombre : nouveau jeton `--soft` (gris clair `#F3F3F5` en clair, anthracite `#2E2E35` en sombre, inverse de `--inv-surface`) pour les boutons secondaires et les champs ; remplace la couleur en dur de la 1.8.55.
+- Bouton principal inactif (Suivant, Continuer, Envoyer…) : garde son anthracite, texte estompé.
+- Recevoir un programme : « Télécharger le programme » en anthracite, « Fermer » (au lieu d'« Annuler ») écarté de 21 px.
+- Ajouter un exercice : « Annuler » en rouge.
+- Réglages : écart entre Apparence et Fond d'écran ramené à celui des autres blocs (34 px au lieu de 13).
+- Sombre : `--soft` à `#41414A` (boutons secondaires visibles sur le fond des volets) ; texte rouge des boutons secondaires `#FF9097` (4,7:1) ; texte indicatif des champs en `--text-muted`. Bouton principal inactif : anthracite et texte blanc, comme actif.
+
+---
+
+## [1.8.139] - 2026-12-06
+### Langue (co-auteur : Claude)
+- Anglais : salutation avec prénom (« Good morning Carine »), phrase d'échauffement de la séance, écran « Aucune séance prévue » et boutons cachés traduits.
+
+---
+
+## [1.8.138] - 2026-12-06
+### Langue (co-auteur : Claude)
+- **Langue française / anglaise** : réglage avec drapeaux ; au premier lancement, anglais si le téléphone n'est pas en français (nouveaux usagers seulement). Interface et fiches traduites (`js/langue.js`, `js/textes_en.js`, `js/fiches_en.js`) ; textes juridiques et confidentialité inchangés. Les données enregistrées gardent les noms du catalogue.
+- **Noms d'exercices** tous en français ; recherche en début de mot dans les deux langues, avec la traduction sur le titre du volet dès 2 lettres.
+- **Fiches** revues : consignes vérifiées et corrigées, sources en bas de fiche, groupes et repos sur une ligne sous le nom, quatre images refaites.
+- « Déload » devient « Décharge » en français.
+- Nouveautés bilingues (`nouveautes.json`, partie `en` ; `release.py --nouveautes-en`).
+- Tests : `test_langue.py` et tests mis à jour.
+
+---
+
 ## [1.8.137] - 2026-12-04
 ### Séance (co-auteur : Claude)
 - Une séance lancée par « C'est parti » n'est plus perdue quand le téléphone recharge l'app en arrière-plan (retour d'une autre app), même sans série saisie ; oubliée au-delà de 3 h sans brouillon (`initWorkoutFormKeepingSeance`, `SEANCE_KEEP_MS`).

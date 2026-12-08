@@ -86,7 +86,7 @@ function renderHistory() {
       row.innerHTML = `
         ${sessionPillHtml(h)}
         <span class="history-main">
-          <span class="history-date">${formatHistoryDate(h.date)}${h.isDeload ? ` <span class="deload-tag">${DELOAD_SVG}Déload</span>` : ''}</span>
+          <span class="history-date">${formatHistoryDate(h.date)}${h.isDeload ? ` <span class="deload-tag">${DELOAD_SVG}Décharge</span>` : ''}</span>
           <span class="history-duration">${escapeHtml(sub)}</span>
           <span class="history-save-label" aria-live="polite"></span>
         </span>
@@ -116,7 +116,7 @@ function formatHistoryDate(dateStr) {
 }
 
 function historyTonnes(kg) {
-  return (parseFloat(kg || 0) / 1000).toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return fmtNum(parseFloat(kg || 0) / 1000, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }
 
 // Message d'information non bloquant (remplace alert() pour les confirmations : pas de case

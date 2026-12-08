@@ -1,6 +1,6 @@
 """Mise en page (1.7.70–1.7.71) : nulle part deux marges qui s'additionnent entre deux éléments voisins
 (marge du bas de l'un + marge du haut de l'autre dans une colonne flex). Un écart se règle par UNE marge,
-pour qu'on sache toujours d'où il vient. Onglets, écran du +, éditeur, bilans, volets (390 px)."""
+pour qu'on sache toujours d'où il vient. Onglets, écran du +, éditeur, volets (390 px)."""
 import sys
 from harness import Srv, newpage, sync_playwright
 
@@ -25,7 +25,6 @@ SETUPS = {
  'seance': "switchTab('seance'); 0", 'progression': "switchTab('progression'); 0",
  'historique': "switchTab('historique'); 0", 'reglages': "switchTab('reglages'); 0",
  'choix': "setProgramView('choose'); 0", 'editeur': "editProgram(getActiveProgram().id); 0",
- 'bilan': "openBilan(statsHistory()[0].date.slice(0,7), false); 0", 'tous-bilans': "switchTab('progression'); openAllBilans(); 0",
  'sauvegarder': "switchTab('historique'); openBackupSave(); 0", 'restaurer': "switchTab('historique'); openBackupRestore(); 0",
  'inviter': "switchTab('reglages'); openInviteSheet(); 0", 'recevoir': "openReceiveProgram(); 0",
  'ask': "askSheet({tone:'warn',title:'Titre ?',text:'Texte.',ok:'Continuer',cancel:'Annuler'}); 0",
