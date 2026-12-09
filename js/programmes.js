@@ -909,6 +909,7 @@ function exerciseMenuHtml(i) {
     <h3 class="sheet-title small">${escapeHtml(name)}</h3>
     <button type="button" class="btn btn-secondary" id="ed-move-up" ${i === 0 ? 'disabled' : ''} onclick="moveDraftExercise(${i}, -1)">Monter</button>
     <button type="button" class="btn btn-secondary" id="ed-move-down" ${i === s.exercises.length - 1 ? 'disabled' : ''} onclick="moveDraftExercise(${i}, 1)">Descendre</button>
+    ${canEditCustom(exInfo(e.exId)) ? `<button type="button" class="btn btn-secondary" onclick="openCustomEditor(${e.exId})">Modifier l’exercice</button>` : ''}
     <button type="button" class="btn btn-danger" onclick="removeDraftExercise(${i})">Retirer de la séance</button>
     <button type="button" class="btn" onclick="closeSheet()">Fermer</button>`;
 }

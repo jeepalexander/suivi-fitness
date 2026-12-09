@@ -7,6 +7,11 @@
 // Lot 2 : historique et progression ; datesEn() traduit les jours et les mois, y compris dans les graphiques.
 // Lot 4 (fin de fichier) : « Avec notre aide », bilan du mois, partage, et messages oubliés par les lots précédents.
 const TEXTES_EN = {
+ "Pause": "Rest",
+ "Moins 15 secondes": "15 seconds less",
+ "Plus 15 secondes": "15 seconds more",
+ "Modifier l’exercice": "Edit exercise",
+ "Ne change plus après la première séance enregistrée.": "Fixed once a first workout is saved.",
  "Nouvel exercice": "New exercise",
  "Nom": "Name",
  "Nom de l’exercice": "Exercise name",

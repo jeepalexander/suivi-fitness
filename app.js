@@ -384,6 +384,8 @@ const PROGRAM_GOALS = ['masse', 'force', 'forme', 'endurance', 'gras'];
 function goalPrescription(ref, goal) {
   const info = typeof ref === 'object' && ref ? ref : exInfo(ref);
   const base = { reps: info.reps, rest: info.rest };
+  // Exercice personnalisé dont la pause a été réglée à la main : elle passe avant celle de l'objectif
+  if (info.restChosen) return { reps: goalPrescription({ ...info, restChosen: false }, goal).reps, rest: info.rest };
   if (!goal || info.cardio || info.mode === 'time' || info.group === 'Abdos' || info.group === 'Cardio') return base;
   if (goal === 'force') {
     if (!info.poly) return base;

@@ -73,6 +73,39 @@ with Srv() as url, sync_playwright() as p:
         # sauvegarde trafiquée : fiches vérifiées à la relecture
         pg.evaluate("state.customExercises.push({id: 5, name: 'x', group: 'Dos'}, {id: 200000, name: 'toString', group: 'Dos'}, {id: 200001, name: '<img src=x>', group: 'Faux'}); normalizePrograms()")
         b.ok(tag + 'fiches invalides écartées', pg.evaluate('state.customExercises.length') == 2)
+        # pause réglée et modification après coup
+        pg.evaluate("state.customExercises = state.customExercises.filter(c => c.id >= 100000); normalizePrograms()")
+        lm = "Landmine un bras debout à genoux"
+        pg.evaluate("""([id, n]) => {
+            state.history.push({ id: 'h-perso', date: '2026-01-05', programId: state.programs[0].id, sessionKey: 'A', type: 'A', exercises: [{ name: n, exId: id, sets: [{ weight: 40, reps: 10 }] }] });
+            state.lastWeights[n] = 40; saveState();
+        }""", [cid, lm])
+        # séance en cours sur cet exercice : la saisie doit survivre au changement de nom
+        pg.evaluate("switchTab('seance'); initWorkoutForm()")
+        pg.evaluate('''(n) => { const it = [...document.querySelectorAll('#exercises-list .exercise-item')].find(x => x.dataset.ex === n);
+            const w = it.querySelector('.weight-input'); w.value = '47'; w.classList.add('active-input'); saveDraft(); }''', lm)
+        pg.evaluate("switchTab('programme'); editProgram(state.programs[0].id)")
+        i = pg.evaluate(f"draftSession().exercises.findIndex(e => e.exId === {cid})")
+        pg.evaluate(f"openExerciseMenu({i})")
+        pg.click('#sheet-overlay button:has-text("Modifier l’exercice")')
+        b.ok(tag + 'saisie figée après une séance', pg.locator('.perso-locked').count() == 1 and pg.locator('#perso-form [data-v="bw"]').count() == 0 and pg.locator('#perso-form [data-v="Cardio"]').count() == 0)
+        b.ok(tag + 'pause par défaut affichée', pg.inner_text('.perso-pause-v') == '2:00', pg.inner_text('.perso-pause-v'))
+        pg.click('[data-rest="1"]'); pg.click('[data-rest="1"]')
+        pg.fill('#perso-name', 'Landmine debout')
+        b.ok(tag + 'modification sans débordement', not debordements(pg), debordements(pg))
+        pg.click('#sheet-overlay .sheet-actions .btn:not(.btn-secondary)'); pg.wait_for_timeout(300)
+        r = pg.evaluate("""(n) => ({ nom: state.history.find(h => h.id === 'h-perso').exercises[0].name, charge: state.lastWeights['Landmine debout'], ancien: n in state.lastWeights,
+            rest: restDurationFor('Landmine debout'), force: goalPrescription(exInfo('Landmine debout'), 'force').rest, volet: document.getElementById('sheet-overlay').classList.contains('open') })""", lm)
+        b.ok(tag + 'nouveau nom suivi, pause enregistrée', r == {'nom': 'Landmine debout', 'charge': 40, 'ancien': False, 'rest': 150, 'force': 150, 'volet': False}, r)
+        saisie = pg.evaluate("(() => { const it = [...document.querySelectorAll('#exercises-list .exercise-item')].find(x => x.dataset.ex === 'Landmine debout'); return it && it.querySelector('.weight-input').value; })()")
+        b.ok(tag + 'saisie en cours conservée', saisie == '47', saisie)
+        pg.evaluate("openFiche('Landmine debout')")
+        pg.click('.fiche-edit-btn')
+        b.ok(tag + 'modifiable depuis la fiche', pg.input_value('#perso-name') == 'Landmine debout' and pg.inner_text('.perso-pause-v') == '2:30')
+        pg.click('#sheet-overlay .sheet-actions .btn-secondary')
+        recu = pg.evaluate("(async () => decodeProgram(await encodeProgram(getActiveProgram())))()")
+        b.ok(tag + 'partage : pause jointe', any(c.get('rest') == 150 for c in recu['custom']), recu['custom'])
+        b.ok(tag + 'catalogue : pas de « Modifier »', pg.evaluate("!ficheHtml(exInfo('Squat')).includes('fiche-edit-btn')"))
         b.ok(tag + 'pas d\'erreur', not errs, errs)
         ctx.close()
     br.close()

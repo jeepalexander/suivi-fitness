@@ -325,7 +325,7 @@ function ficheHtml(e) {
     if (fiche.s && fiche.s.length) html += `<div class="exf-src"><span>${fiche.s.length > 1 ? 'Sources' : 'Source'}</span><ul>${fiche.s.map(([t, u]) => `<li><a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t)}</a></li>`).join('')}</ul></div>`;
   }
   // 1.8.19 : « Fermer » fixe en bas, en noir (couleurs inversées), sur un halo comme sous le menu
-  html += `<div class="fiche-foot"><button type="button" class="btn fiche-close-btn" onclick="closeFiche()">${en ? 'Close' : 'Fermer'}</button></div>`;
+  html += `<div class="fiche-foot">${canEditCustom(e) ? `<button type="button" class="btn btn-secondary fiche-edit-btn" onclick="openCustomEditor(${e.id})">${en ? 'Edit exercise' : 'Modifier l’exercice'}</button>` : ''}<button type="button" class="btn fiche-close-btn" onclick="closeFiche()">${en ? 'Close' : 'Fermer'}</button></div>`;
   return html;
 }
 

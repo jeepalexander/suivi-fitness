@@ -8,6 +8,13 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.187] - 2026-12-09
+### Programmes (co-auteur : Claude)
+- Exercice personnalisé : la pause se règle à la création (pas de 15 s) et passe avant celle de l’objectif du programme.
+- L’exercice se modifie après coup (menu ⋮ de l’éditeur, ou fiche) : un nouveau nom suit dans l’historique, les charges et la séance en cours. La façon de noter est figée après la première séance enregistrée.
+
+---
+
 ## [1.8.186] - 2026-12-09
 ### Programmes (co-auteur : Claude)
 - Exercices personnalisés : quand la recherche d'« Ajouter un exercice » ne trouve rien, « Créer « … » » ouvre « Nouvel exercice » (nom, catégorie, case « Polyarticulaire », saisie ; cardio compris).
