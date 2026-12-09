@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.185] - 2026-12-09
+### Programmes (co-auteur : Claude)
+Page de détail d'un programme ou d'une séance libre : le nom est le titre de la page (plus « Ton programme » ni « Ta séance libre ») et la ligne de description sous la flèche passe de 13 à 17 px.
+
+---
+
 ## [1.8.184] - 2026-12-09
 ### Programmes (co-auteur : Claude)
 Page de détail d'un programme : le nom du programme remplace « Ton programme » dans l'en-tête ; il n'est plus répété sous la flèche.

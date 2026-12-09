@@ -449,8 +449,8 @@ function programDetailHtml(p) {
   const reasons = origin === 'aide' && Array.isArray(p.aideReasons) && p.aideReasons.length
     ? `<div class="advice-item advice-info aide-why"><span class="aide-why-h">Pourquoi ce choix ?</span>
       ${p.aideReasons.map(([t, src]) => `<p>${escapeHtml(t)}<small>${escapeHtml(src)}</small></p>`).join('')}</div>` : '';
-  return `<div class="ed-top"><button type="button" class="ed-back" aria-label="Retour" onclick="toggleProgramDetail()">${BACK_SVG}</button><span class="choose-head">${libre ? 'Ta séance libre' : escapeHtml(p.name)}</span></div>
-    <div class="ed-kind">${ico}<div>${libre ? `<div class="ed-kind-title">${escapeHtml(p.name)}</div>` : ''}<div class="ed-kind-sub">${escapeHtml(sub)}</div></div>${libre ? detailTimeHtml(p.sessions[0], p.goal) : ''}</div>
+  return `<div class="ed-top"><button type="button" class="ed-back" aria-label="Retour" onclick="toggleProgramDetail()">${BACK_SVG}</button><span class="choose-head">${escapeHtml(p.name)}</span></div>
+    <div class="ed-kind">${ico}<div><div class="ed-kind-sub ed-kind-sub-lg">${escapeHtml(sub)}</div></div>${libre ? detailTimeHtml(p.sessions[0], p.goal) : ''}</div>
     ${content}${originHtml}${reasons}`;   // 1.8.140 : plus de bouton « Retour » en bas, la flèche du haut suffit
 }
 
