@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.180] - 2026-12-09
+### Progression (co-auteur : Claude)
+- Trophées : liste des records en trois blocs de couleur : régularité (ambre), force (vert), cardio (bleu).
+
+---
+
 ## [1.8.179] - 2026-12-09
 ### Progression (co-auteur : Claude)
 - Trophées : icône d'haltère (poids) ou de pouls (cardio) devant chaque record, calendrier coché pour les trophées de régularité, plus de coupe en fin de ligne ni de titre « Records des … ».

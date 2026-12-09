@@ -97,6 +97,7 @@ with Srv() as url, sync_playwright() as p:
     ok('année : 12 records + le palier des 10 séances = 13', r['total'] == '13' and r['paliers'] == ['10 séances'] and r['times'] == ['×12'], r)
     ok('liste : icônes (poids, régularité), pas de coupe en fin de ligne, pas de titre', pg.evaluate("document.querySelectorAll('.records-list .record-ico').length") == 2 and pg.evaluate("!document.querySelector('.record-cup') && !document.querySelector('#records-card .analysis-section-title')"))
     ok('liste sans flèches', not r['arrows'], r)
+    ok('blocs : régularité (ambre) puis force (vert), pas de bloc cardio vide', pg.evaluate("[...document.querySelectorAll('#records-card > .records-list')].map(e=>e.className.replace('records-list ',''))") == ['records-streak', 'records-strength'])
     ok('prochain palier : 11 séances à faire, 14 au total', r['next'] == '11 séances à faire · 14 au total', r)
     ok('Trophées : pas de choix de programme dans la barre', not pg.is_visible('#stats-scope-btn'))
     ok('aucune erreur JavaScript (année)', not errs, errs)

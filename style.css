@@ -1680,3 +1680,12 @@ body[data-tab="historique"] #history-back { display: flex; }
 .record-ico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #trophies > .card:first-child { margin-top: 13px; } /* le titre ne passe pas sous l'ombre de l'en-tête */
 body[data-tab="trophees"] .period-bar .stats-scope { display: none; } /* 1.8.178 : les trophées valent pour tous les programmes */
+/* 1.8.180 : liste des records en trois blocs de couleur : régularité (ambre), force (vert), cardio (bleu) */
+.records-blocks { display: flex; flex-direction: column; gap: 13px; margin-bottom: 34px; }
+.records-blocks .records-list { margin: 0; }
+.records-streak { background: var(--warn-tint); }
+.records-streak .record-exercise { color: var(--warn); }
+.records-streak .record-item + .record-item { border-top-color: color-mix(in srgb, var(--warn) 22%, transparent); }
+.records-cardio { background: var(--info-icon-bg); }
+.records-cardio .record-exercise, .records-cardio .record-improvement { color: var(--info); }
+.records-cardio .record-item + .record-item { border-top-color: color-mix(in srgb, var(--info) 25%, transparent); }

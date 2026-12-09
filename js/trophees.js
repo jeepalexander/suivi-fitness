@@ -52,15 +52,19 @@ const RECORD_ICONS = {
 };
 const recordIcon = k => `<span class="record-ico" aria-hidden="true"><svg viewBox="0 0 24 24">${RECORD_ICONS[k]}</svg></span>`;
 
+// Trois blocs de couleur : régularité (ambre), force (vert), cardio (bleu) ; un bloc sans ligne n'est pas affiché
 function trophyListHtml(t) {
-  const paliers = t.milestones.map(e => `<div class="record-item record-milestone">
-      <span class="record-exercise">${recordIcon('streak')}<span>Trophée de régularité</span></span><span class="record-value">${e.n} séances</span></div>`).join('');
-  const records = t.records.map(r => `<div class="record-item">
+  const line = r => `<div class="record-item">
       <span class="record-exercise">${recordIcon(r.cardio ? 'cardio' : 'weight')}<span>${escapeHtml(r.exercise)}</span>${r.times > 1 ? ` <span class="record-times">×${r.times}</span>` : ''}</span>
       <span class="record-value">${r.valueText || fmtNum(r.newMax, { maximumFractionDigits: 2 }) + ' kg'}</span>
-      <span class="record-improvement">${r.improvementText || '+' + fmtNum(r.improvement, { maximumFractionDigits: 2 }) + ' kg'}</span></div>`).join('');
-  return `<div class="card" id="records-card" aria-label="Records des ${periodPhrase()}">
-    <div class="records-list">${paliers + records || '<p class="analysis-none">Aucun record sur cette période</p>'}</div></div>`;
+      <span class="record-improvement">${r.improvementText || '+' + fmtNum(r.improvement, { maximumFractionDigits: 2 }) + ' kg'}</span></div>`;
+  const block = (kind, rows) => rows ? `<div class="records-list records-${kind}">${rows}</div>` : '';
+  const streak = t.milestones.map(e => `<div class="record-item record-milestone">
+      <span class="record-exercise">${recordIcon('streak')}<span>Trophée de régularité</span></span><span class="record-value">${e.n} séances</span></div>`).join('');
+  const strength = t.records.filter(r => !r.cardio).map(line).join('');
+  const cardio = t.records.filter(r => r.cardio).map(line).join('');
+  const html = block('streak', streak) + block('strength', strength) + block('cardio', cardio);
+  return `<div class="records-blocks" id="records-card" aria-label="Records des ${periodPhrase()}">${html || '<p class="analysis-none">Aucun record sur cette période</p>'}</div>`;
 }
 
 function sessionTrophiesHtml() {
