@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.182] - 2026-12-09
+### Séance (co-auteur : Claude)
+En modifiant une séance, un bandeau ambre avec un sticker MODIFICATION et le message remplace le titre et le nom de séance en haut de page ; le message flottant disparaît.
+
+---
+
 ## [1.8.181] - 2026-12-09
 ### Divers (co-auteur : Claude)
 - Phrases de la fenêtre « Nouvelle version » pour 1.8.166 à 1.8.180 (celles de 1.8.175 et 1.8.177 y sont regroupées).

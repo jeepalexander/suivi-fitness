@@ -1689,3 +1689,12 @@ body[data-tab="trophees"] .period-bar .stats-scope { display: none; } /* 1.8.178
 .records-cardio { background: var(--info-icon-bg); }
 .records-cardio .record-exercise, .records-cardio .record-improvement { color: var(--info); }
 .records-cardio .record-item + .record-item { border-top-color: color-mix(in srgb, var(--info) 25%, transparent); }
+
+/* --- 1.8.182 : bandeau « Modification » en haut de la page, à la place du titre et du nom de la séance --- */
+.edit-banner { display: none; margin-bottom: 13px; padding: 13px 16px; background: var(--warn-tint); border: 1px solid var(--warn-border); border-radius: 21px; color: var(--warn); }
+body[data-tab="seance"].editing-seance .edit-banner { display: block; }
+body[data-tab="seance"].editing-seance .page-header, body[data-tab="seance"].editing-seance #seance-head { display: none; }
+.edit-banner-row { display: flex; align-items: center; gap: 12px; }
+.edit-sticker { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 999px; background: var(--warn); color: var(--warn-tint); font-family: var(--font-display); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.edit-sticker svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.edit-banner-text { margin: 8px 0 0; font-size: 15px; font-weight: 500; line-height: 1.35; }

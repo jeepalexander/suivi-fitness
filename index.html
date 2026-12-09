@@ -83,6 +83,16 @@
   <div id="app-wallpaper" aria-hidden="true"></div>
 
   <header>
+    <!-- 1.8.182 : en modification d'une ancienne séance, ce bandeau remplace le titre et le nom de la séance -->
+    <div id="edit-banner" class="edit-banner" hidden>
+      <div class="edit-banner-row">
+        <button class="ed-back" type="button" onclick="leaveSeance()" aria-label="Retour aux programmes">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <span class="edit-sticker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Modification</span>
+      </div>
+      <p id="edit-banner-text" class="edit-banner-text"></p>
+    </div>
     <div class="page-header">
       <p id="app-title" class="app-kicker">MON CARNET DE SALLE</p>
       <div class="page-title-row">

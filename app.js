@@ -320,6 +320,7 @@ function clearEditState() {
   editingOriginalDuration = null;
   editingOriginalIsDeload = false;
   selectedSessionIndex = null;
+  document.body.classList.remove('editing-seance');
 }
 
 // 1.8.92 (co-auteur : Claude) : tonnage juste avec deux haltères. La série garde le poids d'un haltère (comme sur

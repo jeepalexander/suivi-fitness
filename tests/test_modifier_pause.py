@@ -42,12 +42,13 @@ with Srv() as base, sync_playwright() as p:
           pg.inner_text('#page-title') == 'Ancien programme', f"{pg.inner_text('#page-title')!r} (en cours : {info['active']!r})")
     check("workoutDef = le programme de la séance", pg.evaluate("workoutDef && workoutDef.programId") == 'prog-pause-test')
     check("pastille = séance d'origine", pg.inner_text('#seance-badge') == info['key'], pg.inner_text('#seance-badge'))
-    check("ligne « Modification · date » visible", pg.evaluate("!document.getElementById('seance-overline').hidden"))
+    check("bandeau « Modification » en haut (titre et nom de la séance masqués, pas de message flottant)", pg.evaluate("getComputedStyle(document.getElementById('edit-banner')).display==='block' && getComputedStyle(document.querySelector('.page-header')).display==='none' && getComputedStyle(document.getElementById('seance-head')).display==='none' && /chargée dans le formulaire/.test(document.getElementById('edit-banner-text').innerText)"))
     val = pg.evaluate("""(n) => { const it = [...document.querySelectorAll('#exercises-list .exercise-item')]
       .find(e => e.textContent.includes(n)); const i = it && it.querySelector('.weight-input'); return i ? i.value : null; }""", info['name'])
     check("valeurs de la séance reprises", val == str(info['w']), f"{info['name']} : {val!r} / {info['w']!r}")
     toast = pg.evaluate("(window.__toastLog || []).slice(-1)[0] || ''")
-    check("message au tutoiement", 'Corrige-la puis valide' in toast and 'tu n' in toast and 'vous' not in toast, toast)
+    banner = pg.inner_text('#edit-banner-text')
+    check("message au tutoiement", 'Corrige-la puis valide' in banner and 'tu n' in banner and 'vous' not in banner, banner)
     check("bouton « Enregistrer les modifications »", pg.inner_text('#submit-workout-btn') == 'Enregistrer les modifications')
     # Aller-retour vers un autre onglet : la modification reste en place
     pg.evaluate("switchTab('progression')"); pg.wait_for_timeout(300)

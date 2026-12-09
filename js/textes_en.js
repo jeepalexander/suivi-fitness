@@ -518,6 +518,7 @@ const TEXTES_EN = {
  "Seules les séries cochées sont enregistrées.": "Only ticked sets are saved.",
  "Valider & Enregistrer la séance": "Finish & save workout",
  "Enregistrer les modifications": "Save changes",
+ "Modification": "Editing",
  "Annuler la séance": "Cancel workout",
  "Retour aux programmes": "Back to programs",
  "Supprimer la dernière série": "Remove the last set",

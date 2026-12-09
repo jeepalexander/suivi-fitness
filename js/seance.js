@@ -499,6 +499,10 @@ function renderSeanceHead(def, customSession) {
     overlineEl.innerText = customSession ? `Modification · ${formatDate(customSession.date)}` : '';
     overlineEl.hidden = !customSession;
   }
+  // 1.8.182 : bandeau « Modification » en haut de page (à la place du titre et du nom de la séance)
+  document.body.classList.toggle('editing-seance', !!customSession);
+  const editText = document.getElementById('edit-banner-text');
+  if (editText) editText.innerText = customSession ? `${historySessionTitle(customSession)} chargée dans le formulaire. Corrige-la puis valide, ou annule : l'originale reste intacte tant que tu n'as pas validé.` : '';
 
   const deloadSubEl = document.getElementById('deload-subtitle');
   const actionsEl = document.getElementById('deload-actions');

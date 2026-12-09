@@ -70,7 +70,7 @@ with Srv() as url, sync_playwright() as p:
         pg.evaluate("editSession()") if pg.evaluate("typeof editSession === 'function'") else pg.click('#modal-edit-btn')
         pg.wait_for_timeout(500)
         b.ok(tag + 'modifier une séance (Historique) : Progression allumée', pg.evaluate("document.body.dataset.tab") == 'seance' and pg.evaluate(actif) == 'nav-progression', pg.evaluate(actif))
-        pg.click('#seance-back'); pg.wait_for_timeout(300)
+        pg.click('#edit-banner .ed-back'); pg.wait_for_timeout(300)
         b.ok(tag + 'la flèche ramène à l\'Historique', pg.evaluate("document.body.dataset.tab") == 'historique')
         # 1.8.137 : la flèche annule la modification ; « C'est parti » ouvre la séance du programme, avec sa durée
         b.ok(tag + 'la flèche annule la modification', pg.evaluate("editingOriginalId") is None)
@@ -96,7 +96,7 @@ with Srv() as url, sync_playwright() as p:
              pg.evaluate("__askLog") == [pg.evaluate("__askLog")[0], 'Perdre la séance en cours ?'] and pg.evaluate("editingOriginalId") is not None
              and pg.evaluate("localStorage.getItem('workout_start_time')") is None and not pg.is_visible('#nav-programme .nav-live'), pg.evaluate("__askLog"))
         pg.evaluate("window.__askHook = window.__askHookSave; null")
-        pg.click('#seance-back'); pg.wait_for_timeout(400)
+        pg.click('#edit-banner .ed-back'); pg.wait_for_timeout(400)
         # 1.8.137 : une séance lancée sans série touchée survit au rechargement de l'app (retour d'une autre app)
         pg.click('#nav-programme'); pg.wait_for_timeout(300)
         pg.click('.prog-tile .btn-start'); pg.wait_for_timeout(600)
