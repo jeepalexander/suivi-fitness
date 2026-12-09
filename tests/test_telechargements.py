@@ -75,7 +75,7 @@ try:
         check('1re installation : service worker actif', pret)
         n_icones = pg.evaluate(EN_CACHE % (version, liste_icones))
         check(f'1re installation : prête avant la fin des icônes (arrière-plan) — {n_icones}/{len(icones)} au départ', 0 <= n_icones < len(icones))
-        essentiels = [a for a in assets if not re.match(r'(icons/(?!icon-192|apple-touch|bmc-tasse)|wallpapers/(?!bienvenue|intro-debut))', a)]
+        essentiels = [a for a in assets if not re.match(r'(muscles/|icons/(?!icon-192|apple-touch|bmc-tasse)|wallpapers/(?!bienvenue|intro-debut))', a)]
         n_ess = pg.evaluate(EN_CACHE % (version, '[' + ','.join("'./%s'" % a for a in essentiels) + ']'))
         check(f'1re installation : tout l\'essentiel en cache dès le départ ({n_ess}/{len(essentiels)})', n_ess == len(essentiels))
         complet = wait_for(pg, (EN_CACHE % (version, liste)) + f" .then(n=>n==={len(assets)})", 60000)

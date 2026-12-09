@@ -8,6 +8,14 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.175] - 2026-12-09
+### Progression (co-auteur : Claude)
+- Nouvelle carte « Muscles travaillés » : deux silhouettes (3/4 face et dos) dont 15 zones se colorent selon les séries faites par muscle et par semaine (jaune, orange, rouge), d'après la période et le programme choisis.
+- Réglages : nouvelle carte « Silhouette » (Femme par défaut, ou Homme).
+- Images des silhouettes téléchargées en arrière-plan et disponibles hors ligne.
+
+---
+
 ## [1.8.174] - 2026-12-08
 ### Progression (co-auteur : Claude)
 - Cardio : l'axe de droite (durée) n'affiche que des chiffres, pour laisser la place aux noms de mois.

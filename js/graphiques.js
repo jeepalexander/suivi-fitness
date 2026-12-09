@@ -749,6 +749,7 @@ function renderCharts() {
   renderTonnageChart();
   renderExerciseChart();
   renderCardioChart();
+  renderMuscleCard();
   renderProgressAnalysis();
 
   const canvas = document.getElementById('weightChart');

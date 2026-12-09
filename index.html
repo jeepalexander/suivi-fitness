@@ -177,6 +177,17 @@
       </div>
       <div class="hero-chart"><div id="hero-yaxis" class="hero-yaxis" aria-hidden="true"></div><div id="hero-scroll" class="hero-scroll"><div id="hero-scroll-inner" class="hero-scroll-inner"><canvas id="tonnageChart" height="200"></canvas></div></div></div>
     </div>
+    <div class="card" id="muscle-card">
+      <h3 class="analysis-section-title">Muscles travaillés</h3>
+      <p class="analysis-note">Séries par muscle et par semaine</p>
+      <div id="muscle-figures" class="muscle-figs"></div>
+      <div class="muscle-legend">
+        <span><i class="lv3"></i>10 et +</span>
+        <span><i class="lv2"></i>5 à 9</span>
+        <span><i class="lv1"></i>1 à 4</span>
+        <span><i class="lv0"></i>0</span>
+      </div>
+    </div>
     <div id="monthly-analysis" class="progress-analysis"></div>
     <div class="card" id="exercise-card">
       <h3 class="analysis-section-title">Progression par exercice</h3>
@@ -276,6 +287,14 @@
       </div>
       <p class="theme-hint">Un petit sportif en pixels s'entraîne au-dessus de ton programme. Il ne s'affiche pas si ton téléphone demande moins d'animations.</p>
     </div>
+    <div class="card silhouette-card">
+      <div class="card-title">Silhouette</div>
+      <div class="filter-group seg-group" id="silhouette-choice" role="radiogroup" aria-label="Silhouette des muscles travaillés">
+        <button type="button" class="filter-btn" role="radio" data-sil-choice="femme" onclick="setSilhouettePreference('femme')">Femme</button>
+        <button type="button" class="filter-btn" role="radio" data-sil-choice="homme" onclick="setSilhouettePreference('homme')">Homme</button>
+      </div>
+      <p class="theme-hint">Le corps affiché dans Progression, sous « Muscles travaillés ».</p>
+    </div>
     <div class="card deload-card">
       <div class="card-title">Semaine de décharge</div>
       <div class="filter-group seg-group" id="deload-choice" role="radiogroup" aria-label="Fréquence de la semaine de décharge">
@@ -373,6 +392,7 @@
   <script src="js/graphiques.js"></script>
   <script src="js/analyse.js"></script>
   <script src="js/periode.js"></script>
+  <script src="js/muscles.js"></script>
   <script src="js/drive.js"></script>
   <script src="js/sauvegarde.js"></script>
   <script src="js/mises-a-jour.js"></script>

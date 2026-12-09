@@ -1670,3 +1670,15 @@ body[data-tab="progression"] header::after { content: ''; position: absolute; le
 .hero-modes .filter-btn svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 .scope-time { color: var(--success); font-weight: 600; } /* 1.8.172 : durée d'entraînement sous chaque programme du choix « Voir les statistiques de » */
+
+/* Progression : carte « Muscles travaillés » (co-auteur : Claude) */
+.muscle-figs { display: flex; max-width: 296px; margin: 5px auto 0; }
+.muscle-fig { position: relative; width: 50%; aspect-ratio: 300 / 750; }
+.muscle-fig img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.muscle-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px 13px; margin-top: 8px; font-size: 13px; color: var(--text-muted); }
+.muscle-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.muscle-legend i { width: 8px; height: 8px; border-radius: 50%; }
+.muscle-legend .lv3 { background: #E5392B; }
+.muscle-legend .lv2 { background: #F97316; }
+.muscle-legend .lv1 { background: #FACC15; }
+.muscle-legend .lv0 { background: #8E8E98; }

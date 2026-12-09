@@ -65,6 +65,8 @@ FICHIERS = [
     ('js/installation.js', ['test_installation.py']),
     ('js/periode.js', ['test_periode.py', 'test_progression_seance.py']),
     ('js/retours.js', ['test_retours.py']),
+    ('js/muscles.js', ['test_muscles.py', 'test_reglages.py']),
+    ('muscles/', ['test_muscles.py', 'test_telechargements.py']),
     ('js/qrcode.js', ['test_invitation.py', 'test_partage.py']),
     ('js/jsqr.min.js', ['test_scanner_jsqr.py']),
     ('js/security.js', ['test_programmes.py', 'test_sauvegarde_fichier.py', 'test_drive_sauvegarde.py']),
