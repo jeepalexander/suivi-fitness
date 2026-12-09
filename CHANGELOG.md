@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.181] - 2026-12-09
+### Divers (co-auteur : Claude)
+- Phrases de la fenêtre « Nouvelle version » pour 1.8.166 à 1.8.180 (celles de 1.8.175 et 1.8.177 y sont regroupées).
+
+---
+
 ## [1.8.180] - 2026-12-09
 ### Progression (co-auteur : Claude)
 - Trophées : liste des records en trois blocs de couleur : régularité (ambre), force (vert), cardio (bleu).
