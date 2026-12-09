@@ -8,6 +8,14 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.177] - 2026-12-09
+### Progression (co-auteur : Claude)
+- Nouvel onglet **Trophées** dans le menu du bas : total de la période (records battus et paliers de séances), graphique, liste des records (« ×2 » si un record est battu plusieurs fois, une ligne par palier, plus de flèches), puis le prochain palier. Il suit la période et le programme choisis en haut.
+- L'**Historique** s'ouvre depuis Progression, par le bouton rond en haut à droite ; une flèche ramène à Progression. Sauvegarder et Restaurer y restent.
+- Progression ne montre plus les cartes Trophées, Trophées de régularité et Records.
+
+---
+
 ## [1.8.176] - 2026-12-09
 ### Progression (co-auteur : Claude)
 - Tendance du graphique violet : les jours, semaines ou mois sans séance ne comptent plus comme des zéros (un jour de repos affichait « -100 % »). Avec une seule séance terminée : « données insuffisantes ».

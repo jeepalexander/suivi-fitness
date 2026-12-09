@@ -66,7 +66,7 @@ with Srv() as base, sync_playwright() as p:
     pg.reload(); pg.wait_for_timeout(800); pg.evaluate("switchTab('progression')"); pg.wait_for_timeout(500)
     ok('le choix de période est gardé à la réouverture (Année)', pg.evaluate("document.querySelector('#period-bar .active').dataset.period") == 'year')
     # --- filtre fixé : reste visible quand on défile
-    pg.evaluate("document.querySelector('.sessions-trophy-card').scrollIntoView({block:'end'})"); pg.wait_for_timeout(300)
+    pg.evaluate("document.querySelector('#monthly-analysis > .card:last-child').scrollIntoView({block:'end'})"); pg.wait_for_timeout(300)
     r = pg.evaluate("""(()=>{const bar=document.getElementById('period-bar'), sc=document.getElementById('app-scroll'), h=document.querySelector('header');
       return {inHeader:h.contains(bar), outScroll:!sc.contains(bar), scrolled:sc.scrollTop, barTop:bar.getBoundingClientRect().top, hdrBottom:h.getBoundingClientRect().bottom,
         barBottom:bar.getBoundingClientRect().bottom, bg:getComputedStyle(h).backgroundColor, halo:getComputedStyle(h,'::after').height}})()""")
@@ -89,14 +89,15 @@ with Srv() as base, sync_playwright() as p:
     pg.click('[data-period=week]'); pg.wait_for_timeout(400)
     rows = pg.evaluate("[...document.querySelectorAll('.regularity-card .reg-row')].map(r=>r.innerText.replace(/\\s+/g,' ').trim())")
     ok('Régularité en vue Semaine : « Jours actifs 2 / 7 »', any('Jours actifs' in r and '2 / 7' in r for r in rows), rows)
-    ok('Trophées de régularité : 6 séances, aucun trophée, prochain à 10 (4 séances à faire)',
-       pg.evaluate("document.querySelectorAll('.sessions-trophy-card .reg-trophy').length") == 0 and '10' in pg.inner_text('.reg-next') and pg.inner_text('.reg-remaining').replace('\n', ' ').startswith('4 séances à faire'), pg.inner_text('.sessions-trophy-card'))
+    pg.evaluate("switchTab('trophees')"); pg.wait_for_timeout(500)
+    ok('Trophées de régularité : 2 séances sur 7 jours, prochain à 10 (4 séances à faire, 6 au total)',
+       pg.inner_text('.sessions-trophy-card .weight-value') == '2' and '10' in pg.inner_text('.reg-next') and pg.inner_text('.reg-remaining').replace('\n', ' ') == '4 séances à faire · 6 au total', pg.inner_text('.sessions-trophy-card'))
     ok('aucune erreur JS', not errs, errs)
     ctx.close()
     ctx, pg, errs = page(br, many)
-    ok('26 séances : trophées 10 et 25 gagnés (le plus récent d\'abord), prochain à 50 (24 à faire)',
-       pg.evaluate("[...document.querySelectorAll('.reg-trophy-n')].map(e=>e.textContent)") == ['25', '10'] and pg.inner_text('.reg-remaining').replace('\n', ' ').startswith('24 séances à faire'), pg.inner_text('.sessions-trophy-card'))
-    ok('trophée 10 = date de la 10e séance (20/11), trophée 25 = 05/12', pg.evaluate("[...document.querySelectorAll('.reg-trophy-date')].map(e=>e.textContent)") == ['05/12', '20/11'], pg.evaluate("[...document.querySelectorAll('.reg-trophy-date')].map(e=>e.textContent)"))
+    pg.evaluate("switchTab('trophees')"); pg.wait_for_timeout(500)
+    ok('26 séances : une ligne par palier (25 puis 10), prochain à 50 (24 à faire)',
+       pg.evaluate("[...document.querySelectorAll('.record-milestone .record-value')].map(e=>e.textContent)") == ['25 séances', '10 séances'] and pg.inner_text('.reg-remaining').replace('\n', ' ').startswith('24 séances à faire'), pg.inner_text('#trophies'))
     ctx.close()
 
     # --- 1.8.164 : le chiffre est la tendance du total sur les périodes TERMINÉES de la période affichée ; plus de pastille
@@ -162,36 +163,31 @@ with Srv() as base, sync_playwright() as p:
         pg.click(f'[data-period={per}]'); pg.wait_for_timeout(400)
         n = pg.evaluate("document.querySelectorAll('#monthly-analysis .bar-list, #monthly-analysis .bar-row-head').length")
         ok(f'{per} : plus de liste de volume par ligne', n == 0, n)
-    pg.click('[data-period=semester]'); pg.wait_for_timeout(400)
-    cols = pg.evaluate("""()=>{const s=document.getElementById('trophy-scroll');return {n:s.querySelectorAll('.trophy-col').length,m:analyzeMonthlyProgress().trophyMonths.length,
-       w:s.querySelector('.trophy-col').getBoundingClientRect().width,vis:s.clientWidth}}""")
-    ok('trophées : une colonne par mois (Semestre), 6 visibles d\'un coup', cols['n'] == cols['m'] and abs(cols['w'] - cols['vis'] / 6) < 1, cols)
-    pg.click('[data-period=week]'); pg.wait_for_timeout(400)
-    cols = pg.evaluate("""()=>{const s=document.getElementById('trophy-scroll');return {n:s.querySelectorAll('.trophy-col').length,m:analyzeMonthlyProgress().trophyMonths.length,
-       w:s.querySelector('.trophy-col').getBoundingClientRect().width,vis:s.clientWidth,lab:s.querySelector('.trophy-month').textContent}}""")
-    ok('trophées : une colonne par jour (Semaine), 7 visibles d\'un coup, légende « jj/mm »', cols['n'] == cols['m'] and abs(cols['w'] - cols['vis'] / 7) < 1 and len(cols['lab'].strip()) == 5, cols)
+    pg.evaluate("switchTab('trophees')")
+    for per, n in (('week', 7), ('month', 4), ('semester', 6), ('year', 12)):
+        pg.click(f'[data-period={per}]'); pg.wait_for_timeout(400)
+        k = pg.evaluate("document.querySelectorAll('.trophy-col').length")
+        ok(f'trophées, {per} : {n} colonnes', k == n, k)
     ctx.close()
     # records de la période : comparés à tout ce qui précède
     ctx, pg, errs = page(br, [sess(0, '2026-09-15', 'A', 1000), sess(1, '2026-12-02', 'A', 1200)], periode='week')
-    r = pg.evaluate("""()=>({t:[...document.querySelectorAll('#monthly-analysis .analysis-section-title')].map(e=>e.textContent),
+    pg.evaluate("switchTab('trophees')"); pg.wait_for_timeout(400)
+    r = pg.evaluate("""()=>({t:[...document.querySelectorAll('#trophies .analysis-section-title')].map(e=>e.textContent),
       items:[...document.querySelectorAll('.records-list .record-item')].map(e=>e.textContent.replace(/\\s+/g,' ').trim())})""")
     ok('Semaine : « Records des 7 derniers jours » : Presse à cuisses 120 kg (+20 kg)', 'Records des 7 derniers jours' in r['t'] and len(r['items']) == 1 and '120' in r['items'][0] and '+20' in r['items'][0], r)
     ctx.close()
     # 1.8.154 : gain de records arrondi (115.4 - 93.1 = 22.300000000000011 en machine)
     ctx, pg, errs = page(br, [sess(0, '2026-09-15', 'A', 931), sess(1, '2026-12-02', 'A', 1154)], periode='week')
+    pg.evaluate("switchTab('trophees')"); pg.wait_for_timeout(400)
     it = pg.evaluate("[...document.querySelectorAll('.records-list .record-item')].map(e=>e.textContent.replace(/\\s+/g,' ').trim())")
     ok('Records : gain arrondi (+22.3 kg, pas +22.300000000000011)', len(it) == 1 and '+22.3 kg' in it[0] and '0000' not in it[0], it)
-    ok('Semaine, records : plage « 30/11 → 06/12 », flèche « plus récent » grisée', pg.inner_text('#records-range') == '30/11 → 06/12' and pg.is_disabled('#records-newer') and not pg.is_disabled('#records-older'), pg.inner_text('#records-range'))
-    pg.click('#records-older'); pg.wait_for_timeout(300)
-    ok('Semaine, records : flèche « précédent » = semaine d\'avant (23/11 → 29/11), aucun record', pg.inner_text('#records-range') == '23/11 → 29/11' and 'Aucun record sur cette période' in pg.inner_text('#records-card') and not pg.is_disabled('#records-newer'), pg.inner_text('#records-card'))
-    pg.click('#records-newer'); pg.wait_for_timeout(300)
-    ok('Semaine, records : flèche « plus récent » revient à la semaine en cours et son record', pg.inner_text('#records-range') == '30/11 → 06/12' and len(pg.query_selector_all('.records-list .record-item')) == 1)
-    pg.click('#records-older'); pg.click('[data-period=semester]'); pg.wait_for_timeout(400)
+    ok('plus de flèches sur la liste des records', pg.evaluate("!document.querySelector('#records-card button')"))
+    pg.click('[data-period=semester]'); pg.wait_for_timeout(400)
     ok('Semestre : rien avant la période, le record est comparé à la 1re séance de la période (record dès la 2e séance, 1.8.161)', pg.evaluate("document.querySelectorAll('.records-list .record-item').length") == 1)
-    pg.evaluate("setLanguage('en')"); pg.wait_for_timeout(900); pg.evaluate("switchTab('progression')"); pg.wait_for_timeout(500)
+    pg.evaluate("setLanguage('en')"); pg.wait_for_timeout(900); pg.evaluate("switchTab('trophees')"); pg.wait_for_timeout(500)
     pg.click('[data-period=month]'); pg.wait_for_timeout(500)
-    t = pg.inner_text('#monthly-analysis')
-    ok('anglais : « Last 4 weeks » (période des records)', 'Last 4 weeks' in t, t[:300])
+    t = pg.inner_text('#trophies')
+    ok('anglais : « last 4 weeks » (période des records)', 'last 4 weeks' in t and 'dernières' not in t, t[:300])
     ctx.close()
 
     # --- 1.8.150 : tracé (barres en Semaine, courbe sinon) et mode Cardio du bloc indigo
@@ -224,8 +220,10 @@ with Srv() as base, sync_playwright() as p:
     en = lambda sel: pg.inner_text(sel).replace('\n', ' ')
     ok('anglais : filtre de période', en('#period-bar .seg-group') == 'Week Month Semester Year', en('#period-bar .seg-group'))
     ok('anglais : « Trend: »', pg.inner_text('#hero-trend-label') == 'Trend:', pg.inner_text('#hero-trend-label'))
-    t = en('.regularity-card') + ' ' + en('.sessions-trophy-card')
-    ok('anglais : régularité et trophées sans mot français', all(w in t for w in ['Consistency', 'Last 4 weeks', 'Workouts per week', 'Active weeks', 'Weeks in a row', 'Your best streak', 'Consistency trophies', 'Next trophy', 'workouts to go']) and not any(w in t for w in ['séance', 'Séance', 'Semaine', 'Régularité', 'trophée']), t)
+    t = en('.regularity-card')
+    pg.evaluate("switchTab('trophees')"); pg.wait_for_timeout(500)
+    t += ' ' + en('#trophies')
+    ok('anglais : régularité et trophées sans mot français', all(w in t for w in ['Consistency', 'Last 4 weeks', 'Workouts per week', 'Active weeks', 'Weeks in a row', 'Your best streak', 'Consistency trophies', 'Next trophy', 'workouts to go', 'Consistency trophy', 'in total']) and not any(w in t for w in ['séance', 'Séance', 'Semaine', 'Régularité', 'trophée']), t)
     ctx.close()
 
     # --- aucun débordement, 360 et 390 px, clair et sombre, quatre périodes
@@ -245,7 +243,7 @@ with Srv() as base, sync_playwright() as p:
     def pos(sel):
         return pg.evaluate("(s=>{const e=document.querySelector(s); return e? Math.round(e.getBoundingClientRect().top - document.querySelector('header').getBoundingClientRect().bottom) : null})(%r)" % sel)
     moves = {}
-    for sel in ('.regularity-card', '.sessions-trophy-card'):
+    for sel in ('.regularity-card', '#exercise-card'):
         pg.click('[data-period=month]'); pg.wait_for_timeout(300)
         pg.evaluate("(s=>{const sc=document.getElementById('app-scroll'), e=document.querySelector(s); sc.scrollTop += e.getBoundingClientRect().top - document.querySelector('header').getBoundingClientRect().bottom - 30})(%r)" % sel)
         pg.wait_for_timeout(200); before = pos(sel)

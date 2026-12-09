@@ -92,6 +92,9 @@
         <button id="seance-back" class="ed-back" type="button" onclick="leaveSeance()" aria-label="Retour aux programmes"><!-- 1.8.95 : la séance se range sous Programmes -->
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
         </button>
+        <button id="history-back" class="ed-back" type="button" onclick="switchTab('progression')" aria-label="Retour à la progression">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
         <span id="seance-prog-ico" class="prog-ico" aria-hidden="true"></span>
         <h1 id="page-title">Programmes</h1>
       </div>
@@ -123,6 +126,10 @@
       <div class="progress-track"><div id="sets-progress-bar" class="progress-fill"></div></div>
     </div>
     </div>
+
+    <button id="history-btn" class="hdr-btn" type="button" onclick="switchTab('historique')" aria-label="Historique des séances">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2"/></svg>
+    </button>
 
     <button id="add-program-btn" class="hdr-btn hdr-btn-add" type="button" onclick="openProgramChooser()" aria-label="Ajouter un programme ou une séance libre">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
@@ -231,6 +238,10 @@
       </div>
       <p class="analysis-note weight-note">Ton poids sert à calculer l’effort des exercices au poids du corps (tractions, dips…) : la charge comptée est ta dernière pesée, plus le lest s’il y en a un. Pense à le mettre à jour de temps en temps.</p>
     </div>
+  </div>
+
+  <div id="tab-trophees" class="container">
+    <div id="trophies" class="progress-analysis"></div>
   </div>
 
   <div id="tab-historique" class="container">
@@ -371,9 +382,9 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>
       Progression
     </button>
-    <button onclick="switchTab('historique')" id="nav-historique" aria-label="Historique">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2"/></svg>
-      Historique
+    <button onclick="switchTab('trophees')" id="nav-trophees" aria-label="Trophées">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>
+      Trophées
     </button>
     <button onclick="switchTab('reglages')" id="nav-reglages" aria-label="Réglages"><!-- 1.8.95 : Réglages dans le menu, à la place de Séance -->
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
@@ -392,6 +403,7 @@
   <script src="js/graphiques.js"></script>
   <script src="js/analyse.js"></script>
   <script src="js/periode.js"></script>
+  <script src="js/trophees.js"></script>
   <script src="js/muscles.js"></script>
   <script src="js/drive.js"></script>
   <script src="js/sauvegarde.js"></script>

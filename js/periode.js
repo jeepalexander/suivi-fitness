@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: PolyForm-Strict-1.0.0 (voir LICENSE et NOTICE)
 // Période de l'onglet Progression (1.8.148, co-auteur : Claude) : filtre fixé en haut (Semaine, Mois, Semestre, Année)
 // qui règle la largeur affichée et le regroupement des graphiques (jours, semaines ou mois), indicateur de régularité
-// et trophées de régularité (séances cumulées). Les dates des séances sont des jours « AAAA-MM-JJ » : tous les calculs
+// (trophées : js/trophees.js). Les dates des séances sont des jours « AAAA-MM-JJ » : tous les calculs
 // se font en numéros de jour (UTC) pour éviter les décalages d'heure d'été.
 
 const PERIOD_KEY = 'h49_periode';
@@ -165,7 +165,6 @@ function periodXScale(box, color) {
   return { offset: true, ticks: { color, font: { size: box.many ? 9 : 10 }, maxRotation: 0, minRotation: 0, autoSkip: false, padding: 4.5 }, grid: { display: false }, border: { display: false } };
 }
 
-let recordsBack = 0; // 0 = période en cours, 1 = celle d'avant… (liste des records)
 // 1.8.152 : temps d'entraînement de la période (durées des séances du périmètre choisi), affiché sous le nom du programme
 function periodTrainingTimeHtml(scope) {
   // 1.8.171 : même période que le bloc violet (périodes fixes : semaine, mois, 4 mois, année en cours)
@@ -177,7 +176,7 @@ function periodTrainingTimeHtml(scope) {
 // 1.8.159 : quand le contenu change de hauteur (nouvelle période, nouveau programme), la carte qu'on lisait reste à la même place à l'écran.
 function progressionSectionKey(el) {
   if (el.id) return el.id;
-  const c = ['hero-card', 'regularity-card', 'sessions-trophy-card', 'trophy-card'].find(k => el.classList.contains(k));
+  const c = ['hero-card', 'regularity-card'].find(k => el.classList.contains(k));
   if (c) return c;
   const t = el.querySelector('.analysis-section-title');
   return t ? t.textContent.trim().split(/\s+/).slice(0, 2).join(' ') : null;
@@ -200,7 +199,6 @@ function keepReadingPlace(change) {
   requestAnimationFrame(fix);
 }
 function setStatsPeriod(p) {
-  recordsBack = 0;
   if (!PERIODS[p] || p === statsPeriod) return;
   statsPeriod = p;
   try { localStorage.setItem(PERIOD_KEY, p); } catch (e) { /* stockage indisponible : le choix vaut pour cette ouverture */ }
@@ -289,27 +287,4 @@ function regularityCardHtml() {
       <div class="reg-row"><span class="reg-value">${r.streak}</span><span class="reg-label">Semaines d’affilée</span></div>
       <div class="reg-row sub"><span class="reg-best">${r.best}</span><span class="reg-label">Ta meilleure série</span></div>
     </div></div>`;
-}
-
-// --- Trophées de régularité : séances cumulées ---------------------------------------------------------------------
-
-const SESSION_MILESTONES = [10, 25, 50, 100, 150, 200, 300, 400, 500, 750, 1000];
-
-function sessionTrophies(history = state.history) {
-  const dates = (history || []).filter(e => e.date).map(e => e.date).sort();
-  const earned = SESSION_MILESTONES.filter(m => m <= dates.length).map(m => ({ n: m, date: dates[m - 1] }));
-  const next = SESSION_MILESTONES.find(m => m > dates.length) || null;
-  return { count: dates.length, earned, next, previous: earned.length ? earned[earned.length - 1].n : 0 };
-}
-
-function sessionTrophiesHtml() {
-  const t = sessionTrophies();
-  if (!t.count) return '';
-  const chips = t.earned.slice().reverse().map(e => `<div class="reg-trophy"><span class="reg-trophy-ico">${TROPHY_SVG}</span><span class="reg-trophy-n">${e.n}</span><span class="reg-trophy-date">${formatDate(e.date)}</span></div>`).join('');
-  const next = t.next ? `<div class="reg-next"><div class="reg-next-head"><span class="reg-label">Prochain trophée</span><span class="reg-value">${t.next}<span class="reg-of"> séances</span></span></div>
-      <div class="bar-track"><div class="bar-fill current" style="width:${Math.round(100 * (t.count - t.previous) / (t.next - t.previous))}%"></div></div>
-      <p class="reg-remaining"><span class="reg-remaining-n">${t.next - t.count}</span> <span class="reg-remaining-t">${t.next - t.count > 1 ? 'séances à faire' : 'séance à faire'}</span></p></div>` : '';
-  return `<div class="card sessions-trophy-card"><h3 class="analysis-section-title">Trophées de régularité</h3>
-    <div class="weight-current"><span class="weight-value">${t.count}</span><span class="weight-unit">séances depuis le début</span></div>
-    ${t.earned.length ? `<div class="reg-trophies">${chips}</div>` : ''}${next}</div>`;
 }

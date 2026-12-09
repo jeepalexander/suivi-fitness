@@ -212,7 +212,7 @@ const HISTORY_DAYS = ['Dim.','Lun.','Mar.','Mer.','Jeu.','Ven.','Sam.'];
 const HISTORY_MONTHS_SHORT = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 
 // Titre affiché en haut de chaque onglet
-const PAGE_TITLES = { programme: 'Programmes', seance: 'Séance', progression: 'Progression', historique: 'Historique', reglages: 'Réglages', fond: 'Fond d\'écran' };
+const PAGE_TITLES = { programme: 'Programmes', seance: 'Séance', progression: 'Progression', trophees: 'Trophées', historique: 'Historique', reglages: 'Réglages', fond: 'Fond d\'écran' };
 
 // La saisie en cours (poids, reps, séries validées, nombre de séries, exercice ouvert, chrono)
 // est copiée dans localStorage à chaque action et restaurée au rechargement de l'application
@@ -904,7 +904,8 @@ function switchTab(tabName) {
   const targetContainer = document.getElementById(`tab-${tabName}`);
   // Fond d'écran est une page de Réglages ; la Séance garde allumé l'onglet d'où elle a été ouverte
   const navName = tabName === 'fond' ? 'reglages' : tabName === 'seance' ? seanceFrom : tabName;
-  const targetNav = document.getElementById(`nav-${navName}`);
+  // 1.8.177 : l'Historique s'ouvre depuis Progression (bouton en haut à droite), qui reste allumée
+  const targetNav = document.getElementById(`nav-${navName === 'historique' ? 'progression' : navName}`);
   if(targetContainer) targetContainer.classList.add('active');
   const scroller = document.getElementById('app-scroll');
   if (scroller) scroller.scrollTop = 0;
@@ -944,6 +945,7 @@ function switchTab(tabName) {
   updateProgramHeader();
   if (typeof refreshNavSeance === 'function') refreshNavSeance(); // 1.8.114
   if (tabName === 'progression') { populateExerciseSelect(); renderCharts(); }
+  if (tabName === 'trophees') renderCharts();
   if (tabName === 'fond') renderWallpaperGrid();
   if (tabName === 'reglages') {
     updateDriveUI(); // le jeton Drive a pu expirer depuis l'ouverture de l'appli

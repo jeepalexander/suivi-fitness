@@ -73,6 +73,7 @@ ECRANS = {
                       "document.querySelectorAll('.ex-toggle').forEach(b=>{if(b.getAttribute('aria-expanded')!=='true')toggleExercise(b)})",
     'fiche':       "switchTab('seance'); openFiche(document.querySelector('#tab-seance [data-ex], [data-ex]').dataset.ex)",
     'progression': "switchTab('progression')",
+    'trophees':    "switchTab('trophees')",
     'perimetre':   "switchTab('progression'); openStatsScopeSheet()",
     'historique':  "switchTab('historique')",
     'detail':      "switchTab('historique'); openSessionModal(state.history.length-1)",

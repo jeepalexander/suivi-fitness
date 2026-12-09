@@ -99,7 +99,6 @@ function openStatsScopeSheet() {
 }
 
 function setStatsScope(id) {
-  recordsBack = 0;
   statsScope = id;
   currentVolumeFilter = 'all';
   updateSessionTypeButton();
@@ -745,6 +744,7 @@ function renderCardioChart() {
 function renderCharts() {
   renderPeriodBar();
   renderStatsScopeButton();
+  if (document.body.dataset.tab === 'trophees') { renderTrophies(); return; }
   updateSessionTypeButton();
   renderTonnageChart();
   renderExerciseChart();
