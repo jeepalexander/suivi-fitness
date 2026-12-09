@@ -174,7 +174,7 @@ with Srv() as base, sync_playwright() as p:
     pg.evaluate("switchTab('trophees')"); pg.wait_for_timeout(400)
     r = pg.evaluate("""()=>({t:[...document.querySelectorAll('#trophies .analysis-section-title')].map(e=>e.textContent),
       items:[...document.querySelectorAll('.records-list .record-item')].map(e=>e.textContent.replace(/\\s+/g,' ').trim())})""")
-    ok('Semaine : « Records des 7 derniers jours » : Presse à cuisses 120 kg (+20 kg)', 'Records des 7 derniers jours' in r['t'] and len(r['items']) == 1 and '120' in r['items'][0] and '+20' in r['items'][0], r)
+    ok('Semaine : liste des records (sans titre) : Presse à cuisses 120 kg (+20 kg)', 'Records des 7 derniers jours' not in r['t'] and len(r['items']) == 1 and '120' in r['items'][0] and '+20' in r['items'][0], r)
     ctx.close()
     # 1.8.154 : gain de records arrondi (115.4 - 93.1 = 22.300000000000011 en machine)
     ctx, pg, errs = page(br, [sess(0, '2026-09-15', 'A', 931), sess(1, '2026-12-02', 'A', 1154)], periode='week')

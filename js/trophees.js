@@ -44,14 +44,22 @@ function trophyChartHtml(t) {
     <div class="trophy-cols${t.cols.length > 7 ? ' many' : ''}">${cols}</div></div></div>`;
 }
 
+// Icônes de la liste : poids (haltère), cardio (pouls), régularité (calendrier coché) ; mêmes dessins que les gélules de Progression
+const RECORD_ICONS = {
+  weight: '<path transform="rotate(-45 12 12)" d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
+  cardio: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  streak: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/>'
+};
+const recordIcon = k => `<span class="record-ico" aria-hidden="true"><svg viewBox="0 0 24 24">${RECORD_ICONS[k]}</svg></span>`;
+
 function trophyListHtml(t) {
   const paliers = t.milestones.map(e => `<div class="record-item record-milestone">
-      <span class="record-exercise">Trophée de régularité</span><span class="record-value">${e.n} séances</span><span class="record-cup">${TROPHY_SVG}</span></div>`).join('');
+      <span class="record-exercise">${recordIcon('streak')}<span>Trophée de régularité</span></span><span class="record-value">${e.n} séances</span></div>`).join('');
   const records = t.records.map(r => `<div class="record-item">
-      <span class="record-exercise"><span>${escapeHtml(r.exercise)}</span>${r.times > 1 ? ` <span class="record-times">×${r.times}</span>` : ''}</span>
+      <span class="record-exercise">${recordIcon(r.cardio ? 'cardio' : 'weight')}<span>${escapeHtml(r.exercise)}</span>${r.times > 1 ? ` <span class="record-times">×${r.times}</span>` : ''}</span>
       <span class="record-value">${r.valueText || fmtNum(r.newMax, { maximumFractionDigits: 2 }) + ' kg'}</span>
       <span class="record-improvement">${r.improvementText || '+' + fmtNum(r.improvement, { maximumFractionDigits: 2 }) + ' kg'}</span></div>`).join('');
-  return `<div class="card" id="records-card"><h3 class="analysis-section-title">Records des ${periodPhrase()}</h3>
+  return `<div class="card" id="records-card" aria-label="Records des ${periodPhrase()}">
     <div class="records-list">${paliers + records || '<p class="analysis-none">Aucun record sur cette période</p>'}</div></div>`;
 }
 
