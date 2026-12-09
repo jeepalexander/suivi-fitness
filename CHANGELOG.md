@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.176] - 2026-12-09
+### Progression (co-auteur : Claude)
+- Tendance du graphique violet : les jours, semaines ou mois sans séance ne comptent plus comme des zéros (un jour de repos affichait « -100 % »). Avec une seule séance terminée : « données insuffisantes ».
+
+---
+
 ## [1.8.175] - 2026-12-09
 ### Progression (co-auteur : Claude)
 - Nouvelle carte « Muscles travaillés » : deux silhouettes (3/4 face et dos) dont 15 zones se colorent selon les séries faites par muscle et par semaine (jaune, orange, rouge), d'après la période et le programme choisis.

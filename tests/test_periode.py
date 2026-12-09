@@ -124,6 +124,11 @@ with Srv() as base, sync_playwright() as p:
     ok('Jour : 02/12 à 06/12 → assez de jours terminés (3) pour une droite, le chiffre existe', pg.evaluate("tonnageChart.trendPct") is not None and pg.inner_text('#hero-index') != 'données insuffisantes', pg.inner_text('#hero-index'))
     pg.click('[data-period=month]'); pg.wait_for_timeout(400)
     ok('Semaine : une seule semaine (en cours) → pas de droite, « Tendance : données insuffisantes »', pg.evaluate("tonnageChart.trendData") is None and pg.inner_text('#hero-index') == 'données insuffisantes' and pg.inner_text('#hero-trend-label') == 'Tendance :', pg.inner_text('#hero-index'))
+    cal = "[0,1,2,3,4].map(i=>({future:false,current:i===4}))"
+    r = pg.evaluate(f"heroTrend({cal}, [11400,0,0,0,0])")
+    ok('repos ignorés : une seule séance terminée puis du repos → pas de droite (plus de « -100 % »)', r == {'values': None, 'pct': None}, r)
+    r = pg.evaluate(f"heroTrend({cal}, [5000,0,6000,0,0])")
+    ok('repos ignorés : deux séances séparées par un repos → +20 %, droite sans trou', r['pct'] == 20 and r['values'] == [5000, 5500, 6000, None, None], r)
     ok('aucune erreur JS', not errs, errs)
     ctx.close()
 

@@ -82,19 +82,19 @@ function heroWatermark(period = statsPeriod) {
   const wk = Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / DAY_MS + 1) / 7);
   return (getLang() === 'en' ? 'W' : 'S') + wk;
 }
-// Droite de tendance (moindres carrés) sur les périodes TERMINÉES, à partir de la première où il y a eu du poids soulevé.
+// Droite de tendance (moindres carrés) sur les périodes TERMINÉES où il y a eu du poids soulevé : un repos (jour, semaine
+// ou mois sans séance) ne compte pas comme une baisse (co-auteur : Claude, à sa demande ; avant : « -100 % » dès un jour de repos).
 // Renvoie { values (par période, null hors droite), pct } ; pct = variation de la droite entre ses deux extrémités (null si impossible).
 function heroTrend(cal, data) {
   const done = cal.map((b, i) => (!b.future && !b.current ? i : -1)).filter(i => i >= 0);
-  const first = done.find(i => data[i] > 0);
-  const idx = first === undefined ? [] : done.filter(i => i >= first);
+  const idx = done.filter(i => data[i] > 0);
   if (idx.length < 2) return { values: null, pct: null };
   const n = idx.length, mx = idx.reduce((a, b) => a + b, 0) / n, my = idx.reduce((a, i) => a + data[i], 0) / n;
   let sxy = 0, sxx = 0;
   idx.forEach(i => { sxy += (i - mx) * (data[i] - my); sxx += (i - mx) ** 2; });
   const sl = sxy / sxx, ic = my - sl * mx;
   const values = cal.map(() => null);
-  idx.forEach(i => { values[i] = Math.max(0, ic + sl * i); });
+  done.filter(i => i >= idx[0] && i <= idx[n - 1]).forEach(i => { values[i] = Math.max(0, ic + sl * i); }); // droite sans trou sur les repos
   const y0 = ic + sl * idx[0], y1 = ic + sl * idx[n - 1];
   return { values, pct: y0 > 0 ? Math.round(((y1 - y0) / y0) * 100) : null };
 }
