@@ -38,26 +38,8 @@ with Srv() as url, sync_playwright() as p:
     pg.evaluate("switchTab('progression')"); pg.wait_for_timeout(700)
     i = pg.evaluate(INFO)
     ok('sans filtre : tous les exercices, cardio affiché', len(i['ex']) > 8 and not i['exHidden'] and not i['cardioHidden'], i)
-    seen = {}
-    for _ in range(6):
-        pg.click('#btn-vol-type'); pg.wait_for_timeout(300)
-        i = pg.evaluate(INFO); seen[i['letter']] = i
-    a = seen.get('A', {})
-    defA = pg.evaluate("getActiveProgram().sessions.find(s=>s.key==='A').exercises.map(e=>exInfo(e.exId).name).filter(n=>!exInfo(n).cardio)")
-    ok('séance A : les exercices de la séance A d\'abord, aucun exercice des autres séances seulement',
-       a and a['ex'][:len(defA)] == defA and 'Soulevé de terre' not in a['ex'], a)
-    ok('séance A : cardio = Rameur', a and a['cardio'] == ['Rameur'] and not a['cardioHidden'], a)
-    ok('séance A : les points des courbes sont tous des séances A', a and a.get('labels') and all(l.startswith('A') for l in a['labels']), a.get('labels'))
-    d = seen.get('D', {})
-    ok('séance D (cardio seul) : « Progression par exercice » cachée, cardio affiché', d and d['exHidden'] and not d['cardioHidden'], d)
-    e = seen.get('E', {})
-    ok('séance E (sans cardio) : « Suivi cardio » caché, exercices Curl biceps et Dips', e and e['cardioHidden'] and e['ex'][:2] == ['Curl biceps', 'Dips'] and not e['exHidden'], e)
-    ok('séance E : la courbe du Curl biceps ne garde que son passage en séance E', e and len(e['labels']) == 1 and e['labels'][0].startswith('E'), e.get('labels'))
-    ok('séance F jamais faite : absente du filtre tournant', 'F' not in seen and pg.evaluate("statsFilterLetters()") == ['A','B','C','D','E'], (list(seen), pg.evaluate("statsFilterLetters()")))
-    # 1.8.148 : le 6e appui a fini le tour du filtre tournant (A à E) et revient à « Toutes les séances » : tout revient
-    ok('le filtre tournant revient à « Toutes les séances » après la dernière séance', pg.inner_text('#btn-vol-type') == 'Toutes les séances', pg.inner_text('#btn-vol-type'))
-    i = pg.evaluate(INFO)
-    ok('retour à « Toutes les séances » : liste complète et deux cartes affichées', i['letter'] is None and len(i['ex']) > 8 and not i['exHidden'] and not i['cardioHidden'], i)
+    # 1.8.172 : plus de choix de séance (Tout / A / B / C) : toujours toutes les séances
+    ok('plus de rangée de filtre de séances : toujours toutes les séances', pg.evaluate("!document.getElementById('hero-filters') && !document.querySelector('[data-hero-filter]') && currentVolumeFilter === 'all'"))
     # 1.8.48 : séance libre choisie dans « Voir les statistiques de », sans aucune donnée
     pg.evaluate("""()=>{const id=n=>CATALOGUE.find(e=>e.name===n).id;
       state.programs.push({id:'lt',name:'Libre test',kind:'libre',status:'new',createdAt:new Date().toISOString(),

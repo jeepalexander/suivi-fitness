@@ -8,6 +8,109 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.181] - 2026-12-09
+### Divers (co-auteur : Claude)
+- Phrases de la fenêtre « Nouvelle version » pour 1.8.166 à 1.8.180 (celles de 1.8.175 et 1.8.177 y sont regroupées).
+
+---
+
+## [1.8.180] - 2026-12-09
+### Progression (co-auteur : Claude)
+- Trophées : liste des records en trois blocs de couleur : régularité (ambre), force (vert), cardio (bleu).
+
+---
+
+## [1.8.179] - 2026-12-09
+### Progression (co-auteur : Claude)
+- Trophées : icône d'haltère (poids) ou de pouls (cardio) devant chaque record, calendrier coché pour les trophées de régularité, plus de coupe en fin de ligne ni de titre « Records des … ».
+
+---
+
+## [1.8.178] - 2026-12-09
+### Progression (co-auteur : Claude)
+- Onglet **Trophées** : plus de choix de programme ; les trophées et records valent pour tous les programmes.
+
+---
+
+## [1.8.177] - 2026-12-09
+### Progression (co-auteur : Claude)
+- Nouvel onglet **Trophées** dans le menu du bas : total de la période (records battus et paliers de séances), graphique, liste des records (« ×2 » si un record est battu plusieurs fois, une ligne par palier, plus de flèches), puis le prochain palier. Il suit la période et le programme choisis en haut.
+- L'**Historique** s'ouvre depuis Progression, par le bouton rond en haut à droite ; une flèche ramène à Progression. Sauvegarder et Restaurer y restent.
+- Progression ne montre plus les cartes Trophées, Trophées de régularité et Records.
+
+---
+
+## [1.8.176] - 2026-12-09
+### Progression (co-auteur : Claude)
+- Tendance du graphique violet : les jours, semaines ou mois sans séance ne comptent plus comme des zéros (un jour de repos affichait « -100 % »). Avec une seule séance terminée : « données insuffisantes ».
+
+---
+
+## [1.8.175] - 2026-12-09
+### Progression (co-auteur : Claude)
+- Nouvelle carte « Muscles travaillés » : deux silhouettes (3/4 face et dos) dont 15 zones se colorent selon les séries faites par muscle et par semaine (jaune, orange, rouge), d'après la période et le programme choisis.
+- Réglages : nouvelle carte « Silhouette » (Femme par défaut, ou Homme).
+- Images des silhouettes téléchargées en arrière-plan et disponibles hors ligne.
+
+---
+
+## [1.8.174] - 2026-12-08
+### Progression (co-auteur : Claude)
+- Cardio : l'axe de droite (durée) n'affiche que des chiffres, pour laisser la place aux noms de mois.
+- Vue Année : plus de « 2026 » sous « jan » dans le graphique violet.
+
+---
+
+## [1.8.173] - 2026-12-08
+### Progression (co-auteur : Claude)
+- Filtre de période renommé : Semaine, Mois, Semestre, Année.
+- Semestre = 6 derniers mois (graphique, régularité, records, trophées) ; filigrane « 6 mois ».
+- Bloc violet : plus de choix de séance (Tout / A / B / C), toujours toutes les séances.
+- Cardio : double échelle (distance à gauche, durée à droite) ; lignes « Distance parcourue » et « Durée totale ».
+- « Tendance » et « Durée totale » en ambre ; durée d'entraînement du programme en vert, aussi dans le choix « Voir les statistiques de ».
+
+---
+
+## [1.8.171] - 2026-12-08
+### Progression (co-auteur : Claude)
+- Le temps d'entraînement sous le nom du programme porte maintenant sur la même période que le bloc violet (semaine en cours, mois en cours, 4 derniers mois, année en cours) au lieu d'une fenêtre glissante : plus d'écart entre « 2 h 38 d'entraînement » et « 0 kg ».
+
+---
+
+## [1.8.170] - 2026-12-08
+### Progression (co-auteur : Claude)
+- Graphique violet : la rangée de boutons « Tout », A, B, C… (A, B, C en rond) remplace le bouton tournant « Toutes les séances », juste sous Poids et Cardio. En Cardio, elle devient « Kilomètres » et « Durée ».
+- Le titre donne le poids cumulé sur la période affichée : « Poids total soulevé : 12,4 t » (en tonnes au-delà de 1000 kg).
+- Dessous : « Tendance : ↗ +46 % » (↘ si ça baisse, = si ça ne bouge pas) en ambre, ou « Tendance : données insuffisantes » en gris. Le chiffre fait la taille du titre (22 px).
+- Points des séances en blanc, aucun point sur les périodes sans séance (la courbe passe par zéro) ; la droite de tendance reste ambre.
+- « 0 kg » (ou km, min) sur l'axe vertical ; espacements du bloc ajustés.
+
+---
+
+## [1.8.169] - 2026-12-08
+### Démarrage (co-auteur : Claude)
+- L'écran de démarrage ajouté en 1.8.167 est retiré (il ne plaisait pas) : l'app s'ouvre comme avant.
+
+---
+
+## [1.8.168] - 2026-12-08
+### Démarrage (co-auteur : Claude)
+- La dernière ligne de l'écran de démarrage devient « et surtout gratuit ! ».
+
+---
+
+## [1.8.167] - 2026-12-08
+### Démarrage (co-auteur : Claude)
+- Écran de démarrage dans l'app : le logo, « Mon Carnet de Salle » dessous, puis en manuscrit « pratique », « ergonomique », « confidentiel » et « et surtout gratuit », aux couleurs du thème clair ou sombre. Il reste au moins 0,8 s, puis s'efface en fondu quand l'app est prête.
+
+---
+
+## [1.8.166] - 2026-12-08
+### Divers (co-auteur : Claude)
+- Ménage du code : les fonctions `bilanRecordsIn`, `bilanRecordCountIn` et `bilanHM` (restes des bilans retirés en 1.8.152) deviennent `recordsBeatenIn`, `recordsBeatenCountIn` et `fmtHM`. Aucun changement visible.
+
+---
+
 ## [1.8.165] - 2026-12-08
 ### Divers (co-auteur : Claude)
 - Test de la couleur du choix du programme mis à jour pour son emplacement dans l'en-tête fixe (rouge sur GitHub depuis 1.8.162).

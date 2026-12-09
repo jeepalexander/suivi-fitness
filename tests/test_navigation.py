@@ -17,7 +17,7 @@ with Srv() as url, sync_playwright() as p:
         ctx, pg, errs = newpage(br, w, 844, pref=theme, scheme=theme)
         pg.goto(url + 'index.html'); pg.wait_for_timeout(800)
         pg.evaluate("localStorage.removeItem('workout_start_time'); localStorage.removeItem('h49_draft'); goProgramsHome()"); pg.wait_for_timeout(300)
-        b.ok(tag + 'menu : Programmes · Progression · Historique · Réglages', pg.evaluate("[...document.querySelectorAll('nav button')].map(b=>b.textContent.trim()).join(' · ')") == 'Programmes · Progression · Historique · Réglages')
+        b.ok(tag + 'menu : Programmes · Progression · Trophées · Réglages', pg.evaluate("[...document.querySelectorAll('nav button')].map(b=>b.textContent.trim()).join(' · ')") == 'Programmes · Progression · Trophées · Réglages')
         b.ok(tag + 'tuile : « C\'est parti », bouton de mise en mémoire avec la boîte d\'archive',
              pg.inner_text('.prog-tile .btn-start') == "C'est parti" and pg.locator('.prog-tile .prog-pause-btn svg.archive-ico').count() == 1
              and pg.locator('.prog-mem-title svg.archive-ico').count() == 1)
@@ -65,11 +65,11 @@ with Srv() as url, sync_playwright() as p:
         pg.click('#nav-reglages'); pg.wait_for_timeout(200); pg.click('#nav-programme'); pg.wait_for_timeout(300)
         b.ok(tag + 'sans séance, Programmes ramène à l\'accueil', pg.evaluate("document.body.dataset.tab") == 'programme' and pg.evaluate("programView") == 'home')
         # Modifier une séance de l'Historique
-        pg.click('#nav-historique'); pg.wait_for_timeout(300)
+        pg.click('#nav-progression'); pg.wait_for_timeout(300); pg.click('#history-btn'); pg.wait_for_timeout(300)
         pg.evaluate("openSessionModal(state.history.length - 1)"); pg.wait_for_timeout(300)
         pg.evaluate("editSession()") if pg.evaluate("typeof editSession === 'function'") else pg.click('#modal-edit-btn')
         pg.wait_for_timeout(500)
-        b.ok(tag + 'modifier une séance : Historique allumé', pg.evaluate("document.body.dataset.tab") == 'seance' and pg.evaluate(actif) == 'nav-historique', pg.evaluate(actif))
+        b.ok(tag + 'modifier une séance (Historique) : Progression allumée', pg.evaluate("document.body.dataset.tab") == 'seance' and pg.evaluate(actif) == 'nav-progression', pg.evaluate(actif))
         pg.click('#seance-back'); pg.wait_for_timeout(300)
         b.ok(tag + 'la flèche ramène à l\'Historique', pg.evaluate("document.body.dataset.tab") == 'historique')
         # 1.8.137 : la flèche annule la modification ; « C'est parti » ouvre la séance du programme, avec sa durée
@@ -83,7 +83,7 @@ with Srv() as url, sync_playwright() as p:
         # 1.8.137 : modifier une ancienne séance pendant une séance en cours : double confirmation (son choix)
         debut = pg.evaluate("localStorage.getItem('workout_start_time')")
         pg.evaluate("window.__askLog = []; window.__askHookSave = window.__askHook; window.__askHook = o => { __askLog.push(o.title); return false }; null")
-        pg.click('#nav-historique'); pg.wait_for_timeout(300)
+        pg.click('#nav-progression'); pg.wait_for_timeout(300); pg.click('#history-btn'); pg.wait_for_timeout(300)
         pg.evaluate("openSessionModal(state.history.length - 1)"); pg.wait_for_timeout(300)
         pg.click('#modal-edit-btn'); pg.wait_for_timeout(500)
         b.ok(tag + 'modifier pendant une séance : « Modifier … ? », refusé : séance en cours intacte',

@@ -561,11 +561,16 @@ button.ed-add { background: none; color: var(--text); text-shadow: 0 1px 2px rgb
 
 /* Bloc héros indigo */
 .hero-card { position: relative; margin-bottom: 34px; padding: 21px 21px 13px; background: var(--hero-bg); color: var(--on-color); border-radius: 34px; box-shadow: var(--sh-card); }
-.hero-card .hero-label { color: var(--on-color); margin-top: 0; }
+.hero-card .hero-label { color: var(--on-color); margin-top: 0; margin-bottom: 0; } /* 1.8.170 : titre et « Tendance » rapprochés */
 .hero-modes { margin-bottom: 13px; } /* 1.8.150 : gélules Poids / Cardio */
 .hero-unit { font-size: 28px; letter-spacing: 0; } /* 1.8.150 : titre du bloc au format des autres titres (analysis-section-title), en blanc sur l'indigo */
-.hero-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 13px; margin: 2px 0 8px; }
+.hero-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 13px; margin: -4px 0 8px; }
 .hero-index { font-family: var(--font-display); font-weight: 700; font-size: 72px; line-height: 1.05; letter-spacing: -0.02em; }
+/* 1.8.170 : en mode Poids, « Tendance : » (17 px) puis flèche et % en ambre (44 px, une taille sous les 72 px) ; sans donnée : texte de 17 px */
+.hero-trend-label { font-family: var(--font-display); font-size: 22px; font-weight: 700; color: #fbbf24; } /* même taille que le titre du bloc */
+.hero-index.trend { font-size: 22px; color: #fbbf24; } /* même taille que le chiffre du titre */
+.hero-index.plain { color: #fbbf24; font-size: 22px; letter-spacing: 0; line-height: 1.2; } /* 1.8.172 : « Durée totale : … » en Cardio */
+.hero-index.trend-none { color: #B0B0B8; font-size: 17px; font-weight: 600; letter-spacing: 0; line-height: 1.2; }
 /* Variation vs mois précédent : simple texte (sans fond, pour ne pas ressembler à un bouton), rapproché du chiffre */
 .hero-pill { background: none; padding: 0; margin-top: -8px; font-size: 15px; font-weight: 600; opacity: 0.95; }
 .hero-card .filter-btn { padding: 8px 13px; background: var(--hero-chip); color: var(--on-color); box-shadow: none; }
@@ -591,10 +596,8 @@ button.ed-add { background: none; color: var(--text); text-shadow: 0 1px 2px rgb
 .trophy-grid { position: absolute; left: 0; right: 0; top: 24px; height: 110px; display: flex; flex-direction: column; justify-content: space-between; }
 .trophy-grid span { display: block; border-top: 1px solid var(--chart-grid); }
 /* 1.7.68 : autant de mois que depuis le début ; au-delà de la largeur, la rangée défile (arrivée sur le mois en cours) */
-.trophy-scroll { position: absolute; inset: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
-.trophy-scroll::-webkit-scrollbar { display: none; }
-.trophy-cols { display: flex; height: 100%; min-width: 100%; }
-.trophy-col { flex: 1 0 48px; min-width: 44px; display: flex; flex-direction: column; align-items: center; }
+.trophy-cols { position: relative; display: flex; height: 100%; }
+.trophy-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; }
 .trophy-bar { height: 134px; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
 .trophy-n { font-family: var(--font-display); font-weight: 700; font-size: 17px; line-height: 1.05; color: var(--text); margin-bottom: 5px; }
 .trophy-ico svg { display: block; width: 24px; height: 24px; fill: none; stroke: var(--trophy); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
@@ -1601,10 +1604,10 @@ nav button.live .nav-label { font-variant-numeric: tabular-nums; }
 /* --- 1.8.148 : filtre de période fixé en haut de Progression, régularité et trophées de régularité --- */
 .period-bar { display: none; margin: 0 calc(-1 * var(--gutter)); padding: 13px var(--gutter) 13px; }
 /* 1.8.155 : la barre de période est dans l'en-tête fixe (hors de la zone qui défile), fond plein et halo comme l'onglet Séance */
-body[data-tab="progression"] .period-bar { display: block; }
-body[data-tab="progression"] header { padding-bottom: 0; box-shadow: var(--hdr-rim); }
-body[data-tab="progression"] header::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 44px; pointer-events: none; background: var(--hdr-halo); }
-:root[data-wallpaper] body[data-tab="progression"] header { background: var(--bg); }
+body:is([data-tab="progression"], [data-tab="trophees"]) .period-bar { display: block; }
+body:is([data-tab="progression"], [data-tab="trophees"]) header { padding-bottom: 0; box-shadow: var(--hdr-rim); }
+body:is([data-tab="progression"], [data-tab="trophees"]) header::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 44px; pointer-events: none; background: var(--hdr-halo); }
+:root[data-wallpaper] body:is([data-tab="progression"], [data-tab="trophees"]) header { background: var(--bg); }
 .period-bar .seg-group { margin-bottom: 0; }
 .period-bar .seg-group .filter-btn { font-size: 15px; padding: 0 4px; }
 .regularity-card .reg-period { margin: -4px 0 13px; font-size: 15px; font-weight: 600; color: var(--warn); }
@@ -1620,12 +1623,6 @@ body[data-tab="progression"] header::after { content: ''; position: absolute; le
 .reg-delta.positive { color: var(--success); }
 .reg-delta.negative { color: var(--danger); }
 .reg-best { font-family: var(--font-display); font-weight: 700; font-size: 15px; color: var(--text-muted); }
-.reg-trophies { display: flex; flex-wrap: wrap; gap: 8px; margin: 13px 0; }
-.reg-trophy { display: flex; flex-direction: column; align-items: center; min-width: 64px; padding: 8px 10px; background: var(--fill); border-radius: var(--radius-field); }
-.reg-trophy-ico { color: var(--trophy); display: flex; }
-.reg-trophy-ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.reg-trophy-n { font-family: var(--font-display); font-weight: 700; font-size: 17px; color: var(--text); }
-.reg-trophy-date { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
 .reg-next { margin-top: 13px; }
 .reg-next-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
 .reg-remaining { margin: 8px 0 0; font-size: 15px; color: var(--text-muted); }
@@ -1641,16 +1638,10 @@ body[data-tab="progression"] header::after { content: ''; position: absolute; le
 .pc-yaxis.on { display: block; }
 .pc-yaxis span { position: absolute; right: 8px; transform: translateY(-50%); font-size: 12px; color: var(--chart-tick); font-variant-numeric: tabular-nums; }
 
-/* 1.8.148 : flèches de la liste des records (périodes précédentes) */
-.records-nav { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 8px; }
-.records-nav .ex-step { width: 40px; height: 40px; flex: none; }
-.records-nav .ex-step:disabled { opacity: 0.35; }
-.records-range { font-size: 14px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-
 /* 1.8.152 : le choix du programme reste collé sous le filtre de période (même barre) */
 .period-bar .stats-scope { margin: 8px 0 0; }
 /* 1.8.155 : le temps d'entraînement sous le nom du programme (barre de période) est en ambre, comme le sous-titre de Régularité */
-.period-bar .scope-sub { color: var(--warn); font-weight: 600; }
+.period-bar .scope-sub { color: var(--success); font-weight: 600; }
 /* 1.8.156 : place de la séance en cours dans le cycle de décharge (Réglages) : barre + « 7 / 12 » sur une ligne ; ambre dans la zone de décharge */
 .deload-next { display: flex; align-items: center; gap: 13px; margin-top: 13px; }
 .deload-next[hidden] { display: none; }
@@ -1663,3 +1654,38 @@ body[data-tab="progression"] header::after { content: ''; position: absolute; le
 /* 1.8.162 : pictos dans les gélules Poids / Cardio du bloc violet (haltère comme la navigation, cœur pour le cardio) */
 .hero-modes .filter-btn { display: inline-flex; align-items: center; gap: 8px; }
 .hero-modes .filter-btn svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.scope-time { color: var(--success); font-weight: 600; } /* 1.8.172 : durée d'entraînement sous chaque programme du choix « Voir les statistiques de » */
+
+/* Progression : carte « Muscles travaillés » (co-auteur : Claude) */
+.muscle-figs { display: flex; max-width: 296px; margin: 5px auto 0; }
+.muscle-fig { position: relative; width: 50%; aspect-ratio: 300 / 750; }
+.muscle-fig img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.muscle-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px 13px; margin-top: 8px; font-size: 13px; color: var(--text-muted); }
+.muscle-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.muscle-legend i { width: 8px; height: 8px; border-radius: 50%; }
+.muscle-legend .lv3 { background: #E5392B; }
+.muscle-legend .lv2 { background: #F97316; }
+.muscle-legend .lv1 { background: #FACC15; }
+.muscle-legend .lv0 { background: #8E8E98; }
+
+/* --- 1.8.177 : onglet Trophées ; l'Historique s'ouvre depuis Progression --- */
+body[data-tab="progression"] #history-btn { display: flex; background: var(--inv-surface); color: var(--inv-text); box-shadow: var(--sh-btn); }
+#history-back { display: none; }
+body[data-tab="historique"] #history-back { display: flex; }
+.trophy-cols.many .trophy-month { font-size: 10px; }
+.record-times { font-family: var(--font-display); font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+.record-exercise { display: flex; align-items: center; gap: 8px; }
+.record-ico { flex: none; display: flex; }
+.record-ico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#trophies > .card:first-child { margin-top: 13px; } /* le titre ne passe pas sous l'ombre de l'en-tête */
+body[data-tab="trophees"] .period-bar .stats-scope { display: none; } /* 1.8.178 : les trophées valent pour tous les programmes */
+/* 1.8.180 : liste des records en trois blocs de couleur : régularité (ambre), force (vert), cardio (bleu) */
+.records-blocks { display: flex; flex-direction: column; gap: 13px; margin-bottom: 34px; }
+.records-blocks .records-list { margin: 0; }
+.records-streak { background: var(--warn-tint); }
+.records-streak .record-exercise { color: var(--warn); }
+.records-streak .record-item + .record-item { border-top-color: color-mix(in srgb, var(--warn) 22%, transparent); }
+.records-cardio { background: var(--info-icon-bg); }
+.records-cardio .record-exercise, .records-cardio .record-improvement { color: var(--info); }
+.records-cardio .record-item + .record-item { border-top-color: color-mix(in srgb, var(--info) 25%, transparent); }

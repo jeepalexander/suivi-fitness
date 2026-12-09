@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: PolyForm-Strict-1.0.0 (voir LICENSE et NOTICE)
 // Période de l'onglet Progression (1.8.148, co-auteur : Claude) : filtre fixé en haut (Semaine, Mois, Semestre, Année)
 // qui règle la largeur affichée et le regroupement des graphiques (jours, semaines ou mois), indicateur de régularité
-// et trophées de régularité (séances cumulées). Les dates des séances sont des jours « AAAA-MM-JJ » : tous les calculs
+// (trophées : js/trophees.js). Les dates des séances sont des jours « AAAA-MM-JJ » : tous les calculs
 // se font en numéros de jour (UTC) pour éviter les décalages d'heure d'été.
 
 const PERIOD_KEY = 'h49_periode';
@@ -10,7 +10,7 @@ const PERIOD_KEY = 'h49_periode';
 const PERIODS = {
   week: { unit: 'day', n: 7 },        // les 7 derniers jours
   month: { unit: 'week', n: 4 },      // les 4 dernières semaines
-  semester: { unit: 'month', n: 4 },  // les 4 derniers mois
+  semester: { unit: 'month', n: 6 },  // les 6 derniers mois (1.8.172 : 4 -> 6)
   year: { unit: 'month', n: 12 }      // les 12 derniers mois
 };
 const DAY_MS = 86400000;
@@ -40,7 +40,7 @@ function periodWindow(period = statsPeriod, back = 0) {
 }
 
 // 1.8.164 : périodes fixes du graphique violet (sans défilement) : Jour = la semaine en cours (lun. à dim.), Semaine = le mois en cours
-// par semaines, Mois = les 4 derniers mois (mois en cours compris), Année = l'année en cours (janv. à déc.).
+// par semaines, Semestre = les 6 derniers mois (mois en cours compris), Année = l'année en cours (janv. à déc.).
 // future : pas encore arrivée ; current : en cours (pas finie, donc écartée de la tendance).
 function heroCalendar(period = statsPeriod) {
   const today = periodTodayNum(), td = dayDate(today), out = [];
@@ -61,51 +61,40 @@ function heroCalendar(period = statsPeriod) {
       s = e;
     }
   } else {
-    const first = period === 'year' ? Date.UTC(td.getUTCFullYear(), 0, 1) / DAY_MS : monthShift(today, -3), n = period === 'year' ? 12 : 4;
+    const first = period === 'year' ? Date.UTC(td.getUTCFullYear(), 0, 1) / DAY_MS : monthShift(today, -5), n = period === 'year' ? 12 : 6;
     for (let i = 0, s = first; i < n; i++, s = monthShift(s, 1)) {
       const b = { start: s, endEx: monthShift(s, 1) };
-      add(b.start, b.endEx, 'month', bucketTick(b, 'month', false), bucketTitle(b, 'month'));
+      const tick = bucketTick(b, 'month', false);
+      add(b.start, b.endEx, 'month', period === 'year' && Array.isArray(tick) ? tick[0] : tick, bucketTitle(b, 'month')); // 1.8.174 : en Année, pas de « 2026 » sous jan (le filigrane le dit)
     }
   }
   return out;
 }
-// Indicateur en fond du graphique violet : S50 (semaine ISO), mois abrégé, Q4 (trimestre), année
-function heroWatermark(period = statsPeriod) {
-  const td = dayDate(periodTodayNum());
-  if (period === 'week') {
-    const t = new Date(Date.UTC(td.getUTCFullYear(), td.getUTCMonth(), td.getUTCDate())), k = t.getUTCDay() || 7;
-    t.setUTCDate(t.getUTCDate() + 4 - k);
-    return 'S' + Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / DAY_MS + 1) / 7);
-  }
-  if (period === 'month') { const m = td.toLocaleDateString(uiLocale(), { month: 'short', timeZone: 'UTC' }).replace('.', ''); return m.charAt(0).toUpperCase() + m.slice(1) + '.'; }
-  if (period === 'semester') return 'Q' + (Math.floor(td.getUTCMonth() / 3) + 1);
-  return String(td.getUTCFullYear());
-}
-// 1.8.164 : indicateur en filigrane qui nomme la période en cours : Jour = « S50 » (n° de semaine ISO), Semaine = « Déc. » (mois),
-// Mois = « Q4 » (trimestre), Année = « 2026 »
+// 1.8.164 : indicateur en filigrane qui nomme la période en cours : Semaine = « S50 » (n° de semaine ISO), Mois = « Déc. »,
+// Semestre = « 6 mois », Année = « 2026 »
 function heroWatermark(period = statsPeriod) {
   const td = dayDate(periodTodayNum());
   if (period === 'year') return String(td.getUTCFullYear());
-  if (period === 'semester') return 'Q' + (Math.floor(td.getUTCMonth() / 3) + 1);
+  if (period === 'semester') return getLang() === 'en' ? '6 mo.' : '6 mois';
   if (period === 'month') { const m = td.toLocaleDateString(uiLocale(), { month: 'short', timeZone: 'UTC' }); return m.charAt(0).toUpperCase() + m.slice(1); }
   const t = new Date(Date.UTC(td.getUTCFullYear(), td.getUTCMonth(), td.getUTCDate())), k = t.getUTCDay() || 7;
   t.setUTCDate(t.getUTCDate() + 4 - k);
   const wk = Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / DAY_MS + 1) / 7);
   return (getLang() === 'en' ? 'W' : 'S') + wk;
 }
-// Droite de tendance (moindres carrés) sur les périodes TERMINÉES, à partir de la première où il y a eu du poids soulevé.
+// Droite de tendance (moindres carrés) sur les périodes TERMINÉES où il y a eu du poids soulevé : un repos (jour, semaine
+// ou mois sans séance) ne compte pas comme une baisse (co-auteur : Claude, à sa demande ; avant : « -100 % » dès un jour de repos).
 // Renvoie { values (par période, null hors droite), pct } ; pct = variation de la droite entre ses deux extrémités (null si impossible).
 function heroTrend(cal, data) {
   const done = cal.map((b, i) => (!b.future && !b.current ? i : -1)).filter(i => i >= 0);
-  const first = done.find(i => data[i] > 0);
-  const idx = first === undefined ? [] : done.filter(i => i >= first);
+  const idx = done.filter(i => data[i] > 0);
   if (idx.length < 2) return { values: null, pct: null };
   const n = idx.length, mx = idx.reduce((a, b) => a + b, 0) / n, my = idx.reduce((a, i) => a + data[i], 0) / n;
   let sxy = 0, sxx = 0;
   idx.forEach(i => { sxy += (i - mx) * (data[i] - my); sxx += (i - mx) ** 2; });
   const sl = sxy / sxx, ic = my - sl * mx;
   const values = cal.map(() => null);
-  idx.forEach(i => { values[i] = Math.max(0, ic + sl * i); });
+  done.filter(i => i >= idx[0] && i <= idx[n - 1]).forEach(i => { values[i] = Math.max(0, ic + sl * i); }); // droite sans trou sur les repos
   const y0 = ic + sl * idx[0], y1 = ic + sl * idx[n - 1];
   return { values, pct: y0 > 0 ? Math.round(((y1 - y0) / y0) * 100) : null };
 }
@@ -176,17 +165,18 @@ function periodXScale(box, color) {
   return { offset: true, ticks: { color, font: { size: box.many ? 9 : 10 }, maxRotation: 0, minRotation: 0, autoSkip: false, padding: 4.5 }, grid: { display: false }, border: { display: false } };
 }
 
-let recordsBack = 0; // 0 = période en cours, 1 = celle d'avant… (liste des records)
 // 1.8.152 : temps d'entraînement de la période (durées des séances du périmètre choisi), affiché sous le nom du programme
-function periodTrainingTimeHtml() {
-  const minutes = statsHistory().filter(h => h.date && periodContains(h.date)).reduce((t, h) => t + sessionMinutes(h), 0);
-  return minutes > 0 ? `${escapeHtml(bilanHM(minutes))} d'entraînement` : 'Aucun entraînement';
+function periodTrainingTimeHtml(scope) {
+  // 1.8.171 : même période que le bloc violet (périodes fixes : semaine, mois, 4 mois, année en cours)
+  const cal = heroCalendar(), lo = cal[0].start, hiEx = cal[cal.length - 1].endEx;
+  const minutes = statsHistory(scope).filter(h => { if (!h.date) return false; const x = dayNumOf(h.date); return x >= lo && x < hiEx; }).reduce((t, h) => t + sessionMinutes(h), 0);
+  return minutes > 0 ? `${escapeHtml(fmtHM(minutes))} d'entraînement` : 'Aucun entraînement';
 }
 
 // 1.8.159 : quand le contenu change de hauteur (nouvelle période, nouveau programme), la carte qu'on lisait reste à la même place à l'écran.
 function progressionSectionKey(el) {
   if (el.id) return el.id;
-  const c = ['hero-card', 'regularity-card', 'sessions-trophy-card', 'trophy-card'].find(k => el.classList.contains(k));
+  const c = ['hero-card', 'regularity-card'].find(k => el.classList.contains(k));
   if (c) return c;
   const t = el.querySelector('.analysis-section-title');
   return t ? t.textContent.trim().split(/\s+/).slice(0, 2).join(' ') : null;
@@ -209,7 +199,6 @@ function keepReadingPlace(change) {
   requestAnimationFrame(fix);
 }
 function setStatsPeriod(p) {
-  recordsBack = 0;
   if (!PERIODS[p] || p === statsPeriod) return;
   statsPeriod = p;
   try { localStorage.setItem(PERIOD_KEY, p); } catch (e) { /* stockage indisponible : le choix vaut pour cette ouverture */ }
@@ -258,7 +247,7 @@ function regularityStats(hist = statsHistory()) {
 
 function dayKeyOf(num) { const d = dayDate(num); return `${d.getUTCFullYear()}-${two(d.getUTCMonth() + 1)}-${two(d.getUTCDate())}`; }
 // Records battus sur une période (jours numérotés [start, endEx[), comparés à tout ce qui précède
-function periodRecordsIn(hist, start, endEx) { return bilanRecordsIn(hist, null, { lo: dayKeyOf(start), hiEx: dayKeyOf(endEx) }); }
+function periodRecordsIn(hist, start, endEx) { return recordsBeatenIn(hist, null, { lo: dayKeyOf(start), hiEx: dayKeyOf(endEx) }); }
 // Libellé court d'une tranche (trophées) : « 07/12 » (jour, semaine) ou « déc. » (mois)
 function bucketShort(b, unit) {
   const d = dayDate(b.start);
@@ -275,10 +264,10 @@ function bucketRowLabel(b, unit, current) {
 }
 
 function periodPhrase() {
-  return { week: '7 derniers jours', month: '4 dernières semaines', semester: '4 derniers mois', year: '12 derniers mois' }[statsPeriod];
+  return { week: '7 derniers jours', month: '4 dernières semaines', semester: '6 derniers mois', year: '12 derniers mois' }[statsPeriod];
 }
 function periodPrevPhrase() {
-  return { week: 'vs 7 jours précédents', month: 'vs 4 semaines précédentes', semester: 'vs 4 mois précédents', year: 'vs 12 mois précédents' }[statsPeriod];
+  return { week: 'vs 7 jours précédents', month: 'vs 4 semaines précédentes', semester: 'vs 6 mois précédents', year: 'vs 12 mois précédents' }[statsPeriod];
 }
 
 function regularityCardHtml() {
@@ -298,27 +287,4 @@ function regularityCardHtml() {
       <div class="reg-row"><span class="reg-value">${r.streak}</span><span class="reg-label">Semaines d’affilée</span></div>
       <div class="reg-row sub"><span class="reg-best">${r.best}</span><span class="reg-label">Ta meilleure série</span></div>
     </div></div>`;
-}
-
-// --- Trophées de régularité : séances cumulées ---------------------------------------------------------------------
-
-const SESSION_MILESTONES = [10, 25, 50, 100, 150, 200, 300, 400, 500, 750, 1000];
-
-function sessionTrophies(history = state.history) {
-  const dates = (history || []).filter(e => e.date).map(e => e.date).sort();
-  const earned = SESSION_MILESTONES.filter(m => m <= dates.length).map(m => ({ n: m, date: dates[m - 1] }));
-  const next = SESSION_MILESTONES.find(m => m > dates.length) || null;
-  return { count: dates.length, earned, next, previous: earned.length ? earned[earned.length - 1].n : 0 };
-}
-
-function sessionTrophiesHtml() {
-  const t = sessionTrophies();
-  if (!t.count) return '';
-  const chips = t.earned.slice().reverse().map(e => `<div class="reg-trophy"><span class="reg-trophy-ico">${TROPHY_SVG}</span><span class="reg-trophy-n">${e.n}</span><span class="reg-trophy-date">${formatDate(e.date)}</span></div>`).join('');
-  const next = t.next ? `<div class="reg-next"><div class="reg-next-head"><span class="reg-label">Prochain trophée</span><span class="reg-value">${t.next}<span class="reg-of"> séances</span></span></div>
-      <div class="bar-track"><div class="bar-fill current" style="width:${Math.round(100 * (t.count - t.previous) / (t.next - t.previous))}%"></div></div>
-      <p class="reg-remaining"><span class="reg-remaining-n">${t.next - t.count}</span> <span class="reg-remaining-t">${t.next - t.count > 1 ? 'séances à faire' : 'séance à faire'}</span></p></div>` : '';
-  return `<div class="card sessions-trophy-card"><h3 class="analysis-section-title">Trophées de régularité</h3>
-    <div class="weight-current"><span class="weight-value">${t.count}</span><span class="weight-unit">séances depuis le début</span></div>
-    ${t.earned.length ? `<div class="reg-trophies">${chips}</div>` : ''}${next}</div>`;
 }

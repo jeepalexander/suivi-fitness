@@ -1,0 +1,146 @@
+// Copyright (c) 2026 Jean-Philippe Alexander. Mon Carnet de Salle.
+// SPDX-License-Identifier: PolyForm-Strict-1.0.0 (voir LICENSE et NOTICE)
+// Carte « Muscles travaillés » de Progression (co-auteur : Claude) : deux silhouettes (3/4 face et dos) dont les
+// zones se colorent selon les séries faites sur la période et le programme choisis en haut de la page.
+//   Compte : 1 par série faite pour un muscle principal, 0,5 pour un muscle secondaire ; moyenne par semaine
+//   depuis la première séance de la période (une semaine au moins). Jaune : moins de 5, orange : 5 à moins de 10,
+//   rouge : 10 et plus. Exercices de cardio (et noms hors catalogue) non comptés.
+// Images : muscles/<femme|homme>/<clair|sombre>/ (fond du corps, puis un calque par muscle et par niveau).
+const MUSCLE_SILHOUETTE_KEY = 'h49_silhouette';   // 'homme' ; sinon femme
+
+// Ordre des calques : les adducteurs après les quadriceps et les ischios
+const MUSCLE_VUES = {
+  avant: ['pectoraux', 'deltoides_avant', 'biceps', 'abdominaux', 'fessiers', 'quadriceps', 'mollets', 'avant_bras', 'trapezes', 'adducteurs'],
+  arriere: ['triceps', 'deltoides_arriere', 'grand_dorsal', 'lombaires', 'fessiers', 'ischio', 'mollets', 'avant_bras', 'trapezes', 'adducteurs'],
+};
+
+const MUSCLES_PAR_EXERCICE = {
+  "Presse à cuisses": { fessiers: 1, quadriceps: 1, ischio: 0.5, adducteurs: 0.5 },
+  "Squat": { lombaires: 0.5, fessiers: 1, quadriceps: 1, adducteurs: 0.5 },
+  "Squat haltères": { fessiers: 1, quadriceps: 1, adducteurs: 0.5 },
+  "Squat goblet": { abdominaux: 0.5, fessiers: 1, quadriceps: 1, adducteurs: 0.5 },
+  "Squat bulgare": { fessiers: 1, quadriceps: 1, adducteurs: 0.5 },
+  "Hack squat": { fessiers: 0.5, quadriceps: 1, adducteurs: 0.5 },
+  "Fentes": { fessiers: 1, quadriceps: 1, ischio: 0.5, adducteurs: 0.5 },
+  "Fentes marchées": { fessiers: 1, quadriceps: 1, ischio: 0.5, adducteurs: 0.5 },
+  "Montées sur banc": { fessiers: 1, quadriceps: 1 },
+  "Soulevé de terre": { grand_dorsal: 0.5, lombaires: 1, fessiers: 1, quadriceps: 0.5, ischio: 1, avant_bras: 0.5, trapezes: 0.5, adducteurs: 0.5 },
+  "Soulevé de terre roumain": { lombaires: 0.5, fessiers: 1, ischio: 1 },
+  "Soulevé de terre jambes tendues": { lombaires: 0.5, fessiers: 1, ischio: 1 },
+  "Hip thrust": { fessiers: 1, ischio: 0.5 },
+  "Hip thrust haltères": { fessiers: 1, ischio: 0.5 },
+  "Leg extension": { quadriceps: 1 },
+  "Leg extension unilatéral": { quadriceps: 1 },
+  "Leg curl": { ischio: 1, mollets: 0.5 },
+  "Leg curl assis": { ischio: 1 },
+  "Abductions machine": { fessiers: 1 },
+  "Adductions machine": { adducteurs: 1 },
+  "Mollets machine": { mollets: 1 },
+  "Mollets assis": { mollets: 1 },
+  "Mollets haltères": { mollets: 1 },
+  "Tirage vertical": { biceps: 0.5, deltoides_arriere: 0.5, grand_dorsal: 1, avant_bras: 0.5 },
+  "Tractions": { biceps: 0.5, grand_dorsal: 1, avant_bras: 0.5, trapezes: 0.5 },
+  "Tractions assistées": { biceps: 0.5, grand_dorsal: 1 },
+  "Tractions prise neutre": { biceps: 0.5, grand_dorsal: 1, avant_bras: 0.5 },
+  "Rowing barre": { biceps: 0.5, deltoides_arriere: 0.5, grand_dorsal: 1, lombaires: 0.5, trapezes: 1 },
+  "Rowing haltères": { biceps: 0.5, deltoides_arriere: 0.5, grand_dorsal: 1, trapezes: 1 },
+  "Rowing unilatéral": { biceps: 0.5, deltoides_arriere: 0.5, grand_dorsal: 1, trapezes: 0.5 },
+  "Tirage horizontal": { biceps: 0.5, deltoides_arriere: 0.5, grand_dorsal: 1, trapezes: 1 },
+  "Rowing poulie basse": { biceps: 0.5, deltoides_arriere: 0.5, grand_dorsal: 1, trapezes: 1 },
+  "Tirage bras tendus": { grand_dorsal: 1 },
+  "Tirage facial": { deltoides_arriere: 1, trapezes: 0.5 },
+  "Pull-over": { pectoraux: 0.5, grand_dorsal: 1 },
+  "Shrugs haltères": { avant_bras: 0.5, trapezes: 1 },
+  "Shrugs barre": { avant_bras: 0.5, trapezes: 1 },
+  "Développé couché": { pectoraux: 1, deltoides_avant: 0.5, triceps: 0.5 },
+  "Développé haltères": { pectoraux: 1, deltoides_avant: 0.5, triceps: 0.5 },
+  "Développé incliné": { pectoraux: 1, deltoides_avant: 0.5, triceps: 0.5 },
+  "Développé incliné haltères": { pectoraux: 1, deltoides_avant: 0.5, triceps: 0.5 },
+  "Développé décliné": { pectoraux: 1, triceps: 0.5 },
+  "Dips": { pectoraux: 1, deltoides_avant: 0.5, triceps: 1 },
+  "Pompes": { pectoraux: 1, deltoides_avant: 0.5, triceps: 0.5, abdominaux: 0.5 },
+  "Pompes lestées": { pectoraux: 1, deltoides_avant: 0.5, triceps: 0.5, abdominaux: 0.5 },
+  "Écarté haltère": { pectoraux: 1 },
+  "Écarté incliné haltères": { pectoraux: 1, deltoides_avant: 0.5 },
+  "Écarté poulie": { pectoraux: 1 },
+  "Pull-over poulie": { pectoraux: 1, grand_dorsal: 0.5 },
+  "Militaire haltères": { pectoraux: 0.5, deltoides_avant: 1, triceps: 0.5, trapezes: 0.5 },
+  "Développé haltères assis": { deltoides_avant: 1, triceps: 0.5 },
+  "Développé rotatif haltères": { deltoides_avant: 1, triceps: 0.5 },
+  "Développé épaules machine": { deltoides_avant: 1, triceps: 0.5 },
+  "Élévations latérales": { deltoides_avant: 1, deltoides_arriere: 0.5, trapezes: 0.5 },
+  "Élévations frontales": { deltoides_avant: 1 },
+  "Oiseau": { deltoides_arriere: 1, trapezes: 0.5 },
+  "Tirage menton": { deltoides_avant: 1, biceps: 0.5, deltoides_arriere: 0.5, trapezes: 1 },
+  "Curl biceps": { biceps: 1, avant_bras: 0.5 },
+  "Curl barre EZ": { biceps: 1, avant_bras: 0.5 },
+  "Curl incliné": { biceps: 1 },
+  "Curl marteau": { biceps: 1, avant_bras: 1 },
+  "Curl poulie": { biceps: 1 },
+  "Curl concentration": { biceps: 1 },
+  "Extension triceps": { triceps: 1 },
+  "Extension triceps haltère": { triceps: 1 },
+  "Extension triceps couché": { triceps: 1 },
+  "Extension triceps en arrière": { triceps: 1 },
+  "Dips triceps": { pectoraux: 0.5, deltoides_avant: 0.5, triceps: 1 },
+  "Relevé de buste": { abdominaux: 1 },
+  "Crunch à la poulie": { abdominaux: 1 },
+  "Relevés de jambes suspendu": { abdominaux: 1, quadriceps: 0.5, avant_bras: 0.5 },
+  "Relevés de jambes au sol": { abdominaux: 1, quadriceps: 0.5 },
+  "Planche": { abdominaux: 1 },
+  "Gainage latéral": { abdominaux: 1 },
+  "Rotation russe": { abdominaux: 1 },
+  "Ab wheel": { grand_dorsal: 0.5, abdominaux: 1 }
+};
+
+function muscleSilhouette() {
+  try { return localStorage.getItem(MUSCLE_SILHOUETTE_KEY) === 'homme' ? 'homme' : 'femme'; } catch (e) { return 'femme'; }
+}
+function syncSilhouetteChoice() {
+  const cur = muscleSilhouette();
+  document.querySelectorAll('#silhouette-choice [data-sil-choice]').forEach(btn => {
+    const sel = btn.dataset.silChoice === cur;
+    btn.classList.toggle('active', sel);
+    btn.setAttribute('aria-checked', sel ? 'true' : 'false');
+  });
+}
+function setSilhouettePreference(v) {
+  try { localStorage.setItem(MUSCLE_SILHOUETTE_KEY, v === 'homme' ? 'homme' : 'femme'); } catch (e) {}
+  syncSilhouetteChoice();
+  renderMuscleCard();
+}
+
+// Séries par muscle et par semaine, d'après les filtres de la page
+function muscleWeeklySets() {
+  const hist = statsHistory().filter(h => periodContains(h.date));
+  const total = {};
+  hist.forEach(h => (h.exercises || []).forEach(ex => {
+    const parts = MUSCLES_PAR_EXERCICE[canonicalExerciseName(ex.name)];
+    if (!parts || !Array.isArray(ex.sets)) return;
+    const done = ex.sets.filter(isPerformedSet).length;
+    Object.keys(parts).forEach(m => { total[m] = (total[m] || 0) + parts[m] * done; });
+  }));
+  if (!hist.length) return total;
+  const first = Math.min(...hist.map(h => dayNumOf(h.date)));
+  const weeks = Math.max(1, (periodTodayNum() - first + 1) / 7);
+  Object.keys(total).forEach(m => { total[m] /= weeks; });
+  return total;
+}
+function muscleLevel(n) {
+  return n >= 10 ? 'intense' : n >= 5 ? 'normal' : n > 0 ? 'un_peu' : null;
+}
+
+function renderMuscleCard() {
+  const box = document.getElementById('muscle-figures');
+  if (!box) return;
+  const sets = muscleWeeklySets();
+  const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'sombre' : 'clair';
+  const dir = `muscles/${muscleSilhouette()}/${theme}/`;
+  const img = src => `<img src="${src}" alt="" width="300" height="750" loading="lazy" decoding="async">`;
+  box.innerHTML = Object.keys(MUSCLE_VUES).map(v => `<div class="muscle-fig" data-vue="${v}" role="img" aria-label="${v === 'avant' ? 'Silhouette de face' : 'Silhouette de dos'}">${
+    img(`${dir}${v}_base.webp`)}${MUSCLE_VUES[v].map(m => {
+      const level = muscleLevel(sets[m] || 0);
+      return level ? img(`${dir}${v}/${m}_${level}.webp`) : '';
+    }).join('')}</div>`).join('');
+}
+syncSilhouetteChoice();

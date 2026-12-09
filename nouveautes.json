@@ -50,10 +50,27 @@
   "1.8.163": [],
   "1.8.164": [],
   "1.8.165": ["Fonction nouvelle : le graphique violet de Progression montre la période en cours (Jour, Semaine, Mois, Année), avec la courbe du total soulevé et sa tendance en pointillés ambre.", "Fonction nouvelle : dans Réglages, tu règles la semaine de décharge (Jamais, 8, 12 ou 16 séances) avec une barre « Décharge dans x séances ».", "Fonction nouvelle : un record est possible dès la 2e séance.", "Ergonomie : les filtres de période et le choix du programme restent fixes en haut de Progression, et la carte que tu lisais ne bouge plus quand tu changes de période.", "Ergonomie : les gélules Poids et Cardio ont un picto, et « Toutes les séances » est au-dessus du chiffre.", "Ergonomie : les bilans du mois sont retirés (leurs chiffres sont dans Progression) et des noms d’exercices sont raccourcis pour tenir sur une ligne.", "Bug : reporter une décharge décale bien les 3 séances, même depuis la 2e ou la 3e.", "Bug : les gains en kg des records sont arrondis (plus de « +22.2999 kg »)."],
+  "1.8.166": [],
+  "1.8.167": [],
+  "1.8.168": [],
+  "1.8.169": [],
+  "1.8.170": [],
+  "1.8.171": [],
+  "1.8.172": [],
+  "1.8.173": [],
+  "1.8.174": [],
+  "1.8.175": [],
+  "1.8.176": [],
+  "1.8.177": [],
+  "1.8.178": [],
+  "1.8.179": [],
+  "1.8.180": [],
+  "1.8.181": ["Fonction nouvelle : l'onglet Trophées réunit tes records (force et cardio) et tes paliers de séances, selon la période choisie.", "Fonction nouvelle : Progression > « Muscles travaillés » colore deux silhouettes selon tes séries ; choisis Femme ou Homme dans Réglages.", "Ergonomie : l'Historique s'ouvre depuis Progression, avec le bouton en haut à droite.", "Ergonomie : le filtre de période devient Semaine, Mois, Semestre, Année, et le graphique violet suit la période choisie.", "Ergonomie : en Cardio, le graphique montre la distance et la durée, avec deux axes.", "Bug : un jour de repos ne compte plus comme une baisse dans la tendance."],
   "en": {
     "1.8.138": ["New: the app is now available in English. Choose your language in Settings.", "Every exercise has a French and an English name, and search works in both.", "Exercise guides have been reviewed: corrected instructions, sources at the bottom, key info on one line under the name, and four new pictures.", "Small wording fixes in French."],
     "1.8.140": ["Main buttons all share the same colour, and every window has a button to close it.", "Input fields have the same shade on every screen.", "Actions that erase something are in red.", "The back arrow is always at the top left.", "Numbers use a decimal point: 57.5 kg, 84.1 T."],
     "1.8.145": ["In Progression, two arrows next to the exercise picker take you to the previous or next exercise, for the exercise charts and the cardio tracking.", "Three exercise names change in French: \"Squat\" (and its variants), \"Fente bulgare\" and \"Pull-over\"."],
-    "1.8.165": ["New feature: the purple chart in Progression shows the current period (Day, Week, Month, Year), with the curve of the total lifted and its trend as a dashed amber line.", "New feature: in Settings, you set the deload week (Never, 8, 12 or 16 sessions) with a \"Deload in x sessions\" bar.", "New feature: a record is possible from the 2nd session.", "Ergonomics: the period filters and the program picker stay fixed at the top of Progression, and the card you were reading no longer moves when you change period.", "Ergonomics: the Weight and Cardio pills have an icon, and \"All sessions\" sits above the number.", "Ergonomics: monthly summaries are removed (their figures are in Progression) and some exercise names are shortened to fit on one line.", "Bug fix: postponing a deload does shift all 3 sessions, even from the 2nd or 3rd.", "Bug fix: record gains in kg are rounded (no more \"+22.2999 kg\")."]
+    "1.8.165": ["New feature: the purple chart in Progression shows the current period (Day, Week, Month, Year), with the curve of the total lifted and its trend as a dashed amber line.", "New feature: in Settings, you set the deload week (Never, 8, 12 or 16 sessions) with a \"Deload in x sessions\" bar.", "New feature: a record is possible from the 2nd session.", "Ergonomics: the period filters and the program picker stay fixed at the top of Progression, and the card you were reading no longer moves when you change period.", "Ergonomics: the Weight and Cardio pills have an icon, and \"All sessions\" sits above the number.", "Ergonomics: monthly summaries are removed (their figures are in Progression) and some exercise names are shortened to fit on one line.", "Bug fix: postponing a deload does shift all 3 sessions, even from the 2nd or 3rd.", "Bug fix: record gains in kg are rounded (no more \"+22.2999 kg\")."],
+    "1.8.181": ["New feature: the Trophies tab brings together your records (strength and cardio) and workout milestones, for the period you choose.", "New feature: Progress > “Muscles worked” colours two figures based on your sets; choose Woman or Man in Settings.", "Ergonomics: History now opens from Progress, with the button at the top right.", "Ergonomics: the period filter is now Week, Month, Semester, Year, and the purple chart follows the period you pick.", "Ergonomics: in Cardio, the chart shows distance and time, with two axes.", "Bug fix: a rest day no longer counts as a drop in the trend."]
   }
 }

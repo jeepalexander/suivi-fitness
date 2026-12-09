@@ -20,11 +20,12 @@ with Srv() as base, sync_playwright() as p:
 
     # 1.8.95 : Réglages est un onglet du menu (à la place de Séance) ; plus de roue dentée ni de « Retour »
     nav = pg.evaluate("[...document.querySelectorAll('nav button')].map(b=>b.id)")
-    check('1.8.95 : menu Programmes · Progression · Historique · Réglages', nav == ['nav-programme', 'nav-progression', 'nav-historique', 'nav-reglages'], nav)
+    check('1.8.177 : menu Programmes · Progression · Trophées · Réglages', nav == ['nav-programme', 'nav-progression', 'nav-trophees', 'nav-reglages'], nav)
     check('1.8.95 : plus de roue dentée ni de « Retour » dans les en-têtes', not pg.evaluate("!!document.getElementById('settings-btn') || !!document.getElementById('settings-back')"))
     for t in ('programme', 'seance', 'progression', 'historique'):
         pg.evaluate(f"switchTab('{t}')"); pg.wait_for_timeout(150)
-        check(f'aucun bouton en haut à droite sur « {t} » hors « + »', not pg.evaluate("[...document.querySelectorAll('header .hdr-btn')].some(b=>b.id!=='add-program-btn' && b.offsetParent!==null)"))
+        check(f'aucun bouton en haut à droite sur « {t} » hors « + » et Historique', not pg.evaluate("[...document.querySelectorAll('header .hdr-btn')].some(b=>b.id!=='add-program-btn' && b.id!=='history-btn' && b.offsetParent!==null)"))
+        check(f'bouton Historique sur Progression seulement ({t})', pg.is_visible('#history-btn') == (t == 'progression'))
 
     pg.evaluate("switchTab('historique')"); pg.wait_for_timeout(300)
     check('Apparence et Application ne sont plus dans l\'Historique',
@@ -37,7 +38,7 @@ with Srv() as base, sync_playwright() as p:
           pg.evaluate("document.getElementById('tab-reglages').classList.contains('active') && !document.getElementById('tab-historique').classList.contains('active')"))
     check('Apparence et Application dans Réglages',
           pg.evaluate(in_tab, ['theme-choice', 'reglages']) and pg.evaluate(in_tab, ['update-card', 'reglages']))
-    check('l\'onglet Réglages est allumé, Historique éteint', pg.evaluate("document.getElementById('nav-reglages').classList.contains('active') && !document.getElementById('nav-historique').classList.contains('active')"))
+    check('l\'onglet Réglages est allumé, Trophées éteint', pg.evaluate("document.getElementById('nav-reglages').classList.contains('active') && !document.getElementById('nav-trophees').classList.contains('active')"))
     pg.evaluate("switchTab('fond')"); pg.wait_for_timeout(250)
     check('Fond d\'écran : onglet Réglages toujours allumé', pg.evaluate("document.getElementById('nav-reglages').classList.contains('active')"))
     pg.evaluate("switchTab('reglages')"); pg.wait_for_timeout(250)
