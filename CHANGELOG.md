@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.178] - 2026-12-09
+### Progression (co-auteur : Claude)
+- Onglet **Trophées** : plus de choix de programme ; les trophées et records valent pour tous les programmes.
+
+---
+
 ## [1.8.177] - 2026-12-09
 ### Progression (co-auteur : Claude)
 - Nouvel onglet **Trophées** dans le menu du bas : total de la période (records battus et paliers de séances), graphique, liste des records (« ×2 » si un record est battu plusieurs fois, une ligne par palier, plus de flèches), puis le prochain palier. Il suit la période et le programme choisis en haut.

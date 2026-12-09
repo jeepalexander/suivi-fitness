@@ -1678,3 +1678,4 @@ body[data-tab="historique"] #history-back { display: flex; }
 .record-cup { display: flex; color: var(--trophy); }
 .record-cup svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #trophies > .card:first-child { margin-top: 13px; } /* le titre ne passe pas sous l'ombre de l'en-tête */
+body[data-tab="trophees"] .period-bar .stats-scope { display: none; } /* 1.8.178 : les trophées valent pour tous les programmes */

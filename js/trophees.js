@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Jean-Philippe Alexander. Mon Carnet de Salle.
 // SPDX-License-Identifier: PolyForm-Strict-1.0.0 (voir LICENSE et NOTICE)
 // Onglet Trophées (1.8.177, co-auteur : Claude) : total des trophées de la période (records battus + paliers de séances),
-// graphique, liste des records et suivi vers le prochain palier. La période et le programme sont ceux de l'en-tête.
+// graphique, liste des records et suivi vers le prochain palier. La période est celle de l'en-tête ; tous programmes confondus (pas de choix de programme).
 
 const SESSION_MILESTONES = [10, 25, 50, 100, 150, 200, 300, 400, 500, 750, 1000];
 
@@ -15,7 +15,7 @@ function sessionTrophies(history = state.history) {
 
 // Une colonne par jour, semaine ou mois de la période. Un record compte dans chaque colonne où il est battu ;
 // le total, le graphique et la liste (« ×2 ») partent du même compte.
-function periodTrophies(hist = statsHistory()) {
+function periodTrophies(hist = state.history) {
   const w = periodWindow();
   const milestones = sessionTrophies().earned.filter(e => periodContains(e.date));
   const cols = [], times = new Map();
