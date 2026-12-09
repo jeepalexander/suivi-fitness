@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.183] - 2026-12-09
+### Progression (co-auteur : Claude)
+Tous les filtres de Progression sont mémorisés sur l'appareil : période, programme, poids ou cardio, exercice, exercice cardio, charge max ou volume.
+
+---
+
 ## [1.8.182] - 2026-12-09
 ### Séance (co-auteur : Claude)
 En modifiant une séance, un bandeau ambre avec un sticker MODIFICATION et le message remplace le titre et le nom de séance en haut de page ; le message flottant disparaît.
