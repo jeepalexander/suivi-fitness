@@ -472,6 +472,7 @@ select.filter-select { -webkit-appearance: none; appearance: none; padding-right
 .ex-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
 .ex-name { font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* une ligne, « … » (1.7.27) */
 .exercise-item.open .ex-name { font-size: 1.125rem; font-weight: 700; }
+.ex-name.perso { white-space: normal; overflow-wrap: anywhere; }   /* exercice personnalisé : nom saisi librement, jamais coupé */
 .ex-sub { font-size: 13px; color: var(--text-muted); }
 .exercise-item.complete:not(.open) .ex-sub { color: var(--success); font-weight: 600; }
 .ex-chevron { display: flex; color: var(--text-muted); }
@@ -944,6 +945,11 @@ button.prog-empty-plus::after { content: ""; position: absolute; inset: -10px; b
 .add-chips .filter-btn { flex: none; height: 44px; padding: 0 13px; border-radius: 999px; font-size: 17px; }
 .add-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter); }
 .add-empty { padding: 21px 0; color: var(--text-muted); text-align: center; }
+/* Nouvel exercice (js/exercices_perso.js) */
+.perso-form .perso-label { margin-bottom: 8px; font-size: 17px; font-weight: 700; }
+.perso-form .perso-name { margin: 0 0 21px; }
+.perso-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 21px; }
+.perso-check { margin-bottom: 21px; }
 .add-item { width: 100%; display: flex; align-items: center; gap: 13px; min-height: 64px; padding: 5px 0; border: none; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .add-item .ex-icon-badge { width: 66.55px; height: 66.55px; flex: none; } /* +15 % (1.7.17), +10 % (1.7.72), +10 % (1.7.77) */
 .add-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }

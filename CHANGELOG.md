@@ -8,6 +8,13 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.186] - 2026-12-09
+### Programmes (co-auteur : Claude)
+- Exercices personnalisés : quand la recherche d'« Ajouter un exercice » ne trouve rien, « Créer « … » » ouvre « Nouvel exercice » (nom, catégorie, case « Polyarticulaire », saisie ; cardio compris).
+- Ils sont enregistrés avec les données (sauvegarde, Google Drive) et partent avec un programme partagé. Non comptés dans « Muscles travaillés ».
+
+---
+
 ## [1.8.185] - 2026-12-09
 ### Programmes (co-auteur : Claude)
 Page de détail d'un programme ou d'une séance libre : le nom est le titre de la page (plus « Ton programme » ni « Ta séance libre ») et la ligne de description sous la flèche passe de 13 à 17 px.

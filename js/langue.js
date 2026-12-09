@@ -137,7 +137,7 @@ function updateTranslationPop(items) {
   const q = searchWords(addSheet.query);
   const picked = Array.from(addSheet.selected).reverse().map(id => items.find(e => e.id === id)).find(Boolean);
   const e = picked || items[0];
-  if (q.length < 2 || !e) { if (pop) pop.remove(); return; }
+  if (q.length < 2 || !e || e.custom) { if (pop) pop.remove(); return; }
   const to = exerciseMatch(e, q).lang === 'en' ? 'fr' : 'en';
   if (!pop) {
     pop = document.createElement('div');

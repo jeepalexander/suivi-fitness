@@ -7,6 +7,29 @@
 // Lot 2 : historique et progression ; datesEn() traduit les jours et les mois, y compris dans les graphiques.
 // Lot 4 (fin de fichier) : « Avec notre aide », bilan du mois, partage, et messages oubliés par les lots précédents.
 const TEXTES_EN = {
+ "Nouvel exercice": "New exercise",
+ "Nom": "Name",
+ "Nom de l’exercice": "Exercise name",
+ "Catégorie": "Category",
+ "Polyarticulaire": "Compound",
+ "Au moins deux articulations en mouvement": "At least two joints moving",
+ "Tu notes": "You log",
+ "Charge × reps": "Weight × reps",
+ "Poids du corps": "Bodyweight",
+ "Reps": "Reps",
+ "Durée + distance": "Duration + distance",
+ "Durée + étages": "Duration + floors",
+ "Résultat affiché": "Result shown",
+ "Allure /km": "Pace /km",
+ "Allure /500 m": "Pace /500 m",
+ "Créer et ajouter": "Create and add",
+ "Il manque le nom": "Name missing",
+ "Donne un nom à ton exercice.": "Give your exercise a name.",
+ "Nom déjà pris": "Name already used",
+ "Un exercice porte déjà ce nom : choisis-le dans la liste.": "An exercise already has this name: pick it from the list.",
+ "Il manque la catégorie": "Category missing",
+ "Choisis une catégorie pour ton exercice.": "Pick a category for your exercise.",
+ "Cardio · Durée · Perso": "Cardio · Duration · Custom",
  "séances, programmes et pesées": "workouts, programs and weigh-ins",
  "Installer l'app": "Install the app",
  "Installer l’app": "Install the app",
@@ -568,6 +591,8 @@ const pl = (n, w) => `${n} ${w}${+n > 1 ? 's' : ''}`;
 // Titre d'une séance de l'historique : « Séance C du 10/10 » -> « Workout C of 10/10 »
 const workoutTitle = s => s.replace(/^Séance libre du /, 'Free workout of ').replace(/^Séance (\S+) du /, 'Workout $1 of ').replace(/ du (?=\d)/, ' of ');
 const MOTIFS_EN = [
+  [/^Créer « (.+) »$/, m => `Create “${m[1]}”`],
+  [/^(.+) · Perso$/, (m, t) => `${t(m[1])} · Custom`],
   [/^Distance parcourue : (.+)$/, m => `Distance covered: ${m[1]}`],
   [/^Poids total soulevé : (.+)$/, m => `Total weight lifted: ${m[1]}`],
   [/^Décharge dans (\d+) séances?$/, m => `Deload in ${m[1]} workout${m[1] === '1' ? '' : 's'}`],

@@ -642,7 +642,7 @@ function initWorkoutForm(customSession = null) {
         <button type="button" class="ex-toggle" aria-expanded="false" onclick="toggleExercise(this)">
           <span class="ex-icon-badge">${getIcon(ex.name, true)}</span>
           <span class="ex-text">
-            <span class="ex-name">${escapeHtml(ex.name)}</span>
+            <span class="ex-name${info.custom ? ' perso' : ''}">${escapeHtml(ex.name)}</span>
             <span class="ex-sub"></span>
           </span>
           <span class="ex-chevron">${CHEVRON_SVG}</span>

@@ -584,6 +584,7 @@ function mergeRemovedExercises() {
 
 function normalizePrograms() {
   if (!state) return;
+  if (typeof syncCustomExercises === 'function') syncCustomExercises(); // exercices personnalisés (js/exercices_perso.js)
   mergeRemovedExercises();
   if (!Array.isArray(state.programs)) state.programs = [];
   if (!state.deload || typeof state.deload !== 'object') state.deload = { shift: 0, postponedAt: null };

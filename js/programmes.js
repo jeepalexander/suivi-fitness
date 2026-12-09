@@ -939,6 +939,7 @@ function removeDraftExercise(i) {
 let addSheet = null; // { filter, query, selected: Set(exId) }
 
 function openAddExercise() {
+  persoForm = null;
   addSheet = { filter: 'Tous', query: '', selected: new Set() };
   openSheet(addSheetHtml(), { tall: true, onClose: () => { addSheet = null; } });
   bindAddSheet();
@@ -962,10 +963,10 @@ function normalizeSearch(t) { return String(t || '').toLowerCase().normalize('NF
 function addMetaText(e) {
   if (e.cardio) {
     const u = CARDIO_UNITS[e.unit];
-    if (e.mode === 'time') return 'Cardio · Durée';
-    return `Cardio · Durée, ${e.mode === 'floors' ? 'étages' : 'distance'}${u ? ' · ' + u.suffix : ''}`;
+    if (e.mode === 'time') return e.custom ? 'Cardio · Durée · Perso' : 'Cardio · Durée';
+    return `Cardio · Durée, ${e.mode === 'floors' ? 'étages' : 'distance'}${u ? ' · ' + u.suffix : ''}${e.custom ? ' · Perso' : ''}`;
   }
-  return e.group;
+  return e.custom ? `${e.group} · Perso` : e.group;
 }
 
 function addListHtml() {
@@ -978,7 +979,7 @@ function addListHtml() {
   if (!items.length) {
     // 1.8.132 : un exercice introuvable peut être demandé (js/retours.js)
     const asked = String(addSheet.query || '').trim().slice(0, 60);
-    return `<p class="add-empty">Aucun exercice trouvé.</p>${asked && typeof openFeedback === 'function'
+    return `<p class="add-empty">Aucun exercice trouvé.</p>${createButtonHtml(addSheet.query)}${asked && typeof openFeedback === 'function'
       ? `<button type="button" class="btn btn-secondary fb-ask" onclick="openFeedback({ type: 'exercice', text: ${escapeHtml(JSON.stringify(asked))}, from: 'add' })">Demander « ${escapeHtml(asked)} »</button>` : ''}`;
   }
   return items.map(e => {
@@ -1235,7 +1236,7 @@ function openSheet(html, opts = {}) {
     overlay = document.createElement('div');
     overlay.id = 'sheet-overlay';
     overlay.className = 'sheet-overlay';
-    overlay.addEventListener('click', ev => { if (ev.target === overlay) { if (addSheet) cancelAddExercise(); else closeSheet(); } });
+    overlay.addEventListener('click', ev => { if (ev.target === overlay) { if (persoForm) backToAddSheet(); else if (addSheet) cancelAddExercise(); else closeSheet(); } });
     document.body.appendChild(overlay);
   }
   if (opts.onClose) sheetOnClose = opts.onClose;
