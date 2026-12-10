@@ -24,8 +24,9 @@ with Srv() as base, sync_playwright() as p:
         check(f"[{w}px] aucune poignée de déplacement (6 points) sur les lignes", pg.evaluate("document.querySelectorAll('.ed-handle').length") == 0)
         check(f"[{w}px] la ligne commence par l'icône de l'exercice", pg.evaluate("document.querySelector('#ed-list .ed-row').firstElementChild.classList.contains('ex-icon-badge')"))
         pg.click('#ed-list .ed-row:nth-child(1) .ed-more'); pg.wait_for_timeout(300)
-        btns = pg.evaluate("[...document.querySelectorAll('.sheet .btn')].map(b=>b.textContent.trim())")
-        check(f"[{w}px] menu ⋮ : Monter, Descendre, Retirer, Fermer (plus « Annuler »)", btns == ['Monter', 'Descendre', 'Retirer de la séance', 'Fermer'], btns)
+        btns = pg.evaluate("[...document.querySelectorAll('.sheet button')].map(b=>b.getAttribute('aria-label')||b.textContent.trim())")
+        voulus = ['Monter', 'Descendre', 'Retirer de la séance', 'Fermer']
+        check(f"[{w}px] menu ⋮ : Monter, Descendre, Retirer, Fermer (plus « Annuler »)", [b for b in btns if b != 'Réattribuer les séances'] == voulus, btns)
         check(f"[{w}px] 1er exercice : « Monter » désactivé", pg.evaluate("document.getElementById('ed-move-up').disabled"))
         pg.click('#ed-move-down'); pg.wait_for_timeout(250)
         after1 = pg.evaluate(NAMES)

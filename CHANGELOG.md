@@ -8,6 +8,14 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.195] - 2026-12-10
+### Programmes (co-auteur : Claude)
+- Menu ⋮ d’un exercice : icônes rondes (monter, descendre, modifier, réattribuer), tuiles rouges (retirer de la séance, supprimer l’exercice), « Fermer » en bas.
+- Réattribuer : les séances et les programmes d’un exercice passent à un autre, noté de la même façon.
+- Supprimer un exercice créé : ses séries sont gardées, transférées ou effacées, au choix.
+
+---
+
 ## [1.8.194] - 2026-12-10
 ### Programmes (co-auteur : Claude)
 - Exercice sur mesure : le champ « Pause » est aussi proposé pour le cardio (1:00 proposée, par pas de 15 s) ; le chrono de repos l'applique. Un ancien cardio sans réglage garde la pause par défaut (1:30).

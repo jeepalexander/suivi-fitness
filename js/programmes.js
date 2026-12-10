@@ -901,16 +901,32 @@ function saveProgramDraft() {
 // --- Menu d'un exercice (⋮) : monter, descendre, retirer ---
 // 1.7.16 : plus de poignée de glisser-déposer ; le menu reste ouvert après « Monter » / « Descendre »
 // (l'exercice peut être déplacé de plusieurs crans d'affilée), « Fermer » le referme.
+// Menu ⋮ : les actions courantes en icônes rondes, les actions rouges en grandes tuiles, « Fermer » en bas
+const menuSvg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const MENU_ICONS = {
+  up: menuSvg('<path d="M12 19V5M5 12l7-7 7 7"/>'),
+  down: menuSvg('<path d="M12 5v14M19 12l-7 7-7-7"/>'),
+  edit: menuSvg('<path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>'),
+  swap: menuSvg('<path d="M17 3l4 4-4 4M3 7h18M7 21l-4-4 4-4M21 17H3"/>'),
+  out: menuSvg('<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>'),
+  trash: menuSvg('<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"/>')
+};
 function exerciseMenuHtml(i) {
   const s = draftSession();
   const e = s.exercises[i];
-  const name = exInfo(e.exId).name;
+  const info = exInfo(e.exId), name = info.name;
+  const round = (icon, label, onclick, extra = '') => `<button type="button" class="ex-act" ${extra} aria-label="${label}" onclick="${onclick}">${MENU_ICONS[icon]}</button>`;
+  const tile = (icon, label, onclick) => `<button type="button" class="ex-tile" onclick="${onclick}">${MENU_ICONS[icon]}<span>${label}</span></button>`;
+  const acts = [
+    round('up', 'Monter', `moveDraftExercise(${i}, -1)`, `id="ed-move-up" ${i === 0 ? 'disabled' : ''}`),
+    round('down', 'Descendre', `moveDraftExercise(${i}, 1)`, `id="ed-move-down" ${i === s.exercises.length - 1 ? 'disabled' : ''}`),
+    canEditCustom(info) ? round('edit', 'Modifier l’exercice', `openCustomEditor(${e.exId})`) : '',
+    info.id && editingOriginalId === null && customHasHistory(name) ? round('swap', 'Réattribuer les séances', `startReassign(${info.id})`) : ''
+  ].filter(Boolean);
   return `
     <h3 class="sheet-title small">${escapeHtml(name)}</h3>
-    <button type="button" class="btn btn-secondary" id="ed-move-up" ${i === 0 ? 'disabled' : ''} onclick="moveDraftExercise(${i}, -1)">Monter</button>
-    <button type="button" class="btn btn-secondary" id="ed-move-down" ${i === s.exercises.length - 1 ? 'disabled' : ''} onclick="moveDraftExercise(${i}, 1)">Descendre</button>
-    ${canEditCustom(exInfo(e.exId)) ? `<button type="button" class="btn btn-secondary" onclick="openCustomEditor(${e.exId})">Modifier l’exercice</button>` : ''}
-    <button type="button" class="btn btn-danger" onclick="removeDraftExercise(${i})">Retirer de la séance</button>
+    <div class="ex-acts${acts.length > 3 ? '' : ' few'}">${acts.join('')}</div>
+    <div class="ex-tiles">${tile('out', 'Retirer de la séance', `removeDraftExercise(${i})`)}${canEditCustom(info) ? tile('trash', 'Supprimer l’exercice', `startDelete(${info.id})`) : ''}</div>
     <button type="button" class="btn" onclick="closeSheet()">Fermer</button>`;
 }
 
@@ -974,7 +990,7 @@ function addListHtml() {
   const s = draftSession();
   const inSession = new Set(s.exercises.map(e => e.exId));
   const q = normalizeSearch(addSheet.query);
-  const items = CATALOGUE.filter(e => (addSheet.filter === 'Tous' || (addSheet.filter === 'Polyarticulaires' ? !!e.poly : e.group === addSheet.filter)) && (!q || exerciseMatch(e, q).score));
+  const items = CATALOGUE.filter(e => !e.hidden && (addSheet.filter === 'Tous' || (addSheet.filter === 'Polyarticulaires' ? !!e.poly : e.group === addSheet.filter)) && (!q || exerciseMatch(e, q).score));
   if (q) items.sort((a, b) => exerciseMatch(b, q).score - exerciseMatch(a, q).score); // le plus proche en tête
   updateTranslationPop(items);
   if (!items.length) {

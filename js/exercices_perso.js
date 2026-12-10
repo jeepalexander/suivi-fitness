@@ -7,6 +7,9 @@
 // mémoire : le reste de l'app le traite comme les autres. Identifiants à partir de 100000, tirés au hasard.
 // Modifiables après coup (menu ⋮ de l'éditeur, fiche) : le nouveau nom suit partout où l'ancien était rangé, et la
 // saisie (« Tu notes », musculation / cardio) est figée dès la première séance enregistrée.
+// Menu ⋮ d'une ligne : « Réattribuer » (tout exercice ayant des séances : séances et programmes passent à un autre,
+// noté de la même façon) et « Supprimer » (exercices créés : séries gardées, transférées ou effacées). Gardées, la
+// fiche reste avec hidden:true (l'historique s'affiche toujours bien) et n'est plus proposée.
 // Non comptés dans la carte « Muscles travaillés » (MUSCLES_PAR_EXERCICE).
 // ============================================================
 const CUSTOM_MIN_ID = 100000;
@@ -35,6 +38,7 @@ function cleanCustomExercise(x) {
   const mode = modes.includes(x.mode) ? x.mode : (cardio ? 'time' : 'weight');
   const out = { id, name, group: x.group, mode };
   if (!cardio && x.poly) out.poly = true;
+  if (x.hidden) out.hidden = true; // supprimé en gardant ses séries
   const rest = Math.round(Number(x.rest) / CUSTOM_REST_STEP) * CUSTOM_REST_STEP;
   if (rest >= CUSTOM_REST_MIN && rest <= CUSTOM_REST_MAX) out.rest = rest;
   if (mode === 'floors') out.unit = 'floorsmin';
@@ -119,7 +123,12 @@ function adoptSharedCustomExercises(program) {
   const ids = {};
   (program.custom || []).forEach(c => {
     const same = findExerciseByName(c.name);
-    if (same) { ids[c.id] = same.id; return; }
+    if (same) {
+      ids[c.id] = same.id;
+      // un exercice supprimé que le programme reçu remet en service
+      if (same.hidden) { state.customExercises = state.customExercises.map(x => (x.id === same.id ? { ...x, hidden: false } : x)); delete same.hidden; }
+      return;
+    }
     const copy = { ...c, id: CATALOGUE_BY_ID[c.id] ? newCustomId() : c.id };
     ids[c.id] = copy.id;
     state.customExercises = [...(state.customExercises || []), copy];
@@ -133,21 +142,27 @@ let persoForm = null; // { editId, name, group, poly, mode, unit, rest, locked }
 
 function createButtonHtml(asked) {
   const name = cleanExerciseName(asked);
-  if (!name || findExerciseByName(name)) return '';
+  const twin = name && findExerciseByName(name);
+  if (!name || (twin && !twin.hidden)) return '';
   return `<button type="button" class="btn perso-create" onclick="openCustomForm()">Créer « ${escapeHtml(name)} »</button>`;
 }
 
 function openCustomForm() {
   if (!addSheet) return;
   const group = CUSTOM_GROUPS.includes(addSheet.filter) ? addSheet.filter : '';
-  persoForm = { name: cleanExerciseName(addSheet.query), group, poly: false, mode: group === 'Cardio' ? 'dist' : 'weight', unit: 'kmh' };
+  const name = cleanExerciseName(addSheet.query), old = findExerciseByName(name);
+  persoForm = { name, group, poly: false, mode: group === 'Cardio' ? 'dist' : 'weight', unit: 'kmh' };
+  // Un exercice supprimé en gardant ses séries revient avec elles (même fiche, saisie figée)
+  const c = old && old.hidden && (state.customExercises || []).find(x => x.id === old.id);
+  if (c) persoForm = { editId: c.id, revive: true, name: c.name, group: c.group, poly: !!c.poly, mode: c.mode, unit: c.unit || 'kmh', rest: c.rest, locked: customHasHistory(c.name) };
   openSheet(customFormHtml(), { update: true });
 }
 
 // Modifier un exercice personnalisé (menu ⋮ de l'éditeur, bouton de la fiche). Pas pendant la modification d'une
 // ancienne séance : l'écran Séance serait reconstruit
 function canEditCustom(e) { return !!e && !!e.custom && editingOriginalId === null; }
-function customHasHistory(name) { return (state.history || []).some(h => (h.exercises || []).some(e => e.name === name)); }
+function sessionsWith(name) { return (state.history || []).filter(h => (h.exercises || []).some(e => canonicalExerciseName(e.name) === name)).length; }
+function customHasHistory(name) { return sessionsWith(name) > 0; }
 
 function openCustomEditor(id) {
   const c = (state.customExercises || []).find(x => x.id === id);
@@ -184,7 +199,7 @@ function customChipsHtml(field, options) {
 }
 
 function customFormHtml() {
-  const f = persoForm, cardio = f.group === 'Cardio', editing = !!f.editId;
+  const f = persoForm, cardio = f.group === 'Cardio', editing = !!f.editId && !f.revive;
   const modes = cardio ? CUSTOM_CARDIO_MODES : CUSTOM_MODES;
   // Saisie figée : on ne passe plus de la musculation au cardio ni l'inverse
   const groups = f.locked ? CUSTOM_GROUPS.filter(g => (g === 'Cardio') === cardio) : CUSTOM_GROUPS;
@@ -238,14 +253,22 @@ function backToAddSheet() {
   refreshAddSheet();
 }
 
-// Le nom sert de clé à l'historique, aux dernières charges, à la mémoire de saisie, au brouillon et aux filtres
-function renameExerciseEverywhere(from, to) {
+// Le nom sert de clé à l'historique, aux dernières charges, à la mémoire de saisie, au brouillon et aux filtres.
+// Renommage ou transfert vers un autre exercice (targetId) : ce que la cible savait déjà passe avant.
+function moveExerciseData(from, to, targetId) {
   const move = obj => {
     if (!obj || typeof obj !== 'object' || !Object.prototype.hasOwnProperty.call(obj, from)) return false;
-    obj[to] = obj[from]; delete obj[from];
+    if (!Object.prototype.hasOwnProperty.call(obj, to)) obj[to] = obj[from];
+    delete obj[from];
     return true;
   };
-  (state.history || []).forEach(h => (h.exercises || []).forEach(e => { if (e.name === from) e.name = to; }));
+  // Une séance qui avait les deux exercices : chaque passage garde son rang (occ), voir js/seance.js
+  const moveList = list => {
+    let moved = false;
+    list.forEach(e => { if (canonicalExerciseName(e.name) === from) { e.name = to; if (targetId) e.exId = targetId; moved = true; } });
+    if (moved) list.filter(e => e.name === to).forEach((e, i) => { if (i) e.occ = i; else delete e.occ; });
+  };
+  (state.history || []).forEach(h => moveList(h.exercises || []));
   move(state.lastWeights);
   const rewrite = (key, change) => {
     try {
@@ -254,25 +277,23 @@ function renameExerciseEverywhere(from, to) {
     } catch (e) { /* mémoire de confort : facultative */ }
   };
   QuickLogic.MEMORY_KEYS.forEach(k => { move((state.quickMemory || {})[k]); rewrite(k, move); });
-  rewrite(DRAFT_KEY, d => {
-    (d.exercises || []).forEach(e => { if (e.name === from) e.name = to; });
-    return true;
-  });
+  rewrite(DRAFT_KEY, d => { moveList(d.exercises || []); return true; });
   ['exercise', 'cardio'].forEach(k => { if (savedFilters[k] === from) savedFilters[k] = to; });
   try { localStorage.setItem(FILTRES_KEY, JSON.stringify(savedFilters)); } catch (e) { /* idem */ }
   document.querySelectorAll('#exercise-filter, #cardio-filter').forEach(s => { if (s.value === from) s.value = ''; });
 }
 
-function saveCustomEdit(next) {
-  const old = state.customExercises.find(x => x.id === next.id);
-  if (!old) return;
-  state.customExercises = state.customExercises.map(x => (x.id === next.id ? next : x));
-  if (old.name !== next.name) renameExerciseEverywhere(old.name, next.name);
-  // Musculation <-> cardio (aucune séance enregistrée) : le nombre de séries repart du réglage par défaut
-  if ((old.group === 'Cardio') !== (next.group === 'Cardio')) {
-    const sets = customCatalogueEntry(next).sets;
-    [...getPrograms(), programDraft].forEach(p => p && (p.sessions || []).forEach(s => (s.exercises || []).forEach(e => { if (e.exId === next.id) e.sets = sets; })));
-  }
+// Les programmes enregistrés et celui en cours d'édition
+function editedPrograms() { return [...getPrograms(), programDraft].filter(Boolean); }
+function replaceInPrograms(fromId, toId) {
+  editedPrograms().forEach(p => (p.sessions || []).forEach(s => (s.exercises || []).forEach(e => { if (e.exId === fromId) e.exId = toId; })));
+}
+function removeFromPrograms(id) {
+  editedPrograms().forEach(p => (p.sessions || []).forEach(s => { s.exercises = (s.exercises || []).filter(e => e.exId !== id); }));
+}
+function dropCustomExercise(id) { state.customExercises = (state.customExercises || []).filter(c => c.id !== id); }
+
+function applyExerciseChange() {
   syncCustomExercises();
   recalculateHistoryTonnages();
   saveState();
@@ -282,9 +303,145 @@ function saveCustomEdit(next) {
   renderProgramOverview();
 }
 
+function saveCustomEdit(next) {
+  const old = state.customExercises.find(x => x.id === next.id);
+  if (!old) return;
+  state.customExercises = state.customExercises.map(x => (x.id === next.id ? next : x));
+  if (old.name !== next.name) moveExerciseData(old.name, next.name);
+  // Musculation <-> cardio (aucune séance enregistrée) : le nombre de séries repart du réglage par défaut
+  if ((old.group === 'Cardio') !== (next.group === 'Cardio')) {
+    const sets = customCatalogueEntry(next).sets;
+    editedPrograms().forEach(p => (p.sessions || []).forEach(s => (s.exercises || []).forEach(e => { if (e.exId === next.id) e.sets = sets; })));
+  }
+  applyExerciseChange();
+}
+
+// --- Réattribuer (menu ⋮) ---
+// Cibles : notées de la même façon (charge, reps, durée… ; même unité pour une distance), sinon les chiffres perdent leur sens
+function reassignTargets(source) {
+  return CATALOGUE.filter(e => e.id !== source.id && !e.hidden && !!e.cardio === !!source.cardio && e.mode === source.mode && (!source.cardio || e.unit === source.unit));
+}
+let reassignState = null; // { id, query }
+
+function reassignListHtml() {
+  const source = CATALOGUE_BY_ID[reassignState.id], q = normalizeSearch(reassignState.query);
+  const items = reassignTargets(source).filter(e => !q || exerciseMatch(e, q).score);
+  // le même groupe de muscles en tête, puis le plus proche de la recherche
+  items.sort((a, b) => (q ? exerciseMatch(b, q).score - exerciseMatch(a, q).score : (b.group === source.group) - (a.group === source.group)));
+  if (!items.length) return '<p class="add-empty">Aucun exercice trouvé.</p>';
+  return items.map(e => `<button type="button" class="add-item" onclick="chooseReassignTarget(${e.id})">
+    <span class="ex-icon-badge">${getIcon(e.name, true)}</span>
+    <span class="add-text"><span class="add-name">${escapeHtml(exLabel(e.id))}</span><span class="add-meta">${addMetaText(e)}</span></span></button>`).join('');
+}
+
+function openReassignPicker(id) {
+  reassignState = { id, query: '' };
+  openSheet(`<div class="sheet-head"><h3 class="sheet-title">Réattribuer à…</h3></div>
+    <label class="add-search">${SEARCH_SVG}<input id="reassign-search" type="search" placeholder="Rechercher un exercice" autocomplete="off" aria-label="Rechercher un exercice"></label>
+    <div class="add-list" id="reassign-list">${reassignListHtml()}</div>
+    <div class="sheet-actions"><button type="button" class="btn btn-secondary" onclick="closeSheet()">Annuler</button></div>`, { tall: true });
+  const input = document.getElementById('reassign-search');
+  input.addEventListener('input', () => { reassignState.query = input.value; document.getElementById('reassign-list').innerHTML = reassignListHtml(); });
+}
+
+async function startReassign(id) {
+  const source = CATALOGUE_BY_ID[id];
+  if (!source || editingOriginalId !== null) return;
+  closeSheet();
+  if (!reassignTargets(source).length) { appAlert('Aucun exercice compatible', 'Aucun autre exercice ne se note de la même façon.', 'info'); return; }
+  const name = source.name;
+  const after = source.custom ? `« ${name} » est ensuite retiré de ta liste.` : `« ${name} » reste dans ta liste.`;
+  if (!await askSheet({ tone: 'info', title: 'Réattribuer', ok: 'Choisir l’exercice', cancel: 'Annuler',
+    text: `Tout ce que tu as noté sous « ${name} » passe sur un autre exercice : toutes tes séances et tous tes programmes.\n\n${after} Tu ne pourras pas revenir en arrière.` })) return;
+  openReassignPicker(id);
+}
+
+async function chooseReassignTarget(targetId) {
+  const source = reassignState && CATALOGUE_BY_ID[reassignState.id], target = CATALOGUE_BY_ID[targetId];
+  if (!source || !target) return;
+  const from = source.name, to = target.name, n = sessionsWith(from);
+  if (!await askSheet({ tone: 'danger', danger: true, title: `Transférer vers « ${to} » ?`, ok: 'Transférer', cancel: 'Annuler',
+    text: `${n} séance${n > 1 ? 's' : ''} : de « ${from} » vers « ${to} ». Tu ne pourras pas revenir en arrière.` })) return;
+  if (CATALOGUE_BY_ID[source.id] !== source) return;
+  reassignState = null;
+  closeSheet();
+  transferExercise(source, target);
+}
+
+function transferExercise(source, target) {
+  moveExerciseData(source.name, target.name, target.id);
+  replaceInPrograms(source.id, target.id);
+  if (source.custom) dropCustomExercise(source.id);
+  applyExerciseChange();
+}
+
+// --- Supprimer un exercice créé (menu ⋮) ---
+let deleteChoice = 'keep'; // 'keep' | 'move' | 'erase'
+function deleteChoicesHtml(emptied) {
+  const opt = (v, title, sub) => aideOptHtml({ title, sub, on: deleteChoice === v, onclick: `setDeleteChoice('${v}', ${emptied})` });
+  return opt('keep', 'Les garder', 'Elles restent dans ton historique, telles quelles.')
+    + opt('move', 'Les transférer', 'Sur un autre exercice de ton choix.')
+    + opt('erase', 'Les effacer', emptied ? 'Définitivement. Une séance qui ne contenait que lui disparaît.' : 'Définitivement. Tonnages et records sont recalculés.');
+}
+function setDeleteChoice(v, emptied) {
+  deleteChoice = v;
+  const box = document.getElementById('delete-choices');
+  if (box) box.innerHTML = deleteChoicesHtml(emptied);
+}
+
+async function startDelete(id) {
+  const source = CATALOGUE_BY_ID[id];
+  if (!source || !source.custom || editingOriginalId !== null) return;
+  closeSheet();
+  const name = source.name, n = sessionsWith(name);
+  const emptied = (state.history || []).filter(h => (h.exercises || []).length && h.exercises.every(e => e.name === name)).length;
+  deleteChoice = 'keep';
+  const text = n
+    ? `Il sera retiré de ta liste et de tes programmes. Que faire ${n > 1 ? `des ${n} séances` : 'de la séance'} où tu l’as noté ?`
+    : 'Il sera retiré de ta liste et de tes programmes.';
+  if (!await askSheet({ tone: 'danger', danger: true, title: `Supprimer « ${name} » ?`, text, ok: 'Supprimer', cancel: 'Annuler',
+    html: n ? `<div id="delete-choices" role="radiogroup">${deleteChoicesHtml(emptied)}</div>` : '' })) return;
+  if (CATALOGUE_BY_ID[id] !== source) return;
+  if (n && deleteChoice === 'move') {
+    if (reassignTargets(source).length) openReassignPicker(id);
+    else appAlert('Aucun exercice compatible', 'Aucun autre exercice ne se note de la même façon.', 'info');
+    return;
+  }
+  if (n && deleteChoice === 'erase') eraseExercise(source);
+  else removeExercise(source, !!n);
+}
+
+function removeExercise(source, keepHistory) {
+  removeFromPrograms(source.id);
+  if (keepHistory) state.customExercises = state.customExercises.map(c => (c.id === source.id ? { ...c, hidden: true } : c));
+  else dropCustomExercise(source.id);
+  applyExerciseChange();
+}
+
+function eraseExercise(source) {
+  const name = source.name, gone = [];
+  state.history = (state.history || []).filter(h => {
+    const list = h.exercises || [], kept = list.filter(e => e.name !== name);
+    if (kept.length === list.length) return true;
+    h.exercises = kept;
+    if (!kept.length) gone.push(h.id);
+    return !!kept.length;
+  });
+  gone.forEach(id => { if (id !== undefined && id !== null) rememberDeletedSessionId(id); });
+  if (state.lastWeights) delete state.lastWeights[name];
+  QuickLogic.MEMORY_KEYS.forEach(k => { const m = (state.quickMemory || {})[k]; if (m) delete m[name]; });
+  try {
+    const d = JSON.parse(localStorage.getItem(DRAFT_KEY));
+    if (d && d.exercises) { d.exercises = d.exercises.filter(e => e.name !== name); localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); }
+  } catch (e) { /* brouillon : facultatif */ }
+  if (gone.length) { getPrograms().forEach(p => { if (!isLibre(p)) p.nextKey = nextKeyFromHistory(p); }); syncNextType(); }
+  removeExercise(source, false);
+  if (gone.length) backupToDrive({ autoReconnect: false }); // la sauvegarde Drive perd aussi ces séances
+}
+
 function confirmCustomExercise() {
   if (!persoForm) return;
-  const editId = persoForm.editId;
+  const editId = persoForm.editId, revive = persoForm.revive;
   if (!editId && !addSheet) return;
   const name = cleanExerciseName(persoForm.name);
   if (!name || name in {}) { appAlert('Il manque le nom', 'Donne un nom à ton exercice.', 'warn'); return; }
@@ -294,7 +451,12 @@ function confirmCustomExercise() {
   // 1.8.194 : un cardio enregistre la pause affichée (la musculation ne l'enregistre que réglée à la main)
   const rest = persoForm.group === 'Cardio' ? customRestShown() : persoForm.rest;
   const c = cleanCustomExercise({ ...persoForm, rest, name, id: editId || newCustomId() });
-  if (editId) {
+  if (revive) {
+    saveCustomEdit(c);
+    addSheet.selected.add(c.id);
+    addSheet.query = c.name;
+    addSheet.filter = 'Tous';
+  } else if (editId) {
     saveCustomEdit(c);
   } else {
     state.customExercises = [...(state.customExercises || []), c];

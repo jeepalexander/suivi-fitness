@@ -7,6 +7,23 @@
 // Lot 2 : historique et progression ; datesEn() traduit les jours et les mois, y compris dans les graphiques.
 // Lot 4 (fin de fichier) : « Avec notre aide », bilan du mois, partage, et messages oubliés par les lots précédents.
 const TEXTES_EN = {
+ "Réattribuer les séances": "Reassign workouts",
+ "Supprimer l’exercice": "Delete exercise",
+ "Réattribuer": "Reassign",
+ "Choisir l’exercice": "Choose exercise",
+ "Réattribuer à…": "Reassign to…",
+ "Transférer": "Transfer",
+ "Les garder": "Keep them",
+ "Elles restent dans ton historique, telles quelles.": "They stay in your history, as they are.",
+ "Les transférer": "Transfer them",
+ "Sur un autre exercice de ton choix.": "To another exercise of your choice.",
+ "Les effacer": "Erase them",
+ "Définitivement. Tonnages et records sont recalculés.": "Permanently. Tonnage and records are recalculated.",
+ "Définitivement. Une séance qui ne contenait que lui disparaît.": "Permanently. A workout that only had this exercise disappears.",
+ "Il sera retiré de ta liste et de tes programmes.": "It will be removed from your list and your programs.",
+ "Aucun exercice compatible": "No compatible exercise",
+ "Aucun autre exercice ne se note de la même façon.": "No other exercise is logged the same way.",
+ "Supprimer": "Delete",
  "Ne change plus après la première séance enregistrée.": "Fixed once a first workout is saved.",
  "Pause": "Rest",
  "Moins 15 secondes": "15 seconds less",
@@ -605,6 +622,13 @@ const pl = (n, w) => `${n} ${w}${+n > 1 ? 's' : ''}`;
 const workoutTitle = s => s.replace(/^Séance libre du /, 'Free workout of ').replace(/^Séance (\S+) du /, 'Workout $1 of ').replace(/ du (?=\d)/, ' of ');
 const MOTIFS_EN = [
   [/^Créer « (.+) »$/, m => `Create “${m[1]}”`],
+  [/^Supprimer « (.+) » \?$/, m => `Delete “${m[1]}”?`],
+  [/^Transférer vers « (.+) » \?$/, (m, t, n) => `Transfer to “${n(m[1])}”?`],
+  [/^Tout ce que tu as noté sous « (.+) » passe sur un autre exercice : toutes tes séances et tous tes programmes\.$/, (m, t, n) => `Everything you logged under “${n(m[1])}” moves to another exercise: all your workouts and programs.`],
+  [/^« (.+) » est ensuite retiré de ta liste\. Tu ne pourras pas revenir en arrière\.$/, m => `“${m[1]}” is then removed from your list. This can't be undone.`],
+  [/^« (.+) » reste dans ta liste\. Tu ne pourras pas revenir en arrière\.$/, (m, t, n) => `“${n(m[1])}” stays in your list. This can't be undone.`],
+  [/^(\d+) séances? : de « (.+) » vers « (.+) »\. Tu ne pourras pas revenir en arrière\.$/, (m, t, n) => `${m[1]} workout${m[1] > 1 ? 's' : ''}: from “${n(m[2])}” to “${n(m[3])}”. This can't be undone.`],
+  [/^Il sera retiré de ta liste et de tes programmes\. Que faire (?:des (\d+) séances|de la séance) où tu l’as noté \?$/, m => `It will be removed from your list and your programs. What about the ${m[1] ? m[1] + ' workouts' : 'workout'} where you logged it?`],
   [/^(.+) · Perso$/, (m, t) => `${t(m[1])} · Custom`],
   [/^Dernière sauvegarde : (.+), sur (ce téléphone|Google Drive)\.$/, m => {
     const when = m[1] === "aujourd'hui" ? 'today' : m[1] === 'hier' ? 'yesterday'

@@ -87,7 +87,7 @@ with Srv() as url, sync_playwright() as p:
         pg.evaluate("switchTab('programme'); editProgram(state.programs[0].id)")
         i = pg.evaluate(f"draftSession().exercises.findIndex(e => e.exId === {cid})")
         pg.evaluate(f"openExerciseMenu({i})")
-        pg.click('#sheet-overlay button:has-text("Modifier l’exercice")')
+        pg.click('#sheet-overlay [aria-label="Modifier l’exercice"]')
         b.ok(tag + 'saisie figée après une séance', pg.locator('.perso-locked').count() == 1 and pg.locator('#perso-form [data-v="bw"]').count() == 0 and pg.locator('#perso-form [data-v="Cardio"]').count() == 0)
         b.ok(tag + 'pause par défaut affichée', pg.inner_text('.perso-pause-v') == '2:00', pg.inner_text('.perso-pause-v'))
         pg.click('[data-rest="1"]'); pg.click('[data-rest="1"]')
@@ -106,6 +106,57 @@ with Srv() as url, sync_playwright() as p:
         recu = pg.evaluate("(async () => decodeProgram(await encodeProgram(getActiveProgram())))()")
         b.ok(tag + 'partage : pause jointe', any(c.get('rest') == 150 for c in recu['custom']), recu['custom'])
         b.ok(tag + 'catalogue : pas de « Modifier »', pg.evaluate("!ficheHtml(exInfo('Squat')).includes('fiche-edit-btn')"))
+        # menu ⋮ : réattribuer et supprimer
+        pg.evaluate("() => { closeSheet(); delete window.__askHook; }")
+        def menu(ex_id):
+            pg.evaluate("closeSheet(); switchTab('programme'); editProgram(state.programs[0].id)")
+            pg.evaluate(f"openExerciseMenu(draftSession().exercises.findIndex(e => e.exId === {ex_id}))")
+            pg.wait_for_timeout(400)
+        def ok_ask():
+            pg.wait_for_timeout(300); pg.click('#ask-overlay [data-ask="ok"]'); pg.wait_for_timeout(400)
+        def seed(name, new_id):
+            pg.evaluate("""([n, id]) => { const c = { id, name: n, group: 'Épaules', mode: 'weight' }; state.customExercises = [...(state.customExercises || []), c]; registerCustomExercise(c);
+                state.programs[0].sessions[0].exercises.push({ exId: id, sets: 3 });
+                state.history.push({ id: 'h' + id, date: '2026-02-01', programId: state.programs[0].id, sessionKey: 'A', type: 'A', exercises: [{ name: n, exId: id, sets: [{ weight: 20, reps: 10 }] }] });
+                state.lastWeights[n] = 20; saveState(); }""", [name, new_id])
+        cible = pg.evaluate("exInfo('Militaire haltères').id")
+        presse = pg.evaluate("exInfo('Presse à cuisses').id")
+        menu(presse)
+        b.ok(tag + 'catalogue avec séances : « Réattribuer », pas de « Supprimer »', pg.locator('#sheet-overlay [aria-label="Réattribuer les séances"]').count() == 1 and pg.locator('#sheet-overlay .ex-tile').count() == 1)
+        neuf = pg.evaluate("(() => { const e = CATALOGUE.find(e => !e.cardio && !e.custom && !sessionsWith(e.name) && !state.programs[0].sessions[0].exercises.some(x => x.exId === e.id)); state.programs[0].sessions[0].exercises.push({ exId: e.id, sets: 3 }); return e.id; })()")
+        menu(neuf)
+        b.ok(tag + 'sans séance : pas de « Réattribuer »', pg.locator('#sheet-overlay [aria-label="Réattribuer les séances"]').count() == 0)
+        seed('Essai un', 100101)
+        menu(100101)
+        b.ok(tag + 'menu d\'un exercice créé', pg.locator('#sheet-overlay .ex-act').count() == 4 and pg.locator('#sheet-overlay .ex-tile').count() == 2 and not debordements(pg), debordements(pg))
+        pg.click('#sheet-overlay [aria-label="Réattribuer les séances"]'); ok_ask()
+        pg.fill('#reassign-search', 'militaire halt'); pg.click('#reassign-list .add-item >> nth=0'); ok_ask()
+        r = pg.evaluate("""([c]) => ({ nom: state.history.find(h => h.id === 'h100101').exercises[0].name, reste: !!(state.customExercises || []).find(x => x.id === 100101),
+            prog: state.programs[0].sessions[0].exercises.some(e => e.exId === 100101), cible: state.programs[0].sessions[0].exercises.some(e => e.exId === c), charge: 'Essai un' in state.lastWeights })""", [cible])
+        b.ok(tag + 'réattribution : séances, programmes, charges', r == {'nom': 'Militaire haltères', 'reste': False, 'prog': False, 'cible': True, 'charge': False}, r)
+        for k, choix, nid in ((1, 'Les garder', 100102), (2, 'Les effacer', 100103), (3, 'Les transférer', 100104)):
+            nom = f'Essai {k + 1}'
+            seed(nom, nid); menu(nid)
+            pg.click('#sheet-overlay .ex-tile:has-text("Supprimer")'); pg.wait_for_timeout(300)
+            pg.click(f'#delete-choices .aide-row:has-text("{choix}")')
+            if k == 1: b.ok(tag + 'volet de suppression sans débordement', not debordements(pg), debordements(pg))
+            ok_ask()
+            if choix == 'Les transférer':
+                pg.click('#reassign-list .add-item >> nth=0'); ok_ask()
+            r = pg.evaluate("""([n, id]) => { const h = state.history.find(h => h.id === 'h' + id); const c = (state.customExercises || []).find(x => x.id === id);
+                return { seance: h ? h.exercises[0].name : null, fiche: c ? !!c.hidden : null, prog: state.programs[0].sessions.some(s => s.exercises.some(e => e.exId === id)) }; }""", [nom, nid])
+            if choix == 'Les garder':
+                b.ok(tag + 'supprimer en gardant', r == {'seance': nom, 'fiche': True, 'prog': False}, r)
+                pg.evaluate("closeSheet(); editProgram(state.programs[0].id); openAddExercise()")
+                pg.fill('#add-search', nom); pg.wait_for_timeout(200)
+                b.ok(tag + 'supprimé : plus proposé, recréable', pg.locator(f'#add-list .add-item[data-id="{nid}"]').count() == 0 and pg.locator('.perso-create').count() == 1)
+                pg.click('.perso-create'); pg.click('#sheet-overlay .sheet-actions .btn:not(.btn-secondary)'); pg.wait_for_timeout(300)
+                b.ok(tag + 'il revient avec sa fiche', pg.evaluate(f"!state.customExercises.find(x => x.id === {nid}).hidden && addSheet.selected.has({nid})"))
+            elif choix == 'Les effacer':
+                b.ok(tag + 'supprimer en effaçant', r == {'seance': None, 'fiche': None, 'prog': False}, r)
+            else:
+                b.ok(tag + 'supprimer en transférant', r['seance'] not in (None, nom) and r['fiche'] is None and not r['prog'], r)
+        pg.evaluate("closeSheet()")
         b.ok(tag + 'pas d\'erreur', not errs, errs)
         ctx.close()
     br.close()
