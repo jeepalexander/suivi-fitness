@@ -450,7 +450,7 @@ function programDetailHtml(p) {
   const sub = libre ? `Séance libre<br>${detailSessionStats(p.sessions[0] || { exercises: [] })}`
     : `${p.sessions.length} séance${p.sessions.length > 1 ? 's' : ''} qui tournent en boucle`;
   const content = libre
-    ? `<div class="ed-list">${(p.sessions[0] ? p.sessions[0].exercises : []).map(e => detailExRowHtml(e, p.goal)).join('')}</div>`
+    ? `<div class="aide-sessions libre"><span class="aide-line" aria-hidden="true"></span><div class="ed-list aide-sess-ex">${(p.sessions[0] ? p.sessions[0].exercises : []).map(e => detailExRowHtml(e, p.goal)).join('')}</div></div>`
     : `<div class="aide-sessions"><span class="aide-line" aria-hidden="true"></span>
       ${p.sessions.map(s => `<div class="aide-sess"><span class="type-pill type-pill-${s.key}">${s.key}</span><span class="aide-sess-t"><b>${escapeHtml(sessionLabel(p, s))}</b><span>${detailSessionStats(s)}</span></span>${detailTimeHtml(s, p.goal)}</div>
         ${programDetailFull ? `<div class="ed-list aide-sess-ex">${s.exercises.map(e => detailExRowHtml(e, p.goal)).join('')}</div>` : ''}`).join('')}

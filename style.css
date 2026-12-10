@@ -629,7 +629,7 @@ button.ed-add { background: none; color: var(--text); text-shadow: 0 1px 2px rgb
 .advice-item { display: flex; align-items: flex-start; gap: 13px; padding: 13px 13px; border-radius: var(--radius-field); font-size: 15px; }
 .advice-success { background: var(--success-tint); color: var(--success); }
 .advice-warning { background: var(--warn-tint); color: var(--warn); }
-.advice-info { background: var(--fill); color: var(--text); }
+.advice-info { background: var(--soft); color: var(--text); }   /* 1.8.200 : gris des boutons, aussi en sombre */
 .advice-icon { font-size: 1.125rem; min-width: 24px; text-align: center; }
 .advice-text { flex: 1; line-height: 1.6; }
 
@@ -1458,10 +1458,11 @@ body[data-tab="programme"][data-pview="aide"] header h1 { display: none; }
 .sess-time { margin-left: auto; flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
 .sess-time small { font-size: 13px; color: var(--text-muted); }
 .sess-time b { color: var(--text); font-family: var(--font-display); font-weight: 700; font-variant-numeric: tabular-nums; font-size: 22px; white-space: nowrap; }
-.aide-detail-btn { align-self: flex-start; position: relative; z-index: 1; height: 44px; margin-top: 5px; padding: 0 21px; border: none; border-radius: 999px; background: var(--fill); color: var(--text); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
-/* 1.8.199 : page détail : « + de détail » et « Origine » au gris des boutons (--soft, visible en sombre) ; pointillé jusqu'à l'icône de boucle */
-body[data-pview="detail"] :is(.aide-detail-btn, .aide-why) { background: var(--soft); }
+.aide-detail-btn { align-self: flex-start; position: relative; z-index: 1; height: 44px; margin-top: 5px; padding: 0 21px; border: none; border-radius: 999px; background: var(--soft); color: var(--text); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+/* 1.8.199 : page détail, pointillé jusqu'à l'icône ; 1.8.200 : séance libre alignée sur le programme déplié, le pointillé
+   s'arrête au milieu de la dernière image */
 body[data-pview="detail"] .aide-line { top: -13px; }
+body[data-pview="detail"] .aide-sessions.libre .aide-line { top: -16px; bottom: 50px; }
 /* 1.8.89 : « Avant de commencer » et phrase de rappel sous la proposition */
 .aide-disc p { margin: 0 0 13px; font-size: 15px; line-height: 1.6; color: var(--text); }
 .aide-recall { margin: 13px 0 0; font-size: 13px; line-height: 1.6; color: var(--text-muted); }

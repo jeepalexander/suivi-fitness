@@ -8,6 +8,13 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.200] - 2026-12-10
+### Programmes (co-auteur : Claude)
+- « Avec notre aide » et encadrés d’information : même gris que les boutons, aussi en sombre
+- Page « détail » d’une séance libre : images alignées comme dans un programme déplié, pointillé depuis la pastille « 1× »
+
+---
+
 ## [1.8.199] - 2026-12-10
 ### Programmes (co-auteur : Claude)
 - Page « détail » en sombre : « + de détail » et « Origine » au même gris que « Partager » ; le pointillé monte jusqu’à l’icône de boucle
