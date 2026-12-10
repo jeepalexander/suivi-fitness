@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.201] - 2026-12-10
+### Progression (co-auteur : Claude)
+- Progression : « Progression par séance » montre toutes les séances A, B, C… du programme ; sans assez de séances, barre vide et « --% »
+
+---
+
 ## [1.8.200] - 2026-12-10
 ### Programmes (co-auteur : Claude)
 - « Avec notre aide » et encadrés d’information : même gris que les boutons, aussi en sombre
