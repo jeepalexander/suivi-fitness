@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.199] - 2026-12-10
+### Programmes (co-auteur : Claude)
+- Page « détail » en sombre : « + de détail » et « Origine » au même gris que « Partager » ; le pointillé monte jusqu’à l’icône de boucle
+
+---
+
 ## [1.8.198] - 2026-12-10
 ### Programmes (co-auteur : Claude)
 - Page « détail » d'un programme ou d'une séance libre : exercices derrière « + de détail », durée et origine gardées, plus de « Pourquoi ce choix ? » ; « Partager » et « Ouvrir dans l'éditeur » en bas
