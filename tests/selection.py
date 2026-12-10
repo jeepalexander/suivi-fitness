@@ -41,7 +41,7 @@ SECTIONS = [
 # Fichier (ou début de chemin) -> tests. None = ne demande aucun test (documentation).
 FICHIERS = [
     ('js/aide.js', ['test_aide.py']),
-    ('js/exercices_perso.js', ['test_exercices_perso.py', 'test_partage.py', 'test_retours.py', 'test_langue.py']),
+    ('js/exercices_perso.js', ['test_exercices_perso.py', 'test_pause_cardio_perso.py', 'test_partage.py', 'test_retours.py', 'test_langue.py']),
     ('js/drive.js', ['drive']),
     ('js/theme.js', ['style', 'test_fond_ecran.py', 'test_fond_defaut.py', 'test_credits.py', 'test_theme_defaut.py']),
     ('js/chronos.js', ['test_ecran_allume.py', 'test_chrono.py', 'test_titre_seance.py', 'test_pause_actif.py', 'test_brouillon.py', 'test_poids_brouillon.py']),

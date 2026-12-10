@@ -15,7 +15,8 @@ const CUSTOM_GROUPS = ['Pectoraux', 'Dos', 'Épaules', 'Jambes', 'Bras', 'Abdos'
 const CUSTOM_MODES = [['weight', 'Charge × reps'], ['bw', 'Poids du corps'], ['reps', 'Reps'], ['time', 'Durée']];
 const CUSTOM_CARDIO_MODES = [['time', 'Durée'], ['dist', 'Durée + distance'], ['floors', 'Durée + étages']];
 const CUSTOM_UNITS = [['kmh', 'km/h'], ['pacekm', 'Allure /km'], ['pace500', 'Allure /500 m']];
-const CUSTOM_REST_STEP = 15, CUSTOM_REST_MIN = 15, CUSTOM_REST_MAX = 300; // pause (s), musculation
+const CUSTOM_REST_STEP = 15, CUSTOM_REST_MIN = 15, CUSTOM_REST_MAX = 300; // pause (s)
+const CUSTOM_CARDIO_REST = 60; // 1.8.194 : pause proposée pour un nouveau cardio
 const MINUS_PAUSE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>';
 
 // Le nom finit dans des attributs et des liens : pas de balise, de guillemet ni d'apostrophe droite
@@ -35,7 +36,7 @@ function cleanCustomExercise(x) {
   const out = { id, name, group: x.group, mode };
   if (!cardio && x.poly) out.poly = true;
   const rest = Math.round(Number(x.rest) / CUSTOM_REST_STEP) * CUSTOM_REST_STEP;
-  if (!cardio && rest >= CUSTOM_REST_MIN && rest <= CUSTOM_REST_MAX) out.rest = rest;
+  if (rest >= CUSTOM_REST_MIN && rest <= CUSTOM_REST_MAX) out.rest = rest;
   if (mode === 'floors') out.unit = 'floorsmin';
   if (mode === 'dist') out.unit = CUSTOM_UNITS.some(u => u[0] === x.unit) ? x.unit : 'kmh';
   return out;
@@ -45,7 +46,8 @@ function cleanCustomExercise(x) {
 // main passe avant celle de l'objectif du programme (goalPrescription, app.js)
 function customCatalogueEntry(c) {
   const base = { ...c, custom: true, gear: ['salle'] };
-  if (c.group === 'Cardio') return { ...base, cardio: true, sets: 1, reps: '', rest: 0 };
+  // 1.8.194 : un cardio garde la pause réglée ; sans réglage (anciens cardios), repos 0 = pause par défaut de l'app
+  if (c.group === 'Cardio') return { ...base, cardio: true, sets: 1, reps: '', rest: c.rest || 0, ...(c.rest ? { restChosen: true } : {}) };
   const e = c.mode === 'time' ? { ...base, sets: 3, reps: '20–45 s', rest: 60 }
     : { ...base, sets: 3, reps: c.poly ? '8–12' : '10–15', rest: c.poly ? 120 : 90 };
   return c.rest ? { ...e, rest: c.rest, restChosen: true } : e;
@@ -160,6 +162,8 @@ function openCustomEditor(id) {
 // La pause affichée : celle réglée, sinon celle que l'app appliquerait (objectif du programme compris)
 function customRestShown() {
   if (persoForm.rest) return persoForm.rest;
+  // 1.8.194 : cardio sans pause réglée : 1:00 pour un nouvel exercice, pause par défaut de l'app pour un ancien
+  if (persoForm.group === 'Cardio') return persoForm.editId ? REST_DURATION : CUSTOM_CARDIO_REST;
   const p = getActiveProgram();
   return goalPrescription(customCatalogueEntry({ group: persoForm.group, mode: persoForm.mode, poly: persoForm.poly }), p && p.goal).rest;
 }
@@ -194,7 +198,7 @@ function customFormHtml() {
       ${cardio ? '' : `<div class="perso-check">${aideOptHtml({ title: 'Polyarticulaire', sub: 'Au moins deux articulations en mouvement', on: f.poly, multi: true, onclick: 'setCustomField(\'poly\')' })}</div>`}
       ${f.locked ? `<p class="perso-locked"><b>${modes.find(m => m[0] === f.mode)[1]}</b><span>Ne change plus après la première séance enregistrée.</span></p>` : customChipsHtml('mode', modes)}
       ${cardio && f.mode === 'dist' ? `<p class="perso-label">Résultat affiché</p>${customChipsHtml('unit', CUSTOM_UNITS)}` : ''}
-      ${cardio ? '' : customRestHtml()}
+      ${customRestHtml()}
     </div>
     <div class="sheet-actions">
       <button type="button" class="btn" onclick="confirmCustomExercise()">${editing ? 'Enregistrer' : 'Créer et ajouter'}</button>
@@ -287,7 +291,9 @@ function confirmCustomExercise() {
   const twin = findExerciseByName(name);
   if (twin && twin.id !== editId) { appAlert('Nom déjà pris', 'Un exercice porte déjà ce nom : choisis-le dans la liste.', 'warn'); return; }
   if (!persoForm.group) { appAlert('Il manque la catégorie', 'Choisis une catégorie pour ton exercice.', 'warn'); return; }
-  const c = cleanCustomExercise({ ...persoForm, name, id: editId || newCustomId() });
+  // 1.8.194 : un cardio enregistre la pause affichée (la musculation ne l'enregistre que réglée à la main)
+  const rest = persoForm.group === 'Cardio' ? customRestShown() : persoForm.rest;
+  const c = cleanCustomExercise({ ...persoForm, rest, name, id: editId || newCustomId() });
   if (editId) {
     saveCustomEdit(c);
   } else {

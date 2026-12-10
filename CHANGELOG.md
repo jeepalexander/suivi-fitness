@@ -8,6 +8,13 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.194] - 2026-12-10
+### Programmes (co-auteur : Claude)
+- Exercice sur mesure : le champ « Pause » est aussi proposé pour le cardio (1:00 proposée, par pas de 15 s) ; le chrono de repos l'applique. Un ancien cardio sans réglage garde la pause par défaut (1:30).
+- Nouveau test `test_pause_cardio_perso.py`.
+
+---
+
 ## [1.8.193] - 2026-12-09
 ### Historique (co-auteur : Claude)
 - Ligne « Dernière sauvegarde : il y a 9 jours, sur ce téléphone. » sous les boutons Sauvegarder / Restaurer (aujourd'hui, hier, il y a x jours, il y a x mois ; « sur Google Drive » après une sauvegarde Drive ; « Aucune sauvegarde pour l'instant. » sinon). Enregistrée par une sauvegarde fichier (téléchargement ou partage réussi) et par une sauvegarde Drive (`markBackup`, `h49_last_backup`).
