@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.196] - 2026-12-10
+### Programmes (co-auteur : Claude)
+- Réattribuer : seule la séance ouverte (programme et historique de cette séance) passe sur le nouvel exercice ; les autres séances ne changent pas.
+
+---
+
 ## [1.8.195] - 2026-12-10
 ### Programmes (co-auteur : Claude)
 - Menu ⋮ d’un exercice : icônes rondes (monter, descendre, modifier, réattribuer), tuiles rouges (retirer de la séance, supprimer l’exercice), « Fermer » en bas.

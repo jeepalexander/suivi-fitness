@@ -630,6 +630,7 @@ function startProgramEditor(kind, id, preset) {
     ? JSON.parse(JSON.stringify(p.sessions))
     : preset ? JSON.parse(JSON.stringify(preset.sessions))
     : (kind === 'libre' ? [{ key: '', name: '', exercises: [] }] : SESSION_KEYS.slice(0, 3).map(k => ({ key: k, name: '', exercises: [] })));
+  if (p) sessions.forEach(s => { s.savedKey = s.key; }); // la lettre sous laquelle l'historique la connaît
   programDraft = { id: p ? p.id : null, kind: p ? p.kind : kind, name: p ? p.name : (preset ? preset.name : ''), sessions, idx: 0,
     goal: p ? (p.goal || null) : (preset ? preset.goal : null), fromAide: !!preset,
     aideReasons: preset && Array.isArray(preset.reasons) ? preset.reasons : null };
@@ -921,7 +922,7 @@ function exerciseMenuHtml(i) {
     round('up', 'Monter', `moveDraftExercise(${i}, -1)`, `id="ed-move-up" ${i === 0 ? 'disabled' : ''}`),
     round('down', 'Descendre', `moveDraftExercise(${i}, 1)`, `id="ed-move-down" ${i === s.exercises.length - 1 ? 'disabled' : ''}`),
     canEditCustom(info) ? round('edit', 'Modifier l’exercice', `openCustomEditor(${e.exId})`) : '',
-    info.id && editingOriginalId === null && customHasHistory(name) ? round('swap', 'Réattribuer les séances', `startReassign(${info.id})`) : ''
+    info.id && editingOriginalId === null && menuScope() && sessionsWith(name, menuScope()) ? round('swap', 'Réattribuer les séances', `startReassign(${info.id})`) : ''
   ].filter(Boolean);
   return `
     <h3 class="sheet-title small">${escapeHtml(name)}</h3>

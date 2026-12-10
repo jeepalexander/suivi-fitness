@@ -7,6 +7,7 @@
 // Lot 2 : historique et progression ; datesEn() traduit les jours et les mois, y compris dans les graphiques.
 // Lot 4 (fin de fichier) : « Avec notre aide », bilan du mois, partage, et messages oubliés par les lots précédents.
 const TEXTES_EN = {
+ "Tes autres séances ne changent pas. Tu ne pourras pas revenir en arrière.": "Your other workouts don't change. This can't be undone.",
  "Réattribuer les séances": "Reassign workouts",
  "Supprimer l’exercice": "Delete exercise",
  "Réattribuer": "Reassign",
@@ -624,9 +625,8 @@ const MOTIFS_EN = [
   [/^Créer « (.+) »$/, m => `Create “${m[1]}”`],
   [/^Supprimer « (.+) » \?$/, m => `Delete “${m[1]}”?`],
   [/^Transférer vers « (.+) » \?$/, (m, t, n) => `Transfer to “${n(m[1])}”?`],
-  [/^Tout ce que tu as noté sous « (.+) » passe sur un autre exercice : toutes tes séances et tous tes programmes\.$/, (m, t, n) => `Everything you logged under “${n(m[1])}” moves to another exercise: all your workouts and programs.`],
+  [/^Ce que tu as noté sous « (.+) » dans (cette séance libre|la séance (\S+) de ce programme) passe sur un autre exercice\.$/, (m, t, n) => `What you logged under “${n(m[1])}” in ${m[3] ? 'workout ' + m[3] + ' of this program' : 'this single workout'} moves to another exercise.`],
   [/^« (.+) » est ensuite retiré de ta liste\. Tu ne pourras pas revenir en arrière\.$/, m => `“${m[1]}” is then removed from your list. This can't be undone.`],
-  [/^« (.+) » reste dans ta liste\. Tu ne pourras pas revenir en arrière\.$/, (m, t, n) => `“${n(m[1])}” stays in your list. This can't be undone.`],
   [/^(\d+) séances? : de « (.+) » vers « (.+) »\. Tu ne pourras pas revenir en arrière\.$/, (m, t, n) => `${m[1]} workout${m[1] > 1 ? 's' : ''}: from “${n(m[2])}” to “${n(m[3])}”. This can't be undone.`],
   [/^Il sera retiré de ta liste et de tes programmes\. Que faire (?:des (\d+) séances|de la séance) où tu l’as noté \?$/, m => `It will be removed from your list and your programs. What about the ${m[1] ? m[1] + ' workouts' : 'workout'} where you logged it?`],
   [/^(.+) · Perso$/, (m, t) => `${t(m[1])} · Custom`],

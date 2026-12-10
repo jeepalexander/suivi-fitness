@@ -7,8 +7,8 @@
 // mémoire : le reste de l'app le traite comme les autres. Identifiants à partir de 100000, tirés au hasard.
 // Modifiables après coup (menu ⋮ de l'éditeur, fiche) : le nouveau nom suit partout où l'ancien était rangé, et la
 // saisie (« Tu notes », musculation / cardio) est figée dès la première séance enregistrée.
-// Menu ⋮ d'une ligne : « Réattribuer » (tout exercice ayant des séances : séances et programmes passent à un autre,
-// noté de la même façon) et « Supprimer » (exercices créés : séries gardées, transférées ou effacées). Gardées, la
+// Menu ⋮ d'une ligne : « Réattribuer » (tout exercice déjà noté dans la séance ouverte : cette séance du programme et
+// son historique passent à un autre, noté de la même façon ; les autres séances ne changent pas) et « Supprimer » (exercices créés : séries gardées, transférées ou effacées). Gardées, la
 // fiche reste avec hidden:true (l'historique s'affiche toujours bien) et n'est plus proposée.
 // Non comptés dans la carte « Muscles travaillés » (MUSCLES_PAR_EXERCICE).
 // ============================================================
@@ -161,7 +161,25 @@ function openCustomForm() {
 // Modifier un exercice personnalisé (menu ⋮ de l'éditeur, bouton de la fiche). Pas pendant la modification d'une
 // ancienne séance : l'écran Séance serait reconstruit
 function canEditCustom(e) { return !!e && !!e.custom && editingOriginalId === null; }
-function sessionsWith(name) { return (state.history || []).filter(h => (h.exercises || []).some(e => canonicalExerciseName(e.name) === name)).length; }
+// scope = une séance d'un programme { programId, key, libre } ; sans scope, tout l'historique
+function inScope(h, scope) { return !scope || (h.programId === scope.programId && (scope.libre || (h.sessionKey || h.type) === scope.key)); }
+function sessionsWith(name, scope) { return (state.history || []).filter(h => inScope(h, scope) && (h.exercises || []).some(e => canonicalExerciseName(e.name) === name)).length; }
+// La séance ouverte dans l'éditeur ; null pour un programme ou une séance pas encore enregistrés (aucun historique).
+// savedKey : la lettre enregistrée, même si une séance retirée dans l'éditeur a décalé les lettres
+function menuScope() {
+  const s = programDraft && draftSession();
+  return s && programDraft.id && s.savedKey !== undefined ? { programId: programDraft.id, key: s.savedKey, libre: draftIsLibre() } : null;
+}
+function scopedSessions(scope) {
+  const p = getProgram(scope.programId);
+  const saved = p && (scope.libre ? p.sessions[0] : p.sessions.find(s => s.key === scope.key));
+  return [saved, draftSession()].filter(Boolean);
+}
+function usedOutside(source, scope) {
+  const mine = scopedSessions(scope);
+  return (state.history || []).some(h => !inScope(h, scope) && (h.exercises || []).some(e => canonicalExerciseName(e.name) === source.name))
+    || editedPrograms().some(p => (p.sessions || []).some(s => !mine.includes(s) && (s.exercises || []).some(e => e.exId === source.id)));
+}
 function customHasHistory(name) { return sessionsWith(name) > 0; }
 
 function openCustomEditor(id) {
@@ -255,7 +273,7 @@ function backToAddSheet() {
 
 // Le nom sert de clé à l'historique, aux dernières charges, à la mémoire de saisie, au brouillon et aux filtres.
 // Renommage ou transfert vers un autre exercice (targetId) : ce que la cible savait déjà passe avant.
-function moveExerciseData(from, to, targetId) {
+function moveExerciseData(from, to, targetId, scope) {
   const move = obj => {
     if (!obj || typeof obj !== 'object' || !Object.prototype.hasOwnProperty.call(obj, from)) return false;
     if (!Object.prototype.hasOwnProperty.call(obj, to)) obj[to] = obj[from];
@@ -268,19 +286,45 @@ function moveExerciseData(from, to, targetId) {
     list.forEach(e => { if (canonicalExerciseName(e.name) === from) { e.name = to; if (targetId) e.exId = targetId; moved = true; } });
     if (moved) list.filter(e => e.name === to).forEach((e, i) => { if (i) e.occ = i; else delete e.occ; });
   };
-  (state.history || []).forEach(h => moveList(h.exercises || []));
-  move(state.lastWeights);
+  (state.history || []).forEach(h => { if (inScope(h, scope)) moveList(h.exercises || []); });
+  // Une partie seulement a bougé : l'ancien nom garde ses réglages, la cible les reprend si elle n'en avait pas
+  const keep = !!scope && customHasHistory(from);
+  if (keep) {
+    QuickLogic.MEMORY_KEYS.forEach(k => {
+      const m = (state.quickMemory || {})[k];
+      if (m && m[from] !== undefined && m[to] === undefined) {
+        m[to] = JSON.parse(JSON.stringify(m[from]));
+        try { localStorage.setItem(k, JSON.stringify(m)); } catch (e) { /* facultatif */ }
+      }
+    });
+  }
+  if (!keep) move(state.lastWeights);
+  if (scope) [from, to].forEach(recomputeLastWeight);
   const rewrite = (key, change) => {
     try {
       const v = JSON.parse(localStorage.getItem(key));
       if (v && change(v)) localStorage.setItem(key, JSON.stringify(v));
     } catch (e) { /* mémoire de confort : facultative */ }
   };
-  QuickLogic.MEMORY_KEYS.forEach(k => { move((state.quickMemory || {})[k]); rewrite(k, move); });
-  rewrite(DRAFT_KEY, d => { moveList(d.exercises || []); return true; });
+  if (!keep) QuickLogic.MEMORY_KEYS.forEach(k => { move((state.quickMemory || {})[k]); rewrite(k, move); });
+  // la séance en cours ne suit que si c'est celle qu'on réattribue
+  rewrite(DRAFT_KEY, d => {
+    if (scope && d.type !== `${scope.programId}:${scope.key}`) return false;
+    moveList(d.exercises || []);
+    return true;
+  });
+  if (keep) return;
   ['exercise', 'cardio'].forEach(k => { if (savedFilters[k] === from) savedFilters[k] = to; });
   try { localStorage.setItem(FILTRES_KEY, JSON.stringify(savedFilters)); } catch (e) { /* idem */ }
   document.querySelectorAll('#exercise-filter, #cardio-filter').forEach(s => { if (s.value === from) s.value = ''; });
+}
+
+// Dernière charge = la dernière série faite dans l'historique (après un transfert partiel)
+function recomputeLastWeight(name) {
+  if (exMode(name) !== 'weight') return;
+  const done = (state.history || []).flatMap(h => (h.exercises || []).filter(e => e.name === name))
+    .flatMap(e => (e.sets || []).filter(isPerformedSet));
+  if (done.length) { if (!state.lastWeights) state.lastWeights = {}; state.lastWeights[name] = done[done.length - 1].weight; }
 }
 
 // Les programmes enregistrés et celui en cours d'édition
@@ -321,7 +365,7 @@ function saveCustomEdit(next) {
 function reassignTargets(source) {
   return CATALOGUE.filter(e => e.id !== source.id && !e.hidden && !!e.cardio === !!source.cardio && e.mode === source.mode && (!source.cardio || e.unit === source.unit));
 }
-let reassignState = null; // { id, query }
+let reassignState = null; // { id, query, scope } ; scope null (suppression avec transfert) = partout
 
 function reassignListHtml() {
   const source = CATALOGUE_BY_ID[reassignState.id], q = normalizeSearch(reassignState.query);
@@ -334,8 +378,8 @@ function reassignListHtml() {
     <span class="add-text"><span class="add-name">${escapeHtml(exLabel(e.id))}</span><span class="add-meta">${addMetaText(e)}</span></span></button>`).join('');
 }
 
-function openReassignPicker(id) {
-  reassignState = { id, query: '' };
+function openReassignPicker(id, scope) {
+  reassignState = { id, query: '', scope: scope || null };
   openSheet(`<div class="sheet-head"><h3 class="sheet-title">Réattribuer à…</h3></div>
     <label class="add-search">${SEARCH_SVG}<input id="reassign-search" type="search" placeholder="Rechercher un exercice" autocomplete="off" aria-label="Rechercher un exercice"></label>
     <div class="add-list" id="reassign-list">${reassignListHtml()}</div>
@@ -345,33 +389,36 @@ function openReassignPicker(id) {
 }
 
 async function startReassign(id) {
-  const source = CATALOGUE_BY_ID[id];
-  if (!source || editingOriginalId !== null) return;
+  const source = CATALOGUE_BY_ID[id], scope = menuScope();
+  if (!source || !scope || editingOriginalId !== null) return;
   closeSheet();
   if (!reassignTargets(source).length) { appAlert('Aucun exercice compatible', 'Aucun autre exercice ne se note de la même façon.', 'info'); return; }
   const name = source.name;
-  const after = source.custom ? `« ${name} » est ensuite retiré de ta liste.` : `« ${name} » reste dans ta liste.`;
+  const where = scope.libre ? 'dans cette séance libre' : `dans la séance ${scope.key} de ce programme`;
+  const after = source.custom && !usedOutside(source, scope) ? `« ${name} » est ensuite retiré de ta liste.` : 'Tes autres séances ne changent pas.';
   if (!await askSheet({ tone: 'info', title: 'Réattribuer', ok: 'Choisir l’exercice', cancel: 'Annuler',
-    text: `Tout ce que tu as noté sous « ${name} » passe sur un autre exercice : toutes tes séances et tous tes programmes.\n\n${after} Tu ne pourras pas revenir en arrière.` })) return;
-  openReassignPicker(id);
+    text: `Ce que tu as noté sous « ${name} » ${where} passe sur un autre exercice.\n\n${after} Tu ne pourras pas revenir en arrière.` })) return;
+  openReassignPicker(id, scope);
 }
 
 async function chooseReassignTarget(targetId) {
   const source = reassignState && CATALOGUE_BY_ID[reassignState.id], target = CATALOGUE_BY_ID[targetId];
   if (!source || !target) return;
-  const from = source.name, to = target.name, n = sessionsWith(from);
+  const from = source.name, to = target.name, scope = reassignState.scope, n = sessionsWith(from, scope);
   if (!await askSheet({ tone: 'danger', danger: true, title: `Transférer vers « ${to} » ?`, ok: 'Transférer', cancel: 'Annuler',
     text: `${n} séance${n > 1 ? 's' : ''} : de « ${from} » vers « ${to} ». Tu ne pourras pas revenir en arrière.` })) return;
   if (CATALOGUE_BY_ID[source.id] !== source) return;
   reassignState = null;
   closeSheet();
-  transferExercise(source, target);
+  transferExercise(source, target, scope);
 }
 
-function transferExercise(source, target) {
-  moveExerciseData(source.name, target.name, target.id);
-  replaceInPrograms(source.id, target.id);
-  if (source.custom) dropCustomExercise(source.id);
+function transferExercise(source, target, scope) {
+  const gone = !scope || !usedOutside(source, scope);
+  moveExerciseData(source.name, target.name, target.id, scope);
+  if (scope) scopedSessions(scope).forEach(s => (s.exercises || []).forEach(e => { if (e.exId === source.id) e.exId = target.id; }));
+  else replaceInPrograms(source.id, target.id);
+  if (source.custom && gone) dropCustomExercise(source.id);
   applyExerciseChange();
 }
 

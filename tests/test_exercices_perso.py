@@ -134,6 +134,18 @@ with Srv() as url, sync_playwright() as p:
         r = pg.evaluate("""([c]) => ({ nom: state.history.find(h => h.id === 'h100101').exercises[0].name, reste: !!(state.customExercises || []).find(x => x.id === 100101),
             prog: state.programs[0].sessions[0].exercises.some(e => e.exId === 100101), cible: state.programs[0].sessions[0].exercises.some(e => e.exId === c), charge: 'Essai un' in state.lastWeights })""", [cible])
         b.ok(tag + 'réattribution : séances, programmes, charges', r == {'nom': 'Militaire haltères', 'reste': False, 'prog': False, 'cible': True, 'charge': False}, r)
+        # réattribuer : seulement la séance ouverte
+        seed('Essai deux séances', 100110)
+        pg.evaluate("""() => { state.programs[0].sessions[1].exercises.push({ exId: 100110, sets: 3 });
+            state.history.push({ id: 'hB', date: '2026-02-03', programId: state.programs[0].id, sessionKey: 'B', type: 'B', exercises: [{ name: 'Essai deux séances', exId: 100110, sets: [{ weight: 30, reps: 8 }] }] }); saveState(); }""")
+        menu(100110)
+        pg.click('#sheet-overlay [aria-label="Réattribuer les séances"]'); ok_ask()
+        pg.fill('#reassign-search', 'militaire halt'); pg.click('#reassign-list .add-item >> nth=0'); ok_ask()
+        r = pg.evaluate("""() => ({ a: state.history.find(h => h.id === 'h100110').exercises[0].name, b: state.history.find(h => h.id === 'hB').exercises[0].name,
+            progA: state.programs[0].sessions[0].exercises.some(e => e.exId === 100110), progB: state.programs[0].sessions[1].exercises.some(e => e.exId === 100110),
+            reste: !!state.customExercises.find(x => x.id === 100110), charge: state.lastWeights['Essai deux séances'] })""")
+        b.ok(tag + 'réattribution : seulement la séance ouverte', r == {'a': 'Militaire haltères', 'b': 'Essai deux séances', 'progA': False, 'progB': True, 'reste': True, 'charge': 30}, r)
+        pg.evaluate("closeSheet()")
         for k, choix, nid in ((1, 'Les garder', 100102), (2, 'Les effacer', 100103), (3, 'Les transférer', 100104)):
             nom = f'Essai {k + 1}'
             seed(nom, nid); menu(nid)
