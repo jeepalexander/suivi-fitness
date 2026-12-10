@@ -11,7 +11,6 @@ const TEXTES_EN = {
  "Moins 15 secondes": "15 seconds less",
  "Plus 15 secondes": "15 seconds more",
  "Modifier l’exercice": "Edit exercise",
- "Ne change plus après la première séance enregistrée.": "Fixed once a first workout is saved.",
  "Nouvel exercice": "New exercise",
  "Nom": "Name",
  "Nom de l’exercice": "Exercise name",

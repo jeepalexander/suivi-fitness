@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.188] - 2026-12-10
+### Programmes (co-auteur : Claude)
+- Modifier un exercice personnalisé : la phrase sous « Tu notes » est retirée.
+
+---
+
 ## [1.8.187] - 2026-12-09
 ### Programmes (co-auteur : Claude)
 - Exercice personnalisé : la pause se règle à la création (pas de 15 s) et passe avant celle de l’objectif du programme.
