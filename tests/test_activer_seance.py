@@ -21,7 +21,7 @@ with Srv() as url, sync_playwright() as p:
         first = pg.evaluate("getActiveProgram().id")
         pg.evaluate(SECOND); pg.wait_for_timeout(200)
         # sans séance : directement
-        pg.click(".mem-tile[data-lp='p2'] .mem-btn"); pg.wait_for_timeout(300)
+        pg.click(".mem-tile[data-pid='p2'] .mem-btn"); pg.wait_for_timeout(300)
         ok(tag + "sans séance en cours : activé directement, sans volet", pg.evaluate("getActiveProgram().id") == 'p2' and not pg.evaluate(ASK))
         pg.evaluate(f"memListOpen=true; activateProgram('{first}')"); pg.wait_for_timeout(300)
         # séance en cours
@@ -32,14 +32,14 @@ with Srv() as url, sync_playwright() as p:
         start = pg.evaluate("localStorage.getItem('workout_start_time')")
         ok(tag + "séance en cours avec un brouillon", start and pg.evaluate("localStorage.getItem('h49_draft')!==null"))
         # 1re confirmation, puis renoncer
-        pg.click(".mem-tile[data-lp='p2'] .mem-btn"); pg.wait_for_timeout(250)
+        pg.click(".mem-tile[data-pid='p2'] .mem-btn"); pg.wait_for_timeout(250)
         t = pg.evaluate(ASK)
         ok(tag + "1er volet : avertit que la séance sera perdue", 'Activer « Force 5x5 » ?' in t and 'sera perdue' in t and 'Non, revenir à la séance' in t, t)
         pg.screenshot(path=f'/tmp/claude-0/activer_1_{w}_{theme}.png')
         pg.click('#ask-cancel'); pg.wait_for_timeout(250)
         ok(tag + "1er « Non, revenir à la séance » : rien ne change", pg.evaluate("getActiveProgram().id") == first and pg.evaluate("localStorage.getItem('workout_start_time')") == start)
         # 1re oui, 2e non
-        pg.click(".mem-tile[data-lp='p2'] .mem-btn"); pg.wait_for_timeout(250); pg.click('#ask-ok'); pg.wait_for_timeout(300)
+        pg.click(".mem-tile[data-pid='p2'] .mem-btn"); pg.wait_for_timeout(250); pg.click('#ask-ok'); pg.wait_for_timeout(300)
         t = pg.evaluate(ASK)
         ok(tag + "2e volet : demande de confirmer la perte", 'Perdre la séance en cours ?' in t and 'Oui, perdre la séance' in t and 'Non, revenir à la séance' in t, t)
         pg.screenshot(path=f'/tmp/claude-0/activer_2_{w}_{theme}.png')
@@ -47,11 +47,11 @@ with Srv() as url, sync_playwright() as p:
         ok(tag + "2e « Non, revenir à la séance » : programme, chrono et brouillon gardés", pg.evaluate("getActiveProgram().id") == first
            and pg.evaluate("localStorage.getItem('workout_start_time')") == start and pg.evaluate("localStorage.getItem('h49_draft')!==null"))
         # fond du volet = renoncer
-        pg.click(".mem-tile[data-lp='p2'] .mem-btn"); pg.wait_for_timeout(250); pg.click('#ask-ok'); pg.wait_for_timeout(300)
+        pg.click(".mem-tile[data-pid='p2'] .mem-btn"); pg.wait_for_timeout(250); pg.click('#ask-ok'); pg.wait_for_timeout(300)
         pg.mouse.click(5, 5); pg.wait_for_timeout(250)
         ok(tag + "toucher le fond du 2e volet : renoncer", pg.evaluate("getActiveProgram().id") == first and pg.evaluate("localStorage.getItem('workout_start_time')") == start)
         # deux oui
-        pg.click(".mem-tile[data-lp='p2'] .mem-btn"); pg.wait_for_timeout(250); pg.click('#ask-ok'); pg.wait_for_timeout(300)
+        pg.click(".mem-tile[data-pid='p2'] .mem-btn"); pg.wait_for_timeout(250); pg.click('#ask-ok'); pg.wait_for_timeout(300)
         pg.click('#ask-ok'); pg.wait_for_timeout(400)
         hist = pg.evaluate("state.history.length")
         ok(tag + "deux confirmations : nouveau programme actif, séance arrêtée, brouillon effacé",

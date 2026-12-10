@@ -792,7 +792,6 @@ body[data-tab="programme"][data-pview="detail"] header h1 { display: none; } /* 
 .prog-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--neutral); }
 .prog-dot.on { background: var(--live); }
 .prog-tile { margin-top: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; transition: transform 0.45s ease; }
-.prog-tile.pressing, .mem-tile.pressing { transform: scale(0.97); }
 .prog-tile-top { display: flex; align-items: center; gap: 13px; }
 .prog-tile-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* 1.7.25 (planche validée) : tuile active — marges de 12 px, pastille de séance de 40 px dans la colonne des icônes,
@@ -832,10 +831,11 @@ body[data-tab="programme"][data-pview="detail"] header h1 { display: none; } /* 
 .mem-pause-ico { flex: none; display: flex; color: var(--sand-line); }
 .mem-pause-ico svg { width: 20px; height: 20px; fill: currentColor; stroke: none; }
 .mem-list { display: flex; flex-direction: column; gap: 8px; }
-.mem-tile { display: flex; align-items: center; gap: 13px; height: 56px; padding: 0 13px; border-radius: 999px; background: var(--pill-bg); color: var(--pill-ink); box-shadow: var(--sh-card); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; transition: transform 0.45s ease; }
+.mem-tile { display: flex; align-items: center; gap: 13px; height: 56px; padding: 0 13px; border-radius: 999px; background: var(--pill-bg); color: var(--pill-ink); box-shadow: var(--sh-card); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; cursor: pointer; }
 .mem-ico { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--pill-ico); color: var(--pill-ink); display: flex; align-items: center; justify-content: center; }
 .mem-ico.small { width: 32px; height: 32px; }
-.mem-text { flex: 1; min-width: 0; }
+.mem-text { flex: 1; min-width: 0; padding: 0; border: none; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; } /* 1.8.198 : toucher la tuile ouvre le détail */
+.mem-name, .mem-sub { display: block; }
 .mem-name { font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mem-sub { font-size: 13px; color: var(--pill-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mem-flag { font-weight: 600; color: var(--sand-line); }
@@ -843,8 +843,6 @@ body[data-tab="programme"][data-pview="detail"] header h1 { display: none; } /* 
 .mem-tile.libre { background: var(--sand); color: var(--sand-ink); }
 .mem-tile.libre .mem-sub { color: var(--sand-muted); }
 .mem-tile.libre .mem-btn { background: var(--sand-ink); color: var(--on-color); }
-.prog-hint { margin: 13px 0 0; font-size: 13px; line-height: 1.6; color: var(--text-muted); text-align: center; }
-.prog-hint-ico svg { display: inline-block; width: 16px; height: 16px; margin-right: 5px; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 
 /* Écran 1 : rien de prévu */
 .prog-empty { position: relative; min-height: calc(var(--app-h) - 180px); padding-top: 90px; display: flex; flex-direction: column; justify-content: flex-end; } /* 1.8.29 : texte en bas, loin de l'image */
@@ -912,7 +910,11 @@ button.prog-empty-plus::after { content: ""; position: absolute; inset: -10px; b
 .ed-add-plus svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
 .ed-footer { margin-top: 21px; }
 .ed-note { margin: 0 0 5px; font-size: 13px; color: var(--text-muted); text-align: center; }
-.ed-delete { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0; border: none; background: none; color: var(--danger); font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; }
+/* 1.8.198 : « Supprimer » (pastille grise, texte et icône rouges) et « Enregistrer » sur une ligne */
+.ed-actions { display: flex; gap: 8px; align-items: center; margin-top: 13px; }
+.ed-actions .btn { flex: 1; margin: 0; }
+.ed-delete { flex: 0 0 auto; margin: 0 auto 0 0; display: flex; align-items: center; justify-content: center; gap: 8px; height: 56px; padding: 0 21px; border: none; border-radius: 999px; background: var(--soft); color: var(--danger); font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; }
+.ed-actions .ed-delete:not(:only-child) { margin: 0; }
 .ed-delete svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .btn.btn-sand { background: var(--sand-ink); color: var(--on-color); box-shadow: var(--sh-sand); }
 .btn:disabled { opacity: 0.4; cursor: default; }
@@ -1250,8 +1252,7 @@ body[data-tab="seance"] #page-title { overflow-wrap: anywhere; }
 /* ============================================
    PARTAGER ET RECEVOIR UN PROGRAMME (1.7.52)
    ============================================ */
-.ed-share { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0; border: none; background: none; color: var(--text); font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; }
-.ed-share svg, .share-ico svg, .share-chev svg, .choose-recv svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.detail-share svg, .share-ico svg, .share-chev svg, .choose-recv svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .share-ico { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--primary-strong); color: var(--on-strong); display: flex; align-items: center; justify-content: center; }
 .share-chev { flex: none; display: flex; color: var(--text-muted); }
 .choose-card:has(+ .choose-recv) { margin-bottom: 0; }   /* 1.7.70 : 24 px au-dessus de « Recevoir », en une seule marge (16 + 8 avant) */
@@ -1316,7 +1317,6 @@ body.onboarding #app-title, body.onboarding nav, body.onboarding #settings-btn {
 .prog-empty-sub { margin-bottom: 40px; } /* 1.8.62 : texte d'aide remonté au-dessus du menu */
 .prog-greet-hello { overflow-wrap: anywhere; }
 .prog-sep { display: block; width: 50%; height: 0; margin: 13px auto 0; border: none; border-top: 1px solid var(--text-muted); opacity: 0.5; } /* 1.8.62 : demi-ligne entre « Tes autres programmes… » et l'astuce */
-.prog-hint { margin-bottom: 21px; }
 .prog-tile .btn-start { width: auto; height: 56px; padding: 0 21px; border-radius: 999px; background: var(--success); color: var(--on-success); box-shadow: 0 2px 2px rgba(11, 122, 67, 0.45), 0 7px 10px -3px rgba(11, 122, 67, 0.5); font-family: var(--font-body); font-size: 17px; font-weight: 700; }
 .recv-pen + .btn { margin-top: 0; } /* 1.8.62 : une seule marge sous le champ du lien */
 .sheet .recv-pen { margin-bottom: 8px; } /* 1.8.120 : « Télécharger le programme » collé au champ du lien */
@@ -1433,6 +1433,7 @@ body[data-tab="programme"][data-pview="aide"] header h1 { display: none; }
 .aide-nav .btn { margin: 0; height: 56px; }
 .aide-nav .btn:not(.btn-secondary) { flex: 1; }
 .aide-nav .btn.btn-secondary { flex: 0 0 34%; background: var(--soft); color: var(--text); box-shadow: none; font-weight: 600; }
+.aide-nav .btn.detail-share { gap: 8px; }
 .aide-nav .btn.btn-secondary:disabled { opacity: 0.4; cursor: default; }
 .aide-amber { align-items: center; color: var(--text); }
 .aide-amber .advice-text { color: var(--text); }
@@ -1568,7 +1569,6 @@ body[data-tab="programme"][data-pview="aide"] header h1 { display: none; }
 .mem-list[hidden] { display: none; }
 /* 1.8.113 : liste repliée, un seul écart de 8 px (space-2) entre la ligne « En mémoire » et l'astuce (avant 13 + 13 px) */
 .prog-mem-title.folded { margin-bottom: 0; }
-.prog-mem-title.folded ~ .prog-hint { margin-top: 8px; }
 .mem-count { font-family: var(--font-display); color: var(--warn); } /* nombre de programmes en mémoire, ligne repliée ou non ; 1.8.114 : en ambre */
 /* 1.8.114 (co-auteur : Claude) : icône de poids devant « Programme actif » à la place du point, mêmes couleurs :
    vert sur un cercle vert pâle quand un programme est actif, gris sinon */

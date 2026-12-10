@@ -24,8 +24,8 @@ with Srv() as base, sync_playwright() as p:
     for th in ('light', 'dark'):
         ctx, pg, errs = newpage(br, pref=th)
         pg.goto(base + 'index.html'); pg.wait_for_timeout(600)
-        # Programmes : astuce et « En mémoire » vide
-        check(f"[{th}] astuce : symbole (i) puis « Astuce : Reste appuyé… »", pg.locator('.prog-hint .prog-hint-ico svg').count() == 1 and pg.inner_text('.prog-hint').strip().startswith('Astuce : Reste appuyé sur un programme'))
+        # Programmes : pas d'astuce, « En mémoire » vide
+        check(f"[{th}] plus d'astuce « appui long » (1.8.198)", pg.locator('.prog-hint').count() == 0)
         if pg.locator('.mem-empty').count():
             check(f"[{th}] « Tes autres programmes apparaîtront ici » centré", pg.evaluate("getComputedStyle(document.querySelector('.mem-empty')).textAlign") == 'center')
         # Réglages

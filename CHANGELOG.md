@@ -8,6 +8,14 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.198] - 2026-12-10
+### Programmes (co-auteur : Claude)
+- Page « détail » d'un programme ou d'une séance libre : exercices derrière « + de détail », durée et origine gardées, plus de « Pourquoi ce choix ? » ; « Partager » et « Ouvrir dans l'éditeur » en bas
+- Éditeur : « Partager le programme » retiré ; « Supprimer » (pastille grise, texte rouge) et « Enregistrer » sur une ligne
+- Accueil : plus d'appui long ni d'astuce ; toucher une tuile « En mémoire » ouvre son détail
+
+---
+
 ## [1.8.197] - 2026-12-10
 ### Programmes (co-auteur : Claude)
 - Exercice créé : les muscles travaillés se choisissent en touchant la silhouette ; ils comptent dans « Muscles travaillés ».

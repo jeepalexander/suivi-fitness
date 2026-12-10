@@ -96,6 +96,7 @@ with Srv() as base, sync_playwright() as p:
     check('Record cardio battu dans le programme choisi : coupe sur sa séance, « Record 1:56 » (1.8.112)', rc['b']['idx'] == 1 and '1:56' in rc['b']['leg'], str(rc['b']))
     pg.evaluate("switchTab('programme'); toggleProgramDetail()"); pg.wait_for_timeout(300)
     check('Programme : plus de mention « Au programme » ni d\'échauffement', 'Au programme' not in pg.inner_text('#tab-programme') and 'Échauffement' not in pg.inner_text('#tab-programme'))
+    pg.evaluate("toggleDetailSessions()"); pg.wait_for_timeout(200)  # 1.8.198 : exercices repliés (fenêtre de fin encore ouverte)
     check('Programme : icône du rameur = fichier rower.webp', pg.evaluate("[...document.querySelectorAll('#tab-programme .ed-row img')].some(i=>i.getAttribute('src')==='icons/rower.webp')"))
     check('aucune erreur JS', not errs, str(errs))
     br.close()

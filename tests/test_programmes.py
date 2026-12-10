@@ -72,7 +72,7 @@ with Srv() as base, sync_playwright() as p:
     check('« Actif » à la même taille que « En mémoire »', pg.evaluate("getComputedStyle(document.querySelector('.prog-status')).fontSize===getComputedStyle(document.querySelector('.prog-mem-title')).fontSize"))
     check('onglet « Programmes », accueil sans titre de page (1.7.75)', not pg.is_visible('#page-title') and pg.inner_text('#nav-programme').strip() == 'Programmes' and pg.is_visible('#add-program-btn'))
     check('accueil : bouton + visible dans l\'en-tête', pg.is_visible('#add-program-btn'))
-    gap = pg.evaluate("document.querySelector('nav').getBoundingClientRect().top - document.querySelector('.prog-hint').getBoundingClientRect().bottom")
+    gap = pg.evaluate("document.querySelector('nav').getBoundingClientRect().top - [...document.getElementById('program-overview').children].filter(e=>e.getBoundingClientRect().height>0).pop().getBoundingClientRect().bottom")
     check('accueil : tuiles alignées vers le bas, juste au-dessus de la navigation', 0 <= gap <= 60, f'{gap:.0f} px')
 
     # ---------- 2. Création d'un programme (2 séances), enregistrement seulement si chaque séance a un exercice ----------
@@ -139,9 +139,6 @@ with Srv() as base, sync_playwright() as p:
     check('En mémoire (1.8.97) : un appui déplie la liste, flèche vers le haut', pg.get_attribute('.mem-toggle', 'aria-expanded') == 'true' and pg.is_visible('.mem-tile:has-text("Hypertrophie")') and pg.evaluate("getComputedStyle(document.querySelector('.mem-chevron')).transform").startswith('matrix(0, -1'))
     pg.click('.mem-toggle'); pg.wait_for_timeout(300)
     check('En mémoire (1.8.97) : un second appui replie la liste', pg.get_attribute('.mem-toggle', 'aria-expanded') == 'false' and not pg.is_visible('.mem-tile:has-text("Hypertrophie")'))
-    # 1.8.113 : repliée, un seul écart de 8 px (space-2) entre la ligne « En mémoire » et l'astuce
-    gap = pg.evaluate("(()=>{const t=document.querySelector('.prog-mem-title'),h=document.querySelector('.prog-hint');return Math.round(h.getBoundingClientRect().top-t.getBoundingClientRect().bottom)})()")
-    check('En mémoire repliée (1.8.113) : 8 px entre la ligne et l\'astuce', gap == 8, gap)
     # 1.8.113 : mettre le programme actif en mémoire n'ouvre plus la liste
     pg.evaluate("(async()=>{window.askSheet=async()=>true; await pauseActiveProgram(getActiveProgram())})()"); pg.wait_for_timeout(400)
     check('mise en mémoire (1.8.113) : la liste « En mémoire » reste repliée', pg.evaluate("memListOpen") is False and pg.get_attribute('.mem-toggle', 'aria-expanded') == 'false')
@@ -203,10 +200,14 @@ with Srv() as base, sync_playwright() as p:
 
     # ---------- 7. Appui long : modifier, supprimer (l'historique reste) ----------
     box = pg.locator('.mem-tile.libre').bounding_box()
-    pg.mouse.move(box['x'] + 80, box['y'] + 25); pg.mouse.down(); pg.wait_for_timeout(300); pg.mouse.up(); pg.wait_for_timeout(200)
-    check('appui court : rien ne s\'ouvre', pg.evaluate("programView") == 'home')
-    pg.mouse.move(box['x'] + 80, box['y'] + 25); pg.mouse.down(); pg.wait_for_timeout(700); pg.mouse.up(); pg.wait_for_timeout(250)
-    check('appui long : éditeur de la séance libre prérempli', pg.evaluate("programView") == 'editor' and pg.input_value('#ed-name') == 'Dorsaux' and 'Supprimer la séance libre' in pg.inner_text('#program-overview'))
+    pg.mouse.move(box['x'] + 80, box['y'] + 25); pg.mouse.down(); pg.wait_for_timeout(300); pg.mouse.up(); pg.wait_for_timeout(250)
+    # 1.8.198 : toucher la tuile = page détail, puis « Ouvrir dans l'éditeur » (plus d'appui long)
+    check('toucher la tuile en mémoire : détail de la séance libre', pg.evaluate("document.body.dataset.pview") == 'detail' and 'Dorsaux' in pg.inner_text('#program-overview'))
+    pg.click('#program-overview .detail-edit'); pg.wait_for_timeout(250)
+    check('« Ouvrir dans l\'éditeur » : éditeur de la séance libre prérempli', pg.evaluate("programView") == 'editor' and pg.input_value('#ed-name') == 'Dorsaux' and pg.get_attribute('.ed-delete', 'aria-label') == 'Supprimer la séance libre')
+    pg.click('#program-overview .ed-back'); pg.wait_for_timeout(200)
+    check('retour depuis l\'éditeur : on revient au détail', pg.evaluate("document.body.dataset.pview") == 'detail')
+    pg.click('#program-overview .detail-edit'); pg.wait_for_timeout(250)
     n_hist = len(state(pg)['history'])
     pg.click('.ed-delete'); pg.wait_for_timeout(150)
     check('écran 21 : confirmation « Supprimer « Dorsaux » ? »', 'Supprimer « Dorsaux » ?' in pg.inner_text('.sheet'))
@@ -376,6 +377,8 @@ with Srv() as base, sync_playwright() as p:
         pg.evaluate("toggleProgramDetail()"); screens['détail'] = pg.evaluate(OVERFLOW_JS)  # 1.8.118 : page du programme
         if w == 390:
             # 1.8.118 : « + de détail » = page du programme : toutes les séances et leurs exercices, origine, retour
+            check('détail (1.8.198) : exercices repliés, « + de détail »', pg.locator('#program-overview .ed-row').count() == 0 and pg.inner_text('#program-overview .aide-detail-btn') == '+ de détail')
+            pg.click('#program-overview .aide-detail-btn'); pg.wait_for_timeout(150)
             d = pg.evaluate("""(()=>{const t=document.getElementById('program-overview').innerText; const p=getActiveProgram();
               return {pv:document.body.dataset.pview, rows:document.querySelectorAll('#program-overview .ed-row').length,
                 n:p.sessions.reduce((a,s)=>a+s.exercises.length,0), pills:document.querySelectorAll('#program-overview .aide-sess').length,
@@ -392,10 +395,10 @@ with Srv() as base, sync_playwright() as p:
             check('durée estimée : arrondie à 5 min, au moins 5 min, heures écrites « 1 h 05 »', est['fmt'] == ['≈ 5 min', '≈ 55 min', '≈ 1 h', '≈ 1 h 05'], str(est['fmt']))
             check('durée estimée : 5 min d\'échauffement + séries (30 s + repos) + 30 s de poste', est['one'] == 300 + 3 * (30 + pg.evaluate("exInfo('Curl biceps').rest")) + 30, est['one'])
             check('durée estimée : cardio = dernière durée de l\'historique, sinon ses minutes', est['cardio'] > 300, est['cardio'])
-            check('détail : origine « Créé par toi », pas de « Pourquoi ce choix ? », ni + ni titre', d['orig'] and d['cree'] and not d['why'] and d['add'] == 'none' and d['h1'] == 'none', str(d))
+            check('détail : origine « Créé par toi », ni + ni titre', d['orig'] and d['cree'] and not d['why'] and d['add'] == 'none' and d['h1'] == 'none', str(d))
             pg.evaluate("""(()=>{const p=getActiveProgram(); p.goal='masse'; p.origin='aide'; p.aideReasons=[['Raison test','Source test']]; renderProgramOverview()})()""")
             t = pg.inner_text('#program-overview')
-            check('détail : « Créé avec notre aide », objectif et « Pourquoi ce choix ? » gardé', 'Créé avec notre aide' in t and 'Objectif : Prendre de la masse' in t and 'Raison test' in t, t[-300:])
+            check('détail : « Créé avec notre aide » et objectif, plus de « Pourquoi ce choix ? »', 'Créé avec notre aide' in t and 'Objectif : Prendre de la masse' in t and 'Raison test' not in t, t[-300:])
             pg.evaluate("""(()=>{const p=getActiveProgram(); delete p.goal; delete p.aideReasons; p.origin='recu'; p.restoredAt=new Date().toISOString(); renderProgramOverview()})()""")
             t = pg.inner_text('#program-overview')
             check('détail : « Reçu par un lien… » et « Récupéré depuis Google Drive »', 'Reçu par un lien' in t and 'Récupéré depuis Google Drive' in t, t[-300:])

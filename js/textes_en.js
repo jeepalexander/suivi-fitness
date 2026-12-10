@@ -458,7 +458,7 @@ const TEXTES_EN = {
  "Programme actif": "Active program",
  "En mémoire": "Saved",
  "Tes autres programmes apparaîtront ici": "Your other programs will appear here",
- "Astuce : Reste appuyé sur un programme pour entrer en mode édition": "Tip: press and hold a program to edit it",
+ 
  "Bienvenue sur": "Welcome to",
  "C'est parti": "Let's go",
  "+ de détail": "+ details",

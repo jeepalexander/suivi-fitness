@@ -76,15 +76,15 @@ function shareCodeFrom(text) { const m = /[#&]prog=([\w-]+)/.exec(String(text ||
 
 // ---------- Envoi ----------
 function shareProgramButtonHtml() {
-  return `<button type="button" class="ed-share" onclick="openShareProgram()">${SHARE_SVG}Partager le programme</button>`;
+  return `<button type="button" class="btn btn-secondary detail-share" onclick="openShareProgram()">${SHARE_SVG}Partager</button>`;
 }
 function shareItemHtml(ico, title, sub, fn) {
   return `<button type="button" class="restore-item share-item" onclick="${fn}"><span class="share-ico">${ico}</span>
     <span class="restore-text"><span class="restore-name"><b>${title}</b></span><span class="restore-when">${sub}</span></span>
     <span class="share-chev">${SHARE_CHEVRON}</span></button>`;
 }
-// Le programme enregistré (celui de l'éditeur ouvert)
-function sharedProgram() { return programDraft && programDraft.id ? getProgram(programDraft.id) : null; }
+// Le programme montré sur la page détail (1.8.198)
+function sharedProgram() { return programDetailOpen ? detailProgram() : null; }
 
 function openShareProgram() {
   const p = sharedProgram();
