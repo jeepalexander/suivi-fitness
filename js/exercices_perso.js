@@ -192,8 +192,7 @@ function customFormHtml() {
       <p class="perso-label">Catégorie</p>
       ${customChipsHtml('group', groups.map(g => [g, g]))}
       ${cardio ? '' : `<div class="perso-check">${aideOptHtml({ title: 'Polyarticulaire', sub: 'Au moins deux articulations en mouvement', on: f.poly, multi: true, onclick: 'setCustomField(\'poly\')' })}</div>`}
-      <p class="perso-label">Tu notes</p>
-      ${f.locked ? `<p class="perso-locked"><b>${modes.find(m => m[0] === f.mode)[1]}</b></p>` : customChipsHtml('mode', modes)}
+      ${f.locked ? `<p class="perso-locked"><b>${modes.find(m => m[0] === f.mode)[1]}</b><span>Ne change plus après la première séance enregistrée.</span></p>` : customChipsHtml('mode', modes)}
       ${cardio && f.mode === 'dist' ? `<p class="perso-label">Résultat affiché</p>${customChipsHtml('unit', CUSTOM_UNITS)}` : ''}
       ${cardio ? '' : customRestHtml()}
     </div>

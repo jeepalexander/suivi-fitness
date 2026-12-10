@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.189] - 2026-12-10
+### Programmes (co-auteur : Claude)
+- Exercice personnalisé : l’intertitre « Tu notes » est retiré, la phrase d’explication du choix figé revient.
+
+---
+
 ## [1.8.188] - 2026-12-10
 ### Programmes (co-auteur : Claude)
 - Modifier un exercice personnalisé : la phrase sous « Tu notes » est retirée.

@@ -7,6 +7,7 @@
 // Lot 2 : historique et progression ; datesEn() traduit les jours et les mois, y compris dans les graphiques.
 // Lot 4 (fin de fichier) : « Avec notre aide », bilan du mois, partage, et messages oubliés par les lots précédents.
 const TEXTES_EN = {
+ "Ne change plus après la première séance enregistrée.": "Fixed once a first workout is saved.",
  "Pause": "Rest",
  "Moins 15 secondes": "15 seconds less",
  "Plus 15 secondes": "15 seconds more",
@@ -17,7 +18,6 @@ const TEXTES_EN = {
  "Catégorie": "Category",
  "Polyarticulaire": "Compound",
  "Au moins deux articulations en mouvement": "At least two joints moving",
- "Tu notes": "You log",
  "Charge × reps": "Weight × reps",
  "Poids du corps": "Bodyweight",
  "Reps": "Reps",
