@@ -780,6 +780,7 @@ async function syncDriveBackup(opts) {
     clearDriveError();
     localStorage.setItem(DRIVE_LAST_HASH_KEY, driveHash(snapshot));
     localStorage.setItem(DRIVE_LAST_BACKUP_KEY, new Date().toISOString());
+    if (typeof markBackup === 'function') markBackup('drive'); // 1.8.193 : « Dernière sauvegarde » (Historique)
     try { localStorage.removeItem(DRIVE_DELETED_KEY); } catch (e) { /* ignoré */ }
     // Versions : ne garder que les plus récentes. Jamais bloquant : un échec est seulement noté dans la console.
     try { await pruneDriveBackups(token.access_token, folderId); } catch (e) { console.warn('Drive : nettoyage des anciennes sauvegardes impossible', e); }

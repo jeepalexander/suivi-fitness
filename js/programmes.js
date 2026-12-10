@@ -484,7 +484,7 @@ function memTileHtml(p) {
     <div class="mem-tile${libre ? ' libre' : ''}" data-lp="${escapeHtml(p.id)}">
       <span class="mem-ico">${libre ? '1×' : SWAP_SVG}</span>
       <div class="mem-text"><div class="mem-name">${escapeHtml(p.name)}</div><div class="mem-sub">${memSubHtml(p)}</div></div>
-      <button type="button" class="mem-btn" onclick="activateProgram('${escapeHtml(p.id)}')">${label}</button>
+      <button type="button" class="mem-btn" data-id="${escapeHtml(p.id)}" onclick="activateProgram(this.dataset.id)">${label}</button>
     </div>`;
 }
 
@@ -981,7 +981,7 @@ function addListHtml() {
     // 1.8.132 : un exercice introuvable peut être demandé (js/retours.js)
     const asked = String(addSheet.query || '').trim().slice(0, 60);
     return `<p class="add-empty">Aucun exercice trouvé.</p>${createButtonHtml(addSheet.query)}${asked && typeof openFeedback === 'function'
-      ? `<button type="button" class="btn btn-secondary fb-ask" onclick="openFeedback({ type: 'exercice', text: ${escapeHtml(JSON.stringify(asked))}, from: 'add' })">Demander « ${escapeHtml(asked)} »</button>` : ''}`;
+      ? `<button type="button" class="btn btn-secondary fb-ask" data-ask="${escapeHtml(asked)}" onclick="openFeedback({ type: 'exercice', text: this.dataset.ask, from: 'add' })">Demander « ${escapeHtml(asked)} »</button>` : ''}`;
   }
   return items.map(e => {
     const already = inSession.has(e.id); // 1.7.59 : reste choisissable (un exercice peut revenir plusieurs fois)
@@ -1063,7 +1063,7 @@ function openDeleteProgram() {
     <div class="sheet-icon danger">${TRASH_SVG}</div>
     <h3 class="sheet-title center">Supprimer « ${escapeHtml(p.name)} » ?</h3>
     <p class="sheet-text center">${text}</p>
-    <button type="button" class="btn btn-delete" onclick="deleteProgram('${escapeHtml(p.id)}')">${libre ? 'Supprimer la séance libre' : 'Supprimer le programme'}</button>
+    <button type="button" class="btn btn-delete" data-id="${escapeHtml(p.id)}" onclick="deleteProgram(this.dataset.id)">${libre ? 'Supprimer la séance libre' : 'Supprimer le programme'}</button>
     <button type="button" class="btn btn-secondary" onclick="closeSheet()">Annuler</button>`);
 }
 
@@ -1232,6 +1232,7 @@ function bindLongPress(root) {
 // Feuille du bas (un seul à la fois) : contenu HTML libre ; touche sur le fond = fermer
 let sheetOnClose = null;
 function openSheet(html, opts = {}) {
+  if (typeof dismissBackupReminder === 'function') dismissBackupReminder(); // 1.8.193 : le rappel de sauvegarde ne cache pas un volet
   let overlay = document.getElementById('sheet-overlay');
   if (!overlay) {
     overlay = document.createElement('div');
@@ -1270,6 +1271,7 @@ function askSheet({ tone = 'warn', title = '', text = '', ok = 'OK', cancel = nu
   // okSecondary = bouton principal gris (seul bouton d'un guide : « Continuer sans installer »)
   // 1.8.125 : list = liste à puces sous le texte (nouveautés d'une version, défile si elle est longue) ; note = petit texte sous les boutons
   // 1.7.96 : cancelValue distingue le second bouton d'une fermeture (fond, Échap), qui rend toujours false
+  if (typeof dismissBackupReminder === 'function') dismissBackupReminder(); // 1.8.193 : le rappel de sauvegarde ne cache pas un volet
   // Point d'accroche des tests automatiques (jamais défini dans l'application)
   if (typeof window.__askHook === 'function') { const r = window.__askHook({ tone, title, text, ok, cancel, danger }); return Promise.resolve(r === 'cancel' ? cancelValue : !!r); }
   if (askResolve) finishAsk(false);

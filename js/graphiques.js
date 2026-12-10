@@ -101,7 +101,7 @@ function openStatsScopeSheet() {
   const row = (it) => {
     const on = it.id === scope;
     return `
-      <button type="button" class="restore-item scope-item${on ? ' on' : ''}${it.libre ? ' libre' : ''}" ${it.has ? '' : 'disabled'} onclick="setStatsScope('${escapeHtml(it.id)}')">
+      <button type="button" class="restore-item scope-item${on ? ' on' : ''}${it.libre ? ' libre' : ''}" ${it.has ? '' : 'disabled'} data-id="${escapeHtml(it.id)}" onclick="setStatsScope(this.dataset.id)">
         <span class="mem-ico${it.id === 'all' ? ' grid' : ''}">${it.id === 'all' ? GRID_SVG : (it.libre ? '1×' : SWAP_SVG)}</span>
         <span class="restore-text"><span class="restore-name"><b>${escapeHtml(it.name)}</b></span><span class="restore-when">${it.has ? `<span class="scope-time">${periodTrainingTimeHtml(it.id)}</span>` : 'Pas encore de séance'}</span></span>
         <span class="restore-box round">${on ? CHECK_SVG : ''}</span>

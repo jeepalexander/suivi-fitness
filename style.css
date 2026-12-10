@@ -688,6 +688,7 @@ button.ed-add { background: none; color: var(--text); text-shadow: 0 1px 2px rgb
 .theme-card .seg-group { margin-bottom: 0; }
 #tab-reglages .update-card { margin-bottom: 0; }
 .theme-hint { margin-top: 13px; font-size: 13px; color: var(--text-muted); line-height: 1.35; }
+.backup-last { margin: 10px 4px 0; text-align: center; } /* 1.8.193 : « Dernière sauvegarde » sous les boutons de l'Historique */
 
 .update-row { display: flex; align-items: center; justify-content: space-between; gap: 13px; }
 .update-version { font-family: var(--font-display); font-size: 22px; font-weight: 700; }

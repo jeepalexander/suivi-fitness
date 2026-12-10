@@ -35,7 +35,7 @@ SECTIONS = [
     ('ANALYSE MENSUELLE', ['test_trophees.py', 'test_periode.py']),
     ('NAVIGATION', ['style', 'test_reglages.py', 'test_fond_ecran.py']),
     ('MISES À JOUR', ['test_mise_a_jour.py', 'test_telechargements.py', 'test_reglages.py']),
-    ('DÉMARRAGE', ['test_premier_lancement.py', 'test_accueil.py', 'test_fond_defaut.py', 'test_stockage_persistant.py']),
+    ('DÉMARRAGE', ['test_stockage_securise.py', 'test_sauvegarde_rappel.py', 'test_premier_lancement.py', 'test_accueil.py', 'test_fond_defaut.py', 'test_stockage_persistant.py']),
 ]
 
 # Fichier (ou début de chemin) -> tests. None = ne demande aucun test (documentation).
@@ -51,12 +51,12 @@ FICHIERS = [
     ('js/quick_input.js', ['test_saisie_rapide.py']),
     ('tests/quick_logic.test.mjs', ['test_saisie_logique.py']),
     ('js/historique.js', ['historique']),
-    ('js/sauvegarde.js', ['historique', 'test_drive_reset.py']),
+    ('js/sauvegarde.js', ['historique', 'test_drive_reset.py', 'test_sauvegarde_rappel.py']),
     ('js/graphiques.js', ['progression']),
     ('js/analyse.js', ['test_trophees.py', 'test_periode.py']),
     ('js/programmes.js', ['programmes']),
     ('js/bonhomme.js', ['test_bonhomme.py', 'test_programmes.py']),
-    ('js/partage.js', ['test_partage.py', 'test_scanner_jsqr.py', 'test_recu_seance.py']),
+    ('js/partage.js', ['test_contenu_externe.py', 'test_partage.py', 'test_scanner_jsqr.py', 'test_recu_seance.py']),
     ('js/records.js', ['test_trophees.py', 'test_periode.py']),
     ('js/catalogue.js', ['seance', 'test_aide.py', 'test_programmes.py']),
     ('js/fiches.js', ['test_fiches.py']),
@@ -71,7 +71,7 @@ FICHIERS = [
     ('muscles/', ['test_muscles.py', 'test_telechargements.py']),
     ('js/qrcode.js', ['test_invitation.py', 'test_partage.py']),
     ('js/jsqr.min.js', ['test_scanner_jsqr.py']),
-    ('js/security.js', ['test_programmes.py', 'test_sauvegarde_fichier.py', 'test_drive_sauvegarde.py']),
+    ('js/security.js', ['test_contenu_externe.py', 'test_programmes.py', 'test_sauvegarde_fichier.py', 'test_drive_sauvegarde.py']),
     ('js/chart.umd.min.js', ['progression']),
     ('style.css', ['style']), ('css/', ['style']), ('fonts/', ['style']),
     ('index.html', ['style', 'test_reglages.py', 'test_ecran_allume.py', 'test_theme_defaut.py']),

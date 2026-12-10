@@ -8,6 +8,35 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.193] - 2026-12-09
+### Historique (co-auteur : Claude)
+- Ligne « Dernière sauvegarde : il y a 9 jours, sur ce téléphone. » sous les boutons Sauvegarder / Restaurer (aujourd'hui, hier, il y a x jours, il y a x mois ; « sur Google Drive » après une sauvegarde Drive ; « Aucune sauvegarde pour l'instant. » sinon). Enregistrée par une sauvegarde fichier (téléchargement ou partage réussi) et par une sauvegarde Drive (`markBackup`, `h49_last_backup`).
+- Rappel après 10 séances sans sauvegarde, à l'ouverture de l'Historique : « 10 séances sans sauvegarde. Touche « Sauvegarder » pour garder une copie. », au plus un tous les 3 jours ; il disparaît dès qu'un volet s'ouvre.
+### Données (co-auteur : Claude)
+- Volet « Dernières modifications non gardées » (Sauvegarder / Plus tard) quand l'appareil refuse l'écriture, une seule fois par période d'échec.
+- Volet « Retrouver tes anciennes données ? » (Restaurer rouge / Plus tard) : un état illisible mis de côté est réparé s'il est simplement coupé (`salvageJson` garde toutes les séances entières) et proposé au plus une fois par jour, seulement s'il contient plus de séances que l'état actuel.
+- Textes anglais ajoutés. Prototypes validés par elle le 9 déc. Nouveau test `test_sauvegarde_rappel.py` (64 contrôles) ; `test_drive_sauvegarde.py` adapté (seul un « < » qui ouvre une balise est retiré).
+
+---
+
+## [1.8.192] - 2026-12-09
+### Données (co-auteur : Claude)
+- Écriture locale sûre (`writeLocalState`, `saveState`, `app.js`) : si le stockage refuse l'écriture, on libère d'abord la copie d'avant la migration de 1.7.0 (`h49_state_v1_backup`) puis la copie d'un état mis de côté, on réessaie ; si tout échoue, l'erreur est levée (« Séance non enregistrée » en dépend) et signalée (`localWrite`, événement `stockage-echec`). `saveState` ne coupe plus l'action en cours et laisse partir la sauvegarde Drive.
+- Un état local illisible n'est plus effacé sans trace : il est mis de côté dans `h49_state_corrompu` avant d'être remplacé.
+- Mesures (1 000 séances, 3 ans) : état de 1,17 Mo, enregistrement 8 ms, démarrage 0,4 s : pas de migration vers IndexedDB nécessaire pour l'instant (à revoir vers 3 000 séances).
+- Nouveau test `test_stockage_securise.py` (13 contrôles). Aucun changement visible (le message d'échec et le rappel de sauvegarde attendent sa validation).
+
+---
+
+## [1.8.191] - 2026-12-09
+### Sécurité (co-auteur : Claude)
+- Faille corrigée : un identifiant de programme ou de séance piégé (fichier importé, sauvegarde Drive, état déjà rangé) pouvait exécuter du code en touchant « Activer », « Supprimer le programme » ou le choix du périmètre des statistiques. Les identifiants ne sont plus recopiés dans du JavaScript : ils passent par un attribut `data-id` (`this.dataset.id`).
+- Contenu extérieur assaini en deuxième couche (`js/security.js`, `window.sanitizeImportedState`) : clés `__proto__` / `constructor` / `prototype` ignorées, imbrication limitée à 12 niveaux, chaînes de 5 000 caractères au plus, caractères de contrôle et marques de sens d'écriture retirés, fichier de plus de 20 Mo refusé ; identifiants, statuts, types, clés de séance et objectifs ramenés à des formes sûres. Seul un « < » qui ouvre une balise est retiré : « < 1 min » (durée écrite par l'app) n'est plus abîmé.
+- Même assainissement sur l'état relu au démarrage (anciennes importations).
+- Nouveau test `test_contenu_externe.py` (15 contrôles) : état piégé importé ou rangé directement, tour de tous les écrans, clic sur les boutons touchés, sauvegarde honnête conservée à l'identique.
+
+---
+
 ## [1.8.190] - 2026-12-10
 ### Progression (co-auteur : Claude)
 - Graphiques de poids en tonnes (T) au-delà de 1000 kg (« Poids total soulevé » et « Volume cumulé ») ; total du titre écrit « T ».

@@ -278,6 +278,15 @@ const TEXTES_EN = {
  "Sauvegarde importée": "Backup imported",
  "Tes données ont été restaurées.": "Your data has been restored.",
  "Fichier invalide": "Invalid file",
+ "Fichier trop gros": "File too large",
+ "Aucune sauvegarde pour l’instant.": "No backup yet.",
+ "Dernières modifications non gardées": "Latest changes not saved",
+ "Cet appareil n'a pas pu garder tes dernières modifications (place pleine ou stockage bloqué).": "This device couldn't keep your latest changes (storage full or blocked).",
+ "Fais une sauvegarde maintenant pour ne rien perdre.": "Make a backup now so you don't lose anything.",
+ "Retrouver tes anciennes données ?": "Recover your old data?",
+ "Des données qui n'ont pas pu être lues au dernier lancement ont été mises de côté sur cet appareil.": "Data that couldn't be read at the last launch was set aside on this device.",
+ "Les restaurer remplace les données actuelles.": "Restoring it replaces your current data.",
+ "Ce fichier est trop volumineux pour être une sauvegarde : rien n'a été modifié.": "This file is too large to be a backup: nothing was changed.",
  "Ce fichier de sauvegarde a une structure incorrecte.": "This backup file has an incorrect structure.",
  "Ce fichier de sauvegarde est invalide.": "This backup file is invalid.",
  "Import sécurisé : fichier JSON invalide.": "Secure import: invalid JSON file.",
@@ -597,6 +606,12 @@ const workoutTitle = s => s.replace(/^Séance libre du /, 'Free workout of ').re
 const MOTIFS_EN = [
   [/^Créer « (.+) »$/, m => `Create “${m[1]}”`],
   [/^(.+) · Perso$/, (m, t) => `${t(m[1])} · Custom`],
+  [/^Dernière sauvegarde : (.+), sur (ce téléphone|Google Drive)\.$/, m => {
+    const when = m[1] === "aujourd'hui" ? 'today' : m[1] === 'hier' ? 'yesterday'
+      : m[1].replace(/^il y a (\d+) jours$/, '$1 days ago').replace(/^il y a (\d+) mois$/, '$1 months ago');
+    return `Last backup: ${when}, on ${m[2] === 'Google Drive' ? 'Google Drive' : 'this phone'}.`;
+  }],
+  [/^(\d+) séances sans sauvegarde\. Touche « Sauvegarder » pour garder une copie\.$/, m => `${m[1]} workouts without a backup. Tap “Back up” to keep a copy.`],
   [/^Distance parcourue : (.+)$/, m => `Distance covered: ${m[1]}`],
   [/^Poids total soulevé : (.+)$/, m => `Total weight lifted: ${m[1]}`],
   [/^Décharge dans (\d+) séances?$/, m => `Deload in ${m[1]} workout${m[1] === '1' ? '' : 's'}`],
