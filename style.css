@@ -1619,14 +1619,17 @@ nav button.live .nav-label { font-variant-numeric: tabular-nums; }
 body:is([data-tab="progression"], [data-tab="trophees"]) .period-bar { display: block; }
 body:is([data-tab="progression"], [data-tab="trophees"]) header { padding-bottom: 0; box-shadow: var(--hdr-rim); }
 body:is([data-tab="progression"], [data-tab="trophees"]) header::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 44px; pointer-events: none; background: var(--hdr-halo); }
+body[data-tab="progression"] header::after { height: 21px; } /* ombre raccourcie sous l’en-tête de Progression */
 :root[data-wallpaper] body:is([data-tab="progression"], [data-tab="trophees"]) header { background: var(--bg); }
 .period-bar .seg-group { margin-bottom: 0; }
 .period-bar .seg-group .filter-btn { font-size: 15px; padding: 0 4px; }
 .regularity-card .reg-period { margin: -4px 0 13px; font-size: 15px; font-weight: 600; color: var(--warn); }
 .reg-list { display: flex; flex-direction: column; gap: 13px; }
 /* 1.8.150 : le chiffre vient avant son libellé, dans une colonne de largeur fixe (les libellés commencent tous au même endroit) */
-.reg-row { display: grid; grid-template-columns: 96px 1fr; align-items: baseline; gap: 13px; font-size: 17px; }
+.reg-row { display: grid; grid-template-columns: 24px 64px 1fr; align-items: center; gap: 13px; font-size: 17px; }
 .reg-row.sub { margin-top: -8px; font-size: 15px; color: var(--text-muted); }
+.reg-icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; color: var(--text); }
+.reg-row.sub .reg-icon { width: 17px; height: 17px; justify-self: center; color: var(--text-muted); }
 .reg-label { color: var(--text); font-weight: 600; }
 .reg-row.sub .reg-label { color: var(--text-muted); font-weight: 400; }
 .reg-value { font-family: var(--font-display); font-weight: 700; font-size: 22px; color: var(--text); white-space: nowrap; }

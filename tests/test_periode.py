@@ -70,7 +70,7 @@ with Srv() as base, sync_playwright() as p:
     r = pg.evaluate("""(()=>{const bar=document.getElementById('period-bar'), sc=document.getElementById('app-scroll'), h=document.querySelector('header');
       return {inHeader:h.contains(bar), outScroll:!sc.contains(bar), scrolled:sc.scrollTop, barTop:bar.getBoundingClientRect().top, hdrBottom:h.getBoundingClientRect().bottom,
         barBottom:bar.getBoundingClientRect().bottom, bg:getComputedStyle(h).backgroundColor, halo:getComputedStyle(h,'::after').height}})()""")
-    ok('le filtre de période est dans l\'en-tête fixe (hors de la zone qui défile), fond plein, ombre dégradée dessous', r['inHeader'] and r['outScroll'] and r['scrolled'] > 100 and abs(r['barBottom'] - r['hdrBottom']) <= 1 and r['barTop'] > 60 and r['halo'] == '44px' and r['bg'] != 'rgba(0, 0, 0, 0)', r)
+    ok('le filtre de période est dans l\'en-tête fixe (hors de la zone qui défile), fond plein, ombre dégradée dessous', r['inHeader'] and r['outScroll'] and r['scrolled'] > 100 and abs(r['barBottom'] - r['hdrBottom']) <= 1 and r['barTop'] > 60 and r['halo'] == '21px' and r['bg'] != 'rgba(0, 0, 0, 0)', r)
     sc2 = pg.evaluate("document.getElementById('stats-scope-btn').getBoundingClientRect().top - document.getElementById('period-bar').getBoundingClientRect().top")
     ok('le choix du programme reste visible sous le filtre quand on défile (bas de la barre dans l\'écran)', 0 <= sc2 < 90 and pg.evaluate("document.getElementById('stats-scope-btn').getBoundingClientRect().bottom <= document.getElementById('period-bar').getBoundingClientRect().bottom + 1"), sc2)
     sub = pg.inner_text('#stats-scope-btn .scope-sub')
@@ -83,7 +83,9 @@ with Srv() as base, sync_playwright() as p:
     # --- régularité (fenêtre « Mois » : du 09/11 au 06/12)
     ctx, pg, errs = page(br, seed, periode='month')
     rows = pg.evaluate("[...document.querySelectorAll('.regularity-card .reg-row')].map(r=>r.innerText.replace(/\\s+/g,' ').trim())")
-    ok('Régularité : 1 séance par semaine (4 séances sur 4 semaines), « ▲ +1 vs 4 semaines précédentes »', rows[0] == '4 Séances' and rows[1] == '▲ +4 vs 4 semaines précédentes' and rows[2] == '1 Séances par semaine' and rows[3] == '▲ +1 vs 4 semaines précédentes' and '4 dernières semaines' in pg.inner_text('.regularity-card'), rows)
+    ok('Régularité : 4 séances, 1 par semaine, sans tendance ; fréquence en 2e ligne « 1 | Séance tous les 7 jours »', rows[0] == '4 Séances' and rows[1] == '1 Séance tous les 7 jours' and rows[2] == '1 Séances par semaine' and not pg.query_selector('.reg-delta') and '4 dernières semaines' in pg.inner_text('.regularity-card'), rows)
+    ok('fréquence : tous les jours, 2 par jour, 2 tous les 3 jours, tous les 2 jours, rien sans séance',
+       pg.evaluate("[frequencyText(7,7), frequencyText(14,7), frequencyText(5,7), frequencyText(14,28), frequencyText(0,7)]") == ['1 séance tous les jours', '2 séances tous les jours', '2 séances tous les 3 jours', '1 séance tous les 2 jours', ''])
     ok('Régularité : 3 semaines actives sur 4', any('Semaines actives' in r and '3 / 4' in r for r in rows), rows)
     ok('Régularité : 2 semaines d\'affilée, meilleure série 2', any('Semaines d’affilée' in r and r.startswith('2 ') for r in rows) and any('meilleure série' in r and r.startswith('2 ') for r in rows), rows)  # 1.8.150 : le chiffre avant le libellé
     pg.click('[data-period=week]'); pg.wait_for_timeout(400)

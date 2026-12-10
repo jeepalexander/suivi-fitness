@@ -315,7 +315,7 @@ function renderTonnageChart() {
     }
     // 1.8.170 : le titre donne le poids cumulé sur la période affichée (en tonnes au-delà de 1000 kg)
     const totalKg = data.reduce((t, v) => t + v, 0);
-    heroTotalText = totalKg > 1000 ? `${fmtNum(totalKg / 1000, { maximumFractionDigits: 1 })} t` : `${Math.round(totalKg).toLocaleString(uiLocale())} kg`;
+    heroTotalText = totalKg > 1000 ? `${fmtNum(totalKg / 1000, { maximumFractionDigits: 1 })} T` : `${Math.round(totalKg).toLocaleString(uiLocale())} kg`;
   }
   updateHeroTitle();
   // séries tracées : Poids = tonnage (blanc, axe de gauche) ; Cardio = distance (blanc, axe de gauche) + durée (ambre, axe de droite)
@@ -410,7 +410,10 @@ function renderTonnageChart() {
     }]
   });
   tonnageChart.trendData = trend; tonnageChart.trendPct = th.pct; tonnageChart.watermark = watermark; tonnageChart.heroCal = cal; tonnageChart.sessionDots = shown.map(v => v > 0); // pour les tests
-  renderFixedYAxis(tonnageChart, 'hero-yaxis', v => (v === 0 ? `0 ${cardioMode ? 'km' : 'kg'}` : fmtNum(v, { maximumFractionDigits: 2 }))); // l'unité derrière le 0 de l'axe
+  // au-delà de 1000 kg, tout l'axe passe en tonnes (comme le total du titre), l'unité derrière le 0 de l'axe
+  const inTonnes = !cardioMode && tonnageChart.scales.y.max > 1000;
+  const yUnit = cardioMode ? 'km' : inTonnes ? 'T' : 'kg';
+  renderFixedYAxis(tonnageChart, 'hero-yaxis', v => (v === 0 ? `0 ${yUnit}` : fmtNum(inTonnes ? v / 1000 : v, { maximumFractionDigits: 2 })));
 }
 
 // 1RM estimé d'une séance (formule d'Epley) : meilleure série de la séance ; null si aucune série valide.
@@ -642,7 +645,11 @@ function renderExerciseChart() {
   });
   exerciseChart.recordIdx = { max: recMaxIdx, rm: recRmIdx }; // 1.8.111 : pour les tests
   exerciseChart.sessionData = chartData; exerciseChart.sessionRm = rmData; exerciseChart.sessionLabels = labels; // 1.8.148 : un point par séance, pour les tests
-  renderFixedYAxis(exerciseChart, 'exercise-yaxis');
+  // volume cumulé au-delà de 1000 kg : axe en tonnes, l'unité sur la graduation du bas (l'axe ne part pas forcément de 0)
+  const volTonnes = currentExMetricMode === 'volume' && exerciseChart.scales.y.max > 1000;
+  renderFixedYAxis(exerciseChart, 'exercise-yaxis', volTonnes
+    ? v => fmtNum(v / 1000, { maximumFractionDigits: 2 }) + (v === exerciseChart.scales.y.min ? ' T' : '')
+    : undefined);
   if (sbox.wrap) sbox.wrap.scrollLeft = sbox.wrap.scrollWidth; // on arrive sur la période la plus récente
 }
 

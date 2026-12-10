@@ -8,6 +8,14 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.190] - 2026-12-10
+### Progression (co-auteur : Claude)
+- Graphiques de poids en tonnes (T) au-delà de 1000 kg (« Poids total soulevé » et « Volume cumulé ») ; total du titre écrit « T ».
+- Régularité : une icône par ligne, fréquence en 2e ligne, comparaisons avec la période précédente retirées.
+- Ombre sous l'en-tête fixe raccourcie (44 → 21 px).
+
+---
+
 ## [1.8.189] - 2026-12-10
 ### Programmes (co-auteur : Claude)
 - Exercice personnalisé : l’intertitre « Tu notes » est retiré, la phrase d’explication du choix figé revient.
