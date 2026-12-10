@@ -71,6 +71,6 @@ with Srv() as base, sync_playwright() as p:
     pg.add_init_script("localStorage.setItem(\"h49_lang\",\"en\")")
     pg.goto(base + 'index.html'); pg.wait_for_timeout(700); ouvrir(pg, 'progression', 600)
     t = pg.evaluate("document.getElementById('muscle-card').innerText")
-    b.ok('anglais', 'Muscles worked' in t and 'Sets per muscle per week' in t, t)
+    b.ok('anglais', 'Muscles worked' in t and 'Intensity per muscle' in t and 'medium' in t, t)
     br.close()
 sys.exit(b.fin())

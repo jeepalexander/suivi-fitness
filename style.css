@@ -1690,6 +1690,11 @@ body[data-tab="progression"] header::after { height: 21px; } /* ombre raccourcie
 .muscle-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px 13px; margin-top: 8px; font-size: 13px; color: var(--text-muted); }
 .muscle-legend span { display: inline-flex; align-items: center; gap: 5px; }
 .muscle-legend i { width: 8px; height: 8px; border-radius: 50%; }
+.muscle-legend .lv4 { background: #8F1D14; }
+.muscle-fig img.muscle-max { filter: brightness(.62) saturate(1.2); }
+.perso-muscles { margin-bottom: 21px; }
+.perso-muscles .muscle-fig { cursor: pointer; }
+.perso-muscle-names { margin: 8px 0 0; text-align: center; font-size: 15px; font-weight: 700; }
 .muscle-legend .lv3 { background: #E5392B; }
 .muscle-legend .lv2 { background: #F97316; }
 .muscle-legend .lv1 { background: #FACC15; }

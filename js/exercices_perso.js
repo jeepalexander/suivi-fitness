@@ -10,7 +10,7 @@
 // Menu ⋮ d'une ligne : « Réattribuer » (tout exercice déjà noté dans la séance ouverte : cette séance du programme et
 // son historique passent à un autre, noté de la même façon ; les autres séances ne changent pas) et « Supprimer » (exercices créés : séries gardées, transférées ou effacées). Gardées, la
 // fiche reste avec hidden:true (l'historique s'affiche toujours bien) et n'est plus proposée.
-// Non comptés dans la carte « Muscles travaillés » (MUSCLES_PAR_EXERCICE).
+// Muscles travaillés : touchés sur la silhouette (facultatif, hors cardio), comptés dans la carte de Progression.
 // ============================================================
 const CUSTOM_MIN_ID = 100000;
 const CUSTOM_NAME_MAX = 32;
@@ -18,6 +18,9 @@ const CUSTOM_GROUPS = ['Pectoraux', 'Dos', 'Épaules', 'Jambes', 'Bras', 'Abdos'
 const CUSTOM_MODES = [['weight', 'Charge × reps'], ['bw', 'Poids du corps'], ['reps', 'Reps'], ['time', 'Durée']];
 const CUSTOM_CARDIO_MODES = [['time', 'Durée'], ['dist', 'Durée + distance'], ['floors', 'Durée + étages']];
 const CUSTOM_UNITS = [['kmh', 'km/h'], ['pacekm', 'Allure /km'], ['pace500', 'Allure /500 m']];
+const CUSTOM_MUSCLES = { pectoraux: 'Pectoraux', deltoides_avant: 'Épaules (avant)', deltoides_arriere: 'Épaules (arrière)', biceps: 'Biceps', triceps: 'Triceps',
+  avant_bras: 'Avant-bras', trapezes: 'Trapèzes', grand_dorsal: 'Grand dorsal', lombaires: 'Lombaires', abdominaux: 'Abdos', fessiers: 'Fessiers',
+  quadriceps: 'Quadriceps', ischio: 'Ischio-jambiers', adducteurs: 'Adducteurs', mollets: 'Mollets' };
 const CUSTOM_REST_STEP = 15, CUSTOM_REST_MIN = 15, CUSTOM_REST_MAX = 300; // pause (s)
 const CUSTOM_CARDIO_REST = 60; // 1.8.194 : pause proposée pour un nouveau cardio
 const MINUS_PAUSE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>';
@@ -38,6 +41,8 @@ function cleanCustomExercise(x) {
   const mode = modes.includes(x.mode) ? x.mode : (cardio ? 'time' : 'weight');
   const out = { id, name, group: x.group, mode };
   if (!cardio && x.poly) out.poly = true;
+  const muscles = cardio ? [] : Object.keys(CUSTOM_MUSCLES).filter(m => Array.isArray(x.muscles) && x.muscles.includes(m));
+  if (muscles.length) out.muscles = muscles;
   if (x.hidden) out.hidden = true; // supprimé en gardant ses séries
   const rest = Math.round(Number(x.rest) / CUSTOM_REST_STEP) * CUSTOM_REST_STEP;
   if (rest >= CUSTOM_REST_MIN && rest <= CUSTOM_REST_MAX) out.rest = rest;
@@ -108,12 +113,12 @@ function newCustomId() {
 // --- Partage d'un programme (js/partage.js) : les exercices personnalisés partent avec lui ---
 function sharedCustomExercises(program) {
   const ids = new Set((program.sessions || []).flatMap(s => (s.exercises || []).map(e => e.exId)));
-  return (state.customExercises || []).filter(c => ids.has(c.id)).map(c => [c.id, c.name, c.group, c.mode, c.poly ? 1 : 0, c.unit || '', c.rest || 0]);
+  return (state.customExercises || []).filter(c => ids.has(c.id)).map(c => [c.id, c.name, c.group, c.mode, c.poly ? 1 : 0, c.unit || '', c.rest || 0, c.muscles || []]);
 }
 function readSharedCustomExercises(rows) {
   const map = new Map();
   (Array.isArray(rows) ? rows : []).slice(0, 60).forEach(r => {
-    const c = Array.isArray(r) && cleanCustomExercise({ id: r[0], name: r[1], group: r[2], mode: r[3], poly: !!r[4], unit: r[5], rest: r[6] });
+    const c = Array.isArray(r) && cleanCustomExercise({ id: r[0], name: r[1], group: r[2], mode: r[3], poly: !!r[4], unit: r[5], rest: r[6], muscles: r[7] });
     if (c) map.set(c.id, c);
   });
   return map;
@@ -138,7 +143,48 @@ function adoptSharedCustomExercises(program) {
 }
 
 // --- Écran « Nouvel exercice » (dans le volet « Ajouter à la séance ») ---
-let persoForm = null; // { editId, name, group, poly, mode, unit, rest, locked }
+let persoForm = null; // { editId, name, group, poly, mode, unit, rest, muscles, locked }
+
+// --- Silhouette à toucher : muscles travaillés par l'exercice ---
+function customMusclesInner() {
+  const dir = muscleImagesDir(), chosen = persoForm.muscles || [];
+  const fig = v => `<div class="muscle-fig" data-vue="${v}" role="img" aria-label="${v === 'avant' ? 'Silhouette de face' : 'Silhouette de dos'}" onclick="tapCustomMuscle(event, '${v}')">
+    <img src="${dir}${v}_base.webp" alt="" width="300" height="750">${MUSCLE_VUES[v].filter(m => chosen.includes(m)).map(m => muscleLayer(dir, v, m, 'intense')).join('')}</div>`;
+  return `<p class="perso-label">Muscles travaillés</p><p class="analysis-note">Touche les muscles</p>
+    <div class="muscle-figs">${fig('avant')}${fig('arriere')}</div>
+    <p class="perso-muscle-names" aria-live="polite">${chosen.map(m => `<span>${CUSTOM_MUSCLES[m]}</span>`).join(' · ')}</p>`;
+}
+const muscleImageCache = {};
+function muscleImage(src) {
+  if (!muscleImageCache[src]) muscleImageCache[src] = new Promise(done => { const i = new Image(); i.onload = () => done(i); i.onerror = () => done(null); i.src = src; });
+  return muscleImageCache[src];
+}
+// Le muscle sous le doigt (ou le plus proche, à quelques points près) : on lit la transparence de chaque calque
+async function tapCustomMuscle(event, vue) {
+  const form = persoForm, box = event.currentTarget.getBoundingClientRect();
+  const x = (event.clientX - box.left) / box.width, y = (event.clientY - box.top) / box.height;
+  const R = 9, side = 2 * R + 1;
+  const c = document.createElement('canvas'); c.width = c.height = side;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  let best = null, bestD = R * R + 1;
+  for (const m of MUSCLE_VUES[vue]) {
+    const img = await muscleImage(`${muscleImagesDir()}${vue}/${m}_intense.webp`);
+    if (!img) continue;
+    g.clearRect(0, 0, side, side);
+    g.drawImage(img, R - x * img.naturalWidth, R - y * img.naturalHeight);
+    const data = g.getImageData(0, 0, side, side).data;
+    for (let p = 0; p < side * side; p++) {
+      if (data[p * 4 + 3] < 60) continue;
+      const d = ((p % side) - R) ** 2 + (Math.floor(p / side) - R) ** 2;
+      if (d <= bestD) { bestD = d; best = m; } // à égalité, le calque du dessus
+    }
+  }
+  if (!best || persoForm !== form) return;
+  const list = form.muscles || [];
+  form.muscles = list.includes(best) ? list.filter(m => m !== best) : [...list, best];
+  const el = document.getElementById('perso-muscles');
+  if (el) el.innerHTML = customMusclesInner();
+}
 
 function createButtonHtml(asked) {
   const name = cleanExerciseName(asked);
@@ -154,7 +200,7 @@ function openCustomForm() {
   persoForm = { name, group, poly: false, mode: group === 'Cardio' ? 'dist' : 'weight', unit: 'kmh' };
   // Un exercice supprimé en gardant ses séries revient avec elles (même fiche, saisie figée)
   const c = old && old.hidden && (state.customExercises || []).find(x => x.id === old.id);
-  if (c) persoForm = { editId: c.id, revive: true, name: c.name, group: c.group, poly: !!c.poly, mode: c.mode, unit: c.unit || 'kmh', rest: c.rest, locked: customHasHistory(c.name) };
+  if (c) persoForm = { editId: c.id, revive: true, name: c.name, group: c.group, poly: !!c.poly, mode: c.mode, unit: c.unit || 'kmh', rest: c.rest, muscles: [...(c.muscles || [])], locked: customHasHistory(c.name) };
   openSheet(customFormHtml(), { update: true });
 }
 
@@ -186,7 +232,7 @@ function openCustomEditor(id) {
   const c = (state.customExercises || []).find(x => x.id === id);
   if (!c || !canEditCustom(CATALOGUE_BY_ID[id])) return;
   closeFiche();
-  persoForm = { editId: id, name: c.name, group: c.group, poly: !!c.poly, mode: c.mode, unit: c.unit || 'kmh', rest: c.rest, locked: customHasHistory(c.name) };
+  persoForm = { editId: id, name: c.name, group: c.group, poly: !!c.poly, mode: c.mode, unit: c.unit || 'kmh', rest: c.rest, muscles: [...(c.muscles || [])], locked: customHasHistory(c.name) };
   if (addSheet) { openSheet(customFormHtml(), { update: true }); return; }
   closeSheet();
   openSheet(customFormHtml(), { tall: true, onClose: () => { persoForm = null; } });
@@ -228,6 +274,7 @@ function customFormHtml() {
       <label class="add-search perso-name"><input id="perso-name" type="text" maxlength="${CUSTOM_NAME_MAX}" autocomplete="off" aria-label="Nom de l’exercice" value="${escapeHtml(f.name)}" oninput="persoForm.name = this.value"></label>
       <p class="perso-label">Catégorie</p>
       ${customChipsHtml('group', groups.map(g => [g, g]))}
+      ${cardio ? '' : `<div class="perso-muscles" id="perso-muscles">${customMusclesInner()}</div>`}
       ${cardio ? '' : `<div class="perso-check">${aideOptHtml({ title: 'Polyarticulaire', sub: 'Au moins deux articulations en mouvement', on: f.poly, multi: true, onclick: 'setCustomField(\'poly\')' })}</div>`}
       ${f.locked ? `<p class="perso-locked"><b>${modes.find(m => m[0] === f.mode)[1]}</b><span>Ne change plus après la première séance enregistrée.</span></p>` : customChipsHtml('mode', modes)}
       ${cardio && f.mode === 'dist' ? `<p class="perso-label">Résultat affiché</p>${customChipsHtml('unit', CUSTOM_UNITS)}` : ''}
@@ -361,17 +408,20 @@ function saveCustomEdit(next) {
 }
 
 // --- Réattribuer (menu ⋮) ---
-// Cibles : notées de la même façon (charge, reps, durée… ; même unité pour une distance), sinon les chiffres perdent leur sens
+// Cibles : toute la musculation (créés compris), ou tout le cardio pour un cardio : une séance de cardio (durée,
+// distance) et des séries de musculation ne se convertissent pas. Façon de noter différente : prévenu à la confirmation
 function reassignTargets(source) {
-  return CATALOGUE.filter(e => e.id !== source.id && !e.hidden && !!e.cardio === !!source.cardio && e.mode === source.mode && (!source.cardio || e.unit === source.unit));
+  return CATALOGUE.filter(e => e.id !== source.id && !e.hidden && !!e.cardio === !!source.cardio);
 }
-let reassignState = null; // { id, query, scope } ; scope null (suppression avec transfert) = partout
+let reassignState = null; // { id, query, filter, scope } ; scope null (suppression avec transfert) = partout
 
 function reassignListHtml() {
   const source = CATALOGUE_BY_ID[reassignState.id], q = normalizeSearch(reassignState.query);
-  const items = reassignTargets(source).filter(e => !q || exerciseMatch(e, q).score);
-  // le même groupe de muscles en tête, puis le plus proche de la recherche
-  items.sort((a, b) => (q ? exerciseMatch(b, q).score - exerciseMatch(a, q).score : (b.group === source.group) - (a.group === source.group)));
+  const f = reassignState.filter;
+  const items = reassignTargets(source).filter(e => (f === 'Tous' || (f === 'Polyarticulaires' ? !!e.poly : e.group === f)) && (!q || exerciseMatch(e, q).score));
+  // les exercices créés en tête, puis le même groupe de muscles ; en recherche, le plus proche d'abord
+  items.sort((a, b) => (q ? exerciseMatch(b, q).score - exerciseMatch(a, q).score
+    : (!!b.custom - !!a.custom) || ((b.group === source.group) - (a.group === source.group))));
   if (!items.length) return '<p class="add-empty">Aucun exercice trouvé.</p>';
   return items.map(e => `<button type="button" class="add-item" onclick="chooseReassignTarget(${e.id})">
     <span class="ex-icon-badge">${getIcon(e.name, true)}</span>
@@ -379,13 +429,24 @@ function reassignListHtml() {
 }
 
 function openReassignPicker(id, scope) {
-  reassignState = { id, query: '', scope: scope || null };
+  reassignState = { id, query: '', filter: 'Tous', scope: scope || null };
+  const chips = CATALOGUE_BY_ID[id].cardio ? '' : `<div class="add-chips" role="tablist">${EXERCISE_FILTERS.filter(f => f !== 'Cardio')
+    .map(f => `<button type="button" class="filter-btn${f === 'Tous' ? ' active' : ''}" data-f="${f}" onclick="setReassignFilter(this)">${f}</button>`).join('')}</div>`;
   openSheet(`<div class="sheet-head"><h3 class="sheet-title">Réattribuer à…</h3></div>
     <label class="add-search">${SEARCH_SVG}<input id="reassign-search" type="search" placeholder="Rechercher un exercice" autocomplete="off" aria-label="Rechercher un exercice"></label>
+    ${chips}
     <div class="add-list" id="reassign-list">${reassignListHtml()}</div>
     <div class="sheet-actions"><button type="button" class="btn btn-secondary" onclick="closeSheet()">Annuler</button></div>`, { tall: true });
   const input = document.getElementById('reassign-search');
   input.addEventListener('input', () => { reassignState.query = input.value; document.getElementById('reassign-list').innerHTML = reassignListHtml(); });
+}
+
+function setReassignFilter(btn) {
+  reassignState.filter = btn.dataset.f;
+  btn.parentElement.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+  const list = document.getElementById('reassign-list');
+  list.innerHTML = reassignListHtml();
+  list.scrollTop = 0;
 }
 
 async function startReassign(id) {
@@ -406,7 +467,8 @@ async function chooseReassignTarget(targetId) {
   if (!source || !target) return;
   const from = source.name, to = target.name, scope = reassignState.scope, n = sessionsWith(from, scope);
   if (!await askSheet({ tone: 'danger', danger: true, title: `Transférer vers « ${to} » ?`, ok: 'Transférer', cancel: 'Annuler',
-    text: `${n} séance${n > 1 ? 's' : ''} : de « ${from} » vers « ${to} ». Tu ne pourras pas revenir en arrière.` })) return;
+    text: `${n} séance${n > 1 ? 's' : ''} : de « ${from} » vers « ${to} ». Tu ne pourras pas revenir en arrière.`
+      + (source.mode === target.mode && source.unit === target.unit ? '' : `\n\n« ${to} » ne se note pas de la même façon : tes chiffres pourraient ne plus avoir de sens.`) })) return;
   if (CATALOGUE_BY_ID[source.id] !== source) return;
   reassignState = null;
   closeSheet();

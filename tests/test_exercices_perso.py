@@ -73,6 +73,27 @@ with Srv() as url, sync_playwright() as p:
         # sauvegarde trafiquée : fiches vérifiées à la relecture
         pg.evaluate("state.customExercises.push({id: 5, name: 'x', group: 'Dos'}, {id: 200000, name: 'toString', group: 'Dos'}, {id: 200001, name: '<img src=x>', group: 'Faux'}); normalizePrograms()")
         b.ok(tag + 'fiches invalides écartées', pg.evaluate('state.customExercises.length') == 2)
+        # muscles choisis sur la silhouette, comptés dans « Muscles travaillés »
+        pg.evaluate("closeSheet()")
+        ouvrir(pg, 'ajout'); pg.fill('#add-search', 'Essai muscles'); pg.wait_for_timeout(200); pg.click('.perso-create'); pg.click('#perso-form [data-v="Pectoraux"]')
+        def toucher(vue, muscle):
+            pt = pg.evaluate("""async ([v, m]) => { const img = await muscleImage(`${muscleImagesDir()}${v}/${m}_intense.webp`);
+                const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+                const g = c.getContext('2d'); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data;
+                const pts = []; for (let y = 0; y < c.height; y += 3) for (let x = 0; x < c.width / 2; x += 3) if (d[(y * c.width + x) * 4 + 3] > 120) pts.push([x, y]);
+                const [x, y] = pts[Math.floor(pts.length / 2)] || [0, 0];
+                const el = document.querySelector(`#perso-muscles [data-vue="${v}"]`); el.scrollIntoView({ block: 'center' });
+                const r = el.getBoundingClientRect(); return [r.left + x / c.width * r.width, r.top + y / c.height * r.height]; }""", [vue, muscle])
+            pg.mouse.click(pt[0], pt[1]); pg.wait_for_timeout(500)
+        toucher('avant', 'pectoraux'); toucher('arriere', 'triceps')
+        b.ok(tag + 'muscles touchés', pg.evaluate("persoForm.muscles") == ['pectoraux', 'triceps'], pg.evaluate("persoForm.muscles"))
+        toucher('arriere', 'triceps')
+        b.ok(tag + 'second toucher : retiré', pg.evaluate("persoForm.muscles") == ['pectoraux'], pg.evaluate("persoForm.muscles"))
+        b.ok(tag + 'silhouette sans débordement', not debordements(pg), debordements(pg))
+        pg.click('#sheet-overlay .sheet-actions .btn:not(.btn-secondary)'); pg.wait_for_timeout(300)
+        b.ok(tag + 'muscles enregistrés et comptés', pg.evaluate("JSON.stringify(muscleParts('Essai muscles'))") == '{"pectoraux":1}')
+        pg.evaluate("closeSheet(); addSheet = null")
+        b.ok(tag + 'cinq niveaux', pg.evaluate("[0, 1, 5, 10, 15].map(muscleLevel)") == [None, 'un_peu', 'normal', 'intense', 'max'] and pg.locator('.muscle-legend span').count() == 5)
         # pause réglée et modification après coup
         pg.evaluate("state.customExercises = state.customExercises.filter(c => c.id >= 100000); normalizePrograms()")
         lm = "Landmine un bras debout à genoux"
@@ -134,6 +155,9 @@ with Srv() as url, sync_playwright() as p:
         r = pg.evaluate("""([c]) => ({ nom: state.history.find(h => h.id === 'h100101').exercises[0].name, reste: !!(state.customExercises || []).find(x => x.id === 100101),
             prog: state.programs[0].sessions[0].exercises.some(e => e.exId === 100101), cible: state.programs[0].sessions[0].exercises.some(e => e.exId === c), charge: 'Essai un' in state.lastWeights })""", [cible])
         b.ok(tag + 'réattribution : séances, programmes, charges', r == {'nom': 'Militaire haltères', 'reste': False, 'prog': False, 'cible': True, 'charge': False}, r)
+        # liste de réattribution : toute la musculation, exercices créés compris
+        n = pg.evaluate("(() => { const s = exInfo('Tractions'); const l = reassignTargets(s); return [l.length, CATALOGUE.filter(e => !e.cardio && !e.hidden).length - 1, l.some(e => e.custom)]; })()")
+        b.ok(tag + 'liste de réattribution complète', n[0] == n[1] and n[2], n)
         # réattribuer : seulement la séance ouverte
         seed('Essai deux séances', 100110)
         pg.evaluate("""() => { state.programs[0].sessions[1].exercises.push({ exId: 100110, sets: 3 });

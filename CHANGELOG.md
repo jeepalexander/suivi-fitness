@@ -8,6 +8,14 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.197] - 2026-12-10
+### Programmes (co-auteur : Claude)
+- Exercice créé : les muscles travaillés se choisissent en touchant la silhouette ; ils comptent dans « Muscles travaillés ».
+- Muscles travaillés : légende « aucun, léger, moyen, fort, intense » (intense : 15 séries par semaine et plus).
+- Réattribuer : la liste montre toute la musculation (exercices créés en tête, filtres par catégorie), avec un avertissement si la façon de noter diffère.
+
+---
+
 ## [1.8.196] - 2026-12-10
 ### Programmes (co-auteur : Claude)
 - Réattribuer : seule la séance ouverte (programme et historique de cette séance) passe sur le nouvel exercice ; les autres séances ne changent pas.

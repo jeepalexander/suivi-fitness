@@ -7,6 +7,25 @@
 // Lot 2 : historique et progression ; datesEn() traduit les jours et les mois, y compris dans les graphiques.
 // Lot 4 (fin de fichier) : « Avec notre aide », bilan du mois, partage, et messages oubliés par les lots précédents.
 const TEXTES_EN = {
+ "Intensité par muscle": "Intensity per muscle",
+ "léger": "light",
+ "moyen": "medium",
+ "fort": "strong",
+ "intense": "intense",
+ "Touche les muscles": "Tap the muscles",
+ "Épaules (avant)": "Front delts",
+ "Épaules (arrière)": "Rear delts",
+ "Biceps": "Biceps",
+ "Triceps": "Triceps",
+ "Avant-bras": "Forearms",
+ "Trapèzes": "Traps",
+ "Grand dorsal": "Lats",
+ "Lombaires": "Lower back",
+ "Fessiers": "Glutes",
+ "Quadriceps": "Quads",
+ "Ischio-jambiers": "Hamstrings",
+ "Adducteurs": "Adductors",
+ "Mollets": "Calves",
  "Tes autres séances ne changent pas. Tu ne pourras pas revenir en arrière.": "Your other workouts don't change. This can't be undone.",
  "Réattribuer les séances": "Reassign workouts",
  "Supprimer l’exercice": "Delete exercise",
@@ -622,6 +641,7 @@ const pl = (n, w) => `${n} ${w}${+n > 1 ? 's' : ''}`;
 // Titre d'une séance de l'historique : « Séance C du 10/10 » -> « Workout C of 10/10 »
 const workoutTitle = s => s.replace(/^Séance libre du /, 'Free workout of ').replace(/^Séance (\S+) du /, 'Workout $1 of ').replace(/ du (?=\d)/, ' of ');
 const MOTIFS_EN = [
+  [/^« (.+) » ne se note pas de la même façon : tes chiffres pourraient ne plus avoir de sens\.$/, (m, t, n) => `“${n(m[1])}” isn't logged the same way: your numbers may no longer make sense.`],
   [/^Créer « (.+) »$/, m => `Create “${m[1]}”`],
   [/^Supprimer « (.+) » \?$/, m => `Delete “${m[1]}”?`],
   [/^Transférer vers « (.+) » \?$/, (m, t, n) => `Transfer to “${n(m[1])}”?`],
