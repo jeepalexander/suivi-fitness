@@ -173,10 +173,11 @@ with Srv() as base, sync_playwright() as p:
     check('Vélo elliptique : colonnes Durée | Distance (km), vide la première fois', heads == 'Série|Durée|Distance (km)|' and pg.input_value('#exercises-list .exercise-item[data-ex="Vélo elliptique"] .weight-input') == '', heads)
     vel = '#exercises-list .exercise-item[data-ex="Vélo elliptique"]'
     pg.type(f'{vel} .weight-input', '2000'); pg.fill(f'{vel} .reps-input', '5,5'); pg.dispatch_event(f'{vel} .reps-input', 'input'); pg.wait_for_timeout(100)
-    check('Vélo elliptique : pastille du chrono sous la saisie (1.8.103)', pg.is_visible(f'{vel} .cardio-pace .cardio-chrono'))
+    check('Vélo elliptique : pas de chrono sous la saisie (1.8.202)', not pg.is_visible(f'{vel} .cardio-pace'))
     pg.click(f'{vel} .btn-check-set'); pg.wait_for_timeout(100)
     pl = '#exercises-list .exercise-item[data-ex="Planche"]'
-    check('Planche : un seul champ Durée', pg.evaluate(f"document.querySelector('{pl} .sets-head').classList.contains('single')") and pg.input_value(f'{pl} .weight-input') == '0:30', pg.input_value(f'{pl} .weight-input'))
+    check('Planche : un seul champ Durée', pg.evaluate(f"document.querySelector('{pl} .sets-head').classList.contains('single')") and pg.input_value(f'{pl} .weight-input') == '' and pg.is_visible(f'{pl} .hold-go >> nth=0'))
+    pg.evaluate(f"(()=>{{const i=document.querySelector('{pl} .weight-input');i.value='0:30';holdSyncRow(i.closest('.set-row'))}})()")
     pg.click(f'{pl} .set-row >> nth=0 >> .btn-check-set')
     pg.evaluate("document.getElementById('workout-form').requestSubmit()"); pg.wait_for_timeout(400); pg.evaluate("closeFinishDialog()")
     h = state(pg)['history'][-1]

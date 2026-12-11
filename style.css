@@ -711,36 +711,15 @@ button.ed-add { background: none; color: var(--text); text-shadow: 0 1px 2px rgb
 #modal-session-pill { display: flex; justify-content: center; }
 #modal-session-pill .type-pill { width: 56px; height: 56px; font-size: 28px; }
 
-/* Cardio : pastille sous la saisie. 1.8.103 : elle porte le chronomètre (plus l'allure) et ne dépasse plus le champ de droite */
+/* Cardio : cadence sous une série validée (le chrono des machines est retiré en 1.8.202) */
 .cardio-pace { display: flex; align-items: center; margin: 8px 73px 2px 40px; padding: 8px 13px 8px 8px; border-radius: 13px; background: var(--fill); font-size: 13px; color: var(--text-muted); }
-.cardio-chrono { display: flex; flex: 1; align-items: center; gap: 13px; min-width: 0; min-height: 44px; margin: -5px 0; padding: 0; border: none; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-.cardio-chrono i { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 999px; transition: background var(--t-normal) ease, color var(--t-normal) ease; }
-.cardio-chrono .dial { width: 44px; height: 44px; fill: none; stroke: currentColor; stroke-linecap: round; }
-.dial .track { stroke-width: 2; opacity: .3; }
-.cardio-chrono.running .dial .track { opacity: .45; }
-.dial .ticks { stroke-width: 1.6; opacity: .6; }
-.dial .pin { fill: currentColor; stroke: none; }
-.dial .arc, .dial .hand { animation-duration: 60s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: var(--d, 0s); animation-play-state: paused; }
-.dial .arc { stroke-width: 3.5; stroke-dasharray: 60; stroke-dashoffset: 60; animation-name: chrono-arc; }
-.dial .hand { stroke-width: 2.4; transform-origin: 22px 22px; animation-name: chrono-hand; }
-.cardio-chrono.running .dial :is(.arc, .hand) { animation-play-state: running; }
-@keyframes chrono-hand { to { transform: rotate(360deg); } }
-@keyframes chrono-arc { to { stroke-dashoffset: 0; } }
-.cardio-chrono b { min-width: 3ch; color: var(--text); font-family: var(--font-display); font-variant-numeric: tabular-nums; font-size: 22px; }
-.cardio-chrono b.zero { color: var(--text-muted); }
-.cardio-chrono .chrono-action { display: grid; place-items: center; margin-left: auto; color: var(--text); }
-.cardio-chrono .chrono-action svg { width: 24px; height: 24px; fill: currentColor; stroke: none; }
 /* 1.8.105 : série validée, la cadence (allure, vitesse ou rythme) remplace le chrono ; rien à afficher = pas de pastille */
 .cardio-cadence { display: none; flex: 1; align-items: center; justify-content: space-between; gap: 13px; min-height: 44px; margin: -5px 0; padding-left: 5px; }
 .cardio-cadence b { color: var(--text); font-family: var(--font-display); font-variant-numeric: tabular-nums; font-size: 22px; white-space: nowrap; }
 .cardio-cadence b small { font-family: var(--font-body); font-size: 13px; font-weight: 600; color: var(--text-muted); }
-.set-row.done + .cardio-pace .cardio-chrono { display: none; }
+.set-row:not(.done) + .cardio-pace { display: none; }
 .set-row.done + .cardio-pace .cardio-cadence { display: flex; }
 .set-row.done + .cardio-pace.no-cadence { display: none; }
-/* 1.7.40 : l'allure remonte juste sous la saisie en cours et passe sous son ombre */
-.set-row.current { position: relative; z-index: 1; }
-.set-row.current + .cardio-pace { position: relative; z-index: 0; margin-top: -21px; padding-top: 29px; }
-
 /* Message d'information non bloquant (showToast) */
 .toast { position: fixed; left: 16px; right: 16px; bottom: calc(110px + var(--safe-bottom)); max-width: 420px; margin: 0 auto; padding: 13px 21px; border-radius: 21px; background: var(--text); color: var(--bg); font-size: 15px; line-height: 1.6; box-shadow: var(--sh-toast); z-index: var(--z-toast); opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity var(--t-normal) ease, transform var(--t-normal) ease; }
 .toast.show { opacity: 1; transform: none; pointer-events: auto; }
@@ -1735,3 +1714,26 @@ body[data-tab="seance"].editing-seance .page-header, body[data-tab="seance"].edi
 .edit-sticker { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 999px; background: var(--warn); color: var(--warn-tint); font-family: var(--font-display); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .edit-sticker svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .edit-banner-text { margin: 8px 0 0; font-size: 15px; font-weight: 500; line-height: 1.35; }
+
+/* 1.8.202 : chrono des exercices tenus (js/chrono_tenu.js) */
+.hold-go { display: flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--font-display); font-weight: 700; font-size: 24px; color: var(--text); cursor: pointer; }
+.hold-go svg { width: 17px; height: 17px; fill: currentColor; }
+.hold-go span { font-family: var(--font-display); }
+.set-row.hold-row.has-time .hold-go, .set-row.hold-row:not(.has-time) .weight-input, .set-row.hold-row.done:not(.has-time) .hold-go { display: none; }
+#hold-screen { position: fixed; inset: 0; z-index: var(--z-sheet); display: none; flex-direction: column; align-items: center; overflow-y: auto; padding: max(34px, var(--safe-top)) var(--gutter) calc(21px + var(--safe-bottom)); background: var(--bg); color: var(--text); text-align: center; }
+#hold-screen.open { display: flex; }
+#hold-screen > * { width: 100%; max-width: 420px; flex: none; }
+#hold-screen h2 { margin: 0; font-family: var(--font-display); font-size: 28px; line-height: 1.05; }
+.hold-side { min-height: 24px; margin-top: 8px; font-size: 15px; color: var(--text-muted); }
+.hold-ring { position: relative; width: min(280px, 34vh) !important; aspect-ratio: 1; margin: auto 0; }
+.hold-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); fill: none; stroke-width: 3; stroke-linecap: round; }
+.hold-ring .hold-track { stroke: var(--soft); }
+.hold-ring .hold-arc { stroke: currentColor; }
+.hold-ring b { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-display); font-size: 72px; font-variant-numeric: tabular-nums; }
+.hold-count { margin: auto 0; font-family: var(--font-display); font-weight: 700; font-size: 200px; line-height: 1; }
+.hold-steps { display: flex; gap: 8px; margin-top: 13px; }
+.hold-steps button { flex: 1; height: 44px; border: none; border-radius: 13px; background: var(--soft); color: var(--text); font: 600 15px var(--font-body); cursor: pointer; }
+.hold-steps button[aria-checked="true"] { background: var(--inv-surface); color: var(--inv-text); }
+.hold-pm { display: flex; gap: 13px; margin-top: 8px; }
+.hold-pm button { flex: 1; height: 56px; border: none; border-radius: 999px; background: var(--soft); color: var(--text); font: 700 22px var(--font-display); cursor: pointer; }
+.hold-actions { margin-top: 13px; }

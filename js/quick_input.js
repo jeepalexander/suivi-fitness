@@ -334,6 +334,7 @@ const QuickInput = (() => {
     if (ov) ov.classList.remove('open');
     document.body.classList.remove('qs-open');
     st = null;
+    if (typeof holdSyncAll === 'function') holdSyncAll();
   }
 
   // ── Actions ───────────────────────────────────────────────────────────────
@@ -419,7 +420,9 @@ const QuickInput = (() => {
     }
     if (w !== null) setVal(wIn, w, true);
     if (r !== null) setVal(rIn, r, true);
-    if (w !== null && mode !== 'cardio') {
+    if (typeof holdSyncRow === 'function') holdSyncRow(row);
+    // 1.8.202 : un temps tenu ne se recopie pas sur les séries suivantes (il vient de leur propre chrono)
+    if (w !== null && mode !== 'cardio' && mode !== 'time') {
       let next = row.nextElementSibling;
       for (; next; next = next.nextElementSibling) {
         if (!next.classList.contains('set-row') || next.classList.contains('done')) continue;
@@ -438,7 +441,9 @@ const QuickInput = (() => {
   function armAll(root) { if (touch()) (root || document).querySelectorAll('#exercises-list .set-input').forEach(arm); }
   function onTap(e) {
     const input = e.target.closest && e.target.closest('#exercises-list .set-input');
-    if (!input || !touch() || input.type === 'hidden') return;
+    if (!input || !touch() || input.type === 'hidden' || input.classList.contains('hold-go')) return;
+    // 1.8.202 : un temps inscrit ouvre son volet (chrono_tenu.js)
+    if (input.value !== '' && input.closest('.set-row.hold-row') && input.matches('.weight-input')) return;
     e.preventDefault();
     open(input);
   }
@@ -448,7 +453,7 @@ const QuickInput = (() => {
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && st) close();
       const input = e.target.closest && e.target.closest('#exercises-list .set-input');
-      if (input && input.readOnly && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(input); }
+      if (input && input.readOnly && input.tagName === 'INPUT' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(input); }
     });
     const list = $('exercises-list');
     if (list) { armAll(); new MutationObserver(() => armAll()).observe(list, { childList: true, subtree: true }); }

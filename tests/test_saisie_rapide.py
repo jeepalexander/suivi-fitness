@@ -45,6 +45,10 @@ def ouvre(pg, ex, rang=0, quoi=None):
     pg.evaluate("ex => { const i = document.querySelector(`#exercises-list .exercise-item[data-ex=\"${ex}\"]`); if (!i.classList.contains('open')) toggleExercise(i.querySelector('.ex-toggle')); }", ex)
     pg.wait_for_timeout(150)
     c = champ(pg, ex, rang, q)
+    if MODES[ex] == 'time':  # 1.8.202 : durée vide cachée derrière « Démarrer » ; le volet s'ouvre par « Corriger le temps »
+        c.evaluate("i => { i.closest('.set-row').classList.add('has-time'); QuickInput.open(i); }")
+        pg.wait_for_timeout(250)
+        return
     c.scroll_into_view_if_needed()
     c.click()
     pg.wait_for_timeout(250)

@@ -746,7 +746,7 @@ function onCardioInput(el) {
   const dEl = row.querySelector('.weight-input');
   if (el === dEl) dEl.value = formatDurationDigits(dEl.value);
   // 1.8.104 : la pastille sous la ligne porte le chronomètre, puis la cadence une fois la série validée (js/chronos.js)
-  refreshCardioChrono();
+  refreshCardioCadence();
 }
 
 function isPerformedCardioSet(set) {
