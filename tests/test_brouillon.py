@@ -84,6 +84,10 @@ with Srv() as base, sync_playwright() as p:
     restored=snap(pg)
     check('stockage toujours plein après rechargement : formulaire et séries restaurés', [(r['n'],r['sets']) for r in restored['rows']]==[(r['n'],r['sets']) for r in a['rows']])
     pg.evaluate("sessionStorage.removeItem('failWorkoutWrite')")
+    # 1.8.193 : stockage plein au rechargement -> « Dernières modifications non gardées » (accepté par le test : volet « Sauvegarder » ouvert) ; on le referme
+    volet = pg.evaluate("(() => { const o = document.getElementById('sheet-overlay'); return o && o.classList.contains('open') ? o.textContent : '' })()")
+    check('stockage plein au rechargement : proposition de sauvegarder (1.8.193)', (not volet) or 'Sauvegarder' in volet, volet[:60])
+    if volet: pg.evaluate("closeSheet()")
     # nouvel essai : une seule séance ajoutée, brouillon effacé
     pg.click('#submit-workout-btn')
     pg.wait_for_selector('.finish-ok')

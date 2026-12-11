@@ -15,15 +15,13 @@ def run(br, base, scheme):
     pg.on('dialog', lambda d: (dialogs.append(d.message), d.accept()))
     pg.goto(base + 'index.html'); pg.wait_for_timeout(900)
     pid = pg.evaluate("getActiveProgram().id")
-    # Envoi : bouton dans l'éditeur d'un programme enregistré, absent à la création
-    pg.evaluate("startProgramEditor('program')"); pg.wait_for_timeout(300)
-    check(pg.locator('.ed-share').count() == 0, 'Partager visible à la création')
-    pg.evaluate("setProgramView('home')")
+    # Envoi (1.8.198) : bouton « Partager » sur la page détail, plus dans l'éditeur
     pg.evaluate(f"startProgramEditor('program','{pid}')"); pg.wait_for_timeout(400)
-    check(pg.locator('.ed-share').count() == 1, 'bouton Partager absent')
-    order = pg.evaluate("[...document.querySelector('.ed-footer').children].map(e=>e.className)")
-    check(order.index('ed-share') < order.index('ed-delete'), order)
-    pg.locator('.ed-share').scroll_into_view_if_needed(); pg.click('.ed-share'); pg.wait_for_timeout(300)
+    check(pg.locator('#program-overview .detail-share').count() == 0, 'partage encore dans l’éditeur')
+    check(pg.locator('.ed-actions .ed-delete').count() == 1 and pg.locator('.ed-actions #ed-save').count() == 1, 'Supprimer et Enregistrer pas sur la même ligne')
+    pg.evaluate("setProgramView('home')"); pg.wait_for_timeout(200)
+    pg.evaluate("toggleProgramDetail()"); pg.wait_for_timeout(300)
+    pg.click('#program-overview .detail-share'); pg.wait_for_timeout(300)
     check(pg.locator('.sheet .share-item').count() == 2, 'deux choix attendus')
     check('Carte' not in pg.locator('.sheet').inner_text(), 'carte image encore là')
     if scheme == 'light': pg.screenshot(path='/tmp/partage/t_choix.png')
@@ -41,7 +39,7 @@ def run(br, base, scheme):
     bad = pg.evaluate("""async () => [await decodeProgram('abc'), await decodeProgram('x'.repeat(5000)),
       await decodeProgram(await encodeProgram({ name: 'X', kind: 'program', sessions: [{ key: 'A', name: 'A', exercises: [{ exId: 99999, sets: 3 }] }] }))]""")
     check(bad == [None, None, None], bad)
-    pg.evaluate("closeSheet(); setProgramView('home')")
+    pg.evaluate("closeSheet(); toggleProgramDetail(); setProgramView('home')")
     # Réception par le lien : ouverture de l'app avec #prog=
     n0 = pg.evaluate("getPrograms().length")
     pg.goto(url); pg.wait_for_timeout(1300)

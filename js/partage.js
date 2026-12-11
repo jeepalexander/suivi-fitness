@@ -37,6 +37,8 @@ async function encodeProgram(p) {
     v: 1, n: p.name, k: isLibre(p) ? 'l' : 'p', ...(PROGRAM_GOALS.includes(p.goal) ? { g: p.goal } : {}),
     s: (p.sessions || []).map(s => [s.key || '', s.name || '', (s.exercises || []).map(e => [e.exId, e.sets || 3])])
   };
+  const custom = sharedCustomExercises(p);
+  if (custom.length) data.x = custom;
   return shareB64u(await shareStream(new TextEncoder().encode(JSON.stringify(data)), CompressionStream));
 }
 
@@ -48,11 +50,13 @@ async function decodeProgram(code) {
     if (!o || o.v !== 1 || !Array.isArray(o.s) || !o.s.length || o.s.length > SESSION_KEYS.length) return null;
     const clean = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').trim().slice(0, n);
     const libre = o.k === 'l';
+    const custom = readSharedCustomExercises(o.x);
+    const known = id => (id >= CUSTOM_MIN_ID ? custom.has(id) : !!CATALOGUE_BY_ID[id]);
     const sessions = o.s.map((s, i) => ({
       key: libre ? '' : SESSION_KEYS[i],
       name: clean(s && s[1], 60),
       exercises: (Array.isArray(s && s[2]) ? s[2] : []).slice(0, 40)
-        .filter(e => Array.isArray(e) && typeof e[0] === 'number' && CATALOGUE_BY_ID[e[0]])
+        .filter(e => Array.isArray(e) && typeof e[0] === 'number' && known(e[0]))
         .map(e => ({ exId: e[0], sets: Math.min(10, Math.max(1, Math.round(Number(e[1]) || 3))) }))
     }));
     if (libre && sessions.length !== 1) return null;
@@ -60,7 +64,8 @@ async function decodeProgram(code) {
     const name = clean(o.n, 60) || (libre ? 'Séance libre' : 'Programme reçu');
     if (libre) sessions[0].name = name;
     const goal = PROGRAM_GOALS.includes(o.g) ? o.g : null; // 1.8.78 : objectif du programme (répétitions et repos)
-    return { name, kind: libre ? 'libre' : 'program', sessions, goal };
+    const used = new Set(sessions.flatMap(s => s.exercises.map(e => e.exId)));
+    return { name, kind: libre ? 'libre' : 'program', sessions, goal, custom: [...custom.values()].filter(c => used.has(c.id)) };
   } catch (e) {
     return null;
   }
@@ -71,15 +76,15 @@ function shareCodeFrom(text) { const m = /[#&]prog=([\w-]+)/.exec(String(text ||
 
 // ---------- Envoi ----------
 function shareProgramButtonHtml() {
-  return `<button type="button" class="ed-share" onclick="openShareProgram()">${SHARE_SVG}Partager le programme</button>`;
+  return `<button type="button" class="btn btn-secondary detail-share" onclick="openShareProgram()">${SHARE_SVG}Partager</button>`;
 }
 function shareItemHtml(ico, title, sub, fn) {
   return `<button type="button" class="restore-item share-item" onclick="${fn}"><span class="share-ico">${ico}</span>
     <span class="restore-text"><span class="restore-name"><b>${title}</b></span><span class="restore-when">${sub}</span></span>
     <span class="share-chev">${SHARE_CHEVRON}</span></button>`;
 }
-// Le programme enregistré (celui de l'éditeur ouvert)
-function sharedProgram() { return programDraft && programDraft.id ? getProgram(programDraft.id) : null; }
+// Le programme montré sur la page détail (1.8.198)
+function sharedProgram() { return programDetailOpen ? detailProgram() : null; }
 
 function openShareProgram() {
   const p = sharedProgram();
@@ -138,6 +143,7 @@ function addReceivedProgram() {
   if (!p) return;
   receivedProgram = null;
   if (!Array.isArray(state.programs)) state.programs = [];
+  adoptSharedCustomExercises(p);
   let name = p.name, n = 2;
   while (getPrograms().some(x => x.name === name)) name = `${p.name} (${n++})`;
   if (p.kind === 'libre') p.sessions[0].name = name;

@@ -114,3 +114,9 @@ class Bilan:
 def variantes(largeurs=(390, 360), themes=('light', 'dark')):
     """Les combinaisons habituelles : [(390, 'light'), (390, 'dark'), (360, 'light'), (360, 'dark')]."""
     return [(w, t) for w in largeurs for t in themes]
+
+
+def passer_bienvenue(pg, attente=700):
+    """1.8.204 : au premier lancement, la page de présentation précède l'écran du prénom ; « Commencer » la ferme."""
+    if pg.locator('#wel-start').count():
+        pg.click('#wel-start'); pg.wait_for_timeout(attente)

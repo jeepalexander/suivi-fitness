@@ -83,6 +83,16 @@
   <div id="app-wallpaper" aria-hidden="true"></div>
 
   <header>
+    <!-- 1.8.182 : en modification d'une ancienne séance, ce bandeau remplace le titre et le nom de la séance -->
+    <div id="edit-banner" class="edit-banner" hidden>
+      <div class="edit-banner-row">
+        <button class="ed-back" type="button" onclick="leaveSeance()" aria-label="Retour aux programmes">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <span class="edit-sticker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Modification</span>
+      </div>
+      <p id="edit-banner-text" class="edit-banner-text"></p>
+    </div>
     <div class="page-header">
       <p id="app-title" class="app-kicker">MON CARNET DE SALLE</p>
       <div class="page-title-row">
@@ -186,13 +196,14 @@
     </div>
     <div class="card" id="muscle-card">
       <h3 class="analysis-section-title">Muscles travaillés</h3>
-      <p class="analysis-note">Séries par muscle et par semaine</p>
+      <p class="analysis-note">Intensité par muscle</p>
       <div id="muscle-figures" class="muscle-figs"></div>
       <div class="muscle-legend">
-        <span><i class="lv3"></i>10 et +</span>
-        <span><i class="lv2"></i>5 à 9</span>
-        <span><i class="lv1"></i>1 à 4</span>
-        <span><i class="lv0"></i>0</span>
+        <span><i class="lv0"></i>aucun</span>
+        <span><i class="lv1"></i>léger</span>
+        <span><i class="lv2"></i>moyen</span>
+        <span><i class="lv3"></i>fort</span>
+        <span><i class="lv4"></i>intense</span>
       </div>
     </div>
     <div id="monthly-analysis" class="progress-analysis"></div>
@@ -251,6 +262,7 @@
       <button onclick="openBackupSave()" class="btn">Sauvegarder</button>
       <button onclick="openBackupRestore()" class="btn btn-secondary">Restaurer</button>
     </div>
+    <p id="backup-last" class="theme-hint backup-last" role="status" hidden></p>
     <div id="history-list"></div>
     <div class="danger-zone">
       <button onclick="resetData()" class="btn-danger-link">Réinitialiser les données d'origine</button>
@@ -397,6 +409,7 @@
   <script src="app.js"></script>
   <script src="js/theme.js"></script>
   <script src="js/chronos.js"></script>
+  <script src="js/chrono_tenu.js"></script>
   <script src="js/seance.js"></script>
   <script src="js/quick_input.js"></script>
   <script src="js/historique.js"></script>
@@ -409,6 +422,7 @@
   <script src="js/sauvegarde.js"></script>
   <script src="js/mises-a-jour.js"></script>
   <script src="js/programmes.js"></script>
+  <script src="js/exercices_perso.js"></script>
   <script src="js/textes_en.js"></script>
   <script src="js/langue.js"></script>
   <script src="js/bonhomme.js"></script>

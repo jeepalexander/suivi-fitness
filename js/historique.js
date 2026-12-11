@@ -186,8 +186,6 @@ function injectSessionModalHtml() {
 
       closeSessionModal();
       switchTab('seance');
-
-      showToast(`${historySessionTitle(sessionToEdit)} chargée dans le formulaire. Corrige-la puis valide, ou annule : l'originale reste intacte tant que tu n'as pas validé.`);
     }
   });
 }

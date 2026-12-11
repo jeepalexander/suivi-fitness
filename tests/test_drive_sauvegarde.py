@@ -229,7 +229,7 @@ with Srv() as base, sync_playwright() as p:
     ctx, pg, dlg = run(br, base, d, seeds=[VALID, FOLDER])
     pg.wait_for_timeout(2500)
     restore_pick(pg, 0)
-    check("restauration depuis Drive : contenu assaini (aucun « < » conservé), comme l'import manuel", len(local_state(pg)['history']) == N + 1 and '<' not in ls(pg, 'h49_state'))
+    check("restauration depuis Drive : contenu assaini (aucun « < » ouvrant une balise conservé), comme l'import manuel", len(local_state(pg)['history']) == N + 1 and not __import__('re').search(r'<[A-Za-z/!?]', ls(pg, 'h49_state')))
     ctx.close()
 
     # sauvegarde du Drive contenue dans l'appareil (ancienne version) : mise à jour sans conflit

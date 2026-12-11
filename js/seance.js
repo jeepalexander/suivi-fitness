@@ -112,10 +112,11 @@ function isExerciseComplete(item) {
 function toggleSetDone(btn) {
   startWorkoutTimer();
   const row = btn.closest('.set-row');
+  // 1.8.202 : un exercice tenu sans temps ne se coche pas : le volet propose le chrono ou la saisie
+  if (row.classList.contains('hold-row') && !row.classList.contains('done') && !row.querySelector('.weight-input').value) { holdMenu(row); return; }
   row.classList.toggle('done');
   const done = row.classList.contains('done');
   btn.setAttribute('aria-pressed', done ? 'true' : 'false');
-  if (done) takeCardioChrono(row); // 1.8.103 : temps du chrono cardio reporté dans Durée
 
   // Exercice ouvert à la main et terminé : on repasse en automatique (passage au suivant)
   if (done) {
@@ -191,14 +192,14 @@ function setRowHtml(exName, number, weightVal, repsVal, done = false) {
       <input type="text" inputmode="${km ? 'decimal' : 'numeric'}" class="set-input reps-input" data-ex="${ex}" aria-label="${amountLabel}" placeholder="${e.mode === 'floors' ? 'étages' : (km ? 'km' : 'm')}" value="${escapeHtml(repsVal)}" oninput="onCardioInput(this); markInputActive(this)">
       ${check(`Valider : ${ex}`)}
     </div>
-    <div class="cardio-pace">${cardioChronoHtml()}</div>
+    <div class="cardio-pace"><div class="cardio-cadence"><span></span><b></b></div></div>
   `;
   }
   if (e.mode === 'time') {
     return `
-    <div class="set-row single${done ? ' done' : ''}">
+    <div class="set-row single hold-row${done ? ' done' : ''}${dur(weightVal) !== '' ? ' has-time' : ''}">
       <span class="set-label">${number}</span>
-      <input type="text" inputmode="numeric" class="set-input weight-input" data-ex="${ex}" aria-label="Série ${number}, durée en minutes et secondes" placeholder="min:ss" value="${escapeHtml(dur(weightVal))}" oninput="onDurationInput(this); markInputActive(this)">
+      ${holdButtonHtml(number)}<input type="text" inputmode="numeric" class="set-input weight-input" data-ex="${ex}" aria-label="Série ${number}, durée en minutes et secondes" placeholder="min:ss" value="${escapeHtml(dur(weightVal))}" oninput="onDurationInput(this); markInputActive(this)">
       <input type="hidden" class="reps-input" data-ex="${ex}" value="">
       ${check(`Valider la série ${number}`)}
     </div>
@@ -254,11 +255,11 @@ function addSet(btn) {
   // à défaut (aucune série), on utilise la suggestion du programme.
   let weightVal, repsVal;
   if (last) {
-    weightVal = last.querySelector('.weight-input').value;
+    weightVal = exMode(exName) === 'time' ? '' : last.querySelector('.weight-input').value;
     repsVal = last.querySelector('.reps-input').value;
   } else {
     const suggested = getSuggestedSetValues(exName, 0, '', defaultRepsFor(exName), occ);
-    weightVal = suggested.weight;
+    weightVal = exMode(exName) === 'time' ? '' : suggested.weight;
     repsVal = suggested.reps;
   }
 
@@ -287,7 +288,7 @@ function updateSetsProgress() {
   const barEl = document.getElementById('sets-progress-bar');
   if (barEl) barEl.style.width = totalRows ? `${Math.round((doneRows / totalRows) * 100)}%` : '0%';
   refreshExerciseStates();
-  refreshCardioChrono(); // 1.8.103 : chronos cardio redessinés avec la liste
+  refreshCardioCadence(); // 1.8.105 : cadence des séries cardio validées
 }
 
 // Texte de la ligne repliée : « 4 séries · 32.5 → 55 kg · 2/4 faites » (ou « Terminé · 4 séries »)
@@ -499,6 +500,10 @@ function renderSeanceHead(def, customSession) {
     overlineEl.innerText = customSession ? `Modification · ${formatDate(customSession.date)}` : '';
     overlineEl.hidden = !customSession;
   }
+  // 1.8.182 : bandeau « Modification » en haut de page (à la place du titre et du nom de la séance)
+  document.body.classList.toggle('editing-seance', !!customSession);
+  const editText = document.getElementById('edit-banner-text');
+  if (editText) editText.innerText = customSession ? `${historySessionTitle(customSession)} chargée dans le formulaire. Corrige-la puis valide, ou annule : l'originale reste intacte tant que tu n'as pas validé.` : '';
 
   const deloadSubEl = document.getElementById('deload-subtitle');
   const actionsEl = document.getElementById('deload-actions');
@@ -608,7 +613,7 @@ function initWorkoutForm(customSession = null) {
         const sg = getSuggestedCardioValues(ex.name, isRower ? ROWER_DEFAULTS.seconds : '', isRower ? ROWER_DEFAULTS.meters : undefined, occ);
         secVal = sg.seconds; amtVal = formatCardioAmountInput(ex.name, sg);
       }
-      if (info.mode === 'time') rowsHtml = setRowHtml(ex.name, 1, secVal, '', preChecked);
+      if (info.mode === 'time') rowsHtml = setRowHtml(ex.name, 1, preChecked ? secVal : '', '', preChecked);
       else rowsHtml = setRowHtml(ex.name, 1, secVal, amtVal, preChecked);
     } else {
       for (let s = 1; s <= ex.seriesCount; s++) {
@@ -624,7 +629,8 @@ function initWorkoutForm(customSession = null) {
           repsVal = info.mode === 'time' ? '' : saved.reps;
         } else {
           const lastSet = getSuggestedSetValues(ex.name, s - 1, '', defaultRepsFor(ex.name), occ);
-          weightVal = lastSet.weight;
+          // 1.8.202 : à la durée, rien d'inscrit tant que le chrono n'a pas tourné (la suggestion règle le chrono)
+          weightVal = info.mode === 'time' ? '' : lastSet.weight;
           repsVal = lastSet.reps;
         }
         rowsHtml += setRowHtml(ex.name, s, weightVal, repsVal, preChecked);
@@ -638,7 +644,7 @@ function initWorkoutForm(customSession = null) {
         <button type="button" class="ex-toggle" aria-expanded="false" onclick="toggleExercise(this)">
           <span class="ex-icon-badge">${getIcon(ex.name, true)}</span>
           <span class="ex-text">
-            <span class="ex-name">${escapeHtml(ex.name)}</span>
+            <span class="ex-name${info.custom ? ' perso' : ''}">${escapeHtml(ex.name)}</span>
             <span class="ex-sub"></span>
           </span>
           <span class="ex-chevron">${CHEVRON_SVG}</span>
@@ -914,7 +920,7 @@ async function submitWorkout(e) {
   } else {
     // Fin de séance (1.7.27) : fenêtre « Bravo ! » ; les éventuels avertissements suivent en message
     openFinishDialog(entry, previousEntry, records);
-    const notes = (weighNotice + driveSaveNotice(true)).replace(/^\n• /, '').replace(/\n• /g, '\n');
+    const notes = weighNotice.replace(/^\n• /, ''); // 1.8.203 : l'accès Drive expiré n'est annoncé qu'après « OK »
     if (notes) showToast(notes);
   }
 
@@ -1032,6 +1038,9 @@ function finishDialogOk() {
   const scroller = document.getElementById('app-scroll');
   if (scroller) scroller.scrollTop = 0;
   if (!isDriveWanted() && !getDriveToken()) return; // pas de compte Drive : l'Historique s'ouvre, sans barre
+  // 1.8.203 (co-auteur : Claude) : le message de reconnexion s'affiche ici, sur l'Historique, avec la barre
+  const expired = driveSaveNotice(false).replace(/^\n• /, '');
+  if (expired) showToast(expired);
   trackHistorySave(id, () => backupToDrive({ forceReconnect: true, historyId: id }));
 }
 
@@ -1052,6 +1061,12 @@ function setHistorySaveMark(id, status) {
       if (r) applyHistorySaveMark(r);
     }, status === 'done' ? 1800 : 3500);
   }
+}
+// 1.8.203 : une sauvegarde est en train de se faire (de la fenêtre de fin de séance à la fin de la barre) :
+// la fenêtre « Nouvelle version » attend (js/mises-a-jour.js)
+function saveInProgress() {
+  return !!document.getElementById('finish-overlay') || !!historySaveMark
+    || (!!getDriveToken() && !!peekHistorySaveMark()) || driveSyncing;
 }
 function applyHistorySaveMark(row) {
   const on = historySaveMark && String(historySaveMark.id) === row.dataset.id ? historySaveMark.status : '';

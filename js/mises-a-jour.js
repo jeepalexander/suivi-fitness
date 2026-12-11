@@ -106,6 +106,8 @@ function scheduleUpdateNews() {
   updateNewsTimer = setTimeout(maybeShowUpdateNews, 1200);
 }
 function maybeShowUpdateNews() {
+  // 1.8.203 (co-auteur : Claude) : jamais pendant une sauvegarde ; on revient voir un peu plus tard
+  if (typeof saveInProgress === 'function' && saveInProgress()) return scheduleUpdateNews();
   if (!runningVersion || !updateState || updateNewsBlocked()) return;
   // Installée d'office (téléphone qui venait d'une version d'avant la 1.8.125) : on montre ce qui a changé, une fois
   if (updateState.depuis && updateState.version === runningVersion && compareVersions(updateState.depuis, runningVersion) < 0) {

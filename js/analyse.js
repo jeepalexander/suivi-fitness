@@ -320,6 +320,40 @@ function renderHero(stats) {
   // 1.8.172 : les deux lignes sous les gélules (Poids : total + tendance ; Cardio : distance + durée) sont posées par renderTonnageChart
 }
 
+// 1.8.201 : pour un programme, toutes ses séances (A, B, C…) sont listées, même sans assez de séances faites pour
+// calculer : barre vide et « --% ». « Tous » ne liste que les programmes dont l'indice est connu.
+function progressRowsCardHtml(stats) {
+  const rows = [];
+  const scope = currentStatsScope();
+  if (scope === 'all') {
+    ((stats && stats.programProgress) || []).filter(x => x.percent !== null).forEach(x => rows.push({ pill: x.libre ? '<span class="type-pill type-pill-libre small">1×</span>' : `<span class="mem-ico small">${SWAP_SVG}</span>`, label: x.name, cls: 'neutral', percent: x.percent }));
+  } else {
+    statsLetters(scope).forEach(t => {
+      const x = stats && stats.sessionProgress && stats.sessionProgress[t];
+      rows.push({ pill: `<span class="type-pill type-pill-${t} small">${t}</span>`, cls: `type-${t}`, percent: x ? x.percent : null });
+    });
+  }
+  if (!rows.length) return '';
+  const byProgram = scope === 'all';
+  const maxAbs = Math.max(...rows.map(r => Math.abs(r.percent || 0)), 1);
+  let html = `<div class="card"><h3 class="analysis-section-title">${byProgram ? 'Progression par programme' : 'Progression par séance'}</h3>`;
+  rows.forEach(r => {
+    const known = r.percent !== null && r.percent !== undefined;
+    const cls = !known ? 'none' : r.percent >= 0 ? 'positive' : 'negative';
+    const fill = known ? `<div class="bar-fill ${r.cls}" style="width:${Math.max(3, Math.round((Math.abs(r.percent) / maxAbs) * 100))}%"></div>` : '';
+    html += `
+      <div class="progress-row${r.label ? ' named' : ''}">
+        ${r.pill}
+        ${r.label ? `<span class="progress-name">${escapeHtml(r.label)}</span>` : ''}
+        <div class="bar-track">${fill}</div>
+        <span class="stat-value ${cls}">${known ? `${r.percent >= 0 ? '\u25b2' : '\u25bc'} ${Math.abs(r.percent)} %` : '--%'}</span>
+      </div>`;
+  });
+  return html + `<p class="analysis-note">${byProgram
+    ? 'Indice de chaque programme ou séance libre sur tout son historique. L\'indice global est la moyenne des programmes.'
+    : 'Tonnage médian des 3 dernières séances vs les 3 premières, sur tout l\'historique (sans tenir compte des mois). L\'indice est la moyenne des séances du programme.'}</p></div>`;
+}
+
 function renderProgressAnalysis() {
   const container = document.getElementById('monthly-analysis');
   if (!container) return;
@@ -335,7 +369,7 @@ function renderProgressAnalysis() {
       <div class="card analysis-empty">
         <p>\ud83d\udcca Aucune donnée disponible.</p>
         <p class="analysis-empty-hint">Enregistre des séances pour voir ta progression !</p>
-      </div>`;
+      </div>` + progressRowsCardHtml(stats);
     return;
   }
 
@@ -361,35 +395,7 @@ function renderProgressAnalysis() {
   html += `</div>`;
 
   // 4. Progression par séance (A, B…) du programme, ou par programme pour « Tous »
-  if (stats) {
-    const rows = [];
-    if (stats.programProgress && stats.programProgress.length) {
-      stats.programProgress.filter(x => x.percent !== null).forEach(x => rows.push({ pill: x.libre ? '<span class="type-pill type-pill-libre small">1×</span>' : `<span class="mem-ico small">${SWAP_SVG}</span>`, label: x.name, cls: 'neutral', percent: x.percent }));
-    } else {
-      Object.keys(stats.sessionProgress).filter(t => stats.sessionProgress[t].percent !== null && stats.sessionProgress[t].percent !== undefined)
-        .forEach(t => rows.push({ pill: `<span class="type-pill type-pill-${t} small">${t}</span>`, cls: `type-${t}`, percent: stats.sessionProgress[t].percent }));
-    }
-    if (rows.length > 0) {
-      const byProgram = !!(stats.programProgress && stats.programProgress.length);
-      const maxAbs = Math.max(...rows.map(r => Math.abs(r.percent)), 1);
-      html += `<div class="card"><h3 class="analysis-section-title">${byProgram ? 'Progression par programme' : 'Progression par séance'}</h3>`;
-      rows.forEach(r => {
-        const cls = r.percent >= 0 ? 'positive' : 'negative';
-        const symbol = r.percent >= 0 ? '\u25b2' : '\u25bc';
-        const width = Math.max(3, Math.round((Math.abs(r.percent) / maxAbs) * 100));
-        html += `
-          <div class="progress-row${r.label ? ' named' : ''}">
-            ${r.pill}
-            ${r.label ? `<span class="progress-name">${escapeHtml(r.label)}</span>` : ''}
-            <div class="bar-track"><div class="bar-fill ${r.cls}" style="width:${width}%"></div></div>
-            <span class="stat-value ${cls}">${symbol} ${Math.abs(r.percent)} %</span>
-          </div>`;
-      });
-      html += `<p class="analysis-note">${byProgram
-        ? 'Indice de chaque programme ou séance libre sur tout son historique. L\'indice global est la moyenne des programmes.'
-        : 'Tonnage médian des 3 dernières séances vs les 3 premières, sur tout l\'historique (sans tenir compte des mois). L\'indice est la moyenne des séances du programme.'}</p></div>`;
-    }
-  }
+  html += progressRowsCardHtml(stats);
 
   // 5. Conseils
   if (analysis.advice.length > 0) {

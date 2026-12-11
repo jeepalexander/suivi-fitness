@@ -217,6 +217,18 @@ function renderPeriodBar() {
 function sessionDayNums(hist) { return (hist || []).filter(e => e.date).map(e => dayNumOf(e.date)); }
 function countIn(nums, lo, hiEx) { return nums.filter(x => x >= lo && x < hiEx).length; }
 
+// Fréquence en une phrase : « 1 séance tous les 2 jours », « 2 séances tous les jours » ; vide sans séance sur la période
+function frequencyText(count, days) {
+  if (!count || !days) return '';
+  const perDay = count / days;
+  let n = 1, k = 1;
+  if (perDay >= 0.86) n = Math.max(1, Math.round(perDay));
+  else if (perDay >= 0.6) { n = 2; k = 3; }
+  else k = Math.max(2, Math.round(1 / perDay));
+  if (getLang() === 'en') return `${n} ${n > 1 ? 'workouts' : 'workout'} every ${k > 1 ? k + ' days' : 'day'}`;
+  return `${n} ${n > 1 ? 'séances' : 'séance'} tous les ${k > 1 ? k + ' jours' : 'jours'}`;
+}
+
 function regularityStats(hist = statsHistory()) {
   const nums = sessionDayNums(hist);
   const w = periodWindow(), prev = periodWindow(statsPeriod, 1);
@@ -241,6 +253,7 @@ function regularityStats(hist = statsHistory()) {
   [...weeks].sort((a, b) => a - b).forEach(x => { run = (last !== null && x - last === 7) ? run + 1 : 1; best = Math.max(best, run); last = x; });
   return {
     count, countDelta: count - prevCount, perWeek: round1(perWeek), delta: round1(perWeek - prevPerWeek), hasPrev: prevPerWeek > 0 || nums.some(x => x < w.start),
+    frequency: frequencyText(count, w.endEx - w.start),
     active: unitKeys.size, total, dayMode, streak, best: Math.max(best, streak), any: nums.length > 0
   };
 }
@@ -270,21 +283,32 @@ function periodPrevPhrase() {
   return { week: 'vs 7 jours précédents', month: 'vs 4 semaines précédentes', semester: 'vs 6 mois précédents', year: 'vs 12 mois précédents' }[statsPeriod];
 }
 
+// Une icône au trait par ligne de la Régularité
+const REG_ICONS = {
+  count: '<path transform="rotate(-45 12 12)" d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
+  freq: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  week: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M7 15h.01M12 15h.01M17 15h.01"/>',
+  active: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+  streak: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4.1 2-6 .5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+  best: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 15v3c-2 .6-3 2-3 4M14 15v3c2 .6 3 2 3 4M18 2H6v7a6 6 0 0 0 12 0z"/>'
+};
+function regIcon(k) { return `<svg class="reg-icon" viewBox="0 0 24 24" aria-hidden="true">${REG_ICONS[k]}</svg>`; }
+
 function regularityCardHtml() {
   const r = regularityStats();
   if (!r.any) return '';
   const num = v => fmtNum(v, { minimumFractionDigits: 0, maximumFractionDigits: 1 });
-  const d = r.delta;
-  const delta = r.hasPrev ? `<span class="reg-delta ${d > 0 ? 'positive' : d < 0 ? 'negative' : ''}">${d > 0 ? '▲ +' : d < 0 ? '▼ ' : '= '}${num(d)}</span>` : '';
+  // la phrase de fréquence se range dans les colonnes des autres lignes : le nombre à gauche, le reste à droite
+  const [freqN, ...freqRest] = r.frequency.split(' '), freqLabel = freqRest.join(' ');
+  const freqRow = r.frequency ? `<div class="reg-row reg-freq">${regIcon('freq')}<span class="reg-value">${freqN}</span><span class="reg-label">${freqLabel.charAt(0).toUpperCase() + freqLabel.slice(1)}</span></div>` : '';
   return `<div class="card regularity-card"><h3 class="analysis-section-title">Régularité</h3>
     <p class="reg-period">${periodPhrase()}</p>
     <div class="reg-list">
-      <div class="reg-row"><span class="reg-value">${r.count}</span><span class="reg-label">${r.count > 1 ? 'Séances' : 'Séance'}</span></div>
-      ${r.hasPrev ? `<div class="reg-row sub"><span class="reg-delta ${r.countDelta > 0 ? 'positive' : r.countDelta < 0 ? 'negative' : ''}">${r.countDelta > 0 ? '▲ +' : r.countDelta < 0 ? '▼ ' : '= '}${r.countDelta}</span><span class="reg-label">${periodPrevPhrase()}</span></div>` : ''}
-      <div class="reg-row"><span class="reg-value">${num(r.perWeek)}</span><span class="reg-label">Séances par semaine</span></div>
-      ${delta ? `<div class="reg-row sub">${delta}<span class="reg-label">${periodPrevPhrase()}</span></div>` : ''}
-      <div class="reg-row"><span class="reg-value">${r.active}<span class="reg-of"> / ${r.total}</span></span><span class="reg-label">${r.dayMode ? 'Jours actifs' : 'Semaines actives'}</span></div>
-      <div class="reg-row"><span class="reg-value">${r.streak}</span><span class="reg-label">Semaines d’affilée</span></div>
-      <div class="reg-row sub"><span class="reg-best">${r.best}</span><span class="reg-label">Ta meilleure série</span></div>
+      <div class="reg-row">${regIcon('count')}<span class="reg-value">${r.count}</span><span class="reg-label">${r.count > 1 ? 'Séances' : 'Séance'}</span></div>
+      ${freqRow}
+      <div class="reg-row">${regIcon('week')}<span class="reg-value">${num(r.perWeek)}</span><span class="reg-label">Séances par semaine</span></div>
+      <div class="reg-row">${regIcon('active')}<span class="reg-value">${r.active}<span class="reg-of"> / ${r.total}</span></span><span class="reg-label">${r.dayMode ? 'Jours actifs' : 'Semaines actives'}</span></div>
+      <div class="reg-row">${regIcon('streak')}<span class="reg-value">${r.streak}</span><span class="reg-label">Semaines d’affilée</span></div>
+      <div class="reg-row sub">${regIcon('best')}<span class="reg-best">${r.best}</span><span class="reg-label">Ta meilleure série</span></div>
     </div></div>`;
 }

@@ -144,6 +144,7 @@ async function exportData() {
         text: 'Sauvegarde du ' + new Date().toLocaleDateString(uiLocale()) + '.',
         files: [file],
       });
+      markBackup('file');
       return;
     } catch (error) {
       if (error && error.name === 'AbortError') return; // partage fermé par l'usager
@@ -151,6 +152,7 @@ async function exportData() {
     }
   }
   downloadBackupFile(blob, name);
+  markBackup('file');
 }
 
 function importData(event) {
@@ -213,4 +215,130 @@ async function resetData() {
       appAlert('Réinitialisation impossible', 'Erreur lors de la réinitialisation.', 'warn');
     });
   }
+}
+
+// ============================================================
+// DERNIÈRE SAUVEGARDE, RAPPEL, MODIFICATIONS NON GARDÉES, DONNÉES MISES DE CÔTÉ (1.8.193, co-auteur : Claude)
+// Écrans validés par elle le 9 déc. (prototypes « Proto 1 à 3 ») : ligne « Dernière sauvegarde » sous les boutons de
+// l'Historique, message après 10 séances sans sauvegarde, volet « Dernières modifications non gardées », volet
+// « Retrouver tes anciennes données ? ». Rien n'est envoyé nulle part : tout reste sur l'appareil.
+// ============================================================
+const LAST_BACKUP_KEY = 'h49_last_backup';          // { t: ms, n: nombre de séances alors, w: 'file' | 'drive' }
+const REMINDER_SEEN_KEY = 'h49_rappel_sauvegarde';   // dernier affichage du rappel (ms), au plus un tous les 3 jours
+const REMINDER_AFTER = 10;                           // séances sans sauvegarde avant le rappel
+const REMINDER_EVERY_MS = 3 * 86400000;
+const SPARE_STATE_KEY = 'h49_state_corrompu';        // état illisible mis de côté au démarrage (app.js)
+const SPARE_ASKED_KEY = 'h49_corrompu_vu';           // jour du dernier volet « Retrouver tes anciennes données ? »
+
+function getLastBackup() {
+  try { const o = JSON.parse(localStorage.getItem(LAST_BACKUP_KEY) || 'null'); return o && typeof o.t === 'number' ? o : null; } catch (e) { return null; }
+}
+// where : 'file' (fichier sur le téléphone, partage compris) ou 'drive'
+function markBackup(where) {
+  try {
+    localStorage.setItem(LAST_BACKUP_KEY, JSON.stringify({ t: Date.now(), n: state && state.history ? state.history.length : 0, w: where === 'drive' ? 'drive' : 'file' }));
+  } catch (e) { /* ignoré : la ligne « Dernière sauvegarde » sera seulement moins à jour */ }
+  renderBackupLast();
+}
+function sessionsSinceBackup() {
+  const n = state && state.history ? state.history.length : 0;
+  const b = getLastBackup();
+  return Math.max(0, n - (b ? b.n : 0));
+}
+
+// « aujourd'hui », « hier », « il y a 9 jours », « il y a 3 mois »
+function backupAgoText(t, now) {
+  const days = Math.max(0, Math.floor(((now || Date.now()) - t) / 86400000));
+  if (days === 0) return "aujourd'hui";
+  if (days === 1) return 'hier';
+  if (days < 60) return 'il y a ' + days + ' jours';
+  return 'il y a ' + Math.floor(days / 30) + ' mois';
+}
+function backupLastLine() {
+  const b = getLastBackup();
+  if (!b) return 'Aucune sauvegarde pour l’instant.';
+  return 'Dernière sauvegarde : ' + backupAgoText(b.t) + ', sur ' + (b.w === 'drive' ? 'Google Drive' : 'ce téléphone') + '.';
+}
+function renderBackupLast() {
+  const el = document.getElementById('backup-last');
+  if (!el) return;
+  const nb = state && state.history ? state.history.length : 0;
+  el.hidden = nb === 0 && !getLastBackup(); // rien à sauvegarder : pas de ligne
+  el.textContent = translateText(backupLastLine());
+}
+
+// Ouverture de l'Historique : la ligne, et le rappel s'il y a REMINDER_AFTER séances ou plus sans sauvegarde
+function showBackupInfo() {
+  renderBackupLast();
+  const n = sessionsSinceBackup();
+  if (n < REMINDER_AFTER) return;
+  let seen = 0;
+  try { seen = Number(localStorage.getItem(REMINDER_SEEN_KEY)) || 0; } catch (e) { /* ignoré */ }
+  if (Date.now() - seen < REMINDER_EVERY_MS) return;
+  try { localStorage.setItem(REMINDER_SEEN_KEY, String(Date.now())); } catch (e) { /* ignoré */ }
+  showToast(translateText(n + ' séances sans sauvegarde. Touche « Sauvegarder » pour garder une copie.'), 8000);
+}
+
+// Un volet qui s'ouvre fait disparaître le rappel (il passerait devant les boutons du volet)
+function dismissBackupReminder() {
+  const t = document.getElementById('toast');
+  if (t && t.classList.contains('show') && /sans sauvegarde\. Touche|without a backup\. Tap/.test(t.textContent)) t.classList.remove('show');
+}
+
+// Écriture refusée par le stockage de l'appareil (événement de saveState, app.js) : un seul volet par période d'échec
+let writeFailAskedFor = null;
+document.addEventListener('stockage-echec', () => {
+  const since = typeof localWrite !== 'undefined' ? localWrite.failedSince : null;
+  if (since && writeFailAskedFor === since) return;
+  writeFailAskedFor = since;
+  askSheet({ tone: 'warn', title: 'Dernières modifications non gardées',
+    text: "Cet appareil n'a pas pu garder tes dernières modifications (place pleine ou stockage bloqué).\n\nFais une sauvegarde maintenant pour ne rien perdre.",
+    ok: 'Sauvegarder', cancel: 'Plus tard' }).then(ok => { if (ok) openBackupSave(); });
+});
+
+// Réparation d'un JSON coupé (écriture interrompue) : on cherche le plus long début qui devient valide une fois
+// refermé, ce qui garde toutes les séances entières et perd au plus la dernière, incomplète.
+function salvageJson(text) {
+  if (typeof text !== 'string' || !text) return null;
+  const stack = []; const cuts = []; let inStr = false, esc = false;
+  const closers = () => stack.map(c => (c === '{' ? '}' : ']')).reverse().join('');
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inStr) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === '"') inStr = false; continue; }
+    if (c === '"') inStr = true;
+    else if (c === '{' || c === '[') stack.push(c);
+    else if (c === '}' || c === ']') { stack.pop(); cuts.push([i + 1, closers()]); }
+    else if (c === ',') cuts.push([i, closers()]);
+    if (cuts.length > 2000) cuts.splice(0, 1000);
+  }
+  for (let k = cuts.length - 1, tries = 0; k >= 0 && tries < 400; k--, tries++) {
+    try {
+      const o = JSON.parse(text.slice(0, cuts[k][0]) + cuts[k][1]);
+      if (o && typeof o === 'object' && Array.isArray(o.history)) return o;
+    } catch (e) { /* coupure suivante */ }
+  }
+  return null;
+}
+
+// Au démarrage : un état illisible mis de côté et réparable est proposé, au plus une fois par jour
+async function offerStateRecovery() {
+  let raw = null;
+  try { raw = localStorage.getItem(SPARE_STATE_KEY); } catch (e) { return; }
+  if (!raw) return;
+  const day = new Date().toISOString().slice(0, 10);
+  let asked = null;
+  try { asked = localStorage.getItem(SPARE_ASKED_KEY); } catch (e) { /* ignoré */ }
+  if (asked === day) return;
+  if (document.querySelector('#ask-overlay.open, #sheet-overlay.open, #fiche-overlay.open')) return;
+  const rec = salvageJson(raw);
+  const here = state && state.history ? state.history.length : 0;
+  if (!rec || rec.history.length === 0 || rec.history.length <= here) return; // rien de plus à retrouver : la copie reste en place
+  try { localStorage.setItem(SPARE_ASKED_KEY, day); } catch (e) { /* ignoré */ }
+  const ok = await askSheet({ tone: 'cloud', danger: true, title: 'Retrouver tes anciennes données ?',
+    text: "Des données qui n'ont pas pu être lues au dernier lancement ont été mises de côté sur cet appareil.\n\nLes restaurer remplace les données actuelles.",
+    ok: 'Restaurer', cancel: 'Plus tard' });
+  if (!ok) return;
+  const file = new File([JSON.stringify(rec)], 'donnees-retrouvees.json', { type: 'application/json' });
+  await window.importData({ target: { files: [file], value: '' } });
+  try { localStorage.removeItem(SPARE_STATE_KEY); } catch (e) { /* ignoré */ }
 }

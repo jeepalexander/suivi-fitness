@@ -8,6 +8,183 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.206] - 2026-12-11
+### Application (co-auteur : Claude)
+- Nouveautés de la production (depuis la 1.8.181) regroupées sous cette version, en français et en anglais, validées par elle ; aucun changement dans l'app.
+
+---
+
+## [1.8.205] - 2026-12-11
+### Premier lancement (co-auteur : Claude)
+- Sous Firefox, au premier lancement, la fenêtre sur le stockage n'apparaît plus par-dessus la page de présentation : elle vient après « Commencer » et le guide d'installation.
+
+---
+
+## [1.8.204] - 2026-12-11
+### Premier lancement (co-auteur : Claude)
+- Premier lancement : une page de présentation précède l'écran du prénom (icône, six arguments, « Commencer »), en français et en anglais.
+- L'écran du prénom dit « Bonjour, / Faisons connaissance » ; sur téléphone, le guide d'installation s'ouvre après « Commencer ».
+
+---
+
+## [1.8.203] - 2026-12-11
+### Séance (co-auteur : Claude)
+- Fin de séance : « Google Drive : accès expiré » ne s’affiche plus avec le récapitulatif, mais sur l’Historique, après « OK », avec la barre de sauvegarde ; la reconnexion part 1,5 s après.
+- La fenêtre « Nouvelle version » attend la fin de la sauvegarde.
+
+---
+
+## [1.8.202] - 2026-12-11
+### Séance (co-auteur : Claude)
+- Exercices tenus (planche, gainage latéral, corde à sauter, exercices saisis en « Durée ») : bouton « Démarrer » dans la gélule, chrono en plein écran avec décompte de 3 s, durée réglable (pas de 10 s, 15 s, 30 s, 1 min), son et vibration, 2e côté, temps reporté dans la série. Un temps inscrit se touche : « Refaire », « Corriger le temps », « Fermer ».
+- Machines de cardio : le chrono sous la saisie est retiré ; la cadence reste affichée après validation.
+- `js/chrono_tenu.js` (nouveau) ; `test_chrono_cardio.py` réécrit.
+
+---
+
+## [1.8.201] - 2026-12-10
+### Progression (co-auteur : Claude)
+- Progression : « Progression par séance » montre toutes les séances A, B, C… du programme ; sans assez de séances, barre vide et « --% »
+
+---
+
+## [1.8.200] - 2026-12-10
+### Programmes (co-auteur : Claude)
+- « Avec notre aide » et encadrés d’information : même gris que les boutons, aussi en sombre
+- Page « détail » d’une séance libre : images alignées comme dans un programme déplié, pointillé depuis la pastille « 1× »
+
+---
+
+## [1.8.199] - 2026-12-10
+### Programmes (co-auteur : Claude)
+- Page « détail » en sombre : « + de détail » et « Origine » au même gris que « Partager » ; le pointillé monte jusqu’à l’icône de boucle
+
+---
+
+## [1.8.198] - 2026-12-10
+### Programmes (co-auteur : Claude)
+- Page « détail » d'un programme ou d'une séance libre : exercices derrière « + de détail », durée et origine gardées, plus de « Pourquoi ce choix ? » ; « Partager » et « Ouvrir dans l'éditeur » en bas
+- Éditeur : « Partager le programme » retiré ; « Supprimer » (pastille grise, texte rouge) et « Enregistrer » sur une ligne
+- Accueil : plus d'appui long ni d'astuce ; toucher une tuile « En mémoire » ouvre son détail
+
+---
+
+## [1.8.197] - 2026-12-10
+### Programmes (co-auteur : Claude)
+- Exercice créé : les muscles travaillés se choisissent en touchant la silhouette ; ils comptent dans « Muscles travaillés ».
+- Muscles travaillés : légende « aucun, léger, moyen, fort, intense » (intense : 15 séries par semaine et plus).
+- Réattribuer : la liste montre toute la musculation (exercices créés en tête, filtres par catégorie), avec un avertissement si la façon de noter diffère.
+
+---
+
+## [1.8.196] - 2026-12-10
+### Programmes (co-auteur : Claude)
+- Réattribuer : seule la séance ouverte (programme et historique de cette séance) passe sur le nouvel exercice ; les autres séances ne changent pas.
+
+---
+
+## [1.8.195] - 2026-12-10
+### Programmes (co-auteur : Claude)
+- Menu ⋮ d’un exercice : icônes rondes (monter, descendre, modifier, réattribuer), tuiles rouges (retirer de la séance, supprimer l’exercice), « Fermer » en bas.
+- Réattribuer : les séances et les programmes d’un exercice passent à un autre, noté de la même façon.
+- Supprimer un exercice créé : ses séries sont gardées, transférées ou effacées, au choix.
+
+---
+
+## [1.8.194] - 2026-12-10
+### Programmes (co-auteur : Claude)
+- Exercice sur mesure : le champ « Pause » est aussi proposé pour le cardio (1:00 proposée, par pas de 15 s) ; le chrono de repos l'applique. Un ancien cardio sans réglage garde la pause par défaut (1:30).
+- Nouveau test `test_pause_cardio_perso.py`.
+
+---
+
+## [1.8.193] - 2026-12-09
+### Historique (co-auteur : Claude)
+- Ligne « Dernière sauvegarde : il y a 9 jours, sur ce téléphone. » sous les boutons Sauvegarder / Restaurer (aujourd'hui, hier, il y a x jours, il y a x mois ; « sur Google Drive » après une sauvegarde Drive ; « Aucune sauvegarde pour l'instant. » sinon). Enregistrée par une sauvegarde fichier (téléchargement ou partage réussi) et par une sauvegarde Drive (`markBackup`, `h49_last_backup`).
+- Rappel après 10 séances sans sauvegarde, à l'ouverture de l'Historique : « 10 séances sans sauvegarde. Touche « Sauvegarder » pour garder une copie. », au plus un tous les 3 jours ; il disparaît dès qu'un volet s'ouvre.
+### Données (co-auteur : Claude)
+- Volet « Dernières modifications non gardées » (Sauvegarder / Plus tard) quand l'appareil refuse l'écriture, une seule fois par période d'échec.
+- Volet « Retrouver tes anciennes données ? » (Restaurer rouge / Plus tard) : un état illisible mis de côté est réparé s'il est simplement coupé (`salvageJson` garde toutes les séances entières) et proposé au plus une fois par jour, seulement s'il contient plus de séances que l'état actuel.
+- Textes anglais ajoutés. Prototypes validés par elle le 9 déc. Nouveau test `test_sauvegarde_rappel.py` (64 contrôles) ; `test_drive_sauvegarde.py` adapté (seul un « < » qui ouvre une balise est retiré).
+
+---
+
+## [1.8.192] - 2026-12-09
+### Données (co-auteur : Claude)
+- Écriture locale sûre (`writeLocalState`, `saveState`, `app.js`) : si le stockage refuse l'écriture, on libère d'abord la copie d'avant la migration de 1.7.0 (`h49_state_v1_backup`) puis la copie d'un état mis de côté, on réessaie ; si tout échoue, l'erreur est levée (« Séance non enregistrée » en dépend) et signalée (`localWrite`, événement `stockage-echec`). `saveState` ne coupe plus l'action en cours et laisse partir la sauvegarde Drive.
+- Un état local illisible n'est plus effacé sans trace : il est mis de côté dans `h49_state_corrompu` avant d'être remplacé.
+- Mesures (1 000 séances, 3 ans) : état de 1,17 Mo, enregistrement 8 ms, démarrage 0,4 s : pas de migration vers IndexedDB nécessaire pour l'instant (à revoir vers 3 000 séances).
+- Nouveau test `test_stockage_securise.py` (13 contrôles). Aucun changement visible (le message d'échec et le rappel de sauvegarde attendent sa validation).
+
+---
+
+## [1.8.191] - 2026-12-09
+### Sécurité (co-auteur : Claude)
+- Faille corrigée : un identifiant de programme ou de séance piégé (fichier importé, sauvegarde Drive, état déjà rangé) pouvait exécuter du code en touchant « Activer », « Supprimer le programme » ou le choix du périmètre des statistiques. Les identifiants ne sont plus recopiés dans du JavaScript : ils passent par un attribut `data-id` (`this.dataset.id`).
+- Contenu extérieur assaini en deuxième couche (`js/security.js`, `window.sanitizeImportedState`) : clés `__proto__` / `constructor` / `prototype` ignorées, imbrication limitée à 12 niveaux, chaînes de 5 000 caractères au plus, caractères de contrôle et marques de sens d'écriture retirés, fichier de plus de 20 Mo refusé ; identifiants, statuts, types, clés de séance et objectifs ramenés à des formes sûres. Seul un « < » qui ouvre une balise est retiré : « < 1 min » (durée écrite par l'app) n'est plus abîmé.
+- Même assainissement sur l'état relu au démarrage (anciennes importations).
+- Nouveau test `test_contenu_externe.py` (15 contrôles) : état piégé importé ou rangé directement, tour de tous les écrans, clic sur les boutons touchés, sauvegarde honnête conservée à l'identique.
+
+---
+
+## [1.8.190] - 2026-12-10
+### Progression (co-auteur : Claude)
+- Graphiques de poids en tonnes (T) au-delà de 1000 kg (« Poids total soulevé » et « Volume cumulé ») ; total du titre écrit « T ».
+- Régularité : une icône par ligne, fréquence en 2e ligne, comparaisons avec la période précédente retirées.
+- Ombre sous l'en-tête fixe raccourcie (44 → 21 px).
+
+---
+
+## [1.8.189] - 2026-12-10
+### Programmes (co-auteur : Claude)
+- Exercice personnalisé : l’intertitre « Tu notes » est retiré, la phrase d’explication du choix figé revient.
+
+---
+
+## [1.8.188] - 2026-12-10
+### Programmes (co-auteur : Claude)
+- Modifier un exercice personnalisé : la phrase sous « Tu notes » est retirée.
+
+---
+
+## [1.8.187] - 2026-12-09
+### Programmes (co-auteur : Claude)
+- Exercice personnalisé : la pause se règle à la création (pas de 15 s) et passe avant celle de l’objectif du programme.
+- L’exercice se modifie après coup (menu ⋮ de l’éditeur, ou fiche) : un nouveau nom suit dans l’historique, les charges et la séance en cours. La façon de noter est figée après la première séance enregistrée.
+
+---
+
+## [1.8.186] - 2026-12-09
+### Programmes (co-auteur : Claude)
+- Exercices personnalisés : quand la recherche d'« Ajouter un exercice » ne trouve rien, « Créer « … » » ouvre « Nouvel exercice » (nom, catégorie, case « Polyarticulaire », saisie ; cardio compris).
+- Ils sont enregistrés avec les données (sauvegarde, Google Drive) et partent avec un programme partagé. Non comptés dans « Muscles travaillés ».
+
+---
+
+## [1.8.185] - 2026-12-09
+### Programmes (co-auteur : Claude)
+Page de détail d'un programme ou d'une séance libre : le nom est le titre de la page (plus « Ton programme » ni « Ta séance libre ») et la ligne de description sous la flèche passe de 13 à 17 px.
+
+---
+
+## [1.8.184] - 2026-12-09
+### Programmes (co-auteur : Claude)
+Page de détail d'un programme : le nom du programme remplace « Ton programme » dans l'en-tête ; il n'est plus répété sous la flèche.
+
+---
+
+## [1.8.183] - 2026-12-09
+### Progression (co-auteur : Claude)
+Tous les filtres de Progression sont mémorisés sur l'appareil : période, programme, poids ou cardio, exercice, exercice cardio, charge max ou volume.
+
+---
+
+## [1.8.182] - 2026-12-09
+### Séance (co-auteur : Claude)
+En modifiant une séance, un bandeau ambre avec un sticker MODIFICATION et le message remplace le titre et le nom de séance en haut de page ; le message flottant disparaît.
+
+---
+
 ## [1.8.181] - 2026-12-09
 ### Divers (co-auteur : Claude)
 - Phrases de la fenêtre « Nouvelle version » pour 1.8.166 à 1.8.180 (celles de 1.8.175 et 1.8.177 y sont regroupées).

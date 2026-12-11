@@ -10,6 +10,18 @@
 // null = élément actif par défaut ; sinon l'identifiant d'un programme / d'une séance libre, ou 'all'
 let statsScope = null;
 
+// 1.8.183 : tous les filtres de Progression sont mémorisés sur l'appareil (programme, poids/cardio, exercice, cardio, charge/volume)
+const FILTRES_KEY = 'h49_filtres';
+let savedFilters = (() => { try { const o = JSON.parse(localStorage.getItem(FILTRES_KEY)); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } })();
+function saveFilters() {
+  const sel = id => { const e = document.getElementById(id); return e && e.value ? e.value : undefined; };
+  savedFilters = {
+    scope: statsScope || undefined, hero: heroMode, exMode: currentExMetricMode,
+    exercise: sel('exercise-filter') || savedFilters.exercise, cardio: sel('cardio-filter') || savedFilters.cardio
+  };
+  try { localStorage.setItem(FILTRES_KEY, JSON.stringify(savedFilters)); } catch (e) { /* stockage indisponible : le choix vaut pour cette ouverture */ }
+}
+
 function currentStatsScope() {
   if (statsScope === 'all') return 'all';
   if (statsScope && (getProgram(statsScope) || (state.history || []).some(h => h.programId === statsScope))) return statsScope;
@@ -89,7 +101,7 @@ function openStatsScopeSheet() {
   const row = (it) => {
     const on = it.id === scope;
     return `
-      <button type="button" class="restore-item scope-item${on ? ' on' : ''}${it.libre ? ' libre' : ''}" ${it.has ? '' : 'disabled'} onclick="setStatsScope('${escapeHtml(it.id)}')">
+      <button type="button" class="restore-item scope-item${on ? ' on' : ''}${it.libre ? ' libre' : ''}" ${it.has ? '' : 'disabled'} data-id="${escapeHtml(it.id)}" onclick="setStatsScope(this.dataset.id)">
         <span class="mem-ico${it.id === 'all' ? ' grid' : ''}">${it.id === 'all' ? GRID_SVG : (it.libre ? '1×' : SWAP_SVG)}</span>
         <span class="restore-text"><span class="restore-name"><b>${escapeHtml(it.name)}</b></span><span class="restore-when">${it.has ? `<span class="scope-time">${periodTrainingTimeHtml(it.id)}</span>` : 'Pas encore de séance'}</span></span>
         <span class="restore-box round">${on ? CHECK_SVG : ''}</span>
@@ -100,6 +112,7 @@ function openStatsScopeSheet() {
 
 function setStatsScope(id) {
   statsScope = id;
+  saveFilters();
   currentVolumeFilter = 'all';
   updateSessionTypeButton();
   closeSheet();
@@ -142,7 +155,7 @@ function refreshSessionFilteredCharts() {
 function populateExerciseSelect() {
   const select = document.getElementById('exercise-filter');
   if(!select) return;
-  const previous = select.value;
+  const previous = select.value || savedFilters.exercise;
   select.innerHTML = '';
 
   const names = [];
@@ -188,6 +201,14 @@ function populateExerciseSelect() {
 // passe de « Kilomètres » à « Durée ».
 let heroMode = 'weight';          // 'weight' ou 'cardio'
 let heroCardioMetric = 'km';      // 'km' ou 'min'
+// Valeurs mémorisées, relues à l'ouverture (la validité du programme est revérifiée par currentStatsScope)
+if (savedFilters.scope) statsScope = savedFilters.scope;
+if (savedFilters.hero === 'cardio') heroMode = 'cardio';
+if (savedFilters.exMode === 'volume') {
+  currentExMetricMode = 'volume';
+  const bm = document.getElementById('btn-mode-max'), bv = document.getElementById('btn-mode-vol');
+  if (bm && bv) { bm.classList.remove('active'); bv.classList.add('active'); }
+}
 
 let heroTotalText = ''; // 1.8.170 : total de la période, posé par renderTonnageChart
 function updateHeroTitle() {
@@ -200,6 +221,7 @@ function updateHeroTitle() {
 function setHeroMode(m) {
   if (m !== 'weight' && m !== 'cardio') return;
   heroMode = m;
+  saveFilters();
   renderCharts();
 }
 
@@ -222,6 +244,7 @@ function updateSessionTypeButton() {
 
 function setExMetricMode(mode, btn) {
   currentExMetricMode = mode;
+  saveFilters();
   document.getElementById('btn-mode-max').classList.remove('active');
   document.getElementById('btn-mode-vol').classList.remove('active');
   btn.classList.add('active');
@@ -292,7 +315,7 @@ function renderTonnageChart() {
     }
     // 1.8.170 : le titre donne le poids cumulé sur la période affichée (en tonnes au-delà de 1000 kg)
     const totalKg = data.reduce((t, v) => t + v, 0);
-    heroTotalText = totalKg > 1000 ? `${fmtNum(totalKg / 1000, { maximumFractionDigits: 1 })} t` : `${Math.round(totalKg).toLocaleString(uiLocale())} kg`;
+    heroTotalText = totalKg > 1000 ? `${fmtNum(totalKg / 1000, { maximumFractionDigits: 1 })} T` : `${Math.round(totalKg).toLocaleString(uiLocale())} kg`;
   }
   updateHeroTitle();
   // séries tracées : Poids = tonnage (blanc, axe de gauche) ; Cardio = distance (blanc, axe de gauche) + durée (ambre, axe de droite)
@@ -387,7 +410,10 @@ function renderTonnageChart() {
     }]
   });
   tonnageChart.trendData = trend; tonnageChart.trendPct = th.pct; tonnageChart.watermark = watermark; tonnageChart.heroCal = cal; tonnageChart.sessionDots = shown.map(v => v > 0); // pour les tests
-  renderFixedYAxis(tonnageChart, 'hero-yaxis', v => (v === 0 ? `0 ${cardioMode ? 'km' : 'kg'}` : fmtNum(v, { maximumFractionDigits: 2 }))); // l'unité derrière le 0 de l'axe
+  // au-delà de 1000 kg, tout l'axe passe en tonnes (comme le total du titre), l'unité derrière le 0 de l'axe
+  const inTonnes = !cardioMode && tonnageChart.scales.y.max > 1000;
+  const yUnit = cardioMode ? 'km' : inTonnes ? 'T' : 'kg';
+  renderFixedYAxis(tonnageChart, 'hero-yaxis', v => (v === 0 ? `0 ${yUnit}` : fmtNum(inTonnes ? v / 1000 : v, { maximumFractionDigits: 2 })));
 }
 
 // 1RM estimé d'une séance (formule d'Epley) : meilleure série de la séance ; null si aucune série valide.
@@ -446,6 +472,7 @@ function updateExerciseSteppers() { updateSteppers('exercise-filter', 'exercise-
 
 function renderExerciseChart() {
   updateExerciseSteppers();
+  saveFilters();
   const canvas = document.getElementById('exerciseChart');
   if(!canvas) return;
   const ctx = canvas.getContext('2d');
@@ -618,7 +645,11 @@ function renderExerciseChart() {
   });
   exerciseChart.recordIdx = { max: recMaxIdx, rm: recRmIdx }; // 1.8.111 : pour les tests
   exerciseChart.sessionData = chartData; exerciseChart.sessionRm = rmData; exerciseChart.sessionLabels = labels; // 1.8.148 : un point par séance, pour les tests
-  renderFixedYAxis(exerciseChart, 'exercise-yaxis');
+  // volume cumulé au-delà de 1000 kg : axe en tonnes, l'unité sur la graduation du bas (l'axe ne part pas forcément de 0)
+  const volTonnes = currentExMetricMode === 'volume' && exerciseChart.scales.y.max > 1000;
+  renderFixedYAxis(exerciseChart, 'exercise-yaxis', volTonnes
+    ? v => fmtNum(v / 1000, { maximumFractionDigits: 2 }) + (v === exerciseChart.scales.y.min ? ' T' : '')
+    : undefined);
   if (sbox.wrap) sbox.wrap.scrollLeft = sbox.wrap.scrollWidth; // on arrive sur la période la plus récente
 }
 
@@ -650,6 +681,7 @@ function statsCardioNames(scope = currentStatsScope()) {
 }
 
 function renderCardioChart() {
+  saveFilters();
   const canvas = document.getElementById('cardioChart');
   if (!canvas) return;
   if (cardioChart) { cardioChart.destroy(); cardioChart = null; }
@@ -659,7 +691,7 @@ function renderCardioChart() {
   if (card) card.hidden = names.length === 0;
   if (!names.length) return;
   if (select) {
-    const prev = select.value;
+    const prev = select.value || savedFilters.cardio;
     select.innerHTML = names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)} · ${cardioUnit(n).suffix}</option>`).join('');
     select.value = names.includes(prev) ? prev : names[0];
     select.hidden = names.length < 2;

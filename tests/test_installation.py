@@ -30,6 +30,8 @@ FAUX_SIGNAL = """(() => { const e = new Event('beforeinstallprompt', { cancelabl
   window.dispatchEvent(e); })()"""
 INSTALLEE = "window.matchMedia = (q => (m => /display-mode: standalone/.test(m) ? { matches: true, media: m, addEventListener(){}, removeEventListener(){}, addListener(){}, removeListener(){} } : q(m)))(window.matchMedia.bind(window));"
 
+from harness import passer_bienvenue
+
 def page(br, ua=None, seed=False, scheme='light', installee=False, w=390, h=844):
     opts = dict(locale='fr-FR', viewport={'width': w, 'height': h}, device_scale_factor=2, color_scheme=scheme, service_workers='block')
     if ua: opts.update(user_agent=ua, is_mobile=True, has_touch=True)
@@ -54,6 +56,8 @@ with Srv() as base, sync_playwright() as p:
             ctx, pg, errs = page(br, ua, scheme=scheme)
             pg.goto(base + 'index.html'); pg.wait_for_timeout(1300)
             t = f'[{kind} {scheme}]'
+            check(f'{t} 1.8.204 : pas de fenêtre sur la page de présentation', pg.locator('.wel').count() == 1 and not ouvert(pg))
+            passer_bienvenue(pg, 1000)
             check(f'{t} fenêtre ouverte au premier lancement, devant l\'écran du prénom', ouvert(pg) and pg.locator('#onb-name').count() == 1)
             check(f'{t} titre « {TITRES[kind]} »', titre(pg) == TITRES[kind], titre(pg))
             n = pg.locator('#ask-overlay .inst-steps li').count()
@@ -86,6 +90,7 @@ with Srv() as base, sync_playwright() as p:
                 check(f'{t} fermée : l\'écran du prénom reste là', not ouvert(pg) and pg.is_visible('#onb-name'))
                 check(f'{t} mémorisé sur le téléphone (h49_install_vu)', pg.evaluate("localStorage.getItem('h49_install_vu')") == '1')
                 pg.reload(); pg.wait_for_timeout(1300)
+                passer_bienvenue(pg, 1000)
                 check(f'{t} ne revient pas au lancement suivant', not ouvert(pg))
             check(f'{t} aucune erreur', not errs, errs)
             ctx.close()
@@ -93,6 +98,7 @@ with Srv() as base, sync_playwright() as p:
     # --- Android : le guide devient le bouton quand le signal d'installation arrive ; le bouton ouvre la fenêtre du système ---
     ctx, pg, errs = page(br, UA['androidGuide'])
     pg.goto(base + 'index.html'); pg.wait_for_timeout(1300)
+    passer_bienvenue(pg, 1000)
     pg.evaluate(FAUX_SIGNAL); pg.wait_for_timeout(300)
     check('[android] signal reçu pendant le guide : « Installe l\'app » avec « Installer l\'app » / « Plus tard »',
           titre(pg) == "Installe l'app" and pg.inner_text('#ask-ok') == "Installer l'app" and pg.inner_text('#ask-cancel') == 'Plus tard' and pg.locator('#ask-overlay .inst-steps').count() == 0)
@@ -106,6 +112,7 @@ with Srv() as base, sync_playwright() as p:
     ctx, pg, errs = page(br, UA['androidGuide'], scheme='dark')
     pg.add_init_script("window.addEventListener('DOMContentLoaded', () => " + FAUX_SIGNAL + ")")
     pg.goto(base + 'index.html'); pg.wait_for_timeout(1300)
+    passer_bienvenue(pg, 1000)
     check('[android sombre] signal déjà là : bouton « Installer l\'app » d\'emblée', pg.inner_text('#ask-ok') == "Installer l'app" if ouvert(pg) else False)
     pg.evaluate("document.activeElement && document.activeElement.blur()"); pg.wait_for_timeout(200)
     pg.screenshot(path=f'{OUT}/android_dark.png')
@@ -114,6 +121,7 @@ with Srv() as base, sync_playwright() as p:
     # --- 1.8.133 : après l'installation (appinstalled), « C'est installé ! » avec l'icône ---
     ctx, pg, errs = page(br, UA['androidGuide'])
     pg.goto(base + 'index.html'); pg.wait_for_timeout(1300)
+    passer_bienvenue(pg, 1000)
     pg.evaluate(FAUX_SIGNAL); pg.wait_for_timeout(300)
     pg.click('#ask-ok'); pg.wait_for_timeout(200)
     pg.evaluate("window.dispatchEvent(new Event('appinstalled'))"); pg.wait_for_timeout(300)
@@ -130,6 +138,7 @@ with Srv() as base, sync_playwright() as p:
         ctx, pg, errs = page(br, UA['androidGuide'], scheme=scheme)
         pg.add_init_script("navigator.getInstalledRelatedApps = async () => [{ platform: 'webapp', url: location.origin + '/manifest.json' }];")
         pg.goto(base + 'index.html'); pg.wait_for_timeout(1300)
+        passer_bienvenue(pg, 1000)
         check(f'[déjà installée {scheme}] « L\'app est déjà installée », icône, un bouton gris « Continuer dans le navigateur »',
               titre(pg) == "L'app est déjà installée" and pg.locator('#ask-overlay .inst-steps').count() == 0 and pg.locator('#ask-overlay .inst-solo img').count() == 1
               and pg.inner_text('#ask-ok') == 'Continuer dans le navigateur' and 'btn-secondary' in pg.get_attribute('#ask-ok', 'class'))
@@ -143,6 +152,7 @@ with Srv() as base, sync_playwright() as p:
     # --- iPhone, messagerie : « Copier le lien » ---
     ctx, pg, errs = page(br, UA['messIphone'])
     pg.goto(base + 'index.html'); pg.wait_for_timeout(1300)
+    passer_bienvenue(pg, 1000)
     pg.click('#ask-ok'); pg.wait_for_timeout(400)
     check('[messIphone] « Copier le lien » : message « Lien copié » ou adresse à recopier', titre(pg) in ('Lien copié', 'Copie impossible'), titre(pg))
     ctx.close()
@@ -150,6 +160,7 @@ with Srv() as base, sync_playwright() as p:
     # --- App installée (plein écran) : ni fenêtre, ni carte ---
     ctx, pg, errs = page(br, UA['safari26'], installee=True)
     pg.goto(base + 'index.html'); pg.wait_for_timeout(1300)
+    passer_bienvenue(pg, 1000)
     check('[installée] aucune fenêtre au premier lancement', not ouvert(pg))
     pg.evaluate("localStorage.setItem('h49_state', JSON.stringify({programs:[],history:[],userName:'Test'}))"); pg.reload(); pg.wait_for_timeout(800)
     pg.evaluate("switchTab('reglages')"); pg.wait_for_timeout(200)
@@ -171,6 +182,7 @@ with Srv() as base, sync_playwright() as p:
     ctx.close()
     ctx, pg, errs = page(br, None, seed=False)
     pg.goto(base + 'index.html'); pg.wait_for_timeout(1300)
+    passer_bienvenue(pg, 1000)
     check('[ordinateur] premier lancement : pas de fenêtre', not ouvert(pg) and pg.is_visible('#onb-name'))
     ctx.close()
 
@@ -178,6 +190,7 @@ with Srv() as base, sync_playwright() as p:
     for scheme in ('light', 'dark'):
         ctx, pg, errs = page(br, UA['safari26'], seed=True, scheme=scheme)
         pg.goto(base + 'index.html'); pg.wait_for_timeout(1300)
+        passer_bienvenue(pg, 1000)
         check(f'[réglages {scheme}] usager avec des données : pas de fenêtre au lancement', not ouvert(pg))
         pg.evaluate("switchTab('reglages'); window.scrollTo(0, 0)"); pg.wait_for_timeout(300)
         check(f'[réglages {scheme}] carte « Installer l\'app » en tête des Réglages', pg.is_visible('#install-card') and pg.evaluate("document.querySelector('#tab-reglages > .card').id") == 'install-card')

@@ -3,8 +3,9 @@
 // Carte « Muscles travaillés » de Progression (co-auteur : Claude) : deux silhouettes (3/4 face et dos) dont les
 // zones se colorent selon les séries faites sur la période et le programme choisis en haut de la page.
 //   Compte : 1 par série faite pour un muscle principal, 0,5 pour un muscle secondaire ; moyenne par semaine
-//   depuis la première séance de la période (une semaine au moins). Jaune : moins de 5, orange : 5 à moins de 10,
-//   rouge : 10 et plus. Exercices de cardio (et noms hors catalogue) non comptés.
+//   depuis la première séance de la période (une semaine au moins). Jaune (léger) : moins de 5, orange (moyen) : 5 à
+//   moins de 10, rouge (fort) : 10 à moins de 15, rouge sombre (intense) : 15 et plus. Cardio non compté ; un exercice
+//   créé compte ses muscles choisis sur la silhouette (js/exercices_perso.js), chacun pour 1.
 // Images : muscles/<femme|homme>/<clair|sombre>/ (fond du corps, puis un calque par muscle et par niveau).
 const MUSCLE_SILHOUETTE_KEY = 'h49_silhouette';   // 'homme' ; sinon femme
 
@@ -110,12 +111,19 @@ function setSilhouettePreference(v) {
   renderMuscleCard();
 }
 
+function muscleParts(name) {
+  const known = MUSCLES_PAR_EXERCICE[name];
+  if (known) return known;
+  const chosen = exInfo(name).muscles;
+  return chosen ? Object.fromEntries(chosen.map(m => [m, 1])) : null;
+}
+
 // Séries par muscle et par semaine, d'après les filtres de la page
 function muscleWeeklySets() {
   const hist = statsHistory().filter(h => periodContains(h.date));
   const total = {};
   hist.forEach(h => (h.exercises || []).forEach(ex => {
-    const parts = MUSCLES_PAR_EXERCICE[canonicalExerciseName(ex.name)];
+    const parts = muscleParts(canonicalExerciseName(ex.name));
     if (!parts || !Array.isArray(ex.sets)) return;
     const done = ex.sets.filter(isPerformedSet).length;
     Object.keys(parts).forEach(m => { total[m] = (total[m] || 0) + parts[m] * done; });
@@ -127,20 +135,27 @@ function muscleWeeklySets() {
   return total;
 }
 function muscleLevel(n) {
-  return n >= 10 ? 'intense' : n >= 5 ? 'normal' : n > 0 ? 'un_peu' : null;
+  return n >= 15 ? 'max' : n >= 10 ? 'intense' : n >= 5 ? 'normal' : n > 0 ? 'un_peu' : null;
+}
+// Le niveau « max » reprend le calque « intense », assombri (classe muscle-max, style.css)
+function muscleLayer(dir, vue, m, level) {
+  return `<img src="${dir}${vue}/${m}_${level === 'max' ? 'intense' : level}.webp"${level === 'max' ? ' class="muscle-max"' : ''} alt="" width="300" height="750" loading="lazy" decoding="async">`;
+}
+function muscleImagesDir() {
+  const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'sombre' : 'clair';
+  return `muscles/${muscleSilhouette()}/${theme}/`;
 }
 
 function renderMuscleCard() {
   const box = document.getElementById('muscle-figures');
   if (!box) return;
   const sets = muscleWeeklySets();
-  const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'sombre' : 'clair';
-  const dir = `muscles/${muscleSilhouette()}/${theme}/`;
+  const dir = muscleImagesDir();
   const img = src => `<img src="${src}" alt="" width="300" height="750" loading="lazy" decoding="async">`;
   box.innerHTML = Object.keys(MUSCLE_VUES).map(v => `<div class="muscle-fig" data-vue="${v}" role="img" aria-label="${v === 'avant' ? 'Silhouette de face' : 'Silhouette de dos'}">${
     img(`${dir}${v}_base.webp`)}${MUSCLE_VUES[v].map(m => {
       const level = muscleLevel(sets[m] || 0);
-      return level ? img(`${dir}${v}/${m}_${level}.webp`) : '';
+      return level ? muscleLayer(dir, v, m, level) : '';
     }).join('')}</div>`).join('');
 }
 syncSilhouetteChoice();

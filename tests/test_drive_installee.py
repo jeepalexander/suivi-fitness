@@ -147,6 +147,8 @@ with Srv() as base, sync_playwright() as p:
     # 1.7.63 : la reconnexion attend le « OK » de la fenêtre de fin de séance
     check("installée + accès expiré : avant « OK », aucune reconnexion et la fenêtre de fin reste affichée",
           not log['auth'] and pg.evaluate("!!document.getElementById('finish-overlay')"), f"{len(log['auth'])} redirection(s)")
+    check("installée + accès expiré : pas de message « accès expiré » sur la fenêtre de fin",
+          not any('accès expiré' in d for d in pg.evaluate("window.__toastLog || []")), pg.evaluate("window.__toastLog || []"))
     pg.evaluate("finishDialogOk()"); pg.wait_for_timeout(5000)
     saved = pg.evaluate("JSON.parse(sessionStorage.getItem('__tl')||'[]')")
     check("installée + accès expiré : un message annonce la reconnexion automatique", any('Google Drive : accès expiré, reconnexion automatique' in d for d in saved), str(saved[-1:])[:160])

@@ -302,15 +302,42 @@ let lastUpdateCheck = 0;
 // ============================================================
 // 4. DONNÉES : SAUVEGARDE ET OUTILS COMMUNS
 // ============================================================
+// 1.8.192 (co-auteur : Claude) : écriture locale sûre. Si le stockage refuse l'écriture (place pleine, mode privé…),
+// on libère d'abord les copies de secours devenues secondaires (copie d'avant la migration de 1.7.0, puis copie d'un
+// état illisible mis de côté), on réessaie, puis on lève l'erreur : le message « Séance non enregistrée » de
+// js/seance.js en dépend. `localWrite` garde l'état de la dernière écriture (lu par l'interface, voir plus tard).
+const LOCAL_SPARE_KEYS = ['h49_state_v1_backup', 'h49_state_corrompu'];
+const localWrite = { ok: true, failedSince: null, lastError: '' };
 function writeLocalState(data) {
-  localStorage.setItem('h49_state', JSON.stringify(data));
+  const text = JSON.stringify(data);
+  const attempt = () => { localStorage.setItem('h49_state', text); };
+  try {
+    attempt();
+  } catch (first) {
+    let done = false, last = first;
+    for (const key of LOCAL_SPARE_KEYS) {
+      try { localStorage.removeItem(key); attempt(); done = true; break; } catch (e) { last = e; }
+    }
+    if (!done) {
+      if (localWrite.ok) localWrite.failedSince = Date.now();
+      localWrite.ok = false; localWrite.lastError = String(last && last.name || last);
+      console.error('Écriture locale impossible', last);
+      throw last;
+    }
+  }
+  localWrite.ok = true; localWrite.failedSince = null; localWrite.lastError = '';
 }
 
 function saveState() {
   if (state && state.history) {
     state.history.sort((a, b) => new Date(a.date) - new Date(b.date));
   }
-  writeLocalState(state);
+  // 1.8.192 : une écriture refusée ne coupe plus l'action en cours (l'état en mémoire reste juste et la sauvegarde
+  // Drive part quand même) ; `localWrite.ok` dit que l'appareil n'a pas gardé les dernières modifications.
+  // L'événement n'est envoyé qu'ici : l'enregistrement d'une séance (js/seance.js) a son propre message.
+  try { writeLocalState(state); } catch (e) {
+    try { document.dispatchEvent(new CustomEvent('stockage-echec', { detail: { error: localWrite.lastError } })); } catch (e2) { /* ignoré */ }
+  }
   scheduleDriveSync(); // Google Drive : la sauvegarde complète suit les modifications (si l'accès est valide)
 }
 
@@ -320,6 +347,7 @@ function clearEditState() {
   editingOriginalDuration = null;
   editingOriginalIsDeload = false;
   selectedSessionIndex = null;
+  document.body.classList.remove('editing-seance');
 }
 
 // 1.8.92 (co-auteur : Claude) : tonnage juste avec deux haltères. La série garde le poids d'un haltère (comme sur
@@ -383,6 +411,8 @@ const PROGRAM_GOALS = ['masse', 'force', 'forme', 'endurance', 'gras'];
 function goalPrescription(ref, goal) {
   const info = typeof ref === 'object' && ref ? ref : exInfo(ref);
   const base = { reps: info.reps, rest: info.rest };
+  // Exercice personnalisé dont la pause a été réglée à la main : elle passe avant celle de l'objectif
+  if (info.restChosen) return { reps: goalPrescription({ ...info, restChosen: false }, goal).reps, rest: info.rest };
   if (!goal || info.cardio || info.mode === 'time' || info.group === 'Abdos' || info.group === 'Cardio') return base;
   if (goal === 'force') {
     if (!info.poly) return base;
@@ -583,6 +613,7 @@ function mergeRemovedExercises() {
 
 function normalizePrograms() {
   if (!state) return;
+  if (typeof syncCustomExercises === 'function') syncCustomExercises(); // exercices personnalisés (js/exercices_perso.js)
   mergeRemovedExercises();
   if (!Array.isArray(state.programs)) state.programs = [];
   if (!state.deload || typeof state.deload !== 'object') state.deload = { shift: 0, postponedAt: null };
@@ -715,7 +746,7 @@ function onCardioInput(el) {
   const dEl = row.querySelector('.weight-input');
   if (el === dEl) dEl.value = formatDurationDigits(dEl.value);
   // 1.8.104 : la pastille sous la ligne porte le chronomètre, puis la cadence une fois la série validée (js/chronos.js)
-  refreshCardioChrono();
+  refreshCardioCadence();
 }
 
 function isPerformedCardioSet(set) {
@@ -896,6 +927,7 @@ let seanceFrom = 'programme';
 function switchTab(tabName) {
   if (tabName === 'seance') seanceFrom = editingOriginalId !== null ? 'historique' : 'programme';
   if (tabName === 'reglages') syncDeloadChoice();
+  if (tabName === 'historique' && typeof showBackupInfo === 'function') showBackupInfo(); // 1.8.193 : « Dernière sauvegarde » et rappel
   if (tabName === 'reglages') loadGoogleIdentity(); // 1.7.65 : préchargé avant un appui sur « Se connecter »
   if (tabName === 'reglages') { const n = document.getElementById('settings-name'); if (n && typeof userName === 'function') n.value = userName(); } // 1.8.62
   document.querySelectorAll('.container').forEach(c => c.classList.remove('active'));
@@ -1019,6 +1051,7 @@ function requestPersistentStorage() {
 // Appelée au démarrage et quand la fenêtre d'installation se ferme ; attend qu'aucune autre fenêtre ne soit ouverte
 async function maybeExplainPersist() {
   if (!persistExplainPending) return;
+  if (typeof welcomePending === 'function' && welcomePending()) return;     // 1.8.205 : rappelée par « Commencer »
   if (document.querySelector('#ask-overlay.open, #sheet-overlay.open')) return;   // rappelée à la fermeture
   persistExplainPending = false;
   try { localStorage.setItem(PERSIST_SEEN_KEY, '1'); } catch (e) {}
@@ -1066,8 +1099,12 @@ async function initApp() {
   if (saved) {
     try {
       state = JSON.parse(saved);
+      // 1.8.191 : un état rangé par une ancienne version (ou importé avant l'assainissement) passe par la même couche de sécurité
+      if (typeof window.sanitizeImportedState === 'function') state = window.sanitizeImportedState(state);
     } catch (e) {
       console.error("Sauvegarde locale corrompue, réinitialisation.", e);
+      // 1.8.192 : l'état illisible est mis de côté avant d'être remplacé (jamais effacé sans trace)
+      try { localStorage.setItem('h49_state_corrompu', saved); } catch (e2) { /* place pleine : on renonce à la copie */ }
       localStorage.removeItem('h49_state');
       state = { nextType: 'A', history: [], weights: [], lastWeights: {} };
     }
@@ -1113,6 +1150,7 @@ async function initApp() {
   // Ajout de la vérification du déload au chargement
   displayDeloadNotificationIfNeeded();
   receiveProgramFromLocation(); // 1.7.52 : app ouverte par le lien d'un programme partagé
+  setTimeout(() => { if (typeof offerStateRecovery === 'function') offerStateRecovery(); }, 2500); // 1.8.193 : données mises de côté
 }
 
 document.addEventListener('DOMContentLoaded', initApp);
