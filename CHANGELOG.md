@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.205] - 2026-12-11
+### Premier lancement (co-auteur : Claude)
+- Sous Firefox, au premier lancement, la fenêtre sur le stockage n'apparaît plus par-dessus la page de présentation : elle vient après « Commencer » et le guide d'installation.
+
+---
+
 ## [1.8.204] - 2026-12-11
 ### Premier lancement (co-auteur : Claude)
 - Premier lancement : une page de présentation précède l'écran du prénom (icône, six arguments, « Commencer »), en français et en anglais.

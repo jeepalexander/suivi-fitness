@@ -91,7 +91,10 @@ function welcomeHtml() {
 function startFromWelcome() {
   welcomeDone = true;
   renderProgramOverview();
-  if (typeof maybeShowInstallAtStart === 'function') setTimeout(maybeShowInstallAtStart, 300);
+  setTimeout(() => {
+    if (typeof maybeShowInstallAtStart === 'function') maybeShowInstallAtStart();
+    if (typeof maybeExplainPersist === 'function') maybeExplainPersist();   // après le guide, ou seule sur ordinateur
+  }, 300);
 }
 function onboardingInput(el) { const b = document.getElementById('onb-continue'); if (b) b.disabled = !el.value.trim(); }
 function onboardingContinue(ev) {

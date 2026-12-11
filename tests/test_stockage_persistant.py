@@ -84,6 +84,8 @@ with Srv() as base, sync_playwright() as p:
         pg.add_init_script(fake(False))
         pg.goto(base + 'index.html'); pg.wait_for_timeout(2200)
         t = lambda: pg.evaluate("(document.querySelector('#ask-overlay.open #ask-title')||{}).textContent||''")
+        check(f'[Firefox {scheme}] 1er lancement : rien par-dessus la page de présentation', t() == '' and pg.evaluate("window.__persistCalls") == 0, t())
+        passer_bienvenue(pg)
         check(f'[Firefox {scheme}] 1er lancement : la fenêtre d\'installation d\'abord, pas encore de demande', t() == "Installe l'app" and pg.evaluate("window.__persistCalls") == 0, t())
         pg.click('#ask-ok'); pg.wait_for_timeout(600)
         check(f'[Firefox {scheme}] puis « Garder tes séances sur ce téléphone », qui cite la question de Firefox, dit que tout reste dans le téléphone et conseille Google Drive',

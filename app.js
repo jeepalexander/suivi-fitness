@@ -1051,6 +1051,7 @@ function requestPersistentStorage() {
 // Appelée au démarrage et quand la fenêtre d'installation se ferme ; attend qu'aucune autre fenêtre ne soit ouverte
 async function maybeExplainPersist() {
   if (!persistExplainPending) return;
+  if (typeof welcomePending === 'function' && welcomePending()) return;     // 1.8.205 : rappelée par « Commencer »
   if (document.querySelector('#ask-overlay.open, #sheet-overlay.open')) return;   // rappelée à la fermeture
   persistExplainPending = false;
   try { localStorage.setItem(PERSIST_SEEN_KEY, '1'); } catch (e) {}
