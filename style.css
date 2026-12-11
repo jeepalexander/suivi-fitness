@@ -1184,6 +1184,9 @@ body[data-tab="seance"] #page-title { overflow-wrap: anywhere; }
 .carte-img { display: block; margin: 0 auto; max-width: 100%; max-height: calc(92 * var(--app-h) / 100 - 120px); border-radius: 21px; box-shadow: var(--shadow-sheet); }
 .carte-box .btn { margin-top: 8px; }
 .exercise-share { margin-top: 13px; }
+/* Records (Trophées) : partager la carte d'un record de charge ; zone de toucher de 32 × 44 px sans épaissir la ligne */
+.record-share { flex: none; display: flex; align-items: center; justify-content: center; width: 32px; height: 44px; margin: -13px 0; padding: 0; border: 0; background: none; color: var(--success); cursor: pointer; }
+.record-share svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .exercise-share[hidden] { display: none; } /* .btn impose display: block */
 
 /* ============================================

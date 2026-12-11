@@ -126,7 +126,7 @@ with Srv() as url, sync_playwright() as p:
             {{id:-1,date:'2026-11-07',type:'B',kind:'program',programId:'p1',sessionKey:'B',tonnage:9999,exercises:[]}}]}})()""")
         e = pg.evaluate(f"(()=>{{const e={base};const p=previousSameSession(e);return {{prev:p&&p.id,recs:sessionRecords(e)}}}})()")
         ok(tag + "précédente = dernière séance A du même programme (pas la B)", e['prev'] == -2, e)
-        ok(tag + "records : charge (72.5 kg) et allure du rameur (2:05 /500 m, 1.7.89)", e['recs'] == [{'name': 'Développé couché', 'value': '72.5 kg', 'kg': 72.5, 'gain': 2.5}, {'name': 'Rameur', 'value': '2:05 /500 m'}], e['recs'])
+        ok(tag + "records : charge (72.5 kg) et allure du rameur (2:05 /500 m, 1.7.89)", e['recs'] == [{'name': 'Développé couché', 'value': '72.5 kg', 'kg': 72.5, 'gain': 2.5}, {'name': 'Rameur', 'value': '2:05 /500 m', 'cardio': {'cur': 125, 'prev': 150}}], e['recs'])
         # 1.8.110 : record battu dans un nouveau programme (1re séance), au poids du corps, et séries non faites ignorées
         r2 = pg.evaluate("""(()=>{const keep=state.history;state.history=[
             {id:-5,date:'2026-10-01',type:'A',kind:'program',programId:'p0',sessionKey:'A',exercises:[
@@ -137,7 +137,7 @@ with Srv() as url, sync_playwright() as p:
           state.history=[{id:-6,date:'2026-10-01',exercises:[{name:'Développé couché',sets:[{weight:90,reps:0}]},{name:'Tractions',sets:[{weight:70,reps:12,lest:0}]}]}];
           const b=sessionRecords(e); state.history=keep; return {a,b};})()""")
         ok(tag + "1re séance d'un nouveau programme : records comparés à tout l'historique, poids du corps compris (1.8.110)",
-           r2['a'] == [{'name': 'Développé couché', 'value': '82.5 kg', 'kg': 82.5, 'gain': 2.5}, {'name': 'Tractions', 'value': '10 rép.'}, {'name': 'Dips', 'value': '8 rép.'}], r2['a'])
+           [(x['name'], x['value']) for x in r2['a']] == [('Développé couché', '82.5 kg'), ('Tractions', '10 rép.'), ('Dips', '8 rép.')] and r2['a'][1]['bw']['cur']['reps'] == 10, r2['a'])
         ok(tag + "série non faite (0 rép.) ignorée ; pas de record au poids du corps sous l'ancien meilleur (1.8.110)",
            [(x['name'], x['value']) for x in r2['b']] == [('Développé couché', '82.5 kg')], r2['b'])
         pg.evaluate(f"(()=>{{const e={base};openFinishDialog(e,previousSameSession(e),sessionRecords(e))}})()")
@@ -189,6 +189,23 @@ with Srv() as url, sync_playwright() as p:
         if SHOTS and w == 390: pg.wait_for_timeout(400); pg.screenshot(path='/tmp/claude-0/fin_popup_sombre.png')
         pg.evaluate("closeFinishDialog(); setThemePreference('light')")
 
+        visuels = pg.evaluate("['Développé couché','Curl barre EZ','Développé incliné haltères','Rowing unilatéral','Presse à cuisses','Leg curl','Tirage vertical','Extension triceps','Curl poulie'].map(carteVisuel)")
+        ok(tag + "affiche : dessin central selon le matériel",
+           visuels == ['barre', 'barre', 'halteres', 'haltere_seul', 'machine', 'machine', 'poulie', 'poulie', 'poulie'], visuels)
+        appareils = pg.evaluate("['Rameur','Ski trainer','Vélo','Vélo elliptique','Tapis de course','Stair climber','Corde à sauter'].map(carteVisuel)")
+        ok(tag + "affiche : un dessin par appareil de cardio",
+           appareils == ['rameur', 'ski', 'velo', 'elliptique', 'tapis', 'stair', 'corde'], appareils)
+        cardio = pg.evaluate("""(()=>{const e={id:1,date:'2026-12-11',tonnage:0,exercises:[{name:'Rameur',cardio:true,sets:[{seconds:480,meters:2000}]}]};
+          const d=carteData(e,[{name:'Rameur',value:'2:00 /500 m',cardio:{cur:120,prev:125}}]);return [d.poids,d.unite,d.plus,d.milieu,d.droite]})()""")
+        ok(tag + "affiche cardio : allure, gain, distance et durée", cardio == ['2:00', '/500 M', '−0:05', '2\u202f000 M', '8:00'] or cardio == ['2:00', '/500 M', '−0:05', '2 000 M', '8:00'], cardio)
+        ok(tag + "affiche : les dix-sept dessins se chargent",
+           pg.evaluate("carteLoadAssets().then(a=>Object.values(a.visuels).filter(i=>i.naturalWidth>0).length)") == 17)
+        vol = pg.evaluate("""(()=>{const keep=state.history; state.history=[{id:1,date:'2026-12-01',tonnage:5000,exercises:[]},{id:2,date:'2026-12-05',tonnage:8000,exercises:[]}];
+          const e={id:3,date:'2026-12-11',tonnage:9250,exercises:[{name:'Développé couché',sets:[{weight:80,reps:8},{weight:80,reps:7}]}]};
+          const a=sessionRecords(e).find(r=>r.volume); e.tonnage=7000; const b=sessionRecords(e).find(r=>r.volume); e.tonnage=9250;
+          const d=carteData(e,[a]); state.history=keep; return [!!a, !!b, d.visuel, d.poids, d.plus, d.milieu, d.droite]})()""")
+        ok(tag + "record de volume : affiche du casque, gain, exercices et séries ; rien sous l'ancien meilleur",
+           vol[:3] == [True, False, 'casque_volume'] and vol[4].replace(',', '.') == '+1.25 T' and vol[5:] == ['1', '2'], vol)
         ok(tag + "aucune erreur JavaScript", not errs, errs)
         ctx.close()
     br.close()

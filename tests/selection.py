@@ -69,7 +69,7 @@ FICHIERS = [
     ('js/trophees.js', ['test_trophees.py', 'test_periode.py']),
     ('js/retours.js', ['test_retours.py']),
     ('js/muscles.js', ['test_muscles.py', 'test_reglages.py']),
-    ('js/carte.js', ['test_fin_seance.py']),
+    ('js/carte.js', ['test_fin_seance.py', 'test_trophees.py']),
     ('carte/', ['test_fin_seance.py', 'test_telechargements.py']),
     ('muscles/', ['test_muscles.py', 'test_telechargements.py']),
     ('js/qrcode.js', ['test_invitation.py', 'test_partage.py']),

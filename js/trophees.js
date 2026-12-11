@@ -50,6 +50,14 @@ const RECORD_ICONS = {
   cardio: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
   streak: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/>'
 };
+// Carte à partager (js/carte.js) : records de charge et de cardio (ni poids du corps, ni gainage) ; icône SHARE_SVG de js/partage.js
+const recordShare = r => {
+  const cardio = !!r.cardio && exInfo(r.exercise).cardio;
+  if (!cardio && !r.bw && (r.cardio || r.valueText)) return '';
+  const gain = cardio ? r.improvementText : Math.round(r.improvement * 100) / 100;
+  const bw = r.bw ? ` data-bw="${escapeHtml(JSON.stringify(r.bw))}"` : '';
+  return `<button type="button" class="record-share" aria-label="Partager le record" data-ex="${escapeHtml(r.exercise)}" data-kg="${r.newMax}" data-gain="${escapeHtml(String(gain))}" data-cardio="${cardio ? 1 : 0}"${bw} onclick="partagerRecordListe(this)">${SHARE_SVG}</button>`;
+};
 const recordIcon = k => `<span class="record-ico" aria-hidden="true"><svg viewBox="0 0 24 24">${RECORD_ICONS[k]}</svg></span>`;
 
 // Trois blocs de couleur : régularité (ambre), force (vert), cardio (bleu) ; un bloc sans ligne n'est pas affiché
@@ -57,7 +65,7 @@ function trophyListHtml(t) {
   const line = r => `<div class="record-item">
       <span class="record-exercise">${recordIcon(r.cardio ? 'cardio' : 'weight')}<span>${escapeHtml(r.exercise)}</span>${r.times > 1 ? ` <span class="record-times">×${r.times}</span>` : ''}</span>
       <span class="record-value">${r.valueText || fmtNum(r.newMax, { maximumFractionDigits: 2 }) + ' kg'}</span>
-      <span class="record-improvement">${r.improvementText || '+' + fmtNum(r.improvement, { maximumFractionDigits: 2 }) + ' kg'}</span></div>`;
+      <span class="record-improvement">${r.improvementText || '+' + fmtNum(r.improvement, { maximumFractionDigits: 2 }) + ' kg'}</span>${recordShare(r)}</div>`;
   const block = (kind, rows) => rows ? `<div class="records-list records-${kind}">${rows}</div>` : '';
   const streak = t.milestones.map(e => `<div class="record-item record-milestone">
       <span class="record-exercise">${recordIcon('streak')}<span>Trophée de régularité</span></span><span class="record-value">${e.n} séances</span></div>`).join('');

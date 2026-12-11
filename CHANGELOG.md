@@ -8,6 +8,14 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.209] - 2026-12-11
+### Séance (co-auteur : Claude)
+- Affiche de record : un dessin central selon l'appareil (barre, haltères, machine, poulie, kettlebell, rameur, ski, vélo, elliptique, tapis, stepper, corde, tractions, dips, bras).
+- Affiche pour les records de cardio (allure, vitesse, durée) et de poids du corps (lest ou répétitions).
+- Trophées : bouton de partage sur chaque record de la liste.
+
+---
+
 ## [1.8.208] - 2026-12-11
 ### Premier lancement (co-auteur : Claude)
 - Écran du prénom : le champ et la flèche restent à l'écran sur les écrans larges ou courts (tablette, téléphone pliant, paysage), devant le voile du bas.

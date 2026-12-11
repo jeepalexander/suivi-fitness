@@ -1,10 +1,64 @@
 // Copyright (c) 2026 Jean-Philippe Alexander. Mon Carnet de Salle.
 // SPDX-License-Identifier: PolyForm-Strict-1.0.0 (voir LICENSE et NOTICE)
-// Carte à partager (co-auteur : Claude) : « affiche » 1080 × 1920 d'un record de poids, dessinée sur un canvas, en fin
+// Carte à partager (co-auteur : Claude) : « affiche » 1080 × 1920 d'un record de poids ou de cardio, dessinée sur un canvas, en fin
 // de séance ou depuis Progression par exercice. Dessins (dossier carte/) tirés de la maquette de l'autrice ; textes sans accents, à sa demande.
 
 const CARTE_INK = '#101012', CARTE_PAPER = '#F8F7F3';
 const CARTE_FONTS = [['CarteB', 900, 'barlow-latin-900-normal'], ['CarteC', 700, 'barlow-condensed-latin-700-normal'], ['CarteC', 800, 'barlow-condensed-latin-800-normal']];
+// Dessin central selon le matériel de l'exercice (maquettes de l'autrice) : place { x, y, l } sur la carte de 1080 × 1920
+const CARTE_VISUELS = {
+  barre: { x: 118, y: 1057, l: 828 },   // le disque de gauche passe devant le bas de « KG »
+  halteres: { x: 170, y: 1045, l: 740 },
+  haltere_seul: { x: 170, y: 1045, l: 740 },
+  machine: { x: 215, y: 1030, l: 650 },
+  poulie: { x: 298, y: 1012, l: 485 },
+  // cardio : un dessin par appareil (le ski trainer a le sien, l'elliptique prend le vélo) ; ils mordent sur l'unité,
+  // détachés d'elle par leur contour blanc
+  velo: { x: 270, y: 1040, l: 548 },
+  ski: { x: 215, y: 1050, l: 650 },
+  rameur: { x: 175, y: 1040, l: 722 },
+  stair: { x: 225, y: 1050, l: 645 },
+  tapis: { x: 205, y: 1045, l: 675 },
+  corde: { x: 170, y: 1125, l: 740 },
+  elliptique: { x: 230, y: 1050, l: 620 },
+  // poids du corps : tractions, dips, et le bras pour le reste ; kettlebell pour le tirage menton
+  traction: { x: 150, y: 1090, l: 780 },
+  dips: { x: 210, y: 1075, l: 640 },
+  bras: { x: 270, y: 1080, l: 540 },
+  kettle: { x: 305, y: 1070, l: 470 },
+  // record de volume de la séance : le casque
+  casque_volume: { x: 375, y: 1070, l: 330 }
+};
+const CARTE_POULIE = ['tirage vertical', 'tirage horizontal', 'tirage bras tendus', 'tirage facial', 'extension triceps'];
+const CARTE_MACHINE = ['leg extension', 'leg extension unilateral', 'leg curl', 'leg curl assis'];
+
+// Appareil de cardio, d'après le nom puis l'unité de la fiche ; vélo par défaut
+function carteAppareil(nom) {
+  const k = QuickLogic.norm(nom), unite = exInfo(nom).unit;
+  if (/ski/.test(k)) return 'ski';
+  if (/elliptique/.test(k)) return 'elliptique';
+  if (/rameur/.test(k) || unite === 'pace500') return 'rameur';
+  if (/corde/.test(k)) return 'corde';
+  if (/stair|escalier/.test(k) || unite === 'floorsmin') return 'stair';
+  if (/tapis|course/.test(k) || unite === 'pacekm') return 'tapis';
+  return 'velo';
+}
+
+// Barre (EZ comprise) par défaut, aussi pour un exercice personnel dont le nom ne dit rien du matériel
+function carteVisuel(name) {
+  const nom = canonicalExerciseName(name);
+  if (exInfo(nom).cardio) return carteAppareil(nom);
+  const nm = QuickLogic.norm(nom);
+  if (exMode(nom) === 'bw') return /traction|suspendu/.test(nm) ? 'traction' : /dips/.test(nm) ? 'dips' : 'bras';
+  if (/tirage menton|kettlebell/.test(nm)) return 'kettle';
+  if (QuickLogic.isDumbbellExercise(nom)) return QuickLogic.dumbbellCountFor(nom) === 2 ? 'halteres' : 'haltere_seul';
+  const k = QuickLogic.norm(nom);
+  if (CARTE_POULIE.includes(k) || /poulie|cable|vis-a-vis/.test(k)) return 'poulie';
+  if (QuickLogic.isShortBarExercise(nom) || QuickLogic.isBarbellExercise(nom)) return 'barre';
+  if (QuickLogic.isPlateMachineExercise(nom) || CARTE_MACHINE.includes(k) || /machine|presse|pec ?deck/.test(k)) return 'machine';
+  return 'barre';
+}
+
 let carteAssets = null;      // polices et dessins, chargés une fois
 let carteCourante = null;    // { data, promise } : la carte de la fin de séance affichée
 
@@ -19,33 +73,107 @@ function carteLoadAssets() {
     carteAssets = Promise.all([
       Promise.all(CARTE_FONTS.map(([family, weight, file]) => new FontFace(family, `url(fonts/${file}.woff2)`, { weight: String(weight) })
         .load().then(f => { document.fonts.add(f); }))),
-      Promise.all(['carte/haltere.png', 'carte/casque.png', 'carte/lion.png', 'carte/calendrier.png', 'carte/kettle.png', 'icons/icon-512.png'].map(carteImage))
-    ]).then(r => r[1]).catch(e => { carteAssets = null; throw e; });
+      Promise.all([...Object.keys(CARTE_VISUELS).map(k => `carte/${k}.webp`),
+        'carte/casque.png', 'carte/lion.png', 'carte/calendrier.png', 'carte/kettle.png', 'icons/icon-512.png'].map(carteImage))
+    ]).then(r => ({ visuels: Object.fromEntries(Object.keys(CARTE_VISUELS).map((k, i) => [k, r[1][i]])), autres: r[1].slice(Object.keys(CARTE_VISUELS).length) })).catch(e => { carteAssets = null; throw e; });
   }
   return carteAssets;
 }
 
-// Le record montré sur la carte : le plus gros gain en kg, puis le plus lourd. null sans record de poids.
+// Le record montré sur la carte : le plus gros gain en kg, puis le plus lourd ; sans record de poids, le premier record
+// de cardio. null sinon.
 function carteData(entry, records) {
+  const vol = (records || []).find(r => r.volume);
+  if (vol) return carteDataVolume(entry, vol.volume.cur, vol.volume.prev);
   const list = (records || []).filter(r => r.kg > 0).sort((a, b) => (b.gain - a.gain) || (b.kg - a.kg));
-  if (!list.length) return null;
+  if (!list.length) {
+    const c = (records || []).find(r => r.cardio);
+    if (c) return carteDataCardio(entry, c.name, c.cardio.cur, c.cardio.prev);
+    const b = (records || []).find(r => r.bw);
+    return b ? carteDataBw(entry, b.name, b.bw.cur, b.bw.prev) : null;
+  }
   const r = list[0];
-  const nb = (v, d) => fmtNum(v, { maximumFractionDigits: d });
-  const sets = mergeExercises(entry.exercises).filter(x => sameExercise(x.name, r.name))
-    .reduce((all, x) => all.concat((x.sets || []).filter(isPerformedSet)), []);
+  const sets = carteSeries(entry, r.name).filter(isPerformedSet);
   const rm = estimateOneRepMax(sets);
+  return Object.assign(carteEntete(entry, r.name), {
+    poids: carteNombre(r.kg, 2),
+    unite: 'KG',
+    plus: r.gain > 0 ? `+${carteNombre(r.gain, 2)} KG` : '',
+    milieuTitre: rm ? '1RM' : '',
+    milieu: rm ? `${carteNombre(rm, 1)} KG` : '',
+    droiteTitre: carteMajuscules('Volume de la séance'),
+    droite: `${carteNombre(Math.round(entry.tonnage || 0), 0)} KG`
+  });
+}
+
+// Affiche du record de volume : tonnage de la séance au-dessus de toutes les autres séances
+function carteDataVolume(entry, cur, prev) {
+  const ex = mergeExercises(entry.exercises).filter(x => (x.sets || []).some(st => isPerformedSet(st) || isPerformedCardioSet(st)));
+  const t = cur >= 1000;   // en tonnes à partir de 1 000 kg
+  const series = ex.reduce((n, x) => n + (x.sets || []).filter(st => isPerformedSet(st) || isPerformedCardioSet(st)).length, 0);
+  return Object.assign(carteEntete(entry, ''), {
+    exercice: carteMajuscules('Volume de la séance'),
+    visuel: 'casque_volume',
+    poids: t ? carteNombre(cur / 1000, 2) : carteNombre(Math.round(cur), 0),
+    unite: t ? carteMajuscules('Tonnes') : 'KG',
+    plus: prev > 0 ? (t ? `+${carteNombre((cur - prev) / 1000, 2)} T` : `+${carteNombre(Math.round(cur - prev), 0)} KG`) : '',
+    milieuTitre: carteMajuscules('Exercices'),
+    milieu: String(ex.length),
+    droiteTitre: carteMajuscules('Séries'),
+    droite: String(series)
+  });
+}
+
+// Affiche d'un record de cardio : allure, vitesse, rythme ou durée ; distance (ou étages) et durée de la série record
+function carteDataCardio(entry, name, cur, prev) {
+  const rule = recordRule(name, true);
+  const set = rule && carteSeries(entry, name).filter(isPerformedCardioSet).find(s => rule.val(s) === cur);
+  if (!set) return null;
+  const unit = rule.kind === 'pace' ? cardioUnit(name) : null;
+  const etages = Number(set.floors) || 0, metres = Number(set.meters) || 0;
+  const gain = prev > 0 ? recordTexts(name, rule, cur, prev).gain : '';
+  return Object.assign(carteEntete(entry, name), {
+    poids: unit ? unit.fmt(cur) : formatDurationMS(cur),
+    unite: carteMajuscules(unit ? unit.suffix : 'min'),
+    plus: gain,
+    milieuTitre: etages ? carteMajuscules('Étages') : metres ? carteMajuscules('Distance') : '',
+    milieu: etages ? carteNombre(etages, 0) : !metres ? '' : distanceInKm(name) ? `${carteNombre(metres / 1000, 2)} KM` : `${carteNombre(metres, 0)} M`,
+    droiteTitre: carteMajuscules('Durée'),
+    droite: formatDurationMS(set.seconds)
+  });
+}
+
+// Affiche d'un record au poids du corps : plus de lest (gros chiffre en kg) ou plus de répétitions au même lest
+function carteDataBw(entry, name, cur, prev) {
+  const lest = !prev || cur.lest > prev.lest;
+  const gain = !prev ? '' : lest ? `+${carteNombre(cur.lest - prev.lest, 2)} KG` : `+${cur.reps - prev.reps} REPS`;
+  const sets = carteSeries(entry, name).filter(isPerformedSet);
+  return Object.assign(carteEntete(entry, name), {
+    poids: lest ? `+${carteNombre(cur.lest, 2)}` : String(cur.reps),
+    unite: lest ? 'KG' : 'REPS',
+    plus: gain,
+    milieuTitre: lest ? carteMajuscules('Répétitions') : carteMajuscules('Lest'),
+    milieu: lest ? String(cur.reps) : cur.lest > 0 ? `${carteNombre(cur.lest, 2)} KG` : carteMajuscules('Aucun'),
+    droiteTitre: carteMajuscules('Séries'),
+    droite: String(sets.length || 1)
+  });
+}
+
+const carteNombre = (v, d) => fmtNum(v, { maximumFractionDigits: d });
+const carteMajuscules = t => translateText(t).toLocaleUpperCase(uiLocale());
+const carteSeries = (entry, name) => mergeExercises(entry.exercises).filter(x => sameExercise(x.name, name))
+  .reduce((all, x) => all.concat(x.sets || []), []);
+
+// Ce qui ne dépend pas de la sorte de record
+function carteEntete(entry, name) {
   const date = new Date(entry.date + 'T12:00:00');
   return {
     nom: userName().toLocaleUpperCase(uiLocale()),
-    exercice: exLabel(r.name).toLocaleUpperCase(uiLocale()),
-    poids: nb(r.kg, 2),
-    plus: r.gain > 0 ? `+${nb(r.gain, 2)} KG` : '',
+    exercice: exLabel(name).toLocaleUpperCase(uiLocale()),
+    visuel: carteVisuel(name),
     jour: date.toLocaleDateString(uiLocale(), { day: 'numeric', month: 'short' }).toLocaleUpperCase(uiLocale()),
     annee: String(date.getFullYear()),
-    rm: rm ? `${nb(rm, 1)} KG` : '',
-    volume: `${nb(Math.round(entry.tonnage || 0), 0)} KG`,
-    volumeTitre: translateText('Volume de la séance').toLocaleUpperCase(uiLocale()),
-    slogan: translateText('Toujours plus haut !').toLocaleUpperCase(uiLocale())
+    slogan: carteMajuscules('Toujours plus haut !')
   };
 }
 
@@ -72,6 +200,39 @@ function partagerRecordExercice() {
   openCarte();
 }
 
+// Depuis la liste des records (Trophées) : la première séance de la période qui atteint cette valeur
+function carteDataRecord(name, value, gain, cardio, bw) {
+  const w = periodWindow();
+  const key = canonicalExerciseName(name);
+  const rule = cardio ? recordRule(name, true) : null;
+  const atteint = s => bw ? false : cardio ? isPerformedCardioSet(s) && rule.val(s) === value : isPerformedSet(s) && parseFloat(s.weight) === value;
+  const entry = [...(state.history || [])].sort((a, b) => (new Date(a.date) - new Date(b.date)) || (a.id - b.id)).find(h => {
+    const day = dayNumOf(h.date);
+    return day >= w.start && day < w.endEx && mergeExercises(h.exercises || [])
+      .some(x => canonicalExerciseName(x.name) === key && (bw ? carteBwAtteint(x.sets, bw) : (x.sets || []).some(atteint)));
+  });
+  if (!entry) return null;
+  if (bw) return carteDataBw(entry, name, { lest: bw.lest, reps: bw.reps }, bw.prev);
+  if (!cardio) return carteData(entry, [{ name, kg: value, gain }]);
+  const data = carteDataCardio(entry, name, value, 0);
+  if (data) data.plus = gain;
+  return data;
+}
+
+function carteBwAtteint(sets, bw) {
+  const best = bestBodyweightSet((sets || []).filter(isPerformedSet));
+  return !!best && best.lest === bw.lest && best.reps === bw.reps;
+}
+
+function partagerRecordListe(button) {
+  const d = button.dataset, cardio = d.cardio === '1';
+  const bw = d.bw ? JSON.parse(d.bw) : null;
+  const data = carteDataRecord(d.ex, Number(d.kg), cardio ? d.gain : Number(d.gain), cardio, bw);
+  if (!data) return;
+  cartePreparer(data);
+  openCarte();
+}
+
 // Texte étiré dans un quadrilatère : bords gauche et droit verticaux, haut et bas libres (perspective à un point)
 function carteQuad(g, text, font, [tl, tr, br, bl]) {
   text = carteSansAccent(text);
@@ -91,14 +252,14 @@ function carteQuad(g, text, font, [tl, tr, br, bl]) {
 
 // Texte droit, avec un espacement des lettres fait à la main (ctx.letterSpacing manque sur iPhone), réduit pour tenir
 // dans `max` ; renvoie sa largeur.
-function carteTexte(g, text, x, y, size, weight, { align = 'center', space = 0, max = 0 } = {}) {
+function carteTexte(g, text, x, y, size, weight, { align = 'center', space = 0, max = 0, color = CARTE_INK } = {}) {
   text = carteSansAccent(text);
   const chars = [...text];
   const width = () => g.measureText(text).width + space * Math.max(0, chars.length - 1);
   g.font = `${weight} ${size}px CarteC`;
   while (max && size > 12 && width() > max) g.font = `${weight} ${--size}px CarteC`;
   const w = width();
-  g.fillStyle = CARTE_INK; g.textAlign = 'left';
+  g.fillStyle = color; g.textAlign = 'left';
   let cx = align === 'center' ? x - w / 2 : x;
   if (!space) g.fillText(text, cx, y);
   else chars.forEach(c => { g.fillText(c, cx, y); cx += g.measureText(c).width + space; });
@@ -128,7 +289,9 @@ function cartePinceau(g, x0, y0, x1, y1, th) {
 
 // Dessine la carte et renvoie le canvas
 async function carteDessiner(o) {
-  const [haltere, casque, lion, calendrier, kettle, logo] = await carteLoadAssets();
+  const { visuels, autres: [casque, lion, calendrier, kettle, logo] } = await carteLoadAssets();
+  const place = CARTE_VISUELS[o.visuel] || CARTE_VISUELS.barre;
+  const dessin = visuels[o.visuel] || visuels.barre;
   const c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
   const g = c.getContext('2d');
   // un bloc réduit autour de (540, cy) et replacé à la hauteur ny
@@ -142,7 +305,8 @@ async function carteDessiner(o) {
     carteTexte(g, 'MON CARNET', 788, 145, 43, 800, { align: 'left', space: 1 });
     carteTexte(g, 'DE SALLE', 788, 192, 43, 800, { align: 'left', space: 1 });
   });
-  bloc(.92, 306, 328, () => {
+  carteTexte(g, 'jeepalexander.github.io/suivi-fitness', 540, 258, 27, 700, { space: 2, max: 640, color: '#B8862B' });
+  bloc(.92, 306, 340, () => {
     const half = carteTexte(g, o.exercice, 540, 315, 58, 800, { space: 4, max: 760 }) / 2 + 28;
     carteTrait(g, 100, 296, 540 - half, 296, 5);
     carteTrait(g, 540 + half, 296, 980, 296, 5);
@@ -151,9 +315,9 @@ async function carteDessiner(o) {
   bloc(.9, 348, 394, () => {
     carteQuad(g, 'RECORD', F, [[100, 348], [980, 348], [980, 560], [100, 668]]);
     carteQuad(g, o.poids, F, [[100, 676], [980, 568], [980, 975], [100, 917]]);
-    carteQuad(g, 'KG', F, [[100, 925], [640, 961], [640, 1118], [100, 1232]]);
+    carteQuad(g, o.unite, F, [[100, 925], [640, 961], [640, 1118], [100, 1232]]);
   });
-  g.drawImage(haltere, 127, 1100, 826, 826 * haltere.height / haltere.width);
+  g.drawImage(dessin, place.x, place.y, place.l, place.l * dessin.height / dessin.width);
   if (o.plus) bloc(.9, 348, 394, () => {
     cartePinceau(g, 660, 1052, 1010, 1020, 96);
     carteQuad(g, o.plus, '800 200px CarteC', [[708, 1012], [950, 990], [950, 1068], [708, 1092]]);
@@ -164,14 +328,14 @@ async function carteDessiner(o) {
     g.drawImage(calendrier, 170, 1626, 70, 62);
     carteTexte(g, o.jour, 205, 1743, 56, 800, { max: 300 });
     carteTexte(g, o.annee, 205, 1795, 56, 800);
-    if (o.rm) {
+    if (o.milieu) {
       g.drawImage(lion, 487, 1590, 106, 106);
-      carteTexte(g, '1RM', 540, 1735, 40, 700);
-      carteTexte(g, o.rm, 540, 1793, 62, 800, { max: 280 });
+      carteTexte(g, o.milieuTitre, 540, 1735, 40, 700, { max: 280 });
+      carteTexte(g, o.milieu, 540, 1793, 62, 800, { max: 280 });
     }
     g.drawImage(kettle, 838, 1602, 63, 86);
-    carteTexte(g, o.volumeTitre, 870, 1735, 40, 700, { max: 290 });
-    carteTexte(g, o.volume, 870, 1793, 62, 800, { max: 290 });
+    carteTexte(g, o.droiteTitre, 870, 1735, 40, 700, { max: 290 });
+    carteTexte(g, o.droite, 870, 1793, 62, 800, { max: 290 });
     carteTexte(g, o.slogan, 540, 1869, 38, 700, { space: 9, max: 560 });
     carteTrait(g, 92, 1855, 240, 1855, 3);
     carteTrait(g, 840, 1855, 988, 1855, 3);
@@ -222,7 +386,8 @@ function closeCarte() {
 // Feuille de partage du téléphone ; sinon l'image est téléchargée
 async function carteEnvoyer(carte) {
   if (navigator.canShare && navigator.canShare({ files: [carte.file] })) {
-    try { await navigator.share({ files: [carte.file] }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    // le lien (cliquable) accompagne l'image
+    try { await navigator.share({ files: [carte.file], text: 'https://jeepalexander.github.io/suivi-fitness' }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
   }
   const a = document.createElement('a');
   a.href = carte.url;

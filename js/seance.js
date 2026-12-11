@@ -966,7 +966,7 @@ function sessionRecords(entry) {
         const p = bestBodyweightSet(performed(x.sets));
         if (p && betterBw(p, prev)) prev = p;
       }));
-      if (prev && betterBw(cur, prev)) out.push({ name: ex.name, value: cur.lest > prev.lest ? lestText(cur.lest) : repsText(cur.reps) });
+      if (prev && betterBw(cur, prev)) out.push({ name: ex.name, value: cur.lest > prev.lest ? lestText(cur.lest) : repsText(cur.reps), bw: { cur, prev } });
       return;
     }
     const rule = recordRule(ex.name, ex.cardio);   // 1.7.89 : allure ou vitesse pour le cardio, pas la durée
@@ -981,10 +981,21 @@ function sessionRecords(entry) {
     }));
     const prev = recordBest(rule, prevSets);
     if (!seen || !recordBeats(rule, cur, prev)) return;
-    if (rule.kind !== 'weight') { out.push({ name: ex.name, value: recordTexts(ex.name, rule, cur, prev).value }); return; }
+    if (rule.kind !== 'weight') {
+      const record = { name: ex.name, value: recordTexts(ex.name, rule, cur, prev).value };
+      if (exInfo(ex.name).cardio) record.cardio = { cur, prev };   // affiche cardio (pas le gainage)
+      out.push(record);
+      return;
+    }
     // record de poids : le poids et le gain servent aussi à la carte à partager
     out.push({ name: ex.name, value: `${fmtNum(cur, { maximumFractionDigits: 2 })} kg`, kg: cur, gain: prev ? Math.round((cur - prev) * 100) / 100 : 0 });
   });
+  // record de volume : le tonnage de la séance dépasse celui de toutes les autres (affiche du casque, js/carte.js)
+  const tonnage = parseFloat(entry.tonnage) || 0;
+  const before = others.map(h => parseFloat(h.tonnage) || 0).filter(t => t > 0);
+  if (tonnage > 0 && !entry.isDeload && before.length && tonnage > Math.max(...before)) {
+    out.unshift({ name: 'Volume de la séance', value: tonnage >= 1000 ? `${fmtNum(tonnage / 1000, { maximumFractionDigits: 2 })} t` : `${Math.round(tonnage)} kg`, volume: { cur: tonnage, prev: Math.max(...before) } });
+  }
   return out;
 }
 
