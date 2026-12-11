@@ -75,6 +75,7 @@ try:
             # 1.8.102 : comme release.py, recalculer les empreintes (sinon l'ancien manifest.json est repris du cache)
             subprocess.run([sys.executable, str(tmp / 'tools' / 'empreintes.py')], check=True, capture_output=True)
         publier(version, '9.9.9', ['Phrase de test de la 9.9.9.'])
+        pg.evaluate("setHistorySaveMark(1, 'saving')")   # 1.8.203 : sauvegarde en cours
         fenetre = "(() => { const o = document.getElementById('ask-overlay'); return !!(o && o.classList.contains('open')) && document.getElementById('ask-title').textContent; })()"
 
         pg.evaluate("switchTab('reglages')"); pg.wait_for_timeout(200)
@@ -89,6 +90,11 @@ try:
         check('AUCUN rechargement automatique (témoin conservé)', pg.evaluate("window.__temoin") == 12345)
         pg.evaluate("switchTab('progression')")
         check('saisie en cours intacte (poids corporel)', pg.input_value('#new-weight') == '70.2')
+
+        pg.wait_for_timeout(3000)
+        check('pendant une sauvegarde : pas de fenêtre « Nouvelle version »',
+              not pg.evaluate("document.getElementById('ask-overlay')?.classList.contains('open') || false"))
+        pg.evaluate("setHistorySaveMark(1, 'done')")
 
         # 1.8.125 : la fenêtre « Nouvelle version » s'ouvre d'elle-même, avec les nouveautés
         ok = wait_for(pg, fenetre + " === 'Nouvelle version'", 8000)

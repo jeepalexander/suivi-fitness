@@ -472,6 +472,7 @@ function handleDriveRedirectReturn() {
 // lancée directement depuis l'appui, la page Google s'ouvrait dans un onglet Firefox séparé et l'application ne
 // récupérait pas l'accès.
 const DRIVE_CONNECT_DELAY_MS = 400;
+const DRIVE_END_DELAY_MS = 1500;
 let driveFullConnectNext = false; // 1.7.39 : renouvellement silencieux déjà tenté sans succès
 function connectGoogleDrive() {
   if (isInstalledApp()) { setTimeout(connectDriveByRedirect, DRIVE_CONNECT_DELAY_MS); return; }
@@ -1029,7 +1030,8 @@ function autoReconnectDriveIfNeeded(force) {
     localStorage.setItem(DRIVE_AUTO_RECONNECT_KEY, String(Date.now()));
   } catch (e) { return false; }
   // petit délai : la page a fini d'afficher la confirmation de la séance avant de partir chez Google
-  setTimeout(connectDriveByRedirect, DRIVE_CONNECT_DELAY_MS);
+  // 1.8.203 : à la fin d'une séance, le temps de lire le message sur l'Historique avant de partir
+  setTimeout(connectDriveByRedirect, force ? DRIVE_END_DELAY_MS : DRIVE_CONNECT_DELAY_MS);
   return true;
 }
 

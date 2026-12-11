@@ -8,6 +8,13 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.203] - 2026-12-11
+### Séance (co-auteur : Claude)
+- Fin de séance : « Google Drive : accès expiré » ne s’affiche plus avec le récapitulatif, mais sur l’Historique, après « OK », avec la barre de sauvegarde ; la reconnexion part 1,5 s après.
+- La fenêtre « Nouvelle version » attend la fin de la sauvegarde.
+
+---
+
 ## [1.8.202] - 2026-12-11
 ### Séance (co-auteur : Claude)
 - Exercices tenus (planche, gainage latéral, corde à sauter, exercices saisis en « Durée ») : bouton « Démarrer » dans la gélule, chrono en plein écran avec décompte de 3 s, durée réglable (pas de 10 s, 15 s, 30 s, 1 min), son et vibration, 2e côté, temps reporté dans la série. Un temps inscrit se touche : « Refaire », « Corriger le temps », « Fermer ».

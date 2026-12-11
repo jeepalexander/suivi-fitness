@@ -920,7 +920,7 @@ async function submitWorkout(e) {
   } else {
     // Fin de séance (1.7.27) : fenêtre « Bravo ! » ; les éventuels avertissements suivent en message
     openFinishDialog(entry, previousEntry, records);
-    const notes = (weighNotice + driveSaveNotice(true)).replace(/^\n• /, '').replace(/\n• /g, '\n');
+    const notes = weighNotice.replace(/^\n• /, ''); // 1.8.203 : l'accès Drive expiré n'est annoncé qu'après « OK »
     if (notes) showToast(notes);
   }
 
@@ -1038,6 +1038,9 @@ function finishDialogOk() {
   const scroller = document.getElementById('app-scroll');
   if (scroller) scroller.scrollTop = 0;
   if (!isDriveWanted() && !getDriveToken()) return; // pas de compte Drive : l'Historique s'ouvre, sans barre
+  // 1.8.203 (co-auteur : Claude) : le message de reconnexion s'affiche ici, sur l'Historique, avec la barre
+  const expired = driveSaveNotice(false).replace(/^\n• /, '');
+  if (expired) showToast(expired);
   trackHistorySave(id, () => backupToDrive({ forceReconnect: true, historyId: id }));
 }
 
@@ -1058,6 +1061,12 @@ function setHistorySaveMark(id, status) {
       if (r) applyHistorySaveMark(r);
     }, status === 'done' ? 1800 : 3500);
   }
+}
+// 1.8.203 : une sauvegarde est en train de se faire (de la fenêtre de fin de séance à la fin de la barre) :
+// la fenêtre « Nouvelle version » attend (js/mises-a-jour.js)
+function saveInProgress() {
+  return !!document.getElementById('finish-overlay') || !!historySaveMark
+    || (!!getDriveToken() && !!peekHistorySaveMark()) || driveSyncing;
 }
 function applyHistorySaveMark(row) {
   const on = historySaveMark && String(historySaveMark.id) === row.dataset.id ? historySaveMark.status : '';
