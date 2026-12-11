@@ -137,6 +137,39 @@ function muscleWeeklySets() {
 function muscleLevel(n) {
   return n >= 15 ? 'max' : n >= 10 ? 'intense' : n >= 5 ? 'normal' : n > 0 ? 'un_peu' : null;
 }
+// Fin de séance : séries de cette seule séance, avec leurs propres seuils (3 / 6 / 9 séries)
+function muscleSessionSets(entry) {
+  const total = {};
+  (entry.exercises || []).forEach(ex => {
+    const parts = muscleParts(canonicalExerciseName(ex.name));
+    if (!parts || !Array.isArray(ex.sets)) return;
+    const done = ex.sets.filter(isPerformedSet).length;
+    Object.keys(parts).forEach(m => { total[m] = (total[m] || 0) + parts[m] * done; });
+  });
+  return total;
+}
+function muscleSessionLevel(n) {
+  return n >= 9 ? 'max' : n >= 6 ? 'intense' : n >= 3 ? 'normal' : n > 0 ? 'un_peu' : null;
+}
+function muscleFiguresHtml(sets, levelOf) {
+  const dir = muscleImagesDir();
+  const img = src => `<img src="${src}" alt="" width="300" height="750" loading="lazy" decoding="async">`;
+  return Object.keys(MUSCLE_VUES).map(v => `<div class="muscle-fig" data-vue="${v}" role="img" aria-label="${v === 'avant' ? 'Silhouette de face' : 'Silhouette de dos'}">${
+    img(`${dir}${v}_base.webp`)}${MUSCLE_VUES[v].map(m => {
+      const level = levelOf(sets[m] || 0);
+      return level ? muscleLayer(dir, v, m, level) : '';
+    }).join('')}</div>`).join('');
+}
+// Les silhouettes et la légende de la fenêtre de fin de séance ; rien si aucun muscle n'est compté (cardio seul)
+function muscleFinishHtml(entry) {
+  const sets = muscleSessionSets(entry);
+  if (!Object.values(sets).some(n => n > 0)) return '';
+  const legend = document.querySelector('#muscle-card .muscle-legend');
+  return `<div class="finish-sep" aria-hidden="true"></div>
+    <div class="muscle-figs finish-figs">${muscleFiguresHtml(sets, muscleSessionLevel)}</div>
+    ${legend ? legend.outerHTML : ''}`;
+}
+
 // Le niveau « max » reprend le calque « intense », assombri (classe muscle-max, style.css)
 function muscleLayer(dir, vue, m, level) {
   return `<img src="${dir}${vue}/${m}_${level === 'max' ? 'intense' : level}.webp"${level === 'max' ? ' class="muscle-max"' : ''} alt="" width="300" height="750" loading="lazy" decoding="async">`;
@@ -149,13 +182,6 @@ function muscleImagesDir() {
 function renderMuscleCard() {
   const box = document.getElementById('muscle-figures');
   if (!box) return;
-  const sets = muscleWeeklySets();
-  const dir = muscleImagesDir();
-  const img = src => `<img src="${src}" alt="" width="300" height="750" loading="lazy" decoding="async">`;
-  box.innerHTML = Object.keys(MUSCLE_VUES).map(v => `<div class="muscle-fig" data-vue="${v}" role="img" aria-label="${v === 'avant' ? 'Silhouette de face' : 'Silhouette de dos'}">${
-    img(`${dir}${v}_base.webp`)}${MUSCLE_VUES[v].map(m => {
-      const level = muscleLevel(sets[m] || 0);
-      return level ? muscleLayer(dir, v, m, level) : '';
-    }).join('')}</div>`).join('');
+  box.innerHTML = muscleFiguresHtml(muscleWeeklySets(), muscleLevel);
 }
 syncSilhouetteChoice();

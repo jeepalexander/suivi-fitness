@@ -1164,7 +1164,27 @@ body[data-tab="seance"] #page-title { overflow-wrap: anywhere; }
 .finish-rec-title svg { flex: none; width: 24px; height: 24px; fill: none; stroke: var(--record); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .finish-rec { margin: 8px 0 0; font-size: 17px; font-weight: 600; }
 .finish-rec + .finish-rec { margin-top: 5px; }
-.finish-ok { margin-top: 21px; }
+.finish-sheet .finish-figs { max-width: clamp(96px, calc(30 * var(--app-h) / 100 - 80px), 160px); margin-top: 8px; } /* la taille suit la hauteur de l'écran */
+.finish-share { margin-top: 21px; }
+.finish-ok { margin-top: 8px; }
+@media (max-height: 700px) { /* petit écran : espaces resserrés pour garder « OK » visible */
+  .finish-sheet { padding-top: 21px; padding-bottom: 13px; }
+  .finish-bravo { font-size: 36px; }
+  .finish-title, .finish-tonnage, .finish-sep, .finish-rec-title { margin-top: 8px; }
+  .finish-compare { margin-top: 3px; }
+  .finish-share { margin-top: 13px; }
+  .finish-sheet .muscle-legend { margin-top: 3px; column-gap: 8px; }
+  .finish-sheet .finish-figs { max-width: 96px; }
+  .finish-rec { margin-top: 5px; }
+}
+
+/* Carte à partager, par-dessus la fin de séance */
+.carte-overlay { position: fixed; inset: 0; z-index: var(--z-finish); display: flex; align-items: center; justify-content: center; padding: 0 21px; background: var(--overlay); }
+.carte-box { width: 100%; max-width: 380px; text-align: center; animation: sheet-in 0.22s ease; }
+.carte-img { display: block; margin: 0 auto; max-width: 100%; max-height: calc(92 * var(--app-h) / 100 - 120px); border-radius: 21px; box-shadow: var(--shadow-sheet); }
+.carte-box .btn { margin-top: 8px; }
+.exercise-share { margin-top: 13px; }
+.exercise-share[hidden] { display: none; } /* .btn impose display: block */
 
 /* ============================================
    ÉDITEUR : RÉSUMÉ DES SÉANCES VIDES ; RÉGLAGES : LIENS LÉGAUX (1.7.28)

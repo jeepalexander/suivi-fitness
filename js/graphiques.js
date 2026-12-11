@@ -593,6 +593,8 @@ function renderExerciseChart() {
     }
   }
   if (rmNote) rmNote.hidden = !hasRm;
+  const share = document.getElementById('exercise-share');
+  if (share) { share.hidden = !(hasRm && recMaxW > 0); share.dataset.ex = selectedEx; } // carte du record de charge (js/carte.js)
   if (bwNote) bwNote.hidden = !hasReps;
 
   const labelTitle = currentExMetricMode === 'volume' ? 'Volume Cumulé (kg)' : (repsMode ? 'Répétitions' : 'Charge Max (kg)');

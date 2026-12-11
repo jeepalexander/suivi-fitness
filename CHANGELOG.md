@@ -8,6 +8,14 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.207] - 2026-12-11
+### Séance (co-auteur : Claude)
+- Fin de séance : les muscles travaillés dans la séance, sous les records.
+- Bouton « Partager » : une affiche du record de poids (1080 × 1920) à envoyer, ou à télécharger si le partage n'est pas possible (`js/carte.js`).
+- Progression par exercice : « Partager le record » sous la légende de la charge max.
+
+---
+
 ## [1.8.206] - 2026-12-11
 ### Application (co-auteur : Claude)
 - Nouveautés de la production (depuis la 1.8.181) regroupées sous cette version, en français et en anglais, validées par elle ; aucun changement dans l'app.

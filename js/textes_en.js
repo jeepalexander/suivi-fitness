@@ -196,7 +196,7 @@ const TEXTES_EN = {
  "Installe l'app sur ton iPhone": "Install the app on your iPhone",
  "Installe l’app sur ton iPhone": "Install the app on your iPhone",
  "Touche": "Tap",
- "Partager": "Share",
+ "Partager": "Share", "Partager le record": "Share the record", "Carte à partager": "Card to share", "Volume de la séance": "Session volume", "Toujours plus haut !": "Always higher!", "Carte indisponible\nRéessaie dans un instant.": "Card unavailable\nTry again in a moment.", "Image enregistrée\nElle est dans tes téléchargements.": "Image saved\nIt’s in your downloads.",
  "Choisis": "Choose",
  "le menu du navigateur": "the browser menu",
  "Choisis « Installer » ou « Ajouter à l'écran d'accueil »": "Choose “Install” or “Add to Home screen”",

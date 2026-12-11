@@ -980,7 +980,10 @@ function sessionRecords(entry) {
       prevSets = prevSets.concat(performed(x.sets));
     }));
     const prev = recordBest(rule, prevSets);
-    if (seen && recordBeats(rule, cur, prev)) out.push({ name: ex.name, value: rule.kind === 'weight' ? `${fmtNum(cur, { maximumFractionDigits: 2 })} kg` : recordTexts(ex.name, rule, cur, prev).value });
+    if (!seen || !recordBeats(rule, cur, prev)) return;
+    if (rule.kind !== 'weight') { out.push({ name: ex.name, value: recordTexts(ex.name, rule, cur, prev).value }); return; }
+    // record de poids : le poids et le gain servent aussi à la carte à partager
+    out.push({ name: ex.name, value: `${fmtNum(cur, { maximumFractionDigits: 2 })} kg`, kg: cur, gain: prev ? Math.round((cur - prev) * 100) / 100 : 0 });
   });
   return out;
 }
@@ -1005,17 +1008,23 @@ function openFinishDialog(entry, previous, records) {
       <p class="finish-rec-title"><span>Nouveau record</span>${TROPHY_SVG}</p>
       ${records.map(r => `<p class="finish-rec">${escapeHtml(r.name)}, <b>${escapeHtml(r.value)}</b></p>`).join('')}`;
   }
-  html += `<button type="button" class="btn finish-ok" onclick="finishDialogOk()">OK</button>`;
+  html += muscleFinishHtml(entry);
+  // « Partager » : la carte d'un record de poids (js/carte.js) ; sans record de poids, le bouton reste grisé
+  const card = carteData(entry, records);
+  if (card) cartePreparer(card);
+  html += `<button type="button" class="btn btn-secondary finish-share"${card ? ' onclick="openCarte()"' : ' disabled'}>Partager</button>
+    <button type="button" class="btn finish-ok" onclick="finishDialogOk()">OK</button>`;
   const overlay = document.createElement('div');
   overlay.id = 'finish-overlay';
   overlay.className = 'finish-overlay';
   overlay.innerHTML = `<div class="finish-sheet" role="dialog" aria-modal="true" aria-labelledby="finish-title">${html}</div>`;
   document.body.appendChild(overlay);
   const ok = overlay.querySelector('.finish-ok');
-  if (ok) ok.focus();
+  if (ok) ok.focus({ preventScroll: true }); // la fenêtre reste en haut sur un petit écran
 }
 
 function closeFinishDialog() {
+  closeCarte();
   const overlay = document.getElementById('finish-overlay');
   if (overlay) overlay.remove();
 }
