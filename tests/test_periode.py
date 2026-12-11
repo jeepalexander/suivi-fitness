@@ -183,7 +183,7 @@ with Srv() as base, sync_playwright() as p:
     pg.evaluate("switchTab('trophees')"); pg.wait_for_timeout(400)
     it = pg.evaluate("[...document.querySelectorAll('.records-list .record-item')].map(e=>e.textContent.replace(/\\s+/g,' ').trim())")
     ok('Records : gain arrondi (+22.3 kg, pas +22.300000000000011)', len(it) == 1 and '+22.3 kg' in it[0] and '0000' not in it[0], it)
-    ok('plus de flèches sur la liste des records', pg.evaluate("!document.querySelector('#records-card button')"))
+    ok('plus de flèches sur la liste des records', pg.evaluate("!document.querySelector('#records-card button:not(.record-share)')"))
     pg.click('[data-period=semester]'); pg.wait_for_timeout(400)
     ok('Semestre : rien avant la période, le record est comparé à la 1re séance de la période (record dès la 2e séance, 1.8.161)', pg.evaluate("document.querySelectorAll('.records-list .record-item').length") == 1)
     pg.evaluate("setLanguage('en')"); pg.wait_for_timeout(900); pg.evaluate("switchTab('trophees')"); pg.wait_for_timeout(500)

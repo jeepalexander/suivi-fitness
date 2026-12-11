@@ -91,7 +91,7 @@ with Srv() as url, sync_playwright() as p:
       return {n:document.querySelectorAll('.trophy-col').length,out:[...document.querySelectorAll('.trophy-col, .trophy-month')].some(e=>e.getBoundingClientRect().right>c.right+0.5),
         total:document.getElementById('trophy-total').textContent,
         paliers:[...document.querySelectorAll('.record-milestone .record-value')].map(e=>e.textContent),
-        times:[...document.querySelectorAll('.record-times')].map(e=>e.textContent),arrows:!!document.querySelector('#records-card button'),
+        times:[...document.querySelectorAll('.record-times')].map(e=>e.textContent),arrows:!!document.querySelector('#records-card button:not(.record-share)'),
         next:document.querySelector('.reg-remaining').textContent.replace(/\\s+/g,' ').trim()}})()""")
     ok('année : 12 colonnes dans la carte', r['n'] == 12 and not r['out'], r)
     ok('année : 12 records + le palier des 10 séances = 13', r['total'] == '13' and r['paliers'] == ['10 séances'] and r['times'] == ['×12'], r)
@@ -101,6 +101,25 @@ with Srv() as url, sync_playwright() as p:
     ok('prochain palier : 11 séances à faire, 14 au total', r['next'] == '11 séances à faire · 14 au total', r)
     ok('Trophées : pas de choix de programme dans la barre', not pg.is_visible('#stats-scope-btn'))
     ok('aucune erreur JavaScript (année)', not errs, errs)
+    ctx.close()
+    # 1.8.208 : partager la carte d'un record de charge depuis la liste (et de cardio)
+    ctx, pg, errs = newpage(br, w=390, pref='light'); pg.goto(url); pg.wait_for_timeout(600)
+    pg.evaluate("""(()=>{const j=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
+        state.history=[10,3].map((n,i)=>({id:200+i,date:j(n),type:'A',tonnage:8000,exercises:[
+          {name:'Développé couché',sets:[{weight:70+2.5*i,reps:5}]},{name:'Rameur',cardio:true,sets:[{weight:0,reps:0,seconds:700-100*i,meters:2000}]}]}))})()""")
+    pg.evaluate("switchTab('trophees')"); pg.wait_for_timeout(500)
+    ok('liste : un bouton de partage sur le record de charge et sur le record de cardio',
+       pg.evaluate("[...document.querySelectorAll('.record-share')].map(b=>b.dataset.ex)") == ['Développé couché', 'Rameur'])
+    pg.click('.records-cardio .record-share'); pg.wait_for_selector('.carte-img')
+    c = pg.evaluate("carteCourante.data")
+    ok('liste : affiche cardio du rameur (allure, gain, 2 000 m, 10:00)',
+       [c['visuel'], c['poids'], c['unite'], c['plus'], c['droite']] == ['rameur', '2:30', '/500 M', '−0:25', '10:00'] and c['milieu'].endswith(' M'), c)
+    pg.click('.carte-close')
+    pg.click('.records-strength .record-share'); pg.wait_for_selector('.carte-img')
+    d = pg.evaluate("carteCourante.data")
+    ok('liste : carte du record (72.5 kg, +2.5 KG)', d['poids'] == '72.5' and d['plus'] == '+2.5 KG', d)
+    pg.click('.carte-close')
+    ok('liste : carte fermée, aucune erreur JavaScript', not pg.evaluate("!!document.getElementById('carte-overlay')") and not errs, errs)
     ctx.close()
     br.close()
 print(f"\n {sum(res)} / {len(res)} contrôles OK")

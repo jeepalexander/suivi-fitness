@@ -151,6 +151,7 @@ function injectSessionModalHtml() {
         <p id="modal-session-origin" class="modal-origin"></p>
         <p id="modal-session-meta" class="modal-meta"></p>
         <button id="modal-edit-btn" class="btn">Modifier la séance</button>
+        <button id="modal-share-btn" class="btn btn-secondary detail-share" onclick="partagerSeanceHistorique()">${SHARE_SVG}Partager</button>
         <button id="modal-delete-btn" class="btn btn-danger" onclick="deleteSelectedSession()">Supprimer la séance</button>
         <button onclick="closeSessionModal()" class="btn btn-secondary">Fermer</button>
       </div>
@@ -243,6 +244,15 @@ async function deleteSelectedSession() {
   displayDeloadNotificationIfNeeded();
 }
 
+// Affiche du volume de la séance touchée (js/carte.js)
+function partagerSeanceHistorique() {
+  const h = state.history[selectedSessionIndex];
+  const data = h && carteDataSeance(h);
+  if (!data) return;
+  cartePreparer(data);
+  openCarte();
+}
+
 function openSessionModal(index) {
   selectedSessionIndex = index;
   const session = state.history[index];
@@ -262,6 +272,8 @@ function openSessionModal(index) {
     const hasDuration = session.duration && session.duration !== 'N/A';
     metaEl.textContent = `${formatHistoryDate(session.date)} · ${historyTonnes(session.tonnage)} T · ${hasDuration ? session.duration : 'durée non enregistrée'}`;
   }
+  const shareBtn = document.getElementById('modal-share-btn');
+  if (shareBtn) shareBtn.hidden = !(parseFloat(session.tonnage) > 0);
   const modal = document.getElementById('session-modal');
   if (modal) {
     modal.style.display = 'flex';

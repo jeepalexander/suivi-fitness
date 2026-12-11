@@ -8,6 +8,37 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.210] - 2026-12-11
+### Séance (co-auteur : Claude)
+- Dans l'Historique, touche une séance puis « Partager » pour envoyer l'affiche de son volume.
+- Affiche de record : « TONNES » sur toute la largeur et chronomètre pour les records de durée (planche, gainage latéral).
+- Trophées : partage des records de durée.
+
+---
+
+## [1.8.209] - 2026-12-11
+### Séance (co-auteur : Claude)
+- Affiche de record : un dessin central selon l'appareil (barre, haltères, machine, poulie, kettlebell, rameur, ski, vélo, elliptique, tapis, stepper, corde, tractions, dips, bras).
+- Affiche pour les records de cardio (allure, vitesse, durée) et de poids du corps (lest ou répétitions).
+- Trophées : bouton de partage sur chaque record de la liste.
+
+---
+
+## [1.8.208] - 2026-12-11
+### Premier lancement (co-auteur : Claude)
+- Écran du prénom : le champ et la flèche restent à l'écran sur les écrans larges ou courts (tablette, téléphone pliant, paysage), devant le voile du bas.
+- Android en « version pour ordinateur » (Brave ou Chrome sur grand écran) : la fenêtre d'installation s'affiche de nouveau.
+
+---
+
+## [1.8.207] - 2026-12-11
+### Séance (co-auteur : Claude)
+- Fin de séance : les muscles travaillés dans la séance, sous les records.
+- Bouton « Partager » : une affiche du record de poids (1080 × 1920) à envoyer, ou à télécharger si le partage n'est pas possible (`js/carte.js`).
+- Progression par exercice : « Partager le record » sous la légende de la charge max.
+
+---
+
 ## [1.8.206] - 2026-12-11
 ### Application (co-auteur : Claude)
 - Nouveautés de la production (depuis la 1.8.181) regroupées sous cette version, en français et en anglais, validées par elle ; aucun changement dans l'app.
