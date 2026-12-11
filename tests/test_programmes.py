@@ -332,6 +332,7 @@ with Srv() as base, sync_playwright() as p:
     # ---------- 12. Premier lancement (aucune donnée) ----------
     ctx, pg, errs = newpage(br, 390, 844, pref='light', seed=False)
     pg.goto(base + 'index.html'); pg.wait_for_timeout(900); pg.evaluate("memListOpen = true; renderProgramOverview()")  # 1.8.97 : liste « En mémoire » dépliée pour les contrôles
+    passer_bienvenue(pg)
     check('premier lancement : écran du prénom (1.8.62)', pg.locator('#onb-name').count() == 1)
     check('premier lancement : aucun programme créé', state(pg).get('programs') == [])
     pg.fill('#onb-name', 'Carine'); pg.click('#onb-continue'); pg.wait_for_timeout(200)

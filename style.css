@@ -1737,3 +1737,20 @@ body[data-tab="seance"].editing-seance .page-header, body[data-tab="seance"].edi
 .hold-pm { display: flex; gap: 13px; margin-top: 8px; }
 .hold-pm button { flex: 1; height: 56px; border: none; border-radius: 999px; background: var(--soft); color: var(--text); font: 700 22px var(--font-display); cursor: pointer; }
 .hold-actions { margin-top: 13px; }
+
+/* 1.8.204 (co-auteur : Claude) : page de présentation avant l'écran du prénom : fond uni du thème, icône, titre comme l'écran
+   du prénom, arguments en texte, « Commencer » toujours visible (la liste défile seule sur un petit écran). */
+.wel { position: fixed; inset: 0; z-index: calc(var(--z-header) + 1); display: flex; flex-direction: column; background: var(--bg); color: var(--text); padding: calc(34px + var(--safe-top)) var(--gutter) calc(21px + var(--safe-bottom)); }
+.wel-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+.wel-icon { display: block; width: 72px; height: 72px; }
+.wel .onb-title { margin-top: 13px; }
+.wel-list { list-style: none; margin: 21px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.wel-list b { display: block; font-size: 17px; font-weight: 700; }
+.wel-list span { display: block; font-size: 15px; line-height: 1.4; color: var(--text-muted); }
+.wel-start { flex: none; width: 100%; height: 56px; margin-top: 8px; border: none; border-radius: 28px; background: var(--inv-surface); color: var(--inv-text); font-size: 17px; font-weight: 700; box-shadow: var(--sh-btn); cursor: pointer; }
+@media (max-height: 700px) {
+  .wel { padding-top: calc(21px + var(--safe-top)); padding-bottom: calc(13px + var(--safe-bottom)); }
+  .wel-icon { width: 55px; height: 55px; }
+  .wel .onb-title { margin-top: 8px; }
+  .wel-list { margin-top: 13px; gap: 8px; }
+}

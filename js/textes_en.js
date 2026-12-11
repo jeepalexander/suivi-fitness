@@ -973,3 +973,22 @@ Object.assign(TEXTES_EN, {
   "Créer un programme ou une séance": "Create a program or a workout",
   "Annuler la modification": "Cancel editing", "Retour aux réglages": "Back to settings"
 });
+
+// 1.8.204 : page de présentation et écran du prénom
+Object.assign(TEXTES_EN, {
+  "Gratuite et sans compte": "Free, no account needed",
+  "Pas de publicité, pas de traceur, pas de version payante.": "No ads, no trackers, no paid version.",
+  "Tes données restent à toi": "Your data stays yours",
+  "Sur ton téléphone et, si tu le veux, dans ton Google Drive. Tu peux toutes les récupérer.": "On your phone and, if you like, in your Google Drive. You can get all of it back.",
+  "L’essentiel, pensé pour un usage facile": "The essentials, made easy to use",
+  "De gros boutons, faciles à toucher, même en plein effort. Et tout marche sans réseau. Pas 5000 exercices dans lesquels te perdre : s’il en manque, les plus pertinents arriveront au fur et à mesure.": "Big buttons that are easy to tap, even mid-effort. And everything works offline. No 5,000 exercises to get lost in: if some are missing, the most relevant ones will be added over time.",
+  "Une pause adaptative": "An adaptive rest timer",
+  "Le temps de repos suit ton exercice et ton objectif, d’après des études scientifiques.": "Rest time follows your exercise and your goal, based on scientific studies.",
+  "Pour tous les goûts": "For every taste",
+  "Jolie et personnalisable : thème clair ou sombre, fond d’écran, silhouette homme ou femme au choix.": "Good-looking and customisable: light or dark theme, wallpaper, male or female figure, your choice.",
+  "Entre amis, sans comparaison": "Friends, not rankings",
+  "Pas de classement, pas de malaise, mais tu peux partager tes programmes avec tes amis.": "No leaderboard, no awkwardness, but you can share your programs with friends.",
+  "Bienvenue dans": "Welcome to",
+  "Faisons connaissance": "Let's get acquainted",
+  "Commencer": "Get started"
+});

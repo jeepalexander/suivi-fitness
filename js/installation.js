@@ -168,7 +168,7 @@ async function installCopyLink() {
 function maybeShowInstallAtStart() {
   let seen = false;
   try { seen = localStorage.getItem(INSTALL_SEEN_KEY) === '1'; } catch (e) {}
-  if (seen || !installIsPhone() || typeof isOnboarding !== 'function' || !isOnboarding()) return;
+  if (seen || !installIsPhone() || typeof isOnboarding !== 'function' || !isOnboarding() || welcomePending()) return;
   if (document.querySelector('#ask-overlay.open, #sheet-overlay.open')) return;
   openInstallSheet('accueil');
 }

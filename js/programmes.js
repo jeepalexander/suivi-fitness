@@ -64,6 +64,35 @@ function isOnboarding() {
   const hist = (state && Array.isArray(state.history)) ? state.history : [];
   return !userName() && !getPrograms().length && !hist.length;
 }
+// 1.8.204 (co-auteur : Claude) : page de présentation avant l'écran du prénom, au premier lancement.
+// Rien n'est gardé : tant que le prénom n'est pas saisi, elle revient à la réouverture.
+let welcomeDone = false;
+const WELCOME_ITEMS = [
+  ['Gratuite et sans compte', 'Pas de publicité, pas de traceur, pas de version payante.'],
+  ['Tes données restent à toi', 'Sur ton téléphone et, si tu le veux, dans ton Google Drive. Tu peux toutes les récupérer.'],
+  ['L’essentiel, pensé pour un usage facile', 'De gros boutons, faciles à toucher, même en plein effort. Et tout marche sans réseau. Pas 5000 exercices dans lesquels te perdre : s’il en manque, les plus pertinents arriveront au fur et à mesure.'],
+  ['Une pause adaptative', 'Le temps de repos suit ton exercice et ton objectif, d’après des études scientifiques.'],
+  ['Pour tous les goûts', 'Jolie et personnalisable : thème clair ou sombre, fond d’écran, silhouette homme ou femme au choix.'],
+  ['Entre amis, sans comparaison', 'Pas de classement, pas de malaise, mais tu peux partager tes programmes avec tes amis.']
+];
+function welcomePending() { return !welcomeDone && isOnboarding(); }
+function welcomeHtml() {
+  return `
+    <section class="wel">
+      <div class="wel-scroll">
+        <img class="wel-icon" src="icons/icon-512.png" alt="">
+        <h1 class="onb-title"><span class="onb-hello">Bienvenue dans</span><span class="onb-app">Mon Carnet de Salle</span></h1>
+        <ul class="wel-list">${WELCOME_ITEMS.map(([t, d]) => `<li><b>${t}</b><span>${d}</span></li>`).join('')}</ul>
+      </div>
+      <button type="button" id="wel-start" class="wel-start" onclick="startFromWelcome()">Commencer</button>
+    </section>`;
+}
+// « Commencer » : écran du prénom, puis le guide d'installation sur téléphone (il ne cache pas la présentation)
+function startFromWelcome() {
+  welcomeDone = true;
+  renderProgramOverview();
+  if (typeof maybeShowInstallAtStart === 'function') setTimeout(maybeShowInstallAtStart, 300);
+}
 function onboardingInput(el) { const b = document.getElementById('onb-continue'); if (b) b.disabled = !el.value.trim(); }
 function onboardingContinue(ev) {
   if (ev) ev.preventDefault();
@@ -272,9 +301,10 @@ function programGreetingHtml(active) {
 function emptyProgramsHtml() {
   // 1.8.136 (co-auteur : Claude) : le + du texte est un vrai bouton, comme celui d'en haut à droite (openProgramChooser)
   // 1.8.62 : premier lancement = écran du prénom ; ensuite « Bonjour + prénom », phrase manuscrite, texte d'aide en bas
+  if (welcomePending()) return welcomeHtml();
   if (isOnboarding()) return `
     <form class="onb" onsubmit="onboardingContinue(event)">
-      <h1 class="onb-title"><span class="onb-hello">Bienvenue sur</span><span class="onb-app">Mon Carnet de Salle</span></h1>
+      <h1 class="onb-title"><span class="onb-hello">${getLang() === 'en' ? 'Hello,' : 'Bonjour,'}</span><span class="onb-app">Faisons connaissance</span></h1>
       <div class="onb-row">
         <label class="ed-field onb-field"><input id="onb-name" type="text" autocomplete="given-name" maxlength="30" placeholder="Quel est ton nom ?" aria-label="Quel est ton nom ?" oninput="onboardingInput(this)"><span class="ed-pen">${PEN_SVG}</span></label>
         <button id="onb-continue" class="onb-go" type="submit" disabled aria-label="Continuer">${ARROW_SVG}</button>

@@ -2,7 +2,7 @@
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from harness import Srv, newpage, sync_playwright, OVERFLOW_JS
+from harness import Srv, newpage, sync_playwright, OVERFLOW_JS, passer_bienvenue
 
 OK = True
 def check(label, cond, detail=''):
@@ -67,6 +67,7 @@ with Srv() as url, sync_playwright() as p:
     for w in (390, 360):
         ctx, pg, errs = newpage(br, w=w, seed=False)
         pg.goto(url + 'index.html'); pg.wait_for_timeout(500)
+        passer_bienvenue(pg)
         check(f"[{w}px] premier lancement : écran du prénom", pg.locator('#onb-name').count() == 1)
         pg.evaluate("state.history=[{id:1,date:'2026-10-01',type:'A',exercises:[],tonnage:0}]; renderProgramOverview(); 0"); pg.wait_for_timeout(200)
         check(f"[{w}px] plus de programme mais un historique : pas d'écran du prénom, « Bonjour »", pg.locator('#onb-name').count() == 0 and pg.locator('.prog-empty .prog-greet').count() == 1)

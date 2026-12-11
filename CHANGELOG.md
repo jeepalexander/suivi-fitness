@@ -8,6 +8,13 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.204] - 2026-12-11
+### Premier lancement (co-auteur : Claude)
+- Premier lancement : une page de présentation précède l'écran du prénom (icône, six arguments, « Commencer »), en français et en anglais.
+- L'écran du prénom dit « Bonjour, / Faisons connaissance » ; sur téléphone, le guide d'installation s'ouvre après « Commencer ».
+
+---
+
 ## [1.8.203] - 2026-12-11
 ### Séance (co-auteur : Claude)
 - Fin de séance : « Google Drive : accès expiré » ne s’affiche plus avec le récapitulatif, mais sur l’Historique, après « OK », avec la barre de sauvegarde ; la reconnexion part 1,5 s après.
