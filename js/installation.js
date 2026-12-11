@@ -40,7 +40,13 @@ function installIsIos() {
   const ua = installUa();
   return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1);
 }
-function installIsAndroid() { return /Android/i.test(installUa()); }
+// 1.8.208 : Android en « version pour ordinateur » (Brave, Chrome… sur tablette ou grand écran) se présente comme un
+// Linux : reconnu à son écran tactile utilisé au doigt (un ordinateur sous Linux a un pointeur fin)
+function installIsAndroid() {
+  const ua = installUa();
+  if (/Android/i.test(ua)) return true;
+  return /X11; Linux/.test(ua) && (navigator.maxTouchPoints || 0) > 1 && !!window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+}
 function installIsPhone() { return installIsIos() || installIsAndroid(); }
 function installIsInstalled() { return typeof isInstalledApp === 'function' ? isInstalledApp() : false; }
 

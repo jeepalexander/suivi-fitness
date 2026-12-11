@@ -201,6 +201,19 @@ with Srv() as base, sync_playwright() as p:
         check(f'[réglages {scheme}] la carte reste après « Continuer sans installer »', pg.is_visible('#install-card'))
         check(f'[réglages {scheme}] aucune erreur', not errs, errs)
         ctx.close()
+    # --- 1.8.208 : Android en « version pour ordinateur » (Brave sur tablette ou grand écran) et champ du nom visible ---
+    DESKTOP = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36'
+    for w, h in ((980, 1060), (1280, 720), (800, 360), (390, 844)):
+        ctx, pg, errs = page(br, DESKTOP, w=w, h=h)
+        pg.add_init_script("Object.defineProperty(Navigator.prototype,'maxTouchPoints',{configurable:true,get:()=>5})")
+        pg.goto(base + 'index.html'); pg.wait_for_timeout(1300)
+        passer_bienvenue(pg, 1000)
+        t = f'[Android version ordinateur {w}×{h}]'
+        check(f'{t} la fenêtre « Installe l\'app » s\'ouvre', titre(pg) == "Installe l'app", titre(pg))
+        bas = pg.evaluate("document.getElementById('onb-name').getBoundingClientRect().bottom")
+        check(f'{t} champ du nom dans l\'écran', bas <= h, bas)
+        check(f'{t} aucune erreur', not errs, errs)
+        ctx.close()
     br.close()
 
 print(f'\n{sum(res)}/{len(res)} contrôles réussis')

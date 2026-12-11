@@ -8,6 +8,13 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.208] - 2026-12-11
+### Premier lancement (co-auteur : Claude)
+- Écran du prénom : le champ et la flèche restent à l'écran sur les écrans larges ou courts (tablette, téléphone pliant, paysage), devant le voile du bas.
+- Android en « version pour ordinateur » (Brave ou Chrome sur grand écran) : la fenêtre d'installation s'affiche de nouveau.
+
+---
+
 ## [1.8.207] - 2026-12-11
 ### Séance (co-auteur : Claude)
 - Fin de séance : les muscles travaillés dans la séance, sous les records.

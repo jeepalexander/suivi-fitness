@@ -1398,7 +1398,7 @@ body.intro .onb { animation: introOut 0.3s ease-in both; }
 .onb-title { margin: 0; text-align: left; text-transform: none; }
 .onb-hello { display: block; font-family: var(--font-hand); font-weight: 600; font-size: 44px; line-height: 1.05; transform: rotate(-2deg); transform-origin: left top; }
 .onb-app { display: block; margin-top: 5px; font-family: var(--font-display); font-weight: 700; font-size: 28px; line-height: 1.05; text-transform: uppercase; }
-.onb-row { --hr: max(var(--app-h), 100vw / var(--ui-zoom) / 0.5762); position: fixed; left: var(--gutter); right: var(--gutter); top: calc(var(--app-h) / 2 + (0.836 - 0.5) * var(--hr) - 26px); display: flex; align-items: center; gap: 13px; }
+.onb-row { --hr: max(var(--app-h), 100vw / var(--ui-zoom) / 0.5762); position: fixed; left: var(--gutter); right: var(--gutter); top: min(calc(var(--app-h) / 2 + (0.836 - 0.5) * var(--hr) - 26px), calc(var(--app-h) - 77px - var(--safe-bottom))); display: flex; align-items: center; gap: 13px; z-index: var(--z-header); } /* 1.8.208 : jamais sous le bas de l'écran (écran large ou court) */
 .onb-row .onb-field { flex: 1; min-width: 0; }
 .onb-go { flex: none; width: 56px; height: 56px; padding: 0; display: flex; align-items: center; justify-content: center; border: none; border-radius: 50%; background: var(--inv-surface); color: var(--inv-text); box-shadow: var(--sh-btn); cursor: pointer; } /* 1.8.140 : anthracite */
 .onb-go svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
