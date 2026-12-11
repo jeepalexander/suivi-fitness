@@ -983,7 +983,8 @@ function sessionRecords(entry) {
     if (!seen || !recordBeats(rule, cur, prev)) return;
     if (rule.kind !== 'weight') {
       const record = { name: ex.name, value: recordTexts(ex.name, rule, cur, prev).value };
-      if (exInfo(ex.name).cardio) record.cardio = { cur, prev };   // affiche cardio (pas le gainage)
+      if (exInfo(ex.name).cardio) record.cardio = { cur, prev };   // affiche cardio
+      else if (rule.kind === 'time') record.temps = { cur, prev };   // affiche du chronomètre (gainage, planche)
       out.push(record);
       return;
     }

@@ -198,12 +198,20 @@ with Srv() as url, sync_playwright() as p:
         cardio = pg.evaluate("""(()=>{const e={id:1,date:'2026-12-11',tonnage:0,exercises:[{name:'Rameur',cardio:true,sets:[{seconds:480,meters:2000}]}]};
           const d=carteData(e,[{name:'Rameur',value:'2:00 /500 m',cardio:{cur:120,prev:125}}]);return [d.poids,d.unite,d.plus,d.milieu,d.droite]})()""")
         ok(tag + "affiche cardio : allure, gain, distance et durée", cardio == ['2:00', '/500 M', '−0:05', '2\u202f000 M', '8:00'] or cardio == ['2:00', '/500 M', '−0:05', '2 000 M', '8:00'], cardio)
-        ok(tag + "affiche : les dix-sept dessins se chargent",
-           pg.evaluate("carteLoadAssets().then(a=>Object.values(a.visuels).filter(i=>i.naturalWidth>0).length)") == 17)
+        ok(tag + "affiche : les dix-huit dessins se chargent",
+           pg.evaluate("carteLoadAssets().then(a=>Object.values(a.visuels).filter(i=>i.naturalWidth>0).length)") == 18)
         vol = pg.evaluate("""(()=>{const keep=state.history; state.history=[{id:1,date:'2026-12-01',tonnage:5000,exercises:[]},{id:2,date:'2026-12-05',tonnage:8000,exercises:[]}];
           const e={id:3,date:'2026-12-11',tonnage:9250,exercises:[{name:'Développé couché',sets:[{weight:80,reps:8},{weight:80,reps:7}]}]};
           const a=sessionRecords(e).find(r=>r.volume); e.tonnage=7000; const b=sessionRecords(e).find(r=>r.volume); e.tonnage=9250;
           const d=carteData(e,[a]); state.history=keep; return [!!a, !!b, d.visuel, d.poids, d.plus, d.milieu, d.droite]})()""")
+        tp = pg.evaluate("""(()=>{const keep=state.history; state.history=[{id:1,date:'2026-12-01',tonnage:0,exercises:[{name:'Planche',sets:[{seconds:130}]}]}];
+          const e={id:2,date:'2026-12-11',tonnage:0,exercises:[{name:'Planche',sets:[{seconds:150},{seconds:120}]}]};
+          const r=sessionRecords(e).find(x=>x.temps); const d=carteData(e,[r]); state.history=keep; return [!!r, d.visuel, d.poids, d.plus, d.milieu, d.droite]})()""")
+        ok(tag + "record de durée (planche) : affiche du chronomètre, gain, précédent et séries", tp == [True, 'chrono', '2:30', '+0:20', '2:10', '2'], tp)
+        hs = pg.evaluate("""(()=>{const keep=state.history; state.history=[{id:1,date:'2026-12-01',sessionKey:'A',tonnage:8000,exercises:[]},{id:2,date:'2026-12-05',sessionKey:'B',tonnage:6500,exercises:[]},{id:3,date:'2026-12-09',sessionKey:'A',tonnage:9000,exercises:[]}];
+          const r=[2,3].map(i=>carteDataSeance(state.history.find(h=>h.id===i))); state.history=keep; return r.map(d=>[d.mot||'RECORD', d.exercice, d.plus])})()""")
+        ok(tag + "Historique : affiche du volume d'une séance, « VOLUME » sans record, « RECORD » au-dessus des séances d'avant",
+           hs[0][0] == 'VOLUME' and hs[0][1].startswith('S') and hs[0][2] == '' and hs[1][0] == 'RECORD' and hs[1][2] != '', hs)
         ok(tag + "record de volume : affiche du casque, gain, exercices et séries ; rien sous l'ancien meilleur",
            vol[:3] == [True, False, 'casque_volume'] and vol[4].replace(',', '.') == '+1.25 T' and vol[5:] == ['1', '2'], vol)
         ok(tag + "aucune erreur JavaScript", not errs, errs)

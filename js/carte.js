@@ -22,6 +22,7 @@ const CARTE_VISUELS = {
   corde: { x: 170, y: 1125, l: 740 },
   elliptique: { x: 230, y: 1050, l: 620 },
   // poids du corps : tractions, dips, et le bras pour le reste ; kettlebell pour le tirage menton
+  chrono: { x: 320, y: 1085, l: 440 },   // records de durée (gainage, planche)
   traction: { x: 150, y: 1090, l: 780 },
   dips: { x: 210, y: 1075, l: 640 },
   bras: { x: 270, y: 1080, l: 540 },
@@ -48,6 +49,7 @@ function carteAppareil(nom) {
 function carteVisuel(name) {
   const nom = canonicalExerciseName(name);
   if (exInfo(nom).cardio) return carteAppareil(nom);
+  if (exMode(nom) === 'time') return 'chrono';
   const nm = QuickLogic.norm(nom);
   if (exMode(nom) === 'bw') return /traction|suspendu/.test(nm) ? 'traction' : /dips/.test(nm) ? 'dips' : 'bras';
   if (/tirage menton|kettlebell/.test(nm)) return 'kettle';
@@ -89,6 +91,8 @@ function carteData(entry, records) {
   if (!list.length) {
     const c = (records || []).find(r => r.cardio);
     if (c) return carteDataCardio(entry, c.name, c.cardio.cur, c.cardio.prev);
+    const tm = (records || []).find(r => r.temps);
+    if (tm) return carteDataTemps(entry, tm.name, tm.temps.cur, tm.temps.prev);
     const b = (records || []).find(r => r.bw);
     return b ? carteDataBw(entry, b.name, b.bw.cur, b.bw.prev) : null;
   }
@@ -107,7 +111,7 @@ function carteData(entry, records) {
 }
 
 // Affiche du record de volume : tonnage de la séance au-dessus de toutes les autres séances
-function carteDataVolume(entry, cur, prev) {
+function carteDataVolume(entry, cur, prev, nom) {
   const ex = mergeExercises(entry.exercises).filter(x => (x.sets || []).some(st => isPerformedSet(st) || isPerformedCardioSet(st)));
   const t = cur >= 1000;   // en tonnes à partir de 1 000 kg
   const series = ex.reduce((n, x) => n + (x.sets || []).filter(st => isPerformedSet(st) || isPerformedCardioSet(st)).length, 0);
@@ -116,12 +120,25 @@ function carteDataVolume(entry, cur, prev) {
     visuel: 'casque_volume',
     poids: t ? carteNombre(cur / 1000, 2) : carteNombre(Math.round(cur), 0),
     unite: t ? carteMajuscules('Tonnes') : 'KG',
-    plus: prev > 0 ? (t ? `+${carteNombre((cur - prev) / 1000, 2)} T` : `+${carteNombre(Math.round(cur - prev), 0)} KG`) : '',
+    large: t,
+    plus: prev > 0 && cur > prev ? (t ? `+${carteNombre((cur - prev) / 1000, 2)} T` : `+${carteNombre(Math.round(cur - prev), 0)} KG`) : '',
     milieuTitre: carteMajuscules('Exercices'),
     milieu: String(ex.length),
     droiteTitre: carteMajuscules('Séries'),
     droite: String(series)
-  });
+  }, nom ? { mot: 'VOLUME', exercice: nom } : {});   // sans record : « VOLUME » et le nom de la séance
+}
+
+// Depuis l'Historique : le volume d'une séance, record ou non (record = au-dessus de toutes les séances d'avant)
+function carteDataSeance(h) {
+  const cur = parseFloat(h.tonnage) || 0;
+  if (cur <= 0) return null;
+  const avant = (state.history || []).filter(x => x.id !== h.id && ((new Date(x.date) - new Date(h.date)) || (x.id - h.id)) < 0)
+    .map(x => parseFloat(x.tonnage) || 0);
+  const prev = avant.length ? Math.max(...avant) : 0;
+  const record = prev > 0 && cur > prev && !h.isDeload;
+  const nom = record ? '' : carteMajuscules(h.kind === 'libre' ? (historyProgramName(h) || h.sessionName || 'Séance libre') : `Séance ${h.sessionKey || h.type}`);
+  return carteDataVolume(h, cur, prev, nom);
 }
 
 // Affiche d'un record de cardio : allure, vitesse, rythme ou durée ; distance (ou étages) et durée de la série record
@@ -140,6 +157,21 @@ function carteDataCardio(entry, name, cur, prev) {
     milieu: etages ? carteNombre(etages, 0) : !metres ? '' : distanceInKm(name) ? `${carteNombre(metres / 1000, 2)} KM` : `${carteNombre(metres, 0)} M`,
     droiteTitre: carteMajuscules('Durée'),
     droite: formatDurationMS(set.seconds)
+  });
+}
+
+// Affiche d'un record de durée tenue (gainage, planche) : le chronomètre
+function carteDataTemps(entry, name, cur, prev) {
+  const sets = carteSeries(entry, name).filter(st => Number(st.seconds) > 0);
+  return Object.assign(carteEntete(entry, name), {
+    visuel: 'chrono',
+    poids: formatDurationMS(cur),
+    unite: 'MIN',
+    plus: prev > 0 ? `+${formatDurationMS(cur - prev)}` : '',
+    milieuTitre: prev > 0 ? carteMajuscules('Précédent') : '',
+    milieu: prev > 0 ? formatDurationMS(prev) : '',
+    droiteTitre: carteMajuscules('Séries'),
+    droite: String(sets.length || 1)
   });
 }
 
@@ -201,11 +233,11 @@ function partagerRecordExercice() {
 }
 
 // Depuis la liste des records (Trophées) : la première séance de la période qui atteint cette valeur
-function carteDataRecord(name, value, gain, cardio, bw) {
+function carteDataRecord(name, value, gain, cardio, bw, temps) {
   const w = periodWindow();
   const key = canonicalExerciseName(name);
   const rule = cardio ? recordRule(name, true) : null;
-  const atteint = s => bw ? false : cardio ? isPerformedCardioSet(s) && rule.val(s) === value : isPerformedSet(s) && parseFloat(s.weight) === value;
+  const atteint = s => bw ? false : temps ? Number(s.seconds) === value : cardio ? isPerformedCardioSet(s) && rule.val(s) === value : isPerformedSet(s) && parseFloat(s.weight) === value;
   const entry = [...(state.history || [])].sort((a, b) => (new Date(a.date) - new Date(b.date)) || (a.id - b.id)).find(h => {
     const day = dayNumOf(h.date);
     return day >= w.start && day < w.endEx && mergeExercises(h.exercises || [])
@@ -213,6 +245,7 @@ function carteDataRecord(name, value, gain, cardio, bw) {
   });
   if (!entry) return null;
   if (bw) return carteDataBw(entry, name, { lest: bw.lest, reps: bw.reps }, bw.prev);
+  if (temps) return carteDataTemps(entry, name, value, temps.prev);
   if (!cardio) return carteData(entry, [{ name, kg: value, gain }]);
   const data = carteDataCardio(entry, name, value, 0);
   if (data) data.plus = gain;
@@ -227,7 +260,8 @@ function carteBwAtteint(sets, bw) {
 function partagerRecordListe(button) {
   const d = button.dataset, cardio = d.cardio === '1';
   const bw = d.bw ? JSON.parse(d.bw) : null;
-  const data = carteDataRecord(d.ex, Number(d.kg), cardio ? d.gain : Number(d.gain), cardio, bw);
+  const temps = d.temps ? { prev: Number(d.temps) } : null;
+  const data = carteDataRecord(d.ex, Number(d.kg), cardio ? d.gain : Number(d.gain), cardio, bw, temps);
   if (!data) return;
   cartePreparer(data);
   openCarte();
@@ -313,14 +347,16 @@ async function carteDessiner(o) {
   });
   const F = '900 300px CarteB';
   bloc(.9, 348, 394, () => {
-    carteQuad(g, 'RECORD', F, [[100, 348], [980, 348], [980, 560], [100, 668]]);
+    carteQuad(g, o.mot || 'RECORD', F, [[100, 348], [980, 348], [980, 560], [100, 668]]);
     carteQuad(g, o.poids, F, [[100, 676], [980, 568], [980, 975], [100, 917]]);
-    carteQuad(g, o.unite, F, [[100, 925], [640, 961], [640, 1118], [100, 1232]]);
+    // « TONNES » remplit toute la largeur ; le gain passe alors dessous, à droite du casque
+    carteQuad(g, o.unite, F, o.large ? [[100, 925], [980, 965], [980, 1120], [100, 1232]] : [[100, 925], [640, 961], [640, 1118], [100, 1232]]);
   });
   g.drawImage(dessin, place.x, place.y, place.l, place.l * dessin.height / dessin.width);
   if (o.plus) bloc(.9, 348, 394, () => {
-    cartePinceau(g, 660, 1052, 1010, 1020, 96);
-    carteQuad(g, o.plus, '800 200px CarteC', [[708, 1012], [950, 990], [950, 1068], [708, 1092]]);
+    const dx = o.large ? 80 : 0, dy = o.large ? 195 : 0;
+    cartePinceau(g, 660 + dx, 1052 + dy, 1010, 1020 + dy, 96);
+    carteQuad(g, o.plus, '800 200px CarteC', [[708 + dx, 1012 + dy], [950, 990 + dy], [950, 1068 + dy], [708 + dx, 1092 + dy]]);
   });
   bloc(.9, 1740, 1748, () => {
     carteTrait(g, 386, 1605, 386, 1788, 3);

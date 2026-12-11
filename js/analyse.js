@@ -308,7 +308,7 @@ function periodRecordsList(hist) {
       ? { exercise: r.name, newMax: r.cur.lest, improvement: r.cur.lest - r.prevBw.lest, bw: { lest: r.cur.lest, reps: r.cur.reps, prev: r.prevBw }, valueText: lestText(r.cur.lest), improvementText: `+${fmtNum(r.cur.lest - r.prevBw.lest, { maximumFractionDigits: 2 })} kg` }
       : { exercise: r.name, newMax: r.cur.reps, improvement: r.cur.reps - r.prevBw.reps, bw: { lest: r.cur.lest, reps: r.cur.reps, prev: r.prevBw }, valueText: repsText(r.cur.reps), improvementText: `+${r.cur.reps - r.prevBw.reps} rép.` })
     : r.rule && r.rule.kind !== 'weight'   // 1.7.89 : durée ou allure / vitesse (cardio)
-    ? (t => ({ cardio: true, exercise: r.name, newMax: r.value, improvement: Math.abs(r.value - r.prev), valueText: t.value, improvementText: t.gain }))(recordTexts(r.name, r.rule, r.value, r.prev))
+    ? (t => ({ cardio: true, temps: r.rule.kind === 'time' && !exInfo(r.name).cardio ? r.prev : undefined, exercise: r.name, newMax: r.value, improvement: Math.abs(r.value - r.prev), valueText: t.value, improvementText: t.gain }))(recordTexts(r.name, r.rule, r.value, r.prev))
     : { exercise: r.name, newMax: r.value, improvement: r.value - r.prev });
 }
 function monthLabelLower(key) {

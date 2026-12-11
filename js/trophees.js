@@ -53,10 +53,11 @@ const RECORD_ICONS = {
 // Carte à partager (js/carte.js) : records de charge et de cardio (ni poids du corps, ni gainage) ; icône SHARE_SVG de js/partage.js
 const recordShare = r => {
   const cardio = !!r.cardio && exInfo(r.exercise).cardio;
-  if (!cardio && !r.bw && (r.cardio || r.valueText)) return '';
+  const temps = r.temps != null ? ` data-temps="${Math.round(r.temps)}"` : '';
+  if (!cardio && !r.bw && r.temps == null && (r.cardio || r.valueText)) return '';
   const gain = cardio ? r.improvementText : Math.round(r.improvement * 100) / 100;
   const bw = r.bw ? ` data-bw="${escapeHtml(JSON.stringify(r.bw))}"` : '';
-  return `<button type="button" class="record-share" aria-label="Partager le record" data-ex="${escapeHtml(r.exercise)}" data-kg="${r.newMax}" data-gain="${escapeHtml(String(gain))}" data-cardio="${cardio ? 1 : 0}"${bw} onclick="partagerRecordListe(this)">${SHARE_SVG}</button>`;
+  return `<button type="button" class="record-share" aria-label="Partager le record" data-ex="${escapeHtml(r.exercise)}" data-kg="${r.newMax}" data-gain="${escapeHtml(String(gain))}" data-cardio="${cardio ? 1 : 0}"${bw}${temps} onclick="partagerRecordListe(this)">${SHARE_SVG}</button>`;
 };
 const recordIcon = k => `<span class="record-ico" aria-hidden="true"><svg viewBox="0 0 24 24">${RECORD_ICONS[k]}</svg></span>`;
 

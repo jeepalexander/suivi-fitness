@@ -8,6 +8,14 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.210] - 2026-12-11
+### Séance (co-auteur : Claude)
+- Dans l'Historique, touche une séance puis « Partager » pour envoyer l'affiche de son volume.
+- Affiche de record : « TONNES » sur toute la largeur et chronomètre pour les records de durée (planche, gainage latéral).
+- Trophées : partage des records de durée.
+
+---
+
 ## [1.8.209] - 2026-12-11
 ### Séance (co-auteur : Claude)
 - Affiche de record : un dessin central selon l'appareil (barre, haltères, machine, poulie, kettlebell, rameur, ski, vélo, elliptique, tapis, stepper, corde, tractions, dips, bras).
