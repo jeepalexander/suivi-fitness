@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.206] - 2026-12-11
+### Application (co-auteur : Claude)
+- Nouveautés de la production (depuis la 1.8.181) regroupées sous cette version, en français et en anglais, validées par elle ; aucun changement dans l'app.
+
+---
+
 ## [1.8.205] - 2026-12-11
 ### Premier lancement (co-auteur : Claude)
 - Sous Firefox, au premier lancement, la fenêtre sur le stockage n'apparaît plus par-dessus la page de présentation : elle vient après « Commencer » et le guide d'installation.
