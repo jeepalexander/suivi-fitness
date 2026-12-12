@@ -118,7 +118,13 @@ def ecrire_versions(nouvelle, ancienne, notes_md, rubrique):
     s2, n = re.subn(r"const APP_VERSION = '[\d.]+';", f"const APP_VERSION = '{v}';", s)
     if t2 == t or n != 1:
         sys.exit('ÉCHEC : version introuvable dans manifest.json ou sw.js')
-    man.write_text(t2, encoding='utf-8'); sw.write_text(s2, encoding='utf-8')
+    # 1.8.211 : version qui signe les données écrites (app.js), pour qu'une version plus ancienne ne les réécrive pas
+    ap = REPO / 'app.js'
+    a_ = ap.read_text(encoding='utf-8')
+    a2, n2 = re.subn(r"const DATA_WRITER_VERSION = '[\d.]+';", f"const DATA_WRITER_VERSION = '{v}';", a_)
+    if n2 != 1:
+        sys.exit('ÉCHEC : DATA_WRITER_VERSION introuvable dans app.js')
+    man.write_text(t2, encoding='utf-8'); sw.write_text(s2, encoding='utf-8'); ap.write_text(a2, encoding='utf-8')
     rd = REPO / 'README.md'
     r = rd.read_text(encoding='utf-8')
     rd.write_text(re.sub(r'badge/version-[\d.]+-', f'badge/version-{v}-', r, count=1), encoding='utf-8')

@@ -8,6 +8,24 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.211] - 2026-12-12
+### Données (co-auteur : Claude)
+- Séances et pesées datées à l'heure et au fuseau du téléphone (avant : heure UTC, une séance après minuit était rangée la veille).
+- Une version plus ancienne qui trouve des données écrites par une version plus récente les affiche sans les réécrire, ni sur l'appareil ni sur Google Drive (message « Données plus récentes »). Chaque écriture note sa version (`writtenBy`, `DATA_WRITER_VERSION`, mis à jour par `tools/release.py`).
+- Restauration sûre : copie des données en place, conversion, vérification, écriture relue ; au moindre échec, rien ne change. Une sauvegarde d'une version plus récente est refusée.
+- Restaurer pendant une séance : double confirmation, comme « Modifier » (1.8.137).
+### Google Drive (co-auteur : Claude)
+- Reconnexion sans changement : la dernière sauvegarde du Drive est reprise, aucune nouvelle version envoyée.
+- Copie de la semaine (`copie-de-la-semaine.json`) gardée en plus des 5 dernières : au premier envoi d'une nouvelle semaine, la sauvegarde d'avant y est copiée ; rubrique à part dans « Restaurer une sauvegarde ».
+### Sécurité (co-auteur : Claude)
+- CSP sans `'unsafe-inline'` pour les scripts : 174 attributs `onclick` / `oninput` / `onchange` / `onsubmit` remplacés par `data-on…`, lus par `js/evenements.js` (appels simples seulement, jamais de code exécuté) ; scripts de démarrage dans `js/demarrage.js`.
+### Apparence (co-auteur : Claude)
+- Fond de lancement sombre (`manifest.json`).
+### Tests (co-auteur : Claude)
+- Nouveaux : `test_donnees_sures.py` (28), `test_csp.py` (19) ; faux Drive : copie de fichier.
+
+---
+
 ## [1.8.210] - 2026-12-11
 ### Séance (co-auteur : Claude)
 - Dans l'Historique, touche une séance puis « Partager » pour envoyer l'affiche de son volume.

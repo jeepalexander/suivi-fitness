@@ -35,7 +35,7 @@ SECTIONS = [
     ('ANALYSE MENSUELLE', ['test_trophees.py', 'test_periode.py']),
     ('NAVIGATION', ['style', 'test_reglages.py', 'test_fond_ecran.py']),
     ('MISES À JOUR', ['test_mise_a_jour.py', 'test_telechargements.py', 'test_reglages.py']),
-    ('DÉMARRAGE', ['test_stockage_securise.py', 'test_sauvegarde_rappel.py', 'test_premier_lancement.py', 'test_accueil.py', 'test_fond_defaut.py', 'test_stockage_persistant.py']),
+    ('DÉMARRAGE', ['test_stockage_securise.py', 'test_sauvegarde_rappel.py', 'test_premier_lancement.py', 'test_accueil.py', 'test_fond_defaut.py', 'test_stockage_persistant.py', 'test_donnees_sures.py']),
 ]
 
 # Fichier (ou début de chemin) -> tests. None = ne demande aucun test (documentation).
@@ -52,7 +52,7 @@ FICHIERS = [
     ('js/quick_input.js', ['test_saisie_rapide.py']),
     ('tests/quick_logic.test.mjs', ['test_saisie_logique.py']),
     ('js/historique.js', ['historique']),
-    ('js/sauvegarde.js', ['historique', 'test_drive_reset.py', 'test_sauvegarde_rappel.py']),
+    ('js/sauvegarde.js', ['historique', 'test_drive_reset.py', 'test_sauvegarde_rappel.py', 'test_donnees_sures.py']),
     ('js/graphiques.js', ['progression']),
     ('js/analyse.js', ['test_trophees.py', 'test_periode.py']),
     ('js/programmes.js', ['programmes']),
@@ -75,6 +75,8 @@ FICHIERS = [
     ('js/qrcode.js', ['test_invitation.py', 'test_partage.py']),
     ('js/jsqr.min.js', ['test_scanner_jsqr.py']),
     ('js/security.js', ['test_contenu_externe.py', 'test_programmes.py', 'test_sauvegarde_fichier.py', 'test_drive_sauvegarde.py']),
+    ('js/demarrage.js', ['test_theme_defaut.py', 'test_langue.py', 'test_agrandissement.py', 'test_fond_ecran.py', 'test_csp.py']),
+    ('js/evenements.js', ['test_csp.py', 'test_contenu_externe.py', 'test_fenetres.py', 'test_mise_a_jour.py', 'test_telechargements.py']),
     ('js/chart.umd.min.js', ['progression']),
     ('style.css', ['style']), ('css/', ['style']), ('fonts/', ['style']),
     ('index.html', ['style', 'test_reglages.py', 'test_ecran_allume.py', 'test_theme_defaut.py']),

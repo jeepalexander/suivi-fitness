@@ -678,6 +678,56 @@ async function downloadDriveBackup(accessToken, fileId) {
   return { ok: true, text, data };
 }
 
+// --- Copie de la semaine (1.8.211) ---------------------------------------------------------------------------------
+// Semaine de l'appareil : date locale de son lundi (AAAA-MM-JJ)
+function driveWeekKey(now = new Date()) {
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
+  return localDateKey(d);
+}
+// Copies de la semaine du dossier (en principe une seule), la plus récente d'abord
+async function listDriveWeekly(accessToken, folderId) {
+  const q = encodeURIComponent(`'${folderId}' in parents and trashed=false and name='${DRIVE_WEEKLY_NAME}'`);
+  const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime,appProperties)&orderBy=modifiedTime%20desc&pageSize=10`, {
+    headers: { Authorization: 'Bearer ' + accessToken }
+  });
+  if (!res.ok) throw new Error('Recherche de la copie de la semaine échouée (' + res.status + ')');
+  return ((await res.json()).files || []).filter(f => f && typeof f.id === 'string' && f.name === DRIVE_WEEKLY_NAME).map(f => {
+    const p = f.appProperties || {};
+    return { ...f, weekly: true, week: typeof p.semaine === 'string' ? p.semaine : '',
+      source: typeof p.source === 'string' ? p.source : (f.modifiedTime || ''),
+      sessions: /^\d+$/.test(String(p.seances)) ? parseInt(p.seances, 10) : (driveSessionCounts.has(f.id) ? driveSessionCounts.get(f.id) : null) };
+  });
+}
+// Avant le premier envoi d'une nouvelle semaine : la sauvegarde la plus récente devient la copie de la semaine.
+// Jamais bloquant : un échec est noté dans la console et réessayé au prochain envoi.
+async function rotateDriveWeekly(accessToken, folderId) {
+  const week = driveWeekKey();
+  const weekly = await listDriveWeekly(accessToken, folderId);
+  if (weekly.length && weekly[0].week === week) return false;
+  const latest = (await listDriveBackups(accessToken, folderId, true))[0];
+  if (!latest) return false;
+  const props = { semaine: week, source: latest.modifiedTime || '' };
+  if (latest.sessions != null) props.seances = String(latest.sessions);
+  const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(latest.id)}/copy?fields=id`, {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: DRIVE_WEEKLY_NAME, parents: [folderId], appProperties: props, ...(latest.modifiedTime ? { modifiedTime: latest.modifiedTime } : {}) })
+  });
+  if (!res.ok) throw new Error('Copie de la semaine impossible (' + res.status + ')');
+  const made = await res.json().catch(() => ({}));
+  if (!made || typeof made.id !== 'string') throw new Error('Copie de la semaine sans identifiant');
+  for (const old of weekly) {
+    try {
+      await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(old.id)}?fields=id`, {
+        method: 'PATCH',
+        headers: { Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ trashed: true })
+      });
+    } catch (e) { /* l'ancienne copie reste : sans gravité */ }
+  }
+  return true;
+}
+
 // Vrai si la sauvegarde du Drive ne contient aucune séance absente de cet appareil (on peut alors l'écraser sans rien perdre).
 // Séances supprimées volontairement dans l'historique et pas encore retirées de la sauvegarde Drive.
 const DRIVE_DELETED_KEY = 'h49_drive_deleted_ids';
@@ -732,6 +782,7 @@ let driveSyncAgain = false;
 async function syncDriveBackup(opts) {
   const force = !!(opts && opts.force); // 1.7.61 : « Sauvegarder › Sur Google Drive » envoie une nouvelle version même sans changement
   if (!state || !getDriveToken()) return { reason: 'no-token' };
+  if (typeof dataLockedBy !== 'undefined' && dataLockedBy) return { reason: 'locked' }; // 1.8.211 : données d'une version plus récente
   if (getDriveConflict()) return { reason: 'conflict' };
   if (!force && !driveNeedsBackup()) return { ok: true, unchanged: true };
   if (driveSyncing) { driveSyncAgain = true; return { reason: 'busy' }; }
@@ -760,6 +811,14 @@ async function syncDriveBackup(opts) {
           return { reason: 'conflict' };
         }
         fileId = found.id;
+        // 1.8.211 (à sa demande) : reconnexion sans changement : la dernière sauvegarde du Drive a déjà ces données,
+        // on la reprend sans renvoyer de nouvelle version
+        if (!force && remote.data && driveHash(JSON.stringify(remote.data)) === driveHash(snapshot)) {
+          setDriveBackupId(found.id);
+          localStorage.setItem(DRIVE_LAST_HASH_KEY, driveHash(snapshot));
+          clearDriveError();
+          return { ok: true, unchanged: true };
+        }
       }
     } else if (!driveForceOverwrite && state && Array.isArray(state.history) && state.history.length === 0) {
       // Protection : cet appareil n'a plus aucune séance (réinitialisation, données effacées). On n'envoie pas une
@@ -775,6 +834,8 @@ async function syncDriveBackup(opts) {
       }
     }
     driveForceOverwrite = false;
+    // 1.8.211 : nouvelle semaine → la sauvegarde d'avant devient la copie de la semaine (avant d'envoyer la nouvelle)
+    try { await rotateDriveWeekly(token.access_token, folderId); } catch (e) { console.warn('Drive : copie de la semaine', e); }
     const res = await writeDriveBackup(token.access_token, folderId, payload);
     if (res.status === 401) { expireDriveToken(); return { reason: 'token' }; }
     if (!res.ok) { setDriveError(await driveErrorText(res)); return { reason: 'error' }; }
@@ -870,11 +931,11 @@ function hideDriveBackupList() {
   if (backupRestore) { backupRestore = null; closeSheet(); }
 }
 
-function backupRestoreRow(i, title, sub, drive) {
+function backupRestoreRow(i, title, sub, drive, weekly) {
   const on = backupRestore.sel === i;
   const ico = drive ? CLOUD_SVG : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
   return `
-    <button type="button" role="radio" aria-checked="${on}" class="restore-item backup-item${on ? ' on' : ''}${drive ? ' drive' : ' file'}" data-i="${i}" onclick="pickBackupRestore(${i})">
+    <button type="button" role="radio" aria-checked="${on}" class="restore-item backup-item${on ? ' on' : ''}${drive ? ' drive' : ' file'}${weekly ? ' weekly' : ''}" data-i="${i}" data-onclick="pickBackupRestore(${i})">
       <span class="mem-ico${drive ? '' : ' grid'}">${ico}</span>
       <span class="restore-text"><span class="restore-name"><b>${escapeHtml(title)}</b></span><span class="restore-when">${escapeHtml(sub)}</span></span>
       <span class="restore-box round">${on ? CHECK_SVG : ''}</span>
@@ -908,17 +969,21 @@ function renderBackupRestoreSheet() {
     if (st.files === null) drive += `<p class="sheet-text">Recherche de tes sauvegardes…</p>`;
     else if (st.error) drive += `<p class="sheet-text">${escapeHtml(st.error)}</p>`;
     else if (!st.files.length) drive += `<p class="sheet-text">Aucune sauvegarde dans le dossier « ${escapeHtml(DRIVE_FOLDER_NAME)} » de ton Drive.</p>`;
-    else drive += `<div class="restore-list" role="radiogroup" aria-label="Sauvegardes Google Drive">` + st.files.map((f, i) =>
-      backupRestoreRow(i, formatBackupDayLabel(f.modifiedTime), backupSessionsLabel(f), true)).join('') + `</div>`;
+    else {
+      const row = (f) => backupRestoreRow(st.files.indexOf(f), formatBackupDayLabel(f.modifiedTime), backupSessionsLabel(f), true, !!f.weekly);
+      const recent = st.files.filter(f => !f.weekly), weekly = st.files.filter(f => f.weekly);
+      drive += `<div class="restore-list" role="radiogroup" aria-label="Sauvegardes Google Drive">` + recent.map(row).join('') + `</div>`;
+      if (weekly.length) drive += `<div class="sheet-section">Copie de la semaine</div><div class="restore-list" role="radiogroup" aria-label="Copie de la semaine">` + weekly.map(row).join('') + `</div>`;
+    }
   }
   const file = `<div class="sheet-section">Sur cet appareil</div><div class="restore-list">${backupRestoreRow(-2, 'Choisir un fichier…', 'Fichier créé avec « Sauvegarder »', false)}</div>`;
-  const connect = getDriveToken() ? '' : `<p class="sheet-text small">Tes sauvegardes Google Drive apparaîtront ici. <button type="button" class="link-btn" onclick="closeSheet(); backupRestore = null; connectGoogleDrive()">${isDriveWanted() ? 'Reconnecter Google Drive' : 'Se connecter à Google Drive'}</button></p>`;
-  const action = st.sel === -1 ? '' : `<button type="button" class="btn" id="backup-restore-go" onclick="confirmBackupRestore()">${st.sel === -2 ? 'Choisir le fichier' : 'Restaurer cette sauvegarde'}</button>`;
+  const connect = getDriveToken() ? '' : `<p class="sheet-text small">Tes sauvegardes Google Drive apparaîtront ici. <button type="button" class="link-btn" data-onclick="connectDriveFromRestore()">${isDriveWanted() ? 'Reconnecter Google Drive' : 'Se connecter à Google Drive'}</button></p>`;
+  const action = st.sel === -1 ? '' : `<button type="button" class="btn" id="backup-restore-go" data-onclick="confirmBackupRestore()">${st.sel === -2 ? 'Choisir le fichier' : 'Restaurer cette sauvegarde'}</button>`;
   openSheet(`
     <h3 class="sheet-title">Restaurer une sauvegarde</h3>
     <p class="sheet-text">Choisis la sauvegarde à reprendre. Elle remplacera toutes les données de cet appareil : <b>séances, programmes et pesées</b>.</p>
     <div class="backup-scroll">${drive}${file}${connect}</div>
-    <div class="sheet-actions">${action}<button type="button" class="btn btn-secondary" onclick="hideDriveBackupList()">Annuler</button></div>`,
+    <div class="sheet-actions">${action}<button type="button" class="btn btn-secondary" data-onclick="hideDriveBackupList()">Annuler</button></div>`,
     { update: true, onClose: () => { backupRestore = null; } });
 }
 
@@ -928,9 +993,17 @@ function pickBackupRestore(i) {
   renderBackupRestoreSheet();
 }
 
-function confirmBackupRestore() {
+async function confirmBackupRestore() {
   if (!backupRestore) return;
   const st = backupRestore;
+  // 1.8.211 (à sa demande) : restaurer pendant une séance la perdrait : double confirmation, comme « Modifier » (1.8.137)
+  if (typeof seanceInProgress === 'function' && seanceInProgress()) {
+    const cur = getActiveProgram();
+    hideDriveBackupList();
+    if (!await confirmLoseSeance({ title: 'Restaurer une sauvegarde ?',
+      text: `Une séance${cur ? ` de « ${cur.name} »` : ''} est en cours : elle sera perdue, avec les séries saisies et le chrono.`,
+      ok: 'Restaurer quand même' })) return;
+  }
   if (st.sel === -2) {
     hideDriveBackupList();
     const input = document.getElementById('import-file');
@@ -951,6 +1024,11 @@ async function restoreFromDrive() {
   try {
     const folderId = await ensureDriveFolder(token.access_token);
     const files = (await listDriveBackups(token.access_token, folderId)).slice(0, DRIVE_BACKUP_KEEP);
+    // 1.8.211 : la copie de la semaine, à part, après les 5 dernières (datée de la sauvegarde qu'elle reprend)
+    try {
+      const w = (await listDriveWeekly(token.access_token, folderId))[0];
+      if (w) files.push({ ...w, modifiedTime: w.source || w.modifiedTime });
+    } catch (e) { /* liste des 5 dernières seule */ }
     if (!backupRestore) return;
     backupRestore.files = files;
     if (files.length) backupRestore.sel = 0; // la plus récente proposée par défaut
@@ -998,10 +1076,12 @@ async function restoreDriveBackup(file) {
     if (!await askSheet({ tone: 'cloud', danger: true, title: 'Restaurer la sauvegarde du ' + when + ' ?',   // 1.8.140 : rouge, remplace les données
       text: 'Elle contient ' + n + ' séance' + (n > 1 ? 's' : '') + ' et remplace les données de cet appareil (' + local + ' séance' + (local > 1 ? 's' : '') + ').',
       ok: 'Restaurer', cancel: 'Annuler' })) return;
-    setDriveBackupId(file.id);
-    setDriveConflict(null);
     const f = new File([dl.text], file.name || DRIVE_BACKUP_NAME, { type: 'application/json' });
-    await window.importData({ target: { files: [f], value: '' } });
+    // 1.8.211 : la sauvegarde de référence ne change qu'une fois la restauration réussie
+    if (await window.importData({ target: { files: [f], value: '' } }) === true) {
+      setDriveBackupId(file.id);
+      setDriveConflict(null);
+    }
     hideDriveBackupList();
     updateDriveUI();
   } catch (e) {
@@ -1072,3 +1152,6 @@ async function backupToDrive(opts) {
     return r && r.ok ? 'ok' : 'fail';
   } catch (e) { return 'fail'; /* ne jamais gêner l'enregistrement */ }
 }
+
+// 1.8.211 : appelé par le bouton du volet « Restaurer » (plus de JavaScript écrit dans le HTML, CSP stricte)
+function connectDriveFromRestore() { closeSheet(); backupRestore = null; connectGoogleDrive(); }

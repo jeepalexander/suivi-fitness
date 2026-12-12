@@ -19,7 +19,7 @@ function backupSaveRow(key, title, sub, drive) {
   const on = backupSave.sel === key;
   const ico = drive ? CLOUD_SVG : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
   return `
-    <button type="button" role="radio" aria-checked="${on}" class="restore-item backup-item${on ? ' on' : ''}${drive ? ' drive' : ' file'}" data-k="${key}" onclick="pickBackupSave('${key}')">
+    <button type="button" role="radio" aria-checked="${on}" class="restore-item backup-item${on ? ' on' : ''}${drive ? ' drive' : ' file'}" data-k="${key}" data-onclick="pickBackupSave('${key}')">
       <span class="mem-ico${drive ? '' : ' grid'}">${ico}</span>
       <span class="restore-text"><span class="restore-name"><b>${escapeHtml(title)}</b></span><span class="restore-when">${escapeHtml(sub)}</span></span>
       <span class="restore-box round">${on ? CHECK_SVG : ''}</span>
@@ -31,13 +31,13 @@ function renderBackupSaveSheet() {
   const rows = [];
   if (token || wanted) rows.push(backupSaveRow('drive', 'Sur Google Drive', `Nouvelle version maintenant, dans « ${DRIVE_FOLDER_NAME} »`, true));
   rows.push(backupSaveRow('file', 'Sur ce téléphone', 'Fichier dans le dossier Téléchargements', false));
-  const connect = (token || wanted) ? '' : `<p class="sheet-text small">Pour sauvegarder aussi sur ton Drive : <button type="button" class="link-btn" onclick="closeSheet(); backupSave = null; connectGoogleDrive()">Se connecter à Google Drive</button></p>`;
+  const connect = (token || wanted) ? '' : `<p class="sheet-text small">Pour sauvegarder aussi sur ton Drive : <button type="button" class="link-btn" data-onclick="connectDriveFromSave()">Se connecter à Google Drive</button></p>`;
   const go = backupSave.sel === 'drive' ? 'Sauvegarder sur le Drive' : 'Sauvegarder le fichier';
   openSheet(`
     <h3 class="sheet-title">Sauvegarder</h3>
     <p class="sheet-text">Choisis où enregistrer toutes tes données : séances, programmes et pesées.</p>
     <div class="backup-scroll"><div class="restore-list" role="radiogroup" aria-label="Où sauvegarder">${rows.join('')}</div>${connect}</div>
-    <div class="sheet-actions"><button type="button" class="btn" id="backup-save-go" onclick="confirmBackupSave()">${go}</button><button type="button" class="btn btn-secondary" onclick="closeSheet()">Annuler</button></div>`,
+    <div class="sheet-actions"><button type="button" class="btn" id="backup-save-go" data-onclick="confirmBackupSave()">${go}</button><button type="button" class="btn btn-secondary" data-onclick="closeSheet()">Annuler</button></div>`,
     { update: true, onClose: () => { backupSave = null; } });
 }
 function openBackupSave() {
@@ -155,41 +155,103 @@ async function exportData() {
   markBackup('file');
 }
 
+// 1.8.211 (co-auteur : Claude, à sa demande) : restauration sûre. Les données en place sont d'abord copiées dans la
+// mémoire de l'appareil ; la sauvegarde est convertie et vérifiée, puis écrite et relue ; seulement si tout est bon
+// elle remplace les anciennes et la copie temporaire est effacée. Au moindre échec, l'appareil reste tel quel.
+const RESTORE_SPARE_KEY = 'h49_state_avant_restauration';
+
+// Vérifie qu'un état converti est utilisable : renvoie '' si oui, sinon la raison (pour la console)
+function restoredStateProblem(s) {
+  if (!s || typeof s !== 'object' || Array.isArray(s)) return 'pas un objet';
+  if (!Array.isArray(s.history)) return 'historique absent';
+  if (!Array.isArray(s.programs)) return 'programmes absents';
+  if (!Array.isArray(s.weights)) return 'pesées absentes';
+  const bad = s.history.find(h => !h || typeof h !== 'object' || typeof h.date !== 'string' || !/^\d{4}-\d{2}-\d{2}/.test(h.date) || !Array.isArray(h.exercises));
+  if (bad) return 'séance illisible';
+  if (s.programs.some(p => !p || typeof p !== 'object' || !Array.isArray(p.sessions))) return 'programme illisible';
+  return '';
+}
+
+// Renvoie une promesse : true si les données ont été remplacées (restoreDriveBackup en dépend)
 function importData(event) {
   const file = event.target.files[0];
-  if (!file) return;
-
+  if (!file) return Promise.resolve(false);
+  if (typeof dataLockedBy !== 'undefined' && dataLockedBy) { event.target.value = ''; showDataLocked(); return Promise.resolve(false); }
+  return new Promise(resolve => {
+  let done = false;
   const reader = new FileReader();
+  reader.onerror = () => { appAlert('Fichier illisible', 'Erreur lors de la lecture du fichier de sauvegarde.', 'warn'); resolve(false); };
   reader.onload = function(e) {
+    const previous = state;
+    let previousText = null;
+    let replaced = false;
     try {
       const importedState = JSON.parse(e.target.result);
-      if (importedState && Array.isArray(importedState.history)) {
-        // Ancienne sauvegarde (sans programmes) : migration « Hypertrophie » comme au premier lancement
-        const mig = migrateState(importedState);
-        if (mig.error) { appAlert('Import impossible', "La sauvegarde importée ne peut pas être convertie au format des programmes : rien n'a été modifié.", 'warn'); return; }
-        state = mig.state;
-        normalizePrograms();
-        programDraft = null; programView = 'home';
-        clearEditState();
-        clearDraft();
-        discardWeightInput();
-        saveState();
-        populateExerciseSelect();
-        initWorkoutForm();
-        renderHistory();
-        renderCharts();
-        renderProgramOverview();
-        appAlert('Sauvegarde importée', 'Tes données ont été restaurées.');
-      } else {
+      if (!importedState || !Array.isArray(importedState.history)) {
         appAlert('Fichier invalide', 'Ce fichier de sauvegarde a une structure incorrecte.', 'warn');
+        return;
       }
+      // Sauvegarde faite par une version plus récente : cette version la lirait mal
+      if (typeof isNewerDataVersion === 'function' && isNewerDataVersion(importedState.writtenBy)) {
+        appAlert('Sauvegarde plus récente', "Cette sauvegarde vient d'une version plus récente de l'app : mets l'app à jour pour la restaurer. Rien n'a été modifié.", 'warn');
+        return;
+      }
+      // 1. Copie des données en place dans la mémoire de l'appareil (en plus de la copie en mémoire vive)
+      previousText = JSON.stringify(previous);
+      try { localStorage.setItem(RESTORE_SPARE_KEY, previousText); } catch (err) { /* place pleine : la copie en mémoire vive suffit */ }
+      // 2. Conversion (ancienne sauvegarde sans programmes : migration « Hypertrophie » comme au premier lancement)
+      const mig = migrateState(importedState);
+      if (mig.error) { appAlert('Import impossible', "La sauvegarde importée ne peut pas être convertie au format des programmes : rien n'a été modifié.", 'warn'); return; }
+      // 3. Vérification avant de toucher aux données en place
+      const problem = restoredStateProblem(mig.state);
+      if (problem) {
+        console.warn('Restauration refusée :', problem);
+        appAlert('Fichier invalide', 'Ce fichier de sauvegarde a une structure incorrecte.', 'warn');
+        return;
+      }
+      state = mig.state;
+      replaced = true;
+      normalizePrograms();
+      // 4. Écriture puis relecture : la sauvegarde doit être bien gardée sur l'appareil
+      state.history.sort((a, b) => new Date(a.date) - new Date(b.date));
+      writeLocalState(state);
+      const back = JSON.parse(localStorage.getItem('h49_state') || 'null');
+      if (!back || !Array.isArray(back.history) || back.history.length !== state.history.length) throw new Error('relecture différente');
+      // 5. Tout est bon : l'ancienne copie temporaire est effacée
+      try { localStorage.removeItem(RESTORE_SPARE_KEY); } catch (err) { /* ignoré */ }
+      programDraft = null; programView = 'home';
+      clearEditState();
+      clearDraft();
+      discardWeightInput();
+      scheduleDriveSync();
+      populateExerciseSelect();
+      initWorkoutForm();
+      renderHistory();
+      renderCharts();
+      renderProgramOverview();
+      done = true;
+      appAlert('Sauvegarde importée', 'Tes données ont été restaurées.');
     } catch (err) {
+      if (replaced) {
+        // Échec après le remplacement : on remet les données d'avant, sur l'appareil et à l'écran
+        state = previous;
+        try { if (previousText != null) localStorage.setItem('h49_state', previousText); } catch (err2) { /* déjà en place si l'écriture a échoué */ }
+        try { normalizePrograms(); } catch (err2) { /* ignoré */ }
+        try { localStorage.removeItem(RESTORE_SPARE_KEY); } catch (err2) { /* ignoré */ }
+        console.error('Restauration annulée', err);
+        if (err && err.name === 'VersionPlusRecente') { showDataLocked(); return; }
+        appAlert('Restauration impossible', "La sauvegarde n'a pas pu être gardée sur cet appareil (place pleine ou stockage bloqué) : tes données d'avant sont toujours là.", 'warn');
+        return;
+      }
       appAlert('Fichier illisible', 'Erreur lors de la lecture du fichier de sauvegarde.', 'warn');
     } finally {
       event.target.value = '';
+      try { localStorage.removeItem(RESTORE_SPARE_KEY); } catch (err) { /* ignoré */ }
+      resolve(done);
     }
   };
   reader.readAsText(file);
+  });
 }
 
 async function resetData() {
@@ -325,7 +387,7 @@ async function offerStateRecovery() {
   let raw = null;
   try { raw = localStorage.getItem(SPARE_STATE_KEY); } catch (e) { return; }
   if (!raw) return;
-  const day = new Date().toISOString().slice(0, 10);
+  const day = localDateKey(new Date());
   let asked = null;
   try { asked = localStorage.getItem(SPARE_ASKED_KEY); } catch (e) { /* ignoré */ }
   if (asked === day) return;
@@ -339,6 +401,9 @@ async function offerStateRecovery() {
     ok: 'Restaurer', cancel: 'Plus tard' });
   if (!ok) return;
   const file = new File([JSON.stringify(rec)], 'donnees-retrouvees.json', { type: 'application/json' });
-  await window.importData({ target: { files: [file], value: '' } });
+  if (await window.importData({ target: { files: [file], value: '' } }) !== true) return; // 1.8.211 : copie gardée si échec
   try { localStorage.removeItem(SPARE_STATE_KEY); } catch (e) { /* ignoré */ }
 }
+
+// 1.8.211 : appelé par le bouton du volet « Sauvegarder » (CSP stricte)
+function connectDriveFromSave() { closeSheet(); backupSave = null; connectGoogleDrive(); }

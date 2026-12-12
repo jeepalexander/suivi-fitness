@@ -101,13 +101,13 @@ function openStatsScopeSheet() {
   const row = (it) => {
     const on = it.id === scope;
     return `
-      <button type="button" class="restore-item scope-item${on ? ' on' : ''}${it.libre ? ' libre' : ''}" ${it.has ? '' : 'disabled'} data-id="${escapeHtml(it.id)}" onclick="setStatsScope(this.dataset.id)">
+      <button type="button" class="restore-item scope-item${on ? ' on' : ''}${it.libre ? ' libre' : ''}" ${it.has ? '' : 'disabled'} data-id="${escapeHtml(it.id)}" data-onclick="setStatsScope(this.dataset.id)">
         <span class="mem-ico${it.id === 'all' ? ' grid' : ''}">${it.id === 'all' ? GRID_SVG : (it.libre ? '1×' : SWAP_SVG)}</span>
         <span class="restore-text"><span class="restore-name"><b>${escapeHtml(it.name)}</b></span><span class="restore-when">${it.has ? `<span class="scope-time">${periodTrainingTimeHtml(it.id)}</span>` : 'Pas encore de séance'}</span></span>
         <span class="restore-box round">${on ? CHECK_SVG : ''}</span>
       </button>`;
   };
-  openSheet(`<h3 class="sheet-title">Voir les statistiques de</h3><div class="restore-list list-end">${items.map(row).join('')}${row({ id: 'all', name: 'Tous les programmes', has: true })}</div><button type="button" class="btn" onclick="closeSheet()">Fermer</button>`, { tall: true });
+  openSheet(`<h3 class="sheet-title">Voir les statistiques de</h3><div class="restore-list list-end">${items.map(row).join('')}${row({ id: 'all', name: 'Tous les programmes', has: true })}</div><button type="button" class="btn" data-onclick="closeSheet()">Fermer</button>`, { tall: true });
 }
 
 function setStatsScope(id) {
@@ -660,7 +660,7 @@ function addWeight() {
   const val = parseFloat(input.value);
   if (val) {
     state.weights.push({
-      date: new Date().toISOString().slice(0,10),
+      date: localDateKey(new Date()), // 1.8.211 : date du téléphone
       weight: val
     });
     saveState();
