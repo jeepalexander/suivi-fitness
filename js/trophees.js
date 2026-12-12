@@ -57,7 +57,7 @@ const recordShare = r => {
   if (!cardio && !r.bw && r.temps == null && (r.cardio || r.valueText)) return '';
   const gain = cardio ? r.improvementText : Math.round(r.improvement * 100) / 100;
   const bw = r.bw ? ` data-bw="${escapeHtml(JSON.stringify(r.bw))}"` : '';
-  return `<button type="button" class="record-share" aria-label="Partager le record" data-ex="${escapeHtml(r.exercise)}" data-kg="${r.newMax}" data-gain="${escapeHtml(String(gain))}" data-cardio="${cardio ? 1 : 0}"${bw}${temps} onclick="partagerRecordListe(this)">${SHARE_SVG}</button>`;
+  return `<button type="button" class="record-share" aria-label="Partager le record" data-ex="${escapeHtml(r.exercise)}" data-kg="${r.newMax}" data-gain="${escapeHtml(String(gain))}" data-cardio="${cardio ? 1 : 0}"${bw}${temps} data-onclick="partagerRecordListe(this)">${SHARE_SVG}</button>`;
 };
 const recordIcon = k => `<span class="record-ico" aria-hidden="true"><svg viewBox="0 0 24 24">${RECORD_ICONS[k]}</svg></span>`;
 

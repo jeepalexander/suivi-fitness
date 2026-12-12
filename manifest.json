@@ -4,7 +4,7 @@
   "version": "1.8.210",
   "start_url": "./index.html",
   "display": "fullscreen",
-  "background_color": "#FFFFFF",
+  "background_color": "#0E0E11",
   "theme_color": "#FFFFFF",
   "icons": [
     {

@@ -149,7 +149,7 @@ function renderWallpaperGrid() {
   if (!grid) return;
   const cur = getWallpaper();
   grid.innerHTML = WALLPAPERS.map(w => `
-    <li><button type="button" class="wallpaper-opt" role="radio" data-wallpaper="${w.id}" aria-checked="${w.id === cur}" onclick="setWallpaper('${w.id}')">
+    <li><button type="button" class="wallpaper-opt" role="radio" data-wallpaper="${w.id}" aria-checked="${w.id === cur}" data-onclick="setWallpaper('${w.id}')">
       <span class="wallpaper-thumb">${w.id === 'none' ? '' : `<img src="${wallpaperThumb(w.id)}" alt="" loading="lazy" style="object-position:${w.pos}">`}<span class="wallpaper-check">${CHECK_SVG}</span></span>
       <span class="wallpaper-name">${w.name}</span>
     </button></li>`).join('');
@@ -196,5 +196,5 @@ function openInviteSheet() {
     <p class="sheet-text center">Scanne ce QR code avec l'appareil photo de son téléphone pour ouvrir l'application.</p>
     <div class="invite-qr">${inviteQrSvg(url)}</div>
     <p class="invite-link">${escapeHtml(url)}</p>
-    <button type="button" class="btn" onclick="closeSheet()">Fermer</button>`);
+    <button type="button" class="btn" data-onclick="closeSheet()">Fermer</button>`);
 }

@@ -238,6 +238,10 @@ const DRIVE_BACKUP_NAME = 'sauvegarde_complete.json';      // ancien fichier uni
 const DRIVE_BACKUP_PREFIX = 'fitness-backup-';
 const DRIVE_BACKUP_NAME_RE = /^fitness-backup-\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2}\.json$/;
 const DRIVE_BACKUP_KEEP = 5;
+// 1.8.211 (co-auteur : Claude, à sa demande) : en plus des 5 dernières, une copie de la semaine, jamais effacée par le
+// nettoyage : au premier envoi d'une nouvelle semaine, la sauvegarde la plus récente (celle d'avant les changements de
+// la semaine) est copiée sous ce nom, et l'ancienne copie part à la corbeille.
+const DRIVE_WEEKLY_NAME = 'copie-de-la-semaine.json';
 const DRIVE_BACKUP_ID_KEY = 'h49_drive_backup_id';         // identifiant de la dernière sauvegarde connue de cet appareil
 const DRIVE_LAST_HASH_KEY = 'h49_drive_last_hash';         // empreinte des données au dernier envoi réussi
 const DRIVE_LAST_BACKUP_KEY = 'h49_drive_last_backup';     // date du dernier envoi réussi
@@ -306,9 +310,31 @@ let lastUpdateCheck = 0;
 // on libère d'abord les copies de secours devenues secondaires (copie d'avant la migration de 1.7.0, puis copie d'un
 // état illisible mis de côté), on réessaie, puis on lève l'erreur : le message « Séance non enregistrée » de
 // js/seance.js en dépend. `localWrite` garde l'état de la dernière écriture (lu par l'interface, voir plus tard).
-const LOCAL_SPARE_KEYS = ['h49_state_v1_backup', 'h49_state_corrompu'];
+// 1.8.211 (co-auteur : Claude) : chaque écriture note la version qui l'a faite (`writtenBy`). Test et production partagent
+// le même stockage : une version plus ancienne qui trouve des données d'une version plus récente les affiche sans les
+// réécrire (ni sur l'appareil ni sur Drive), pour ne rien perdre de ce que la plus récente y a mis.
+const DATA_WRITER_VERSION = '1.8.210'; // mis à jour par tools/release.py, comme APP_VERSION de sw.js
+let dataLockedBy = null; // version plus récente qui a écrit les données (null = écriture permise)
+function isNewerDataVersion(v) {
+  if (typeof v !== 'string' || !/^\d+\.\d+\.\d+$/.test(v)) return false;
+  const x = v.split('.').map(Number), y = DATA_WRITER_VERSION.split('.').map(Number);
+  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i];
+  return false;
+}
+function dataLockedError() { const e = new Error('Données d\'une version plus récente : ' + dataLockedBy); e.name = 'VersionPlusRecente'; return e; }
+let dataLockedShown = false;
+function showDataLocked() {
+  if (dataLockedShown) return;
+  dataLockedShown = true;
+  appAlert('Données plus récentes', "Tes données viennent d'une version plus récente de l'app. Cette version les affiche mais ne les modifie pas, pour ne rien perdre.\n\nOuvre la version la plus récente pour enregistrer.", 'warn')
+    .then(() => { dataLockedShown = false; });
+}
+
+const LOCAL_SPARE_KEYS = ['h49_state_avant_restauration', 'h49_state_v1_backup', 'h49_state_corrompu']; // 1.8.211 : copie de restauration d'abord
 const localWrite = { ok: true, failedSince: null, lastError: '' };
 function writeLocalState(data) {
+  if (dataLockedBy) throw dataLockedError();
+  if (data && typeof data === 'object') data.writtenBy = DATA_WRITER_VERSION;
   const text = JSON.stringify(data);
   const attempt = () => { localStorage.setItem('h49_state', text); };
   try {
@@ -336,6 +362,7 @@ function saveState() {
   // Drive part quand même) ; `localWrite.ok` dit que l'appareil n'a pas gardé les dernières modifications.
   // L'événement n'est envoyé qu'ici : l'enregistrement d'une séance (js/seance.js) a son propre message.
   try { writeLocalState(state); } catch (e) {
+    if (e && e.name === 'VersionPlusRecente') { showDataLocked(); return; } // ni appareil ni Drive
     try { document.dispatchEvent(new CustomEvent('stockage-echec', { detail: { error: localWrite.lastError } })); } catch (e2) { /* ignoré */ }
   }
   scheduleDriveSync(); // Google Drive : la sauvegarde complète suit les modifications (si l'accès est valide)
@@ -1099,6 +1126,7 @@ async function initApp() {
   if (saved) {
     try {
       state = JSON.parse(saved);
+      if (state && isNewerDataVersion(state.writtenBy)) dataLockedBy = state.writtenBy; // 1.8.211
       // 1.8.191 : un état rangé par une ancienne version (ou importé avant l'assainissement) passe par la même couche de sécurité
       if (typeof window.sanitizeImportedState === 'function') state = window.sanitizeImportedState(state);
     } catch (e) {
@@ -1151,6 +1179,7 @@ async function initApp() {
   displayDeloadNotificationIfNeeded();
   receiveProgramFromLocation(); // 1.7.52 : app ouverte par le lien d'un programme partagé
   setTimeout(() => { if (typeof offerStateRecovery === 'function') offerStateRecovery(); }, 2500); // 1.8.193 : données mises de côté
+  if (dataLockedBy) setTimeout(showDataLocked, 800); // 1.8.211
 }
 
 document.addEventListener('DOMContentLoaded', initApp);

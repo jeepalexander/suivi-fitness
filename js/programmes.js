@@ -84,7 +84,7 @@ function welcomeHtml() {
         <h1 class="onb-title"><span class="onb-hello">Bienvenue dans</span><span class="onb-app">Mon Carnet de Salle</span></h1>
         <ul class="wel-list">${WELCOME_ITEMS.map(([t, d]) => `<li><b>${t}</b><span>${d}</span></li>`).join('')}</ul>
       </div>
-      <button type="button" id="wel-start" class="wel-start" onclick="startFromWelcome()">Commencer</button>
+      <button type="button" id="wel-start" class="wel-start" data-onclick="startFromWelcome()">Commencer</button>
     </section>`;
 }
 // « Commencer » : écran du prénom, puis le guide d'installation sur téléphone (il ne cache pas la présentation)
@@ -235,7 +235,7 @@ function renderProgramOverview() {
   // 1.7.20 : la catégorie « En mémoire » est toujours là ; vide, elle annonce où iront les autres programmes
   // 1.8.97 : avec des programmes, toute la ligne est un bouton ; la flèche au bout déplie ou replie la liste
   if (others.length) {
-    html += `<h2 class="section-label prog-mem-title${memListOpen ? '' : ' folded'}"><button type="button" class="mem-toggle" aria-expanded="${memListOpen}" aria-controls="mem-list" aria-label="En mémoire : ${others.length} programme${others.length > 1 ? 's' : ''}" onclick="toggleMemList()"><span class="mem-pause-ico">${ARCHIVE_SVG}</span><span class="mem-toggle-label">En mémoire<span class="mem-count"> · ${others.length}</span></span><span class="mem-chevron">${CHEVRON_SVG}</span></button></h2>`;
+    html += `<h2 class="section-label prog-mem-title${memListOpen ? '' : ' folded'}"><button type="button" class="mem-toggle" aria-expanded="${memListOpen}" aria-controls="mem-list" aria-label="En mémoire : ${others.length} programme${others.length > 1 ? 's' : ''}" data-onclick="toggleMemList()"><span class="mem-pause-ico">${ARCHIVE_SVG}</span><span class="mem-toggle-label">En mémoire<span class="mem-count"> · ${others.length}</span></span><span class="mem-chevron">${CHEVRON_SVG}</span></button></h2>`;
     html += `<div class="mem-list" id="mem-list"${memListOpen ? '' : ' hidden'}>`;
     others.forEach(p => { html += memTileHtml(p); });
     html += `</div>`;
@@ -306,16 +306,16 @@ function emptyProgramsHtml() {
   // 1.8.62 : premier lancement = écran du prénom ; ensuite « Bonjour + prénom », phrase manuscrite, texte d'aide en bas
   if (welcomePending()) return welcomeHtml();
   if (isOnboarding()) return `
-    <form class="onb" onsubmit="onboardingContinue(event)">
+    <form class="onb" data-onsubmit="onboardingContinue(event)">
       <h1 class="onb-title"><span class="onb-hello">${getLang() === 'en' ? 'Hello,' : 'Bonjour,'}</span><span class="onb-app">Faisons connaissance</span></h1>
       <div class="onb-row">
-        <label class="ed-field onb-field"><input id="onb-name" type="text" autocomplete="given-name" maxlength="30" placeholder="Quel est ton nom ?" aria-label="Quel est ton nom ?" oninput="onboardingInput(this)"><span class="ed-pen">${PEN_SVG}</span></label>
+        <label class="ed-field onb-field"><input id="onb-name" type="text" autocomplete="given-name" maxlength="30" placeholder="Quel est ton nom ?" aria-label="Quel est ton nom ?" data-oninput="onboardingInput(this)"><span class="ed-pen">${PEN_SVG}</span></label>
         <button id="onb-continue" class="onb-go" type="submit" disabled aria-label="Continuer">${ARROW_SVG}</button>
       </div>
     </form>`;
   return `
     <div class="prog-empty">${programGreetingHtml(null)}
-      <p class="prog-empty-sub">Pour créer ta première séance ou un programme complet, de toi-même ou avec notre aide, clique sur le bouton <button type="button" class="prog-empty-plus" onclick="openProgramChooser()" aria-label="Ajouter un programme ou une séance libre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button> en haut à droite. Tu pourras aussi y recevoir un programme d'un ami, ou récupérer tes anciens programmes. À toi de jouer&nbsp;!</p>
+      <p class="prog-empty-sub">Pour créer ta première séance ou un programme complet, de toi-même ou avec notre aide, clique sur le bouton <button type="button" class="prog-empty-plus" data-onclick="openProgramChooser()" aria-label="Ajouter un programme ou une séance libre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button> en haut à droite. Tu pourras aussi y recevoir un programme d'un ami, ou récupérer tes anciens programmes. À toi de jouer&nbsp;!</p>
     </div>`;
 }
 
@@ -339,11 +339,11 @@ function activeTileHtml(p) {
       <div class="prog-tile-top">
         ${libre ? '<span class="prog-ico libre">1×</span>' : `<span class="prog-ico">${SWAP_SVG}</span>`}
         <span class="session-name prog-tile-name">${escapeHtml(p.name)}</span>
-        <button type="button" class="prog-pause-btn" aria-label="Mettre « ${escapeHtml(p.name)} » en mémoire" title="Mettre en mémoire" onclick="pauseActiveProgram()">${ARCHIVE_SVG}</button>
+        <button type="button" class="prog-pause-btn" aria-label="Mettre « ${escapeHtml(p.name)} » en mémoire" title="Mettre en mémoire" data-onclick="pauseActiveProgram()">${ARCHIVE_SVG}</button>
       </div>
       ${middle}
       <div class="next-card-row prog-tile-foot">
-        <button type="button" class="prog-detail-btn" aria-expanded="${programDetailOpen}" onclick="toggleProgramDetail()">${programDetailOpen ? '- de détail' : '+ de détail'}</button>
+        <button type="button" class="prog-detail-btn" aria-expanded="${programDetailOpen}" data-onclick="toggleProgramDetail()">${programDetailOpen ? '- de détail' : '+ de détail'}</button>
         ${startButtonHtml(libre)}
       </div>
     </div>`;
@@ -363,8 +363,8 @@ function seanceElapsedText() {
 }
 function startButtonHtml(libre) {
   const cls = `btn-start${libre ? ' libre' : ''}`;
-  if (seanceInProgress()) return `<button type="button" class="${cls} running" aria-label="Reprendre la séance en cours" onclick="startSeance()"><span class="tile-dur">${seanceElapsedText()}</span>${ARROW_SVG}</button>`;
-  return `<button type="button" class="${cls}" aria-label="Démarrer la séance" onclick="startSeance()">C'est parti</button>`;
+  if (seanceInProgress()) return `<button type="button" class="${cls} running" aria-label="Reprendre la séance en cours" data-onclick="startSeance()"><span class="tile-dur">${seanceElapsedText()}</span>${ARROW_SVG}</button>`;
+  return `<button type="button" class="${cls}" aria-label="Démarrer la séance" data-onclick="startSeance()">C'est parti</button>`;
 }
 let tileTimerInterval = null;
 function tickTileTimer() {
@@ -487,7 +487,7 @@ function programDetailHtml(p) {
     : `<div class="aide-sessions"><span class="aide-line" aria-hidden="true"></span>
       ${p.sessions.map(s => `<div class="aide-sess"><span class="type-pill type-pill-${s.key}">${s.key}</span><span class="aide-sess-t"><b>${escapeHtml(sessionLabel(p, s))}</b><span>${detailSessionStats(s)}</span></span>${detailTimeHtml(s, p.goal)}</div>
         ${programDetailFull ? `<div class="ed-list aide-sess-ex">${s.exercises.map(e => detailExRowHtml(e, p.goal)).join('')}</div>` : ''}`).join('')}
-      <button type="button" class="aide-detail-btn" aria-expanded="${programDetailFull}" onclick="toggleDetailSessions()">${programDetailFull ? '- de détail' : '+ de détail'}</button></div>`;
+      <button type="button" class="aide-detail-btn" aria-expanded="${programDetailFull}" data-onclick="toggleDetailSessions()">${programDetailFull ? '- de détail' : '+ de détail'}</button></div>`;
   const origin = programOrigin(p);
   const made = longDate(p.createdAt), saved = longDate(p.savedAt);
   const ORIGIN_TXT = { aide: 'Créé avec notre aide', cree: 'Créé par toi', recu: 'Reçu par un lien ou un QR code' };
@@ -496,10 +496,10 @@ function programDetailHtml(p) {
   if (p.restoredAt) lines.push(`<p>Récupéré depuis Google Drive le ${longDate(p.restoredAt)}</p>`);
   if (saved && saved !== made) lines.push(`<p>Modifié le ${saved}</p>`);
   const originHtml = `<div class="advice-item advice-info aide-why"><span class="aide-why-h">Origine</span>${lines.join('')}</div>`;
-  return `<div class="ed-top"><button type="button" class="ed-back" aria-label="Retour" onclick="toggleProgramDetail()">${BACK_SVG}</button><span class="choose-head">${escapeHtml(p.name)}</span></div>
+  return `<div class="ed-top"><button type="button" class="ed-back" aria-label="Retour" data-onclick="toggleProgramDetail()">${BACK_SVG}</button><span class="choose-head">${escapeHtml(p.name)}</span></div>
     <div class="ed-kind">${ico}<div><div class="ed-kind-sub ed-kind-sub-lg">${sub}</div></div>${libre ? detailTimeHtml(p.sessions[0], p.goal) : ''}</div>
     ${content}${originHtml}<div class="prog-spacer" aria-hidden="true"></div>
-    <div class="aide-nav">${shareProgramButtonHtml()}<button type="button" class="btn detail-edit" data-id="${escapeHtml(p.id)}" onclick="editProgram(this.dataset.id)">Ouvrir dans l'éditeur</button></div>`;
+    <div class="aide-nav">${shareProgramButtonHtml()}<button type="button" class="btn detail-edit" data-id="${escapeHtml(p.id)}" data-onclick="editProgram(this.dataset.id)">Ouvrir dans l'éditeur</button></div>`;
 }
 
 // Déplie / replie la liste des exercices d'une séance dans « Ensuite »
@@ -529,10 +529,10 @@ function memTileHtml(p) {
   const libre = isLibre(p);
   const label = (p.status === 'paused' || (libre && p.activatedAt)) ? 'Réactiver' : 'Activer'; // 1.8.62 : séance libre déjà activée
   return `
-    <div class="mem-tile${libre ? ' libre' : ''}" data-pid="${escapeHtml(p.id)}" onclick="if (!event.target.closest('.mem-btn')) openProgramDetail(this.dataset.pid)">
+    <div class="mem-tile${libre ? ' libre' : ''}" data-pid="${escapeHtml(p.id)}" data-onclick="openMemTile(event, this.dataset.pid)">
       <span class="mem-ico">${libre ? '1×' : SWAP_SVG}</span>
       <button type="button" class="mem-text"><span class="mem-name">${escapeHtml(p.name)}</span><span class="mem-sub">${memSubHtml(p)}</span></button>
-      <button type="button" class="mem-btn" data-id="${escapeHtml(p.id)}" onclick="activateProgram(this.dataset.id)">${label}</button>
+      <button type="button" class="mem-btn" data-id="${escapeHtml(p.id)}" data-onclick="activateProgram(this.dataset.id)">${label}</button>
     </div>`;
 }
 
@@ -640,9 +640,9 @@ const RESTORE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a
 const AIDE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>';
 function chooserHtml() {
   return `
-    <div class="ed-top"><button type="button" class="ed-back" aria-label="Retour" onclick="chooserBack()">${BACK_SVG}</button><span class="choose-head">Ajouter</span></div>
+    <div class="ed-top"><button type="button" class="ed-back" aria-label="Retour" data-onclick="chooserBack()">${BACK_SVG}</button><span class="choose-head">Ajouter</span></div>
     <div class="prog-spacer" aria-hidden="true"></div>
-    <button type="button" class="choose-card libre" onclick="startProgramEditor('libre')">
+    <button type="button" class="choose-card libre" data-onclick="startProgramEditor('libre')">
       <span class="choose-title">Une séance</span>
       <span class="choose-text">Tu peux suivre la même séance à chaque fois, ou créer plusieurs séances différentes à réaliser selon tes envies.</span>
       <span class="choose-foot">
@@ -650,7 +650,7 @@ function chooserHtml() {
         <span class="btn-start libre" aria-hidden="true">${ARROW_SVG}</span>
       </span>
     </button>
-    <button type="button" class="choose-card" onclick="startProgramEditor('program')">
+    <button type="button" class="choose-card" data-onclick="startProgramEditor('program')">
       <span class="choose-title">Un programme</span>
       <span class="choose-text">Plusieurs séances spécialisées qui tournent en boucle. Lancer le programme démarre automatiquement la bonne séance.</span>
       <span class="choose-foot">
@@ -659,9 +659,9 @@ function chooserHtml() {
       </span>
     </button>
     <div class="choose-options">
-      <button type="button" class="choose-recv" onclick="openProgramRestore()">${RESTORE_SVG}Restaurer un programme sauvegardé</button>
+      <button type="button" class="choose-recv" data-onclick="openProgramRestore()">${RESTORE_SVG}Restaurer un programme sauvegardé</button>
       ${receiveProgramButtonHtml()}
-      <button type="button" class="choose-recv" onclick="openAide()">${AIDE_SVG}Avec notre aide</button>
+      <button type="button" class="choose-recv" data-onclick="openAide()">${AIDE_SVG}Avec notre aide</button>
     </div>`;
 }
 
@@ -722,7 +722,7 @@ function editorHtml() {
   const nSets = sessionSetCount(s);
   let html = `
     <div class="ed-top">
-      <button type="button" class="ed-back" aria-label="Retour" onclick="programEditorBack()">${BACK_SVG}</button>
+      <button type="button" class="ed-back" aria-label="Retour" data-onclick="programEditorBack()">${BACK_SVG}</button>
       <label class="ed-field ed-name">
         <input id="ed-name" type="text" maxlength="40" autocomplete="off" placeholder="${libre ? 'Nomme ta séance' : 'Mon programme'}" value="${escapeHtml(d.name)}" aria-label="${libre ? 'Nom de la séance libre' : 'Nom du programme'}">
         <span class="ed-pen">${PEN_SVG}</span>
@@ -735,10 +735,10 @@ function editorHtml() {
     html += `
     <div class="ed-kind"><span class="prog-ico dark">${SWAP_SVG}</span><div><div class="ed-kind-title">Séances A, B…</div><div class="ed-kind-sub">Elles tournent en boucle (${SESSION_MIN} minimum)</div></div></div>
     <div class="ed-seg" role="tablist" aria-label="Séances du programme">
-      ${d.sessions.map((x, i) => `<button type="button" role="tab" class="ed-seg-btn${i === d.idx ? ' active' : ''}" aria-selected="${i === d.idx}" onclick="selectDraftSession(${i})">${x.key}</button>`).join('')}
+      ${d.sessions.map((x, i) => `<button type="button" role="tab" class="ed-seg-btn${i === d.idx ? ' active' : ''}" aria-selected="${i === d.idx}" data-onclick="selectDraftSession(${i})">${x.key}</button>`).join('')}
       <span class="ed-seg-gap"></span>
-      <button type="button" class="ed-seg-btn ed-seg-op" aria-label="Retirer la séance ${s.key}" onclick="removeDraftSession()" ${d.sessions.length <= SESSION_MIN ? 'disabled' : ''}>${MINUS_SVG}</button>
-      <button type="button" class="ed-seg-btn ed-seg-op plus" aria-label="Ajouter une séance" onclick="addDraftSession()" ${d.sessions.length >= SESSION_MAX ? 'disabled' : ''}>${PLUS_SVG}</button>
+      <button type="button" class="ed-seg-btn ed-seg-op" aria-label="Retirer la séance ${s.key}" data-onclick="removeDraftSession()" ${d.sessions.length <= SESSION_MIN ? 'disabled' : ''}>${MINUS_SVG}</button>
+      <button type="button" class="ed-seg-btn ed-seg-op plus" aria-label="Ajouter une séance" data-onclick="addDraftSession()" ${d.sessions.length >= SESSION_MAX ? 'disabled' : ''}>${PLUS_SVG}</button>
     </div>
     <div class="ed-session">
       <span class="type-pill type-pill-${s.key}">${s.key}</span>
@@ -757,23 +757,23 @@ function editorHtml() {
       <div class="ed-row" data-i="${i}">
         <span class="ex-icon-badge">${getIcon(name, true)}</span>
         <span class="ed-row-text"><span class="ed-row-name">${escapeHtml(name)}</span><span class="ed-row-sub">${exerciseSubText(e)}</span></span>
-        <button type="button" class="ed-more" aria-label="Options de ${escapeHtml(name)}" onclick="openExerciseMenu(${i})">${DOTS_SVG}</button>
+        <button type="button" class="ed-more" aria-label="Options de ${escapeHtml(name)}" data-onclick="openExerciseMenu(${i})">${DOTS_SVG}</button>
       </div>`;
   }).join('') + `</div>`;
-  html += `<button type="button" class="ed-add" onclick="openAddExercise()"><span class="ed-add-plus">${PLUS_SVG}</span>Ajouter un exercice</button>`;
+  html += `<button type="button" class="ed-add" data-onclick="openAddExercise()"><span class="ed-add-plus">${PLUS_SVG}</span>Ajouter un exercice</button>`;
 
   // 1.7.28 : le bouton apparaît dès qu'un exercice est choisi dans une séance ;
   // s'il reste des séances vides, l'appui ouvre un résumé (rien n'est enregistré).
   const anyExercise = d.sessions.some(x => x.exercises.length > 0);
   html += `<div class="ed-footer">`;
   // 1.8.198 : « Supprimer » (programme enregistré) et « Enregistrer » sur une ligne ; le partage est sur la page détail
-  let actions = isNew ? '' : `<button type="button" class="ed-delete" aria-label="${libre ? 'Supprimer la séance libre' : 'Supprimer le programme'}" onclick="openDeleteProgram()">${TRASH_SVG}Supprimer</button>`;
+  let actions = isNew ? '' : `<button type="button" class="ed-delete" aria-label="${libre ? 'Supprimer la séance libre' : 'Supprimer le programme'}" data-onclick="openDeleteProgram()">${TRASH_SVG}Supprimer</button>`;
   if (anyExercise) {
     // 1.8.126 (à sa demande) : « Enregistrer » partout, même au premier usage
     // (avant : « Démarrer la séance » pour la 1re séance libre, « Enregistrer le programme », « Enregistrer la séance libre »)
     const label = 'Enregistrer';
     if (isNew && !libre) html += `<p class="ed-note">Tu pourras tout modifier plus tard, dans Programme.</p>`;
-    actions += `<button type="button" class="btn${libre ? ' btn-sand' : ''}" id="ed-save" onclick="saveProgramDraft()">${label}</button>`;
+    actions += `<button type="button" class="btn${libre ? ' btn-sand' : ''}" id="ed-save" data-onclick="saveProgramDraft()">${label}</button>`;
   }
   if (actions) html += `<div class="ed-actions">${actions}</div>`;
   html += `</div>`;
@@ -893,8 +893,8 @@ function openMissingSessions() {
     <h3 class="sheet-title center">Presque prêt</h3>
     <p class="sheet-text center">${text}</p>
     <ul class="miss-list">${rows}</ul>
-    <button type="button" class="btn" id="miss-go" onclick="completeMissingSession()">Compléter la séance ${empty[0].key}</button>
-    <button type="button" class="btn btn-secondary" onclick="closeSheet()">Fermer</button>`);
+    <button type="button" class="btn" id="miss-go" data-onclick="completeMissingSession()">Compléter la séance ${empty[0].key}</button>
+    <button type="button" class="btn btn-secondary" data-onclick="closeSheet()">Fermer</button>`);
 }
 
 function completeMissingSession() {
@@ -965,8 +965,8 @@ function exerciseMenuHtml(i) {
   const s = draftSession();
   const e = s.exercises[i];
   const info = exInfo(e.exId), name = info.name;
-  const round = (icon, label, onclick, extra = '') => `<button type="button" class="ex-act" ${extra} aria-label="${label}" onclick="${onclick}">${MENU_ICONS[icon]}</button>`;
-  const tile = (icon, label, onclick) => `<button type="button" class="ex-tile" onclick="${onclick}">${MENU_ICONS[icon]}<span>${label}</span></button>`;
+  const round = (icon, label, onclick, extra = '') => `<button type="button" class="ex-act" ${extra} aria-label="${label}" data-onclick="${onclick}">${MENU_ICONS[icon]}</button>`;
+  const tile = (icon, label, onclick) => `<button type="button" class="ex-tile" data-onclick="${onclick}">${MENU_ICONS[icon]}<span>${label}</span></button>`;
   const acts = [
     round('up', 'Monter', `moveDraftExercise(${i}, -1)`, `id="ed-move-up" ${i === 0 ? 'disabled' : ''}`),
     round('down', 'Descendre', `moveDraftExercise(${i}, 1)`, `id="ed-move-down" ${i === s.exercises.length - 1 ? 'disabled' : ''}`),
@@ -977,7 +977,7 @@ function exerciseMenuHtml(i) {
     <h3 class="sheet-title small">${escapeHtml(name)}</h3>
     <div class="ex-acts${acts.length > 3 ? '' : ' few'}">${acts.join('')}</div>
     <div class="ex-tiles">${tile('out', 'Retirer de la séance', `removeDraftExercise(${i})`)}${canEditCustom(info) ? tile('trash', 'Supprimer l’exercice', `startDelete(${info.id})`) : ''}</div>
-    <button type="button" class="btn" onclick="closeSheet()">Fermer</button>`;
+    <button type="button" class="btn" data-onclick="closeSheet()">Fermer</button>`;
 }
 
 function openExerciseMenu(i) {
@@ -1047,7 +1047,7 @@ function addListHtml() {
     // 1.8.132 : un exercice introuvable peut être demandé (js/retours.js)
     const asked = String(addSheet.query || '').trim().slice(0, 60);
     return `<p class="add-empty">Aucun exercice trouvé.</p>${createButtonHtml(addSheet.query)}${asked && typeof openFeedback === 'function'
-      ? `<button type="button" class="btn btn-secondary fb-ask" data-ask="${escapeHtml(asked)}" onclick="openFeedback({ type: 'exercice', text: this.dataset.ask, from: 'add' })">Demander « ${escapeHtml(asked)} »</button>` : ''}`;
+      ? `<button type="button" class="btn btn-secondary fb-ask" data-ask="${escapeHtml(asked)}" data-onclick="askMissingExercise(this)">Demander « ${escapeHtml(asked)} »</button>` : ''}`;
   }
   return items.map(e => {
     const already = inSession.has(e.id); // 1.7.59 : reste choisissable (un exercice peut revenir plusieurs fois)
@@ -1063,8 +1063,8 @@ function addListHtml() {
 
 function addActionsHtml() {
   const n = addSheet ? addSheet.selected.size : 0;
-  return (n ? `<button type="button" class="btn" onclick="confirmAddExercise()">${n === 1 ? 'Ajouter l’exercice' : `Ajouter les ${n} exercices`}</button>` : '')
-    + `<button type="button" class="btn btn-danger" onclick="cancelAddExercise()">Annuler</button>`;   // 1.8.140 : rouge
+  return (n ? `<button type="button" class="btn" data-onclick="confirmAddExercise()">${n === 1 ? 'Ajouter l’exercice' : `Ajouter les ${n} exercices`}</button>` : '')
+    + `<button type="button" class="btn btn-danger" data-onclick="cancelAddExercise()">Annuler</button>`;   // 1.8.140 : rouge
 }
 
 function refreshAddSheet() {
@@ -1129,8 +1129,8 @@ function openDeleteProgram() {
     <div class="sheet-icon danger">${TRASH_SVG}</div>
     <h3 class="sheet-title center">Supprimer « ${escapeHtml(p.name)} » ?</h3>
     <p class="sheet-text center">${text}</p>
-    <button type="button" class="btn btn-delete" data-id="${escapeHtml(p.id)}" onclick="deleteProgram(this.dataset.id)">${libre ? 'Supprimer la séance libre' : 'Supprimer le programme'}</button>
-    <button type="button" class="btn btn-secondary" onclick="closeSheet()">Annuler</button>`);
+    <button type="button" class="btn btn-delete" data-id="${escapeHtml(p.id)}" data-onclick="deleteProgram(this.dataset.id)">${libre ? 'Supprimer la séance libre' : 'Supprimer le programme'}</button>
+    <button type="button" class="btn btn-secondary" data-onclick="closeSheet()">Annuler</button>`);
 }
 
 // L'historique et les graphiques ne sont jamais touchés : les séances gardent le nom recopié du programme
@@ -1164,8 +1164,8 @@ function openProgramRestore() {
       <div class="sheet-icon">${CLOUD_SVG}</div>
       <h3 class="sheet-title center">Restaurer un programme</h3>
       <p class="sheet-text center">Connecte ton compte Google pour retrouver tes programmes sauvegardés.</p>
-      <button type="button" class="btn" onclick="connectDriveForRestore()">Se connecter à Google Drive</button>
-      <button type="button" class="btn btn-secondary" onclick="closeSheet()">Annuler</button>`);
+      <button type="button" class="btn" data-onclick="connectDriveForRestore()">Se connecter à Google Drive</button>
+      <button type="button" class="btn btn-secondary" data-onclick="closeSheet()">Annuler</button>`);
     return;
   }
   loadProgramRestoreList();
@@ -1190,7 +1190,7 @@ function resumeProgramRestoreIfPending() {
 async function loadProgramRestoreList() {
   const token = getDriveToken();
   if (!token) return;
-  openSheet(`<h3 class="sheet-title">Restaurer un programme</h3><p class="sheet-text">Recherche de tes programmes sur Google Drive…</p><button type="button" class="btn" onclick="closeSheet()">Fermer</button>`);
+  openSheet(`<h3 class="sheet-title">Restaurer un programme</h3><p class="sheet-text">Recherche de tes programmes sur Google Drive…</p><button type="button" class="btn" data-onclick="closeSheet()">Fermer</button>`);
   try {
     const folderId = await ensureDriveFolder(token.access_token);
     const files = await listDriveBackups(token.access_token, folderId);
@@ -1201,12 +1201,12 @@ async function loadProgramRestoreList() {
     restoreCandidates = (data.programs || []).filter(p => p && p.id && Array.isArray(p.sessions) && p.sessions.length);
     restoreSelected = new Set();
     if (!restoreCandidates.length) {
-      openSheet(`<h3 class="sheet-title">Restaurer un programme</h3><p class="sheet-text">La dernière sauvegarde de ton Drive ne contient aucun programme.</p><button type="button" class="btn" onclick="closeSheet()">Fermer</button>`);
+      openSheet(`<h3 class="sheet-title">Restaurer un programme</h3><p class="sheet-text">La dernière sauvegarde de ton Drive ne contient aucun programme.</p><button type="button" class="btn" data-onclick="closeSheet()">Fermer</button>`);
       return;
     }
     renderProgramRestoreList();
   } catch (e) {
-    openSheet(`<h3 class="sheet-title">Restaurer un programme</h3><p class="sheet-text">Aucun programme trouvé sur ton Drive (${escapeHtml(e && e.message ? e.message : 'erreur réseau')}).</p><button type="button" class="btn" onclick="closeSheet()">Fermer</button>`);
+    openSheet(`<h3 class="sheet-title">Restaurer un programme</h3><p class="sheet-text">Aucun programme trouvé sur ton Drive (${escapeHtml(e && e.message ? e.message : 'erreur réseau')}).</p><button type="button" class="btn" data-onclick="closeSheet()">Fermer</button>`);
   }
 }
 
@@ -1220,7 +1220,7 @@ function renderProgramRestoreList() {
     const whenText = when && !isNaN(when) ? `Enregistré le ${when.getDate()} ${HISTORY_MONTHS_SHORT[when.getMonth()]} · ${String(when.getHours()).padStart(2, '0')}:${String(when.getMinutes()).padStart(2, '0')}` : '';
     const present = !!getProgram(p.id);
     return `
-      <button type="button" class="restore-item${on ? ' on' : ''}${libre ? ' libre' : ''}" ${present ? 'disabled' : ''} aria-pressed="${on}" onclick="toggleRestoreItem(${i})">
+      <button type="button" class="restore-item${on ? ' on' : ''}${libre ? ' libre' : ''}" ${present ? 'disabled' : ''} aria-pressed="${on}" data-onclick="toggleRestoreItem(${i})">
         <span class="mem-ico">${libre ? '1×' : SWAP_SVG}</span>
         <span class="restore-text"><span class="restore-name"><b>${escapeHtml(p.name)}</b> · ${meta}</span><span class="restore-when">${present ? 'Déjà sur cet appareil' : whenText}</span></span>
         <span class="restore-box">${on ? CHECK_SVG : ''}</span>
@@ -1230,8 +1230,8 @@ function renderProgramRestoreList() {
     <h3 class="sheet-title">Restaurer un programme</h3>
     <p class="sheet-text">Coche les programmes à reprendre. Ils arriveront en pause, à toi de réactiver celui de ton choix. Ton historique de séances n'est pas concerné.</p>
     <div class="restore-list">${rows}</div>
-    ${n ? `<button type="button" class="btn" onclick="restoreSelectedPrograms()">${n > 1 ? `Restaurer les ${n} programmes` : 'Restaurer le programme'}</button>` : ''}
-    <button type="button" class="btn btn-secondary" onclick="closeSheet()">Annuler</button>`, { tall: true });
+    ${n ? `<button type="button" class="btn" data-onclick="restoreSelectedPrograms()">${n > 1 ? `Restaurer les ${n} programmes` : 'Restaurer le programme'}</button>` : ''}
+    <button type="button" class="btn btn-secondary" data-onclick="closeSheet()">Annuler</button>`, { tall: true });
 }
 
 function toggleRestoreItem(i) {
@@ -1372,3 +1372,8 @@ function closeSheet() {
   sheetOnClose = null;
   if (cb) cb();
 }
+
+// 1.8.211 : tuile « En mémoire » : ouvre le détail, sauf depuis son bouton (CSP stricte)
+function openMemTile(ev, pid) { if (!ev.target.closest('.mem-btn')) openProgramDetail(pid); }
+// 1.8.211 : « Demander « … » » depuis une recherche sans résultat (CSP stricte)
+function askMissingExercise(el) { openFeedback({ type: 'exercice', text: el.dataset.ask, from: 'add' }); }

@@ -643,7 +643,17 @@ const TEXTES_EN = {
  "Point : minutes, puis secondes": "Decimal point: minutes, then seconds",
  "Point": "Decimal point",
  "Lest ou assistance": "Added weight or assistance",
- "Champ suivant": "Next field"
+ "Champ suivant": "Next field",
+ // 1.8.211 : données d'une version plus récente, restauration sûre
+ "Données plus récentes": "Newer data",
+ "Tes données viennent d'une version plus récente de l'app. Cette version les affiche mais ne les modifie pas, pour ne rien perdre.": "Your data comes from a newer version of the app. This version shows it but doesn't change it, so nothing gets lost.",
+ "Ouvre la version la plus récente pour enregistrer.": "Open the newest version to save.",
+ "Sauvegarde plus récente": "Newer backup",
+ "Cette sauvegarde vient d'une version plus récente de l'app : mets l'app à jour pour la restaurer. Rien n'a été modifié.": "This backup comes from a newer version of the app: update the app to restore it. Nothing was changed.",
+ "La sauvegarde n'a pas pu être gardée sur cet appareil (place pleine ou stockage bloqué) : tes données d'avant sont toujours là.": "The backup couldn't be kept on this device (storage full or blocked): your previous data is still there.",
+ "Restaurer une sauvegarde ?": "Restore a backup?",
+ "Restaurer quand même": "Restore anyway",
+ "Copie de la semaine": "Weekly copy",
 };
 
 const pl = (n, w) => `${n} ${w}${+n > 1 ? 's' : ''}`;

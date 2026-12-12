@@ -5,7 +5,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.web3forms.com https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com; frame-src https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.web3forms.com https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com; frame-src https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>Mon Carnet de Salle</title>
 
   
@@ -16,53 +16,9 @@
   <meta name="theme-color" content="#0E0E11">
   <meta name="apple-mobile-web-app-title" content="Mon Carnet">
 
-  <!-- 1.8.34 : agrandissement de l'interface (110 % dès 412 px de large, 375 px utiles minimum), avant le premier affichage
-       et à chaque changement de taille (rotation). window.__uiZoom : valeur imposée par les tests. -->
-  <script>
-    (function () {
-      function uiZoom() {
-        try {
-          if (!(window.CSS && CSS.supports && CSS.supports('zoom', '1.1'))) return;
-          var z = typeof window.__uiZoom === 'number' ? window.__uiZoom : Math.min(1.1, Math.max(1, window.innerWidth / 374.5));
-          z = Math.floor(z * 100) / 100;
-          document.documentElement.style.setProperty('--ui-zoom', String(z));
-        } catch (e) {}
-      }
-      uiZoom();
-      window.addEventListener('resize', uiZoom);
-    })();
-  </script>
-  <!-- Langue du premier lancement : anglais si le téléphone n'est pas en français. Nouveaux usagers seulement (aucune
-       donnée enregistrée) : un usager déjà là garde le français ; le choix se change dans les Réglages. -->
-  <script>
-    (function () {
-      try {
-        if (localStorage.getItem('h49_lang') || localStorage.getItem('h49_state')) return;
-        var l = (navigator.languages && navigator.languages[0]) || navigator.language || 'fr';
-        localStorage.setItem('h49_lang', /^fr/i.test(l) ? 'fr' : 'en');
-      } catch (e) {}
-    })();
-  </script>
-  <!-- Thème : résolu avant le premier affichage pour éviter tout flash (1.8.135 : sombre par défaut) -->
-  <script>
-    (function () {
-      try {
-        var p = localStorage.getItem('h49_theme');
-        // 1.8.135 : sombre par défaut pour les nouveaux usagers seulement ; un usager déjà là qui n'avait jamais
-        // choisi garde le clair qu'il voyait ; dans les deux cas, le thème est écrit une fois pour toutes
-        if (!p) { p = localStorage.getItem('h49_state') ? 'light' : 'dark'; localStorage.setItem('h49_theme', p); }
-        var dark = p === 'dark' || (p !== 'light' && p !== 'auto') || (p === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-        var m = document.querySelector('meta[name="theme-color"]');
-        if (m) m.setAttribute('content', dark ? '#0E0E11' : '#FFFFFF');
-        var w = localStorage.getItem('h49_wallpaper');
-        // 1.8.23 : retour de la connexion Google (« Reconnecter ») : la page reste masquée jusqu'au choix de l'onglet (sinon Programme s'affichait d'abord)
-        if (/(^#|&)(access_token|error)=/.test(location.hash) && /state=/.test(location.hash)) document.documentElement.setAttribute('data-drive-return', '');
-        if (/^(bienvenue|barre|halteres|kettlebell|ratelier|squat|poigne|disques|geometrie|salle|cordes|fente|rack|frontsquat|suspension|wod|slamball)$/.test(w || '')) document.documentElement.setAttribute('data-wallpaper', w);
-      } catch (e) {}
-    })();
-  </script>
-  
+  <!-- Avant le premier affichage (js/demarrage.js, 1.8.211 : sorti de la page pour la CSP stricte) : agrandissement de
+       l'interface (1.8.34), langue du premier lancement, thème (1.8.135 : sombre par défaut) et fond d'écran. -->
+  <script src="js/demarrage.js"></script>
   <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 
@@ -86,7 +42,7 @@
     <!-- 1.8.182 : en modification d'une ancienne séance, ce bandeau remplace le titre et le nom de la séance -->
     <div id="edit-banner" class="edit-banner" hidden>
       <div class="edit-banner-row">
-        <button class="ed-back" type="button" onclick="leaveSeance()" aria-label="Retour aux programmes">
+        <button class="ed-back" type="button" data-onclick="leaveSeance()" aria-label="Retour aux programmes">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
         </button>
         <span class="edit-sticker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Modification</span>
@@ -96,13 +52,13 @@
     <div class="page-header">
       <p id="app-title" class="app-kicker">MON CARNET DE SALLE</p>
       <div class="page-title-row">
-        <button id="fond-back" class="ed-back" type="button" onclick="switchTab('reglages')" aria-label="Retour aux réglages">
+        <button id="fond-back" class="ed-back" type="button" data-onclick="switchTab('reglages')" aria-label="Retour aux réglages">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
         </button>
-        <button id="seance-back" class="ed-back" type="button" onclick="leaveSeance()" aria-label="Retour aux programmes"><!-- 1.8.95 : la séance se range sous Programmes -->
+        <button id="seance-back" class="ed-back" type="button" data-onclick="leaveSeance()" aria-label="Retour aux programmes"><!-- 1.8.95 : la séance se range sous Programmes -->
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
         </button>
-        <button id="history-back" class="ed-back" type="button" onclick="switchTab('progression')" aria-label="Retour à la progression">
+        <button id="history-back" class="ed-back" type="button" data-onclick="switchTab('progression')" aria-label="Retour à la progression">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
         </button>
         <span id="seance-prog-ico" class="prog-ico" aria-hidden="true"></span>
@@ -119,16 +75,16 @@
       </div>
     </div>
 
-    <button type="button" id="deload-subtitle" class="deload-pill deload-btn" style="display: none;" onclick="openDeloadInfo()"></button>
+    <button type="button" id="deload-subtitle" class="deload-pill deload-btn" style="display: none;" data-onclick="openDeloadInfo()"></button>
     <div id="deload-actions" class="deload-actions" hidden></div>
 
     <div class="workout-progress">
       <div class="workout-progress-row">
         <div class="workout-counts"><!-- 1.7.48 : séries et durée empilées, à la hauteur du bouton de pause -->
           <span><strong id="sets-progress-text">0 / 0</strong> séries</span>
-          <span class="workout-duration"><span id="workout-duration-label">Durée :</span> <strong id="workout-duration-display" onclick="toggleWorkoutTimer()">00:00</strong></span>
+          <span class="workout-duration"><span id="workout-duration-label">Durée :</span> <strong id="workout-duration-display" data-onclick="toggleWorkoutTimer()">00:00</strong></span>
         </div>
-        <button id="timer-btn" class="timer-btn" onclick="toggleRestTimer()">
+        <button id="timer-btn" class="timer-btn" data-onclick="toggleRestTimer()">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 3h6"/></svg>
           <span id="timer-display">PAUSE<br>ADAPTATIVE</span>
         </button>
@@ -137,22 +93,22 @@
     </div>
     </div>
 
-    <button id="history-btn" class="hdr-btn" type="button" onclick="switchTab('historique')" aria-label="Historique des séances">
+    <button id="history-btn" class="hdr-btn" type="button" data-onclick="switchTab('historique')" aria-label="Historique des séances">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2"/></svg>
     </button>
 
-    <button id="add-program-btn" class="hdr-btn hdr-btn-add" type="button" onclick="openProgramChooser()" aria-label="Ajouter un programme ou une séance libre">
+    <button id="add-program-btn" class="hdr-btn hdr-btn-add" type="button" data-onclick="openProgramChooser()" aria-label="Ajouter un programme ou une séance libre">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
     </button>
     
     <div id="period-bar" class="period-bar" role="group" aria-label="Période affichée">
     <div class="filter-group seg-group">
-      <button type="button" class="filter-btn" data-period="week" onclick="setStatsPeriod('week')">Semaine</button>
-      <button type="button" class="filter-btn" data-period="month" onclick="setStatsPeriod('month')">Mois</button>
-      <button type="button" class="filter-btn" data-period="semester" onclick="setStatsPeriod('semester')">Semestre</button>
-      <button type="button" class="filter-btn" data-period="year" onclick="setStatsPeriod('year')">Année</button>
+      <button type="button" class="filter-btn" data-period="week" data-onclick="setStatsPeriod('week')">Semaine</button>
+      <button type="button" class="filter-btn" data-period="month" data-onclick="setStatsPeriod('month')">Mois</button>
+      <button type="button" class="filter-btn" data-period="semester" data-onclick="setStatsPeriod('semester')">Semestre</button>
+      <button type="button" class="filter-btn" data-period="year" data-onclick="setStatsPeriod('year')">Année</button>
     </div>
-    <button type="button" id="stats-scope-btn" class="stats-scope" onclick="openStatsScopeSheet()" aria-label="Choisir le programme des statistiques"></button>
+    <button type="button" id="stats-scope-btn" class="stats-scope" data-onclick="openStatsScopeSheet()" aria-label="Choisir le programme des statistiques"></button>
   </div>
 </header>
 
@@ -167,8 +123,8 @@
       <div class="seance-empty-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg></div>
       <h2 class="seance-empty-title">Aucune séance prévue</h2>
       <p class="seance-empty-text">Active un programme ou une séance libre dans l'onglet Programme, ou crée-en un pour commencer.</p>
-      <button type="button" class="btn" onclick="switchTab('programme')">Voir mes programmes</button>
-      <button type="button" class="btn btn-secondary" onclick="openChooserFromSeance()">Créer un programme ou une séance</button>
+      <button type="button" class="btn" data-onclick="switchTab('programme')">Voir mes programmes</button>
+      <button type="button" class="btn btn-secondary" data-onclick="openChooserFromSeance()">Créer un programme ou une séance</button>
     </div>
     <form id="workout-form">
     <p id="warmup-note" class="warmup-note"><svg class="warmup-info" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.4"/></svg><span>Ajoute 2 séries légères au premier exercice de force <svg class="warmup-weight" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"/></svg> pour t'échauffer <svg class="warmup-flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.9 3.1 4.6 4.9 4.6 9.7a4.6 4.6 0 0 1-9.2 0c0-2.5 1.3-3.9 2.5-4.9.2 1.7 1 2.7 2.2 3.1.2-3-.9-5.3-.1-7.9z"/></svg></span></p>
@@ -176,16 +132,16 @@
       <div class="watch-memo">⌚ N'oublie pas d'arrêter le suivi de ta montre !</div>
       <p class="submit-hint">Seules les séries cochées sont enregistrées.</p>
       <button type="submit" id="submit-workout-btn" class="btn">Valider & Enregistrer la séance</button>
-      <button type="button" id="cancel-edit-btn" class="btn btn-secondary" style="display: none;" onclick="cancelEditSession()">Annuler la modification</button>
-      <button type="button" id="cancel-session-btn" class="btn btn-danger" style="display: none;" onclick="cancelNewSession()">Annuler la séance</button>
+      <button type="button" id="cancel-edit-btn" class="btn btn-secondary" style="display: none;" data-onclick="cancelEditSession()">Annuler la modification</button>
+      <button type="button" id="cancel-session-btn" class="btn btn-danger" style="display: none;" data-onclick="cancelNewSession()">Annuler la séance</button>
     </form>
   </div>
 
   <div id="tab-progression" class="container">
     <div class="hero-card">
       <div class="filter-group hero-modes" id="hero-modes">
-        <button type="button" class="filter-btn active" data-hero="weight" onclick="setHeroMode('weight')"><svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(-45 12 12)" d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Poids</button>
-        <button type="button" class="filter-btn" data-hero="cardio" onclick="setHeroMode('cardio')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Cardio</button>
+        <button type="button" class="filter-btn active" data-hero="weight" data-onclick="setHeroMode('weight')"><svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(-45 12 12)" d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Poids</button>
+        <button type="button" class="filter-btn" data-hero="cardio" data-onclick="setHeroMode('cardio')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Cardio</button>
       </div>
       <h3 class="analysis-section-title hero-label">Poids total soulevé (kg)</h3>
       <div class="hero-row">
@@ -210,20 +166,20 @@
     <div class="card" id="exercise-card">
       <h3 class="analysis-section-title">Progression par exercice</h3>
       <div class="ex-picker">
-        <select id="exercise-filter" class="filter-select" onchange="renderExerciseChart()" aria-label="Exercice"></select>
-        <button type="button" class="ex-step" id="exercise-prev" onclick="stepExercise(-1)" aria-label="Exercice précédent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
-        <button type="button" class="ex-step" id="exercise-next" onclick="stepExercise(1)" aria-label="Exercice suivant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+        <select id="exercise-filter" class="filter-select" data-onchange="renderExerciseChart()" aria-label="Exercice"></select>
+        <button type="button" class="ex-step" id="exercise-prev" data-onclick="stepExercise(-1)" aria-label="Exercice précédent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+        <button type="button" class="ex-step" id="exercise-next" data-onclick="stepExercise(1)" aria-label="Exercice suivant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
       </div>
       <div class="filter-group seg-group">
-        <button class="filter-btn active" id="btn-mode-max" onclick="setExMetricMode('max', this)">Charge max</button>
-        <button class="filter-btn" id="btn-mode-vol" onclick="setExMetricMode('volume', this)">Volume cumulé</button>
+        <button class="filter-btn active" id="btn-mode-max" data-onclick="setExMetricMode('max', this)">Charge max</button>
+        <button class="filter-btn" id="btn-mode-vol" data-onclick="setExMetricMode('volume', this)">Volume cumulé</button>
       </div>
       <div class="pc" style="--pc-h:200px"><div id="exercise-yaxis" class="pc-yaxis" aria-hidden="true"></div><div id="exercise-scroll" class="pc-scroll"><div id="exercise-scroll-inner" class="pc-scroll-inner"><canvas id="exerciseChart" height="200"></canvas></div></div></div>
       <div id="exercise-legend" class="ex-legend" hidden>
         <span><svg viewBox="0 0 24 4" aria-hidden="true"><line x1="0" y1="2" x2="24" y2="2"></line></svg><span id="exercise-legend-max-label">Charge max</span> <b id="exercise-legend-max"></b></span>
         <span><svg class="rm-line" viewBox="0 0 24 4" aria-hidden="true"><line class="dash" x1="0" y1="2" x2="24" y2="2"></line></svg><span id="exercise-legend-rm-label">1RM estimé</span> <b id="exercise-legend-rm"></b></span>
       </div>
-      <button type="button" id="exercise-share" class="btn btn-secondary exercise-share" onclick="partagerRecordExercice()" hidden>Partager le record</button>
+      <button type="button" id="exercise-share" class="btn btn-secondary exercise-share" data-onclick="partagerRecordExercice()" hidden>Partager le record</button>
       <p id="exercise-rm-note" class="analysis-note" hidden>Le pointillé estime la charge que tu pourrais soulever une seule fois (formule d’Epley, à partir de ta meilleure série de 10 répétitions ou moins). C’est une indication, pas un objectif à tester.</p>
       <p id="exercise-bw-note" class="analysis-note" hidden>Au poids du corps, ta progression se lit en répétitions : la courbe suit ta meilleure série de chaque séance. Le volume cumulé compte ta pesée du jour, plus le lest s’il y en a un.</p>
       <p id="exercise-plateau-note" class="analysis-note" hidden>La bande ambre marque les séances sans progression (palier).</p>
@@ -231,9 +187,9 @@
     <div class="card" id="cardio-card">
       <h3 class="analysis-section-title">Suivi cardio</h3>
       <div class="ex-picker" id="cardio-picker">
-        <select id="cardio-filter" class="filter-select" onchange="renderCardioChart()" aria-label="Exercice cardio"></select>
-        <button type="button" class="ex-step" id="cardio-prev" onclick="stepCardio(-1)" aria-label="Exercice cardio précédent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
-        <button type="button" class="ex-step" id="cardio-next" onclick="stepCardio(1)" aria-label="Exercice cardio suivant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+        <select id="cardio-filter" class="filter-select" data-onchange="renderCardioChart()" aria-label="Exercice cardio"></select>
+        <button type="button" class="ex-step" id="cardio-prev" data-onclick="stepCardio(-1)" aria-label="Exercice cardio précédent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+        <button type="button" class="ex-step" id="cardio-next" data-onclick="stepCardio(1)" aria-label="Exercice cardio suivant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
       </div>
       <div class="weight-current"><span id="cardio-current" class="weight-value">–</span><span id="cardio-unit" class="weight-unit">/500 m · Rameur</span></div>
       <div class="pc" id="cardio-pc" style="--pc-h:170px"><div id="cardio-yaxis" class="pc-yaxis" aria-hidden="true"></div><div id="cardio-scroll" class="pc-scroll"><div id="cardio-scroll-inner" class="pc-scroll-inner"><canvas id="cardioChart" height="170"></canvas></div></div></div>
@@ -245,8 +201,8 @@
       <div class="weight-current"><span id="weight-current" class="weight-value">–</span><span class="weight-unit">kg</span></div>
       <div class="pc" style="--pc-h:170px"><div id="weight-yaxis" class="pc-yaxis" aria-hidden="true"></div><div id="weight-scroll" class="pc-scroll"><div id="weight-scroll-inner" class="pc-scroll-inner"><canvas id="weightChart" height="170"></canvas></div></div></div>
       <div class="weight-form">
-        <label class="ed-field weight-pen"><input type="number" step="0.1" id="new-weight" placeholder="Poids (kg)" inputmode="decimal" oninput="saveWeightDraft()"><span class="ed-pen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span></label>
-        <button onclick="addWeight()" class="btn weight-add">Ajouter</button>
+        <label class="ed-field weight-pen"><input type="number" step="0.1" id="new-weight" placeholder="Poids (kg)" inputmode="decimal" data-oninput="saveWeightDraft()"><span class="ed-pen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span></label>
+        <button data-onclick="addWeight()" class="btn weight-add">Ajouter</button>
       </div>
       <p class="analysis-note weight-note">Ton poids sert à calculer l’effort des exercices au poids du corps (tractions, dips…) : la charge comptée est ta dernière pesée, plus le lest s’il y en a un. Pense à le mettre à jour de temps en temps.</p>
     </div>
@@ -259,14 +215,14 @@
   <div id="tab-historique" class="container">
     <p id="history-count" class="history-count"></p>
     <div class="card backup-card">
-      <input type="file" id="import-file" accept=".json,application/json" style="display:none" onchange="importData(event)">
-      <button onclick="openBackupSave()" class="btn">Sauvegarder</button>
-      <button onclick="openBackupRestore()" class="btn btn-secondary">Restaurer</button>
+      <input type="file" id="import-file" accept=".json,application/json" style="display:none" data-onchange="importData(event)">
+      <button data-onclick="openBackupSave()" class="btn">Sauvegarder</button>
+      <button data-onclick="openBackupRestore()" class="btn btn-secondary">Restaurer</button>
     </div>
     <p id="backup-last" class="theme-hint backup-last" role="status" hidden></p>
     <div id="history-list"></div>
     <div class="danger-zone">
-      <button onclick="resetData()" class="btn-danger-link">Réinitialiser les données d'origine</button>
+      <button data-onclick="resetData()" class="btn-danger-link">Réinitialiser les données d'origine</button>
     </div>
   </div>
 
@@ -274,30 +230,30 @@
     <div class="card install-card" id="install-card" hidden>
       <div class="card-title">Installer l'app</div>
       <p class="theme-hint">Ajoute Mon Carnet de Salle à ton écran d'accueil : elle s'ouvrira en plein écran, comme une vraie app, même sans connexion. Cette carte disparaît une fois l'app installée.</p>
-      <button type="button" id="install-btn" class="btn btn-secondary" onclick="openInstallSheet('reglages')">Installer l'app</button>
+      <button type="button" id="install-btn" class="btn btn-secondary" data-onclick="openInstallSheet('reglages')">Installer l'app</button>
     </div>
     <div class="card name-card">
       <div class="card-title">Ton prénom</div>
-      <label class="ed-field name-field"><input id="settings-name" type="text" autocomplete="given-name" maxlength="30" placeholder="Ton prénom" aria-label="Ton prénom" onchange="setUserName(this.value)"><span class="ed-pen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span></label>
+      <label class="ed-field name-field"><input id="settings-name" type="text" autocomplete="given-name" maxlength="30" placeholder="Ton prénom" aria-label="Ton prénom" data-onchange="setUserName(this.value)"><span class="ed-pen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span></label>
     </div>
     <div class="card lang-card">
       <div class="card-title">Langue · Language</div>
       <div class="filter-group seg-group" id="lang-choice" role="radiogroup" aria-label="Langue">
-        <button type="button" class="filter-btn" role="radio" data-lang-choice="fr" lang="fr" onclick="setLanguage('fr')">Français</button>
-        <button type="button" class="filter-btn" role="radio" data-lang-choice="en" lang="en" onclick="setLanguage('en')">English</button>
+        <button type="button" class="filter-btn" role="radio" data-lang-choice="fr" lang="fr" data-onclick="setLanguage('fr')">Français</button>
+        <button type="button" class="filter-btn" role="radio" data-lang-choice="en" lang="en" data-onclick="setLanguage('en')">English</button>
       </div>
     </div>
     <div class="card theme-card">
       <div class="card-title">Apparence</div>
       <div class="filter-group seg-group" id="theme-choice" role="radiogroup" aria-label="Thème de l'application">
-        <button type="button" class="filter-btn" role="radio" data-theme-choice="light" onclick="setThemePreference('light')">Clair</button>
-        <button type="button" class="filter-btn" role="radio" data-theme-choice="dark" onclick="setThemePreference('dark')">Sombre</button>
-        <button type="button" class="filter-btn" role="radio" data-theme-choice="auto" onclick="setThemePreference('auto')">Auto</button>
+        <button type="button" class="filter-btn" role="radio" data-theme-choice="light" data-onclick="setThemePreference('light')">Clair</button>
+        <button type="button" class="filter-btn" role="radio" data-theme-choice="dark" data-onclick="setThemePreference('dark')">Sombre</button>
+        <button type="button" class="filter-btn" role="radio" data-theme-choice="auto" data-onclick="setThemePreference('auto')">Auto</button>
       </div>
     </div>
     <div class="card wallpaper-card">
       <div class="card-title">Fond d'écran</div>
-      <button type="button" id="wallpaper-row" class="wallpaper-row" onclick="switchTab('fond')" aria-label="Fond d'écran : Aucun. Changer">
+      <button type="button" id="wallpaper-row" class="wallpaper-row" data-onclick="switchTab('fond')" aria-label="Fond d'écran : Aucun. Changer">
         <span class="wallpaper-row-thumb" aria-hidden="true"><img id="wallpaper-row-img" alt="" hidden></span>
         <span class="wallpaper-row-text"><span id="wallpaper-row-name" class="wallpaper-row-name">Aucun</span><span class="wallpaper-row-sub">Image affichée derrière tes écrans</span></span>
         <svg class="wallpaper-row-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
@@ -306,26 +262,26 @@
     <div class="card bonhomme-card">
       <div class="card-title">Petit bonhomme</div>
       <div class="filter-group seg-group" id="bonhomme-choice" role="radiogroup" aria-label="Petit bonhomme sur l'accueil">
-        <button type="button" class="filter-btn" role="radio" data-bh-choice="on" onclick="setBonhommePreference('on')">Affiché</button>
-        <button type="button" class="filter-btn" role="radio" data-bh-choice="off" onclick="setBonhommePreference('off')">Masqué</button>
+        <button type="button" class="filter-btn" role="radio" data-bh-choice="on" data-onclick="setBonhommePreference('on')">Affiché</button>
+        <button type="button" class="filter-btn" role="radio" data-bh-choice="off" data-onclick="setBonhommePreference('off')">Masqué</button>
       </div>
       <p class="theme-hint">Un petit sportif en pixels s'entraîne au-dessus de ton programme. Il ne s'affiche pas si ton téléphone demande moins d'animations.</p>
     </div>
     <div class="card silhouette-card">
       <div class="card-title">Silhouette</div>
       <div class="filter-group seg-group" id="silhouette-choice" role="radiogroup" aria-label="Silhouette des muscles travaillés">
-        <button type="button" class="filter-btn" role="radio" data-sil-choice="femme" onclick="setSilhouettePreference('femme')">Femme</button>
-        <button type="button" class="filter-btn" role="radio" data-sil-choice="homme" onclick="setSilhouettePreference('homme')">Homme</button>
+        <button type="button" class="filter-btn" role="radio" data-sil-choice="femme" data-onclick="setSilhouettePreference('femme')">Femme</button>
+        <button type="button" class="filter-btn" role="radio" data-sil-choice="homme" data-onclick="setSilhouettePreference('homme')">Homme</button>
       </div>
       <p class="theme-hint">Le corps affiché dans Progression, sous « Muscles travaillés ».</p>
     </div>
     <div class="card deload-card">
       <div class="card-title">Semaine de décharge</div>
       <div class="filter-group seg-group" id="deload-choice" role="radiogroup" aria-label="Fréquence de la semaine de décharge">
-        <button type="button" class="filter-btn" role="radio" data-deload-choice="0" onclick="setDeloadEvery(0)">Jamais</button>
-        <button type="button" class="filter-btn" role="radio" data-deload-choice="8" onclick="setDeloadEvery(8)">8</button>
-        <button type="button" class="filter-btn" role="radio" data-deload-choice="12" onclick="setDeloadEvery(12)">12</button>
-        <button type="button" class="filter-btn" role="radio" data-deload-choice="16" onclick="setDeloadEvery(16)">16</button>
+        <button type="button" class="filter-btn" role="radio" data-deload-choice="0" data-onclick="setDeloadEvery(0)">Jamais</button>
+        <button type="button" class="filter-btn" role="radio" data-deload-choice="8" data-onclick="setDeloadEvery(8)">8</button>
+        <button type="button" class="filter-btn" role="radio" data-deload-choice="12" data-onclick="setDeloadEvery(12)">12</button>
+        <button type="button" class="filter-btn" role="radio" data-deload-choice="16" data-onclick="setDeloadEvery(16)">16</button>
       </div>
       <div class="deload-next" id="deload-next" role="img" hidden><span id="deload-next-label" class="deload-next-label"></span><div class="progress-track"><div class="progress-fill" id="deload-next-fill"></div></div><strong id="deload-next-text"></strong></div>
       <p class="theme-hint" id="deload-hint"></p>
@@ -333,18 +289,18 @@
     <div class="card wakelock-card">
       <div class="card-title">Écran pendant la séance</div>
       <div class="filter-group seg-group" id="wakelock-choice" role="radiogroup" aria-label="Écran pendant la séance">
-        <button type="button" class="filter-btn" role="radio" data-wl-choice="on" onclick="setWakeLockPreference('on')">Reste allumé</button>
-        <button type="button" class="filter-btn" role="radio" data-wl-choice="off" onclick="setWakeLockPreference('off')">Se met en veille</button>
+        <button type="button" class="filter-btn" role="radio" data-wl-choice="on" data-onclick="setWakeLockPreference('on')">Reste allumé</button>
+        <button type="button" class="filter-btn" role="radio" data-wl-choice="off" data-onclick="setWakeLockPreference('off')">Se met en veille</button>
       </div>
       <p class="theme-hint" id="wakelock-hint">Pendant une séance en cours, ton écran ne s'éteint pas tout seul : plus besoin de déverrouiller ton téléphone entre deux séries. Il se remet en veille normalement à la fin de la séance.</p>
     </div>
     <div class="card" id="drive-card">
       <div class="card-title">Sauvegarde Google Drive</div>
       <div class="update-row drive-actions">
-        <button type="button" id="drive-connect-btn" class="btn" onclick="connectGoogleDrive()">Connecter Google Drive</button>
-        <button type="button" id="drive-disconnect-btn" class="btn btn-secondary" style="display:none" onclick="disconnectGoogleDrive()">Déconnecter</button>
-        <button type="button" id="drive-restore-btn" class="btn btn-secondary" style="display:none" onclick="openBackupRestore()">Restaurer</button>
-        <button type="button" id="drive-replace-btn" class="btn btn-secondary" style="display:none" onclick="replaceDriveBackupWithThisDevice()">Remplacer par cet appareil</button>
+        <button type="button" id="drive-connect-btn" class="btn" data-onclick="connectGoogleDrive()">Connecter Google Drive</button>
+        <button type="button" id="drive-disconnect-btn" class="btn btn-secondary" style="display:none" data-onclick="disconnectGoogleDrive()">Déconnecter</button>
+        <button type="button" id="drive-restore-btn" class="btn btn-secondary" style="display:none" data-onclick="openBackupRestore()">Restaurer</button>
+        <button type="button" id="drive-replace-btn" class="btn btn-secondary" style="display:none" data-onclick="replaceDriveBackupWithThisDevice()">Remplacer par cet appareil</button>
       </div>
       <p id="drive-status" class="theme-hint drive-status">Non connecté</p>
       <p class="theme-hint">Chaque séance validée déclenche une sauvegarde dans le dossier « MON CARNET DE SALLE ». 5 sauvegardes y sont conservées. Pour en reprendre une, touche « Restaurer » dans l'Historique.</p>
@@ -352,12 +308,12 @@
     <div class="card invite-card">
       <div class="card-title">Inviter quelqu'un</div>
       <p class="theme-hint">Fais scanner un QR code à la personne : elle ouvrira l'application sur son téléphone et pourra la connecter à son propre Google Drive. Ses séances restent les siennes.</p>
-      <button type="button" id="invite-btn" class="btn btn-secondary" onclick="openInviteSheet()">Afficher le QR code</button>
+      <button type="button" id="invite-btn" class="btn btn-secondary" data-onclick="openInviteSheet()">Afficher le QR code</button>
     </div>
     <div class="card fb-card">
       <div class="card-title">Une idée ? Un souci ?</div>
       <p class="theme-hint">Un bug, une amélioration, une nouvelle fonction ou un exercice qui manque : écris-moi, je lis tout.</p>
-      <button type="button" id="feedback-btn" class="btn btn-secondary" onclick="openFeedback()">Écrire un message</button>
+      <button type="button" id="feedback-btn" class="btn btn-secondary" data-onclick="openFeedback()">Écrire un message</button>
     </div>
     <div class="card support-card">
       <div class="card-title">Soutenir l'app</div>
@@ -368,12 +324,12 @@
       <div class="card-title">Application</div>
       <div class="update-row">
         <span id="update-version" class="update-version">Version …</span>
-        <button type="button" class="btn btn-secondary update-check" onclick="checkForUpdate()">Vérifier</button>
+        <button type="button" class="btn btn-secondary update-check" data-onclick="checkForUpdate()">Vérifier</button>
       </div>
       <p id="update-status" class="theme-hint" role="status" aria-live="polite">La vérification de la disponibilité d'une nouvelle mise à jour se fait à chaque lancement de l'application. Tu peux néanmoins cliquer sur « Vérifier ». Aucune mise à jour ne s'installe d'elle-même.</p>
       <div id="update-banner" class="update-banner" hidden>
         <span id="update-banner-text"></span>
-        <button type="button" class="btn update-apply" onclick="applyUpdate()">Relancer maintenant</button>
+        <button type="button" class="btn update-apply" data-onclick="applyUpdate()">Relancer maintenant</button>
       </div>
       <p class="theme-hint legal-links"><a href="confidentialite.html" target="_blank" rel="noopener">Règles de confidentialité</a> · <a href="conditions.html" target="_blank" rel="noopener">Conditions d'utilisation</a> · <a href="credits.html" target="_blank" rel="noopener">Crédits des images</a></p>
     </div>
@@ -387,19 +343,19 @@
   </main>
 
   <nav>
-    <button onclick="navProgramme()" id="nav-programme" aria-label="Programmes" class="active"><!-- 1.8.114 : icône de poids ; pendant une séance, point vert clignotant et durée, et retour dans la séance -->
+    <button data-onclick="navProgramme()" id="nav-programme" aria-label="Programmes" class="active"><!-- 1.8.114 : icône de poids ; pendant une séance, point vert clignotant et durée, et retour dans la séance -->
       <svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(-45 12 12)" d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>
       <span class="nav-live" aria-hidden="true" hidden></span><span class="nav-label">Programmes</span>
     </button>
-    <button onclick="switchTab('progression')" id="nav-progression" aria-label="Progression">
+    <button data-onclick="switchTab('progression')" id="nav-progression" aria-label="Progression">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>
       Progression
     </button>
-    <button onclick="switchTab('trophees')" id="nav-trophees" aria-label="Trophées">
+    <button data-onclick="switchTab('trophees')" id="nav-trophees" aria-label="Trophées">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>
       Trophées
     </button>
-    <button onclick="switchTab('reglages')" id="nav-reglages" aria-label="Réglages"><!-- 1.8.95 : Réglages dans le menu, à la place de Séance -->
+    <button data-onclick="switchTab('reglages')" id="nav-reglages" aria-label="Réglages"><!-- 1.8.95 : Réglages dans le menu, à la place de Séance -->
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
       Réglages
     </button>
@@ -437,16 +393,6 @@
   <script src="js/retours.js"></script>
   <script src="js/qrcode.js"></script>
   <script src="js/security.js"></script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch((err) => {
-          console.warn("Échec de l'enregistrement du service worker :", err);
-        });
-        // 1.8.102 : icônes et fonds pas encore en cache téléchargés en arrière-plan (voir sw.js)
-        navigator.serviceWorker.ready.then((reg) => { if (reg.active) reg.active.postMessage({ type: 'COMPLETER_CACHE' }); }).catch(() => {});
-      });
-    }
-  </script>
+  <script src="js/evenements.js"></script>
 </body>
 </html>

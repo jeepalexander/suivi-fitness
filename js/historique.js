@@ -144,16 +144,16 @@ function showToast(message, ms = 6000) {
 function injectSessionModalHtml() {
   if (document.getElementById('session-modal')) return;
   const modalHtml = `
-    <div id="session-modal" class="modal-overlay" style="display:none;" onclick="if(event.target===this) closeSessionModal()">
+    <div id="session-modal" class="modal-overlay" style="display:none;" data-onclick="closeSessionModalOutside(event, this)">
       <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modal-session-title">
         <div id="modal-session-pill"></div>
         <h3 id="modal-session-title" class="modal-title">Séance</h3>
         <p id="modal-session-origin" class="modal-origin"></p>
         <p id="modal-session-meta" class="modal-meta"></p>
         <button id="modal-edit-btn" class="btn">Modifier la séance</button>
-        <button id="modal-share-btn" class="btn btn-secondary detail-share" onclick="partagerSeanceHistorique()">${SHARE_SVG}Partager</button>
-        <button id="modal-delete-btn" class="btn btn-danger" onclick="deleteSelectedSession()">Supprimer la séance</button>
-        <button onclick="closeSessionModal()" class="btn btn-secondary">Fermer</button>
+        <button id="modal-share-btn" class="btn btn-secondary detail-share" data-onclick="partagerSeanceHistorique()">${SHARE_SVG}Partager</button>
+        <button id="modal-delete-btn" class="btn btn-danger" data-onclick="deleteSelectedSession()">Supprimer la séance</button>
+        <button data-onclick="closeSessionModal()" class="btn btn-secondary">Fermer</button>
       </div>
     </div>
   `;
@@ -308,3 +308,6 @@ function cancelEditSession() {
   initWorkoutForm();
   switchTab('historique');
 }
+
+// 1.8.211 : toucher le fond ferme le détail (CSP stricte)
+function closeSessionModalOutside(ev, el) { if (ev.target === el) closeSessionModal(); }
