@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.218] - 2026-12-13
+### 📱 Plein écran : retour à la 1.8.216 (co-auteur : Claude)
+- Redemande du plein écran au premier toucher (1.8.217) retirée à sa demande : Chrome affichait à chaque fois son message « Pour quitter le plein écran, faites glisser depuis le haut… », qu'une page ne peut pas cacher. La bande vide de la barre d'état au lancement revient (appui long sur le bouton des apps récentes pour la faire disparaître).
+
+---
+
 ## [1.8.217] - 2026-12-13
 ### 📱 Vrai plein écran sur Android (co-auteur : Claude)
 - Application installée par Chrome sur Android : au lancement, la bande de la barre d'état (heure, notifications) restait parfois vide mais visible en haut de l'écran, jusqu'à un appui long sur le bouton des apps récentes. Au premier toucher sur l'écran, l'app redemande maintenant le plein écran à Chrome, ce qui fait disparaître cette bande. Redemandé aussi au toucher qui suit une sortie du plein écran (bouton retour, retour d'une autre app). Chrome exige un geste : rien ne se passe avant le premier toucher. Rien ne change dans le navigateur, sur iPhone ni sur ordinateur (`js/demarrage.js`).

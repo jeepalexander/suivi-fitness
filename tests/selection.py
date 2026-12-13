@@ -75,7 +75,7 @@ FICHIERS = [
     ('js/qrcode.js', ['test_invitation.py', 'test_partage.py']),
     ('js/jsqr.min.js', ['test_scanner_jsqr.py']),
     ('js/security.js', ['test_contenu_externe.py', 'test_programmes.py', 'test_sauvegarde_fichier.py', 'test_drive_sauvegarde.py']),
-    ('js/demarrage.js', ['test_plein_ecran.py', 'test_ouverture.py', 'test_theme_defaut.py', 'test_langue.py', 'test_agrandissement.py', 'test_fond_ecran.py', 'test_csp.py']),
+    ('js/demarrage.js', ['test_ouverture.py', 'test_theme_defaut.py', 'test_langue.py', 'test_agrandissement.py', 'test_fond_ecran.py', 'test_csp.py']),
     ('js/evenements.js', ['test_csp.py', 'test_contenu_externe.py', 'test_fenetres.py', 'test_mise_a_jour.py', 'test_telechargements.py']),
     ('js/chart.umd.min.js', ['progression']),
     ('style.css', ['style']), ('css/', ['style']), ('fonts/', ['style']),

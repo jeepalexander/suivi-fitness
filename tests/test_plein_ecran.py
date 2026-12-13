@@ -1,9 +1,6 @@
 """Plein écran avec Chrome (1.7.79) : l'application installée monte jusqu'en haut de l'écran (viewport-fit=cover)
 et rien ne passe sous la caméra : le nom de l'app commence juste sous la zone réservée (--safe-top), 1.7.82.
-Sans encoche (--safe-top = 0) ou avec une petite zone, l'en-tête reste à 28 px (390 et 360 px, clair et sombre).
-1.8.217 : sur Android, app installée en plein écran, le premier toucher redemande le plein écran (requestFullscreen
-remplacé par un faux qui compte) ; pas de nouvelle demande tant qu'il tient ; redemandé après une sortie ;
-rien dans le navigateur, ni hors d'Android."""
+Sans encoche (--safe-top = 0) ou avec une petite zone, l'en-tête reste à 28 px (390 et 360 px, clair et sombre)."""
 import sys
 from harness import Srv, newpage, sync_playwright
 
@@ -41,35 +38,6 @@ with Srv() as url, sync_playwright() as p:
             ok(f'[{scheme} {w}] le fond de l\'en-tête part du bord haut de l\'écran', hb == 0, hb)
             ok(f'[{scheme} {w}] aucune erreur JavaScript', not errs, errs)
             ctx.close()
-    # 1.8.217 : redemande du plein écran au premier toucher
-    ANDROID = 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'
-    FAUX_FS = """(() => { window.__fs = 0; let actif = null;
-      Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => actif });
-      Element.prototype.requestFullscreen = function (o) { window.__fs++; window.__fsOpt = o; actif = this; return Promise.resolve(); };
-      window.__sortir = () => { actif = null; }; })();"""
-    INSTALLEE_FS = """(() => { const m = window.matchMedia.bind(window);
-      window.matchMedia = q => /display-mode:\\s*fullscreen/.test(q) ? { matches: true, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} } : m(q); })();"""
-    for nom, ua, installee, attendu in (('Android, app installée', ANDROID, True, 1), ('Android, navigateur', ANDROID, False, 0),
-                                         ('ordinateur, app installée', None, True, 0)):
-        ctx = br.new_context(viewport={'width': 390, 'height': 844}, user_agent=ua, is_mobile=bool(ua), has_touch=True) if ua \
-            else br.new_context(viewport={'width': 390, 'height': 844})
-        pg = ctx.new_page(); errs = []
-        pg.on('pageerror', lambda e: errs.append(str(e)))
-        pg.add_init_script(FAUX_FS)
-        if installee: pg.add_init_script(INSTALLEE_FS)
-        pg.goto(url + 'index.html'); pg.wait_for_timeout(800)
-        ok(f'[{nom}] rien demandé avant un toucher', pg.evaluate('window.__fs') == 0, pg.evaluate('window.__fs'))
-        pg.mouse.click(200, 400); pg.wait_for_timeout(200)
-        n = pg.evaluate('window.__fs')
-        ok(f'[{nom}] premier toucher : {attendu} demande de plein écran', n == attendu, n)
-        if attendu:
-            ok(f'[{nom}] sans barre de navigation du navigateur', pg.evaluate('window.__fsOpt && window.__fsOpt.navigationUI') == 'hide')
-            pg.mouse.click(200, 500); pg.wait_for_timeout(200)
-            ok(f'[{nom}] pas de nouvelle demande tant que le plein écran tient', pg.evaluate('window.__fs') == 1, pg.evaluate('window.__fs'))
-            pg.evaluate('window.__sortir()'); pg.mouse.click(200, 500); pg.wait_for_timeout(200)
-            ok(f'[{nom}] redemandé après une sortie du plein écran', pg.evaluate('window.__fs') == 2, pg.evaluate('window.__fs'))
-        ok(f'[{nom}] aucune erreur JavaScript', not errs, errs)
-        ctx.close()
     br.close()
 print(f"\n {sum(res)} / {len(res)} contrôles OK")
 sys.exit(0 if all(res) else 1)
