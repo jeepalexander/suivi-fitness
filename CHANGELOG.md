@@ -8,6 +8,18 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.220] - 2026-12-13
+### Progression (co-auteur : Claude)
+- Nouvelle « Méta-analyse », proposée dans « Voir les statistiques de » (onglet Progression seulement), sous la liste des programmes : tout depuis la 1re séance, tous programmes confondus (`js/meta.js`).
+- Force globale : indice de chaque exercice suivi (au moins 6 séances hors décharge ; 1RM estimé, ou répétitions au poids du corps) par rapport à ses 3 premières séances, médiane de la semaine ; courbe en vert pour les progressions, en ambre pour les paliers (sans fond violet, son choix).
+- Ton parcours : démarrage, paliers (au moins 2 semaines sans gagner 3 %), redécollages et stabilisation.
+- Ton niveau : toggle Homme / Femme et année de naissance (gardés sur le téléphone, suivent les sauvegardes) ; développé couché, squat, soulevé de terre et tractions comparés aux standards des pratiquants (coefficient d'âge), avec un repère bleu pour les pratiquants du même âge et la meilleure vraie série (« en séance : 85 kg × 9 ») ; « séries longues, estimation basse » au-delà de 12 répétitions ; âge de forme d'après les normes du Cooper Institute (population générale).
+- Ton cardio : allure des exercices de cardio depuis le début, test facultatif de 12 minutes (test de Cooper) noté dans un volet (300 à 6 000 m, un par jour) : catégorie pour l'âge et le sexe, VO₂max estimée, âge de forme cardio.
+- À ce rythme… : gain de force par mois et records probables (tendance des 6 dernières séances, exercices proches de leur record).
+- `tests/test_meta.py` (68 contrôles).
+
+---
+
 ## [1.8.219] - 2026-12-13
 ### Réglages (co-auteur : Claude)
 - Semaine de décharge : le cycle compte d'abord toutes ses séances normales (8, 12 ou 16), puis 3 séances de décharge (−20 % sur les charges), puis le compteur repart à 1. Avant : la décharge prenait les 3 dernières séances du cycle.

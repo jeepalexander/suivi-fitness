@@ -1,0 +1,417 @@
+// Copyright (c) 2026 Jean-Philippe Alexander. Mon Carnet de Salle.
+// SPDX-License-Identifier: PolyForm-Strict-1.0.0 (voir LICENSE et NOTICE)
+// Méta-analyse (1.8.220, co-auteur : Claude) : choix « Méta-analyse » de « Voir les statistiques de » (Progression).
+// Une page à part, tous programmes confondus depuis la 1re séance, sans période :
+//   1. Force globale : pour chaque exercice fait au moins 6 fois (hors décharge), 1RM estimé (ou répétitions au poids
+//      du corps) rapporté à la valeur typique de ses 3 premières séances ; chaque semaine, meilleure des 3 dernières
+//      séances de l'exercice ; point de la semaine = l'exercice du milieu (médiane). Courbe verte (progression) / ambre (palier).
+//   2. Parcours : palier = moins de +3 % sur 3 semaines ; une phase de moins de 2 semaines rejoint la précédente.
+//   3. Niveau : choix Homme / Femme et année de naissance (state.profil, sur le téléphone). Âge de forme = plus jeune
+//      tranche d'âge dont on dépasse la moyenne (normes de la population générale du Cooper Institute : développé couché
+//      et presse à cuisses). Barres : repères de pratiquants (1RM ÷ poids), ajustés à l'âge (coefficients McCulloch après
+//      40 ans, Foster avant 23 ans), trait bleu = moyenne des pratiquants du même âge.
+//   4. Cardio : allure aux 500 m par machine ; test de 12 minutes facultatif (test de Cooper, state.cardioTests).
+//   5. « À ce rythme… » : tendance des 6 dernières séances d'un exercice pratiqué depuis moins de 3 semaines et proche
+//      de son record ; date à laquelle la tendance dépasse le record.
+// Textes : français dans le code ; l'anglais passe par L(fr, en) (les textes changent avec les nombres).
+(function () {
+  'use strict';
+
+  const L = (fr, en) => (typeof getLang === 'function' && getLang() === 'en' ? en : fr);
+  const MOIS_FR = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+  const MOIS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const MOIS_LONG_FR = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  const MOIS_LONG_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const ddate = n => new Date(n * 86400000);
+  const court = n => { const d = ddate(n), j = d.getUTCDate(); return L(`${j === 1 ? '1er' : j} ${MOIS_FR[d.getUTCMonth()]}`, `${j} ${MOIS_EN[d.getUTCMonth()]}`); };
+  const vers = n => {
+    const d = ddate(n), j = d.getUTCDate(), m = d.getUTCMonth();
+    if (getLang && getLang() === 'en') return `${j <= 10 ? 'early' : j <= 20 ? 'mid' : 'late'} ${MOIS_LONG_EN[m]}`;
+    return j <= 10 ? `début ${MOIS_LONG_FR[m]}` : j <= 20 ? `mi-${MOIS_LONG_FR[m]}` : `fin ${MOIS_LONG_FR[m]}`;
+  };
+  const med = a => { const s = a.slice().sort((x, y) => x - y), k = s.length >> 1; return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2; };
+  const pct = v => `${v >= 0 ? '+' : '−'}${fmtNum(Math.abs(Math.round(v * 100)))} %`;
+  const mmss = x => `${Math.floor(x / 60)}:${String(Math.round(x % 60)).padStart(2, '0')}`;
+  const esc = s => escapeHtml(String(s));
+
+  // --- Repères de pratiquants (1RM ÷ poids du corps ; tractions : répétitions), début de chaque niveau ---
+  const NIVEAUX = [['Débutant', 'Beginner'], ['Novice', 'Novice'], ['Intermédiaire', 'Intermediate'], ['Avancé', 'Advanced'], ['Élite', 'Elite']];
+  const REPERES = {
+    h: { 'Développé couché': [0.5, 0.75, 1.25, 1.75, 2.0], 'Squat': [0.75, 1.25, 1.5, 2.25, 2.75], 'Soulevé de terre': [1.0, 1.5, 2.0, 2.5, 3.0], 'Tractions': [0, 6, 13, 22, 31] },
+    f: { 'Développé couché': [0.25, 0.5, 0.75, 1.0, 1.5], 'Squat': [0.5, 0.75, 1.25, 1.5, 2.0], 'Soulevé de terre': [0.5, 1.0, 1.25, 1.75, 2.5], 'Tractions': [0, 1, 5, 10, 15] }
+  };
+  // Coefficients d'âge : les repères sont divisés par ce nombre (McCulloch après 40 ans, Foster avant 23 ans)
+  const AGE_COEF = { 14: 1.23, 15: 1.18, 16: 1.13, 17: 1.08, 18: 1.06, 19: 1.04, 20: 1.03, 21: 1.02, 22: 1.01, 41: 1.01, 42: 1.02, 43: 1.031, 44: 1.043, 45: 1.055, 46: 1.068, 47: 1.081, 48: 1.095, 49: 1.109, 50: 1.123, 51: 1.136, 52: 1.149, 53: 1.162, 54: 1.175, 55: 1.188, 56: 1.201, 57: 1.214, 58: 1.228, 59: 1.244, 60: 1.26, 65: 1.36, 70: 1.48, 75: 1.62, 80: 1.78 };
+  function ageCoef(a) {
+    if (!a) return 1;
+    a = Math.max(14, Math.min(80, a));
+    if (a >= 23 && a <= 40) return 1;
+    let k = a; while (AGE_COEF[k] === undefined) k--;
+    return AGE_COEF[k];
+  }
+  // --- Population générale (The Cooper Institute ; ACSM, ACE) : 1RM ÷ poids, par tranche 20-29 … 60+ ---
+  const TRANCHES = ['20-29', '30-39', '40-49', '50-59', '60+'];
+  const COOPER = {
+    'Développé couché': { pc: [5, 20, 40, 60, 80, 95],
+      h: [[0.72, 0.88, 0.99, 1.14, 1.32, 1.63], [0.65, 0.78, 0.88, 0.98, 1.12, 1.35], [0.59, 0.72, 0.80, 0.88, 1.00, 1.20], [0.53, 0.63, 0.71, 0.79, 0.90, 1.05], [0.49, 0.57, 0.66, 0.72, 0.82, 0.94]],
+      f: [[0.44, 0.51, 0.59, 0.70, 0.80, 1.01], [0.39, 0.47, 0.53, 0.60, 0.70, 0.82], [0.35, 0.43, 0.50, 0.54, 0.62, 0.77], [0.31, 0.39, 0.44, 0.48, 0.55, 0.68], [0.26, 0.38, 0.43, 0.47, 0.54, 0.72]] },
+    'Presse à cuisses': { pc: [10, 50, 90],
+      h: [[1.51, 1.91, 2.27], [1.39, 1.71, 2.07], [1.32, 1.62, 1.92], [1.22, 1.52, 1.80], [1.18, 1.43, 1.73]],
+      f: [[1.27, 1.44, 1.82], [1.08, 1.27, 1.61], [1.02, 1.18, 1.48], [0.86, 1.05, 1.37], [0.85, 0.99, 1.32]] }
+  };
+  const tranche = a => (a < 30 ? 0 : a < 40 ? 1 : a < 50 ? 2 : a < 60 ? 3 : 4);
+  const moyenne = (t, pc) => { const i = pc.indexOf(50); return i >= 0 ? t[i] : (t[2] + t[3]) / 2; };
+  function centile(t, pc, r) {
+    if (r <= t[0]) return { v: pc[0], moins: true };
+    if (r >= t[t.length - 1]) return { v: pc[pc.length - 1], plus: true };
+    let i = 0; while (r >= t[i + 1]) i++;
+    return { v: Math.round(pc[i] + (pc[i + 1] - pc[i]) * (r - t[i]) / (t[i + 1] - t[i])) };
+  }
+  // --- Test de Cooper (12 min) : seuils Sous la moyenne / Moyenne / Au-dessus / Excellent (Cooper 1968) ---
+  const T12 = ['20-29', '30-39', '40-49', '50+'];
+  const COOPER12 = {
+    h: [[1600, 2200, 2400, 2800], [1500, 1900, 2300, 2700], [1400, 1700, 2100, 2500], [1300, 1600, 2000, 2400]],
+    f: [[1500, 1800, 2200, 2700], [1400, 1700, 2000, 2500], [1200, 1500, 1900, 2300], [1100, 1400, 1700, 2200]]
+  };
+  const CAT12 = [['Faible', 'Poor'], ['Sous la moyenne', 'Below average'], ['Dans la moyenne', 'Average'], ['Au-dessus de la moyenne', 'Above average'], ['Excellent', 'Excellent']];
+
+  // --- Profil (sur le téléphone, dans l'état : suit les sauvegardes) ---
+  function profil() {
+    const p = (state && state.profil && typeof state.profil === 'object') ? state.profil : {};
+    const y = parseInt(p.naissance, 10), now = new Date().getFullYear();
+    return { sexe: p.sexe === 'h' || p.sexe === 'f' ? p.sexe : null, naissance: y >= now - 100 && y <= now - 10 ? y : null };
+  }
+  function setProfil(k, v) {
+    state.profil = Object.assign({}, state.profil && typeof state.profil === 'object' ? state.profil : {}, { [k]: v });
+    saveState();
+  }
+  function cardioTests() {
+    return (Array.isArray(state.cardioTests) ? state.cardioTests : [])
+      .filter(t => t && /^\d{4}-\d{2}-\d{2}$/.test(t.date) && (parseFloat(t.m) || 0) > 0)
+      .sort((a, b) => a.date.localeCompare(b.date));
+  }
+
+  // ------------------------------------------------------------------------------------------------------------------
+  // Calcul
+  // ------------------------------------------------------------------------------------------------------------------
+  function metaAnalysis() {
+    const all = (state.history || []).filter(h => h && h.date).slice()
+      .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (a.id || 0) - (b.id || 0)));
+    if (!all.length) return null;
+    const hist = all.filter(h => !h.isDeload && Array.isArray(h.exercises));
+    const ser = {}, reel = {}, cardio = {};
+    hist.forEach(h => {
+      const day = dayNumOf(h.date);
+      mergeExercises(h.exercises).forEach(ex => {
+        const n = canonicalExerciseName(ex.name || '');
+        if (!n) return;
+        if (ex.cardio) {
+          (ex.sets || []).forEach(t => {
+            const sec = parseFloat(t.seconds) || 0, m = parseFloat(t.meters) || 0;
+            if (sec > 0 && m > 0) (cardio[n] = cardio[n] || []).push({ n: day, pace: sec / m * 500 });
+          });
+          return;
+        }
+        const sets = (ex.sets || []).filter(isPerformedSet), mode = exMode(n);
+        let v = null;
+        if (mode === 'bw') { const b = bestBodyweightSet(sets); v = b ? b.reps : null; }
+        else if (mode === 'weight') v = estimateOneRepMax(sets);
+        if (v) (ser[n] = ser[n] || []).push({ n: day, v });
+        if (mode === 'weight') sets.forEach(t => {
+          const w = parseFloat(t.weight) || 0, r = Math.round(parseFloat(t.reps) || 0), b = reel[n];
+          if (w > 0 && r > 0 && (!b || w > b.w || (w === b.w && r > b.r))) reel[n] = { w, r };
+        });
+      });
+    });
+    const first = dayNumOf(all[0].date), last = dayNumOf(all[all.length - 1].date), today = periodTodayNum();
+
+    // 1. Force globale, semaine par semaine (du lundi au dimanche)
+    const base = {};
+    Object.keys(ser).forEach(n => { if (ser[n].length >= 6) base[n] = med(ser[n].slice(0, 3).map(p => p.v)); });
+    const weeks = [];
+    for (let w = mondayNum(first); w <= last; w += 7) {
+      const rs = [];
+      Object.keys(base).forEach(n => {
+        const pts = ser[n].filter(p => p.n < w + 7).map(p => p.v);
+        if (pts.length >= 3) rs.push(Math.max(...pts.slice(-3)) / base[n]);
+      });
+      weeks.push({ w, idx: rs.length ? 100 * med(rs) : null });
+    }
+    let prev = 100; weeks.forEach(x => { if (x.idx === null) x.idx = prev; prev = x.idx; });
+
+    // 2. Phases
+    weeks.forEach((x, i) => { x.k = i < 2 ? 'up' : (x.idx / weeks[Math.max(0, i - 3)].idx - 1 >= 0.03 ? 'up' : 'flat'); });
+    let runs = [];
+    weeks.forEach(x => { const r = runs[runs.length - 1]; if (r && r.k === x.k) r.to = x; else runs.push({ k: x.k, from: x, to: x }); });
+    runs = runs.reduce((o, r) => { const p = o[o.length - 1]; if (p && (r.to.w - r.from.w) / 7 + 1 < 2) p.to = r.to; else o.push(r); return o; }, []);
+    runs = runs.reduce((o, r) => { const p = o[o.length - 1]; if (p && p.k === r.k) p.to = r.to; else o.push(r); return o; }, []);
+    const phases = runs.map((r, i) => {
+      const before = i ? runs[i - 1].to.idx : 100;
+      const nom = r.k === 'flat' ? (i === runs.length - 1 ? L('Stabilisation', 'Levelling off') : L('Palier', 'Plateau')) : i === 0 ? L('Démarrage', 'Start') : L('Redécollage', 'Take-off');
+      return { k: r.k, nom, from: r.from.w, to: r.to.w + 6, gain: r.to.idx / before - 1, sem: Math.round((r.to.w - r.from.w) / 7) + 1, enCours: i === runs.length - 1 };
+    });
+
+    // 3. Niveau
+    const P = profil(), bw = latestBodyWeight();
+    const age = P.naissance ? new Date().getFullYear() - P.naissance : null, coef = ageCoef(age);
+    const TABLE = REPERES[P.sexe || 'h'];
+    const niveaux = !bw ? [] : Object.keys(TABLE).filter(n => ser[n]).map(n => {
+      const s = ser[n], best = Math.max(...s.slice(-6).map(p => p.v)), tractions = n === 'Tractions';
+      const rep = TABLE[n].map(t => (tractions ? Math.round(t / coef) : t / coef));
+      const ratio = tractions ? best : best / bw;
+      let lv = 0; rep.forEach((t, i) => { if (ratio >= t) lv = i; });
+      const pos = lv >= 4 ? 1 : (ratio - rep[lv]) / ((rep[lv + 1] - rep[lv]) || 1);
+      const l6 = s.slice(-6).map(p => p.v), stable = Math.max(...l6.slice(-3)) <= Math.max(...l6.slice(0, 3)) * 1.02;
+      const moy = tractions ? rep[2] : Math.round(rep[2] * bw / 2.5) * 2.5;
+      return { n, best, ratio, lv, pos: Math.max(0, Math.min(1, pos)), stable, moy, seances: s.length, reel: reel[n], longues: !!(reel[n] && reel[n].r > 12) };
+    });
+    let pop = null;
+    if (P.sexe && age && bw) {
+      const tr = tranche(age);
+      const tests = Object.keys(COOPER).filter(n => ser[n] && ser[n].length >= 6).map(n => {
+        const N = COOPER[n], tab = N[P.sexe], r = Math.max(...ser[n].slice(-6).map(p => p.v)) / bw;
+        let jeune = TRANCHES.length; for (let k = 0; k < TRANCHES.length; k++) if (r >= moyenne(tab[k], N.pc)) { jeune = k; break; }
+        return { n, c: centile(tab[tr], N.pc, r), jeune };
+      });
+      if (tests.length) pop = { tr, tests, jeune: Math.max(...tests.map(t => t.jeune)) };
+    }
+
+    // 4. Cardio
+    const cardioList = Object.keys(cardio).filter(n => cardio[n].length >= 3).map(n => {
+      const c = cardio[n], d0 = med(c.slice(0, 3).map(p => p.pace)), best = Math.min(...c.map(p => p.pace));
+      return { n, nb: c.length, d0, best, gain: 1 - best / d0 };
+    }).sort((a, b) => b.nb - a.nb);
+    const tests12 = cardioTests(), t12 = tests12[tests12.length - 1];
+    let test = null;
+    if (t12) {
+      test = { d: parseFloat(t12.m), date: t12.date, vo2: Math.round((parseFloat(t12.m) - 504.9) / 44.73) };
+      if (P.sexe && age) {
+        const tr = age < 30 ? 0 : age < 40 ? 1 : age < 50 ? 2 : 3, tab = COOPER12[P.sexe];
+        let cat = 0; tab[tr].forEach((t, i) => { if (test.d >= t) cat = i + 1; });
+        let jeune = 4; for (let k = 0; k < 4; k++) if (test.d >= (tab[k][1] + tab[k][2]) / 2) { jeune = k; break; }
+        Object.assign(test, { tr, cat, jeune });
+      }
+    }
+
+    // 5. Projections
+    const proj = [];
+    Object.keys(ser).forEach(n => {
+      const s = ser[n]; if (s.length < 5 || today - s[s.length - 1].n > 21) return;
+      const pts = s.slice(-6), mx = pts.reduce((a, p) => a + p.n, 0) / pts.length, my = pts.reduce((a, p) => a + p.v, 0) / pts.length;
+      const sxx = pts.reduce((a, p) => a + (p.n - mx) ** 2, 0);
+      const b = sxx ? pts.reduce((a, p) => a + (p.n - mx) * (p.v - my), 0) / sxx : 0;
+      const rec = Math.max(...s.map(p => p.v));
+      if (b <= 0 || s[s.length - 1].v < rec * 0.95) return;
+      const cible = exMode(n) === 'bw' ? rec + 1 : rec + 2.5;
+      let when = Math.round((cible - my) / b + mx); if (when < today + 7) when = today + 7;
+      if (when - today <= 120) proj.push({ n, rec, when, bw: exMode(n) === 'bw' });
+    });
+    proj.sort((a, b) => a.when - b.when);
+    const lastIdx = weeks[weeks.length - 1].idx, w8 = weeks[Math.max(0, weeks.length - 9)].idx;
+    const mois = Math.max(1, (weeks.length - 1 - Math.max(0, weeks.length - 9)) / 4.35);
+    return { first, last, nb: all.length, weeks, phases, niveaux, pop, cardioList, test, proj, bw, age, coef, sexe: P.sexe, naissance: P.naissance,
+      total: lastIdx / 100 - 1, rythmeMois: (lastIdx / w8 - 1) / mois };
+  }
+
+  // ------------------------------------------------------------------------------------------------------------------
+  // Affichage
+  // ------------------------------------------------------------------------------------------------------------------
+  const META_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-5 4 3 7-8"/><path d="M15 7h4v4"/><path d="M3 21h18"/></svg>';
+  const PEN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+  const TIMER_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>';
+
+  function chartSvg(m, W) {
+    const H = 200, Lm = 46, R = 10, T = 24, B = 26;
+    const x0 = m.weeks[0].w, x1 = m.weeks[m.weeks.length - 1].w + 6;
+    const y0 = Math.min(95, Math.floor(Math.min(...m.weeks.map(x => x.idx)) / 10) * 10 - 5);
+    const y1 = Math.max(110, Math.ceil(Math.max(...m.weeks.map(x => x.idx)) / 10) * 10 + 5);
+    const X = n => Lm + (n - x0) / Math.max(1, x1 - x0) * (W - Lm - R), Y = v => T + (1 - (v - y0) / (y1 - y0)) * (H - T - B);
+    const px = x => X(x.w + 3), py = x => Y(x.idx);
+    const step = y1 - y0 > 80 ? 20 : 10;
+    const grid = [];
+    for (let v = Math.ceil(y0 / step) * step; v < y1; v += step) {
+      grid.push(`<line x1="${Lm}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" class="mg"/><text x="${Lm - 8}" y="${Y(v) + 4}" class="mt" text-anchor="end">${v === 100 ? L('départ', 'start') : (v > 100 ? '+' : '−') + Math.abs(v - 100) + ' %'}</text>`);
+    }
+    const mois = [];
+    const span = x1 - x0;
+    for (let n = x0; n <= x1; n++) {
+      const d = ddate(n);
+      if (d.getUTCDate() === 1 && (span < 400 || d.getUTCMonth() % 3 === 0)) mois.push(`<text x="${X(n)}" y="${H - 6}" class="mt" text-anchor="middle">${L(MOIS_FR, MOIS_EN)[d.getUTCMonth()].replace('.', '')}</text>`);
+    }
+    const segs = m.phases.map(p => ({ p, w: m.weeks.filter(x => x.w >= p.from - 7 && x.w <= p.to) })).filter(s => s.w.length > 1);
+    const pts = w => w.map(x => `${px(x).toFixed(1)},${py(x).toFixed(1)}`).join(' ');
+    const area = s => `<polygon points="${px(s.w[0])},${Y(y0)} ${pts(s.w)} ${px(s.w[s.w.length - 1])},${Y(y0)}" class="ma ${s.p.k}"/>`;
+    const label = s => {
+      const mid = s.w[Math.floor(s.w.length / 2)], top = Math.min(...s.w.map(py));
+      return `<text x="${px(mid)}" y="${Math.max(12, top - 9)}" class="ml-lab ${s.p.k}" text-anchor="middle">${s.p.k === 'flat' ? L('palier', 'plateau') : pct(s.p.gain)}</text>`;
+    };
+    const lastp = m.weeks[m.weeks.length - 1], lastK = m.phases.length ? m.phases[m.phases.length - 1].k : 'up';
+    const one = m.weeks.length === 1 ? `<circle cx="${px(lastp)}" cy="${py(lastp)}" r="5" class="md up"/>` : '';
+    return `<svg class="meta-chart" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${L('Courbe de ta force globale', 'Your overall strength curve')}">${grid.join('')}${mois.join('')}`
+      + segs.map(area).join('') + segs.map(s => `<polyline points="${pts(s.w)}" class="ml ${s.p.k}"/>`).join('')
+      + segs.filter(s => s.p.sem >= 4).map(label).join('') + (one || `<circle cx="${px(lastp)}" cy="${py(lastp)}" r="5" class="md ${lastK}"/>`) + '</svg>';
+  }
+
+  function phasesHtml(m) {
+    return m.phases.map(p => {
+      const titre = p.enCours ? (p.k === 'flat' ? L('Palier en cours', 'Ongoing plateau') : L(`${p.nom} en cours`, `${p.nom} in progress`)) : p.nom;
+      const quand = p.enCours ? L(`depuis le ${court(p.from)}`, `since ${court(p.from)}`) : `${court(p.from)} → ${court(Math.min(p.to, m.last))}`;
+      return `<div class="meta-phase ${p.k}"><span class="meta-dot"></span><span class="meta-ph-text"><b>${titre}</b><span>${quand} · ${p.sem} ${L('sem.', 'wk')}</span></span><span class="meta-ph-val">${pct(p.gain)}</span></div>`;
+    }).join('');
+  }
+
+  function niveauHtml(m) {
+    const sexe = m.sexe, an = m.naissance;
+    let html = `<div class="filter-group seg-group meta-sexe" role="radiogroup" aria-label="${L('Repères', 'Benchmarks')}">
+        <button type="button" class="filter-btn${sexe === 'h' ? ' active' : ''}" role="radio" aria-checked="${sexe === 'h'}" data-onclick="setMetaSexe('h')">${L('Homme', 'Man')}</button>
+        <button type="button" class="filter-btn${sexe === 'f' ? ' active' : ''}" role="radio" aria-checked="${sexe === 'f'}" data-onclick="setMetaSexe('f')">${L('Femme', 'Woman')}</button>
+      </div>
+      <label class="ed-field meta-age"><input id="meta-naissance" type="number" inputmode="numeric" min="1920" max="${new Date().getFullYear() - 10}" placeholder="${L('Ton année de naissance', 'Your year of birth')}" value="${an || ''}" aria-label="${L('Ton année de naissance', 'Your year of birth')}" data-onchange="setMetaNaissance(this.value)"><span class="meta-age-txt">${m.age ? m.age + L(' ans', ' y/o') : ''}</span><span class="ed-pen">${PEN_SVG}</span></label>`;
+    if (!m.bw) return html + `<p class="meta-ask">${L('Ajoute ta pesée dans « Poids corporel » (Progression) pour comparer ta force à ton poids.', 'Add your weight under “Body weight” (Progress) to compare your strength with your weight.')}</p>`;
+    if (!sexe) return html + `<p class="meta-ask">${L('Choisis « Homme » ou « Femme » pour comparer ta force aux repères qui te correspondent.', 'Choose “Man” or “Woman” to compare your strength with the right benchmarks.')}</p>`;
+    if (m.pop) {
+      const p = m.pop, gens = sexe === 'f' ? L('femmes', 'women') : L('hommes', 'men');
+      const tr = TRANCHES[p.tr];
+      const ageTxt = p.jeune === 0 ? '< 30' + L(' ans', '') : p.jeune >= 5 ? '> 60' + L(' ans', '') : TRANCHES[p.jeune] + L(' ans', '');
+      const compare = p.jeune < p.tr ? `<b class="ok">${L(`plus jeune que tes ${m.age} ans`, `younger than your ${m.age}`)}</b>` : p.jeune > p.tr ? `<b class="warn">${L(`au-dessus de tes ${m.age} ans`, `older than your ${m.age}`)}</b>` : L(`comme tes ${m.age} ans`, `in line with your ${m.age}`);
+      html += `<div class="meta-forme">
+          <div><span class="meta-forme-lab">${L('Âge de forme', 'Fitness age')}</span><span class="meta-forme-big">${ageTxt}</span><span class="meta-forme-sub">${compare}</span></div>
+          <div class="meta-pop">${p.tests.map(t => `<span class="meta-forme-lab">${esc(exLabel(t.n))}</span><span class="meta-pop-val">${t.c.moins ? L('moins de ', 'below ') : L('mieux que ', 'better than ')}${t.c.v} %</span>`).join('')}<span class="meta-forme-sub">${L(`des ${gens} de ${tr.replace('+', ' ans et plus')}${p.tr < 4 ? ' ans' : ''}`, `of ${gens} aged ${tr}`)}</span></div>
+        </div>`;
+    }
+    if (m.niveaux.length) {
+      html += `<h4 class="meta-h4">${L('Face aux pratiquants qui s’entraînent', 'Compared with people who train')}</h4><div class="meta-lvls">` + m.niveaux.map(x => {
+        const tractions = x.n === 'Tractions', ok = x.lv >= 2;
+        const val = tractions ? `${x.best} ${L('rép.', 'reps')}` : `${fmtNum(x.best)} kg<small> ${L('estimés', 'est.')}</small>`;
+        const ratio = tractions ? L('au poids du corps', 'bodyweight') : `× ${fmtNum(Math.round(x.ratio * 100) / 100)} ${L('ton poids', 'your weight')}`;
+        const seg = NIVEAUX.map((_, i) => `<i class="${i < x.lv ? 'f' : i === x.lv ? 'c' : ''}"${i === x.lv ? ` style="--p:${Math.round(x.pos * 100)}%"` : ''}></i>`).join('');
+        const etat = ok ? (x.stable ? L(' · stabilisé, satisfaisant', ' · levelled off, good') : L(' · satisfaisant', ' · good'))
+          : (x.seances < 6 ? L(' · à confirmer', ' · to be confirmed') : x.stable ? L(' · en palier', ' · plateau') : L(' · en progression', ' · improving'));
+        const moy = `${L('moy.', 'avg')}${m.age ? ' ' + m.age + L(' ans', '') : ''} : ${tractions ? x.moy + ' ' + L('rép.', 'reps') : fmtNum(x.moy) + ' kg'}`;
+        const reelTxt = x.reel ? `<div class="meta-lvl-reel">${L('en séance', 'in workouts')} : ${fmtNum(x.reel.w)} kg × ${x.reel.r}${x.longues ? ` · <span class="warn">${L('séries longues, estimation basse', 'long sets, low estimate')}</span>` : ''}</div>` : '';
+        return `<div class="meta-lvl">
+          <div class="meta-lvl-top"><span class="meta-lvl-name">${esc(exLabel(x.n))}</span><span class="meta-lvl-val">${val}</span></div>${reelTxt}
+          <div class="meta-lvl-barw"><div class="meta-lvl-bar">${seg}</div><span class="meta-moy"><span>${moy}</span></span></div>
+          <div class="meta-lvl-bot"><span class="meta-badge${ok ? ' ok' : ''}">${L(...NIVEAUX[x.lv])}${etat}</span><span>${ratio}</span></div>
+        </div>`;
+      }).join('') + '</div>';
+    }
+    if (m.pop) html += `<p class="analysis-note">${L('Âge de forme : la plus jeune tranche d’âge dont tu dépasses la moyenne, au développé couché et à la presse (normes de la population générale du Cooper Institute, mesurées sur machine guidée).', 'Fitness age: the youngest age group whose average you beat, on bench press and leg press (general-population norms from the Cooper Institute, measured on a guided machine).')}</p>`;
+    const ajust = m.coef !== 1 ? L(`, ajustés à ${m.age} ans (${m.coef > 1 ? '−' : '+'}${fmtNum(Math.round(Math.abs(1 - 1 / m.coef) * 100))} %)`, `, adjusted to age ${m.age} (${m.coef > 1 ? '−' : '+'}${fmtNum(Math.round(Math.abs(1 - 1 / m.coef) * 100))} %)`) : '';
+    if (m.niveaux.length) html += `<p class="analysis-note">${L(`Barres : repères moyens de pratiquants ${sexe === 'f' ? 'femmes' : 'hommes'} de ton poids${ajust}, comparés à ta charge maximale estimée (1RM) ; le trait bleu marque leur moyenne. « Satisfaisant » : intermédiaire ou plus. Ces deux réponses restent sur ton téléphone.`, `Bars: average benchmarks of ${sexe === 'f' ? 'women' : 'men'} who train, at your weight${ajust}, compared with your estimated one-rep max (1RM); the blue line marks their average. “Good”: intermediate or better. These two answers stay on your phone.`)}</p>`;
+    return html;
+  }
+
+  function cardioHtml(m) {
+    let html = '';
+    if (m.cardioList.length) html += '<div class="meta-cardio">' + m.cardioList.map(c => `
+      <div class="meta-lvl-top"><span class="meta-lvl-name">${esc(exLabel(c.n))}</span><span class="meta-lvl-val">${mmss(c.best)}<small> /500 m</small></span></div>
+      <div class="meta-lvl-reel">${c.nb} ${L('séances', 'workouts')} · ${L('au début', 'at first')} ${mmss(c.d0)} /500 m · ${c.gain >= 0.01 ? `<b class="ok">${fmtNum(Math.round(c.gain * 100))} % ${L('plus rapide', 'faster')}</b>` : L('stable', 'steady')}</div>`).join('') + '</div>';
+    const t = m.test;
+    let inner;
+    if (!t) inner = `<p class="meta-ask">${L('Pas encore de test. Cours (ou marche vite) le plus loin possible en 12 minutes sur le tapis, puis note la distance ici. Tu sauras alors ton âge de forme cardio.', 'No test yet. Run (or walk fast) as far as you can in 12 minutes on the treadmill, then enter the distance here. You will then know your cardio fitness age.')}</p>`;
+    else if (t.cat === undefined) inner = `<p class="meta-ask">${fmtNum(t.d)} m ${L('le', 'on')} ${court(dayNumOf(t.date))} · VO₂max ${L('estimée', 'estimate')} ${t.vo2}. ${L('Choisis « Homme » ou « Femme » et ton année de naissance pour le comparer à ton âge.', 'Choose “Man” or “Woman” and your year of birth to compare it with your age.')}</p>`;
+    else {
+      const ageTxt = t.jeune === 0 ? '< 30' + L(' ans', '') : t.jeune >= 4 ? '> 50' + L(' ans', '') : T12[t.jeune] + L(' ans', '');
+      const compare = t.jeune < t.tr ? `<b class="ok">${L(`plus jeune que tes ${m.age} ans`, `younger than your ${m.age}`)}</b>` : t.jeune > t.tr ? `<b class="warn">${L(`au-dessus de tes ${m.age} ans`, `older than your ${m.age}`)}</b>` : L(`comme tes ${m.age} ans`, `in line with your ${m.age}`);
+      inner = `<div class="meta-forme">
+          <div><span class="meta-forme-lab">${L('Âge de forme cardio', 'Cardio fitness age')}</span><span class="meta-forme-big">${ageTxt}</span><span class="meta-forme-sub">${compare}</span></div>
+          <div class="meta-pop"><span class="meta-forme-lab">${fmtNum(t.d)} m ${L('le', 'on')} ${court(dayNumOf(t.date))}</span><span class="meta-pop-val">${L(...CAT12[t.cat])}</span><span class="meta-forme-sub">${L(`pour ${m.sexe === 'f' ? 'une femme' : 'un homme'} de ${T12[t.tr].replace('+', ' ans et plus')}${t.tr < 3 ? ' ans' : ''}`, `for a ${m.sexe === 'f' ? 'woman' : 'man'} aged ${T12[t.tr]}`)} · VO₂max ${L('estimée', 'estimate')} ${t.vo2}</span></div>
+        </div>`;
+    }
+    html += `<div class="meta-test">
+        <div class="meta-test-head"><span class="meta-test-ico">${TIMER_SVG}</span><b>${L('Test de 12 minutes', '12-minute test')}</b></div>
+        ${inner}
+        <button type="button" class="btn btn-secondary meta-test-btn" data-onclick="openCardioTestSheet()">${t ? L('Noter un nouveau test', 'Enter a new test') : L('Noter mon test', 'Enter my test')}</button>
+      </div>
+      <p class="analysis-note">${L('Tes séances de cardio servent à suivre ton allure ; seul le test, fait à fond, est comparé aux normes de ton âge (test de Cooper, population générale). Refais-le tous les 2 ou 3 mois.', 'Your cardio workouts track your pace; only the all-out test is compared with norms for your age (Cooper test, general population). Repeat it every 2 or 3 months.')}</p>`;
+    return html;
+  }
+
+  function rythmeHtml(m) {
+    let html = `<p class="meta-rythme">${L(`Ta force globale gagne environ <b>${pct(m.rythmeMois)} par mois</b> en ce moment.`, `Your overall strength is gaining about <b>${pct(m.rythmeMois)} a month</b> right now.`)}</p>`;
+    if (m.proj.length) {
+      html += `<p class="meta-sub">${L('Tu vas probablement battre ton record de :', 'You will probably beat your record on:')}</p><div class="records-list meta-records">`
+        + m.proj.slice(0, 4).map(p => `<div class="record-item"><span class="record-exercise">${esc(exLabel(p.n))}<small>${L('record', 'record')} ${fmtNum(p.rec)} ${p.bw ? L('rép.', 'reps') : 'kg'}</small></span><span class="record-value">${vers(p.when)}</span></div>`).join('') + '</div>';
+    } else html += `<p class="meta-ask">${L('Pas de record en vue pour l’instant : il faut quelques séances qui montent sur un exercice proche de son record.', 'No record in sight yet: it takes a few rising workouts on an exercise close to its record.')}</p>`;
+    html += `<p class="analysis-note">${L('Prévision tirée de tes 6 dernières séances de chaque exercice. Elle bouge à chaque séance.', 'Forecast based on your last 6 workouts of each exercise. It changes with every workout.')}</p>`;
+    return html;
+  }
+
+  function renderMeta() {
+    const tab = document.getElementById('tab-progression');
+    if (!tab) return;
+    let v = document.getElementById('meta-view');
+    if (!v) { v = document.createElement('div'); v.id = 'meta-view'; tab.appendChild(v); }
+    const m = metaAnalysis();
+    if (!m) { v.innerHTML = `<p class="meta-ask">${L('Pas encore de séance : la méta-analyse commence avec ta 1re séance.', 'No workout yet: the meta-analysis starts with your first workout.')}</p>`; return; }
+    const W = Math.max(240, Math.round((tab.clientWidth || document.documentElement.clientWidth) - 2 * 26));
+    v.innerHTML = `
+      <div class="card meta-hero">
+        <h3 class="analysis-section-title">${L('Force globale', 'Overall strength')} : ${pct(m.total)}</h3>
+        <p class="meta-hero-sub">${L(`depuis ta 1re séance, le ${court(m.first)}`, `since your first workout on ${court(m.first)}`)}</p>
+        ${m.weeks.length >= 2 ? chartSvg(m, W) : ''}
+        <div class="meta-legend"><span><i class="up"></i>${L('progression', 'progress')}</span><span><i class="flat"></i>${L('palier', 'plateau')}</span></div>
+      </div>
+      <div class="card">
+        <h3 class="analysis-section-title">${L('Ton parcours', 'Your journey')}</h3>
+        <div class="meta-phases">${phasesHtml(m)}</div>
+        <p class="analysis-note">${L('Un palier, c’est au moins 2 semaines sans gagner 3 % ; un redécollage, la reprise qui suit. C’est normal : le corps progresse par marches.', 'A plateau is at least 2 weeks without gaining 3 %; a take-off is the climb that follows. That is normal: the body progresses in steps.')}</p>
+      </div>
+      <div class="card meta-niveau">
+        <h3 class="analysis-section-title">${m.bw ? L(`Ton niveau pour ${fmtNum(m.bw)} kg`, `Your level at ${fmtNum(m.bw)} kg`) : L('Ton niveau', 'Your level')}</h3>
+        ${niveauHtml(m)}
+      </div>
+      <div class="card meta-cardio-card">
+        <h3 class="analysis-section-title">${L('Ton cardio', 'Your cardio')}</h3>
+        ${cardioHtml(m)}
+      </div>
+      <div class="card">
+        <h3 class="analysis-section-title">${L('À ce rythme…', 'At this rate…')}</h3>
+        ${rythmeHtml(m)}
+      </div>`;
+  }
+
+  function renderMetaScopeButton(btn) {
+    const all = (state.history || []).filter(h => h && h.date).map(h => h.date).sort();
+    const sub = all.length ? L(`${all.length} séances depuis le ${court(dayNumOf(all[0]))}`, `${all.length} workouts since ${court(dayNumOf(all[0]))}`) : L('Tout depuis ta 1re séance', 'Everything since your first workout');
+    btn.innerHTML = `<span class="mem-ico grid meta-ico">${META_SVG}</span><span class="scope-text"><span class="scope-name">${L('Méta-analyse', 'Meta-analysis')}</span><span class="scope-sub">${sub}</span></span><span class="scope-chevron">${CHEVRON_SVG}</span>`;
+  }
+  function metaScopeRowHtml(on) {
+    return `
+      <button type="button" class="restore-item scope-item meta-item${on ? ' on' : ''}" data-onclick="setStatsScope('meta')">
+        <span class="mem-ico grid meta-ico">${META_SVG}</span>
+        <span class="restore-text"><span class="restore-name"><b>${L('Méta-analyse', 'Meta-analysis')}</b></span><span class="restore-when">${L('Tout depuis ta 1re séance', 'Everything since your first workout')}</span></span>
+        <span class="restore-box round">${on ? CHECK_SVG : ''}</span>
+      </button>`;
+  }
+
+  // --- Actions ---
+  function setMetaSexe(s) { if (s !== 'h' && s !== 'f') return; setProfil('sexe', s); renderMeta(); }
+  function setMetaNaissance(v) {
+    const y = parseInt(v, 10), now = new Date().getFullYear();
+    setProfil('naissance', y >= now - 100 && y <= now - 10 ? y : null);
+    renderMeta();
+  }
+  function openCardioTestSheet() {
+    openSheet(`<h3 class="sheet-title">${L('Test de 12 minutes', '12-minute test')}</h3>
+      <p class="sheet-text">${L('Après un bon échauffement, cours (ou marche vite) le plus loin possible en 12 minutes sur le tapis, sans pente. Note la distance affichée à la fin.', 'After a good warm-up, run (or walk fast) as far as you can in 12 minutes on the treadmill, with no incline. Enter the distance shown at the end.')}</p>
+      <label class="ed-field meta-test-field"><input id="meta-test-m" type="number" inputmode="numeric" min="300" max="6000" placeholder="${L('Distance en mètres', 'Distance in metres')}" aria-label="${L('Distance en mètres', 'Distance in metres')}"><span class="meta-age-txt">m</span></label>
+      <p id="meta-test-err" class="sheet-text small meta-test-err" hidden>${L('Entre une distance entre 300 et 6 000 m.', 'Enter a distance between 300 and 6,000 m.')}</p>
+      <button type="button" class="btn" data-onclick="saveCardioTest()">${L('Enregistrer', 'Save')}</button>
+      <button type="button" class="btn btn-secondary" data-onclick="closeSheet()">${L('Annuler', 'Cancel')}</button>`);
+  }
+  function saveCardioTest() {
+    const inp = document.getElementById('meta-test-m'), m = parseFloat(inp && inp.value);
+    if (!(m >= 300 && m <= 6000)) { const e = document.getElementById('meta-test-err'); if (e) e.hidden = false; return; }
+    const date = dayKeyOf(periodTodayNum());
+    const list = (Array.isArray(state.cardioTests) ? state.cardioTests : []).filter(t => t && t.date !== date);
+    list.push({ date, m: Math.round(m) });
+    state.cardioTests = list;
+    saveState();
+    closeSheet();
+    renderMeta();
+  }
+
+  Object.assign(window, { metaAnalysis, renderMeta, renderMetaScopeButton, metaScopeRowHtml, setMetaSexe, setMetaNaissance, openCardioTestSheet, saveCardioTest });
+})();

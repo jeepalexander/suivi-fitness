@@ -9,6 +9,9 @@
 // --- Périmètre des statistiques (écrans 25 et 26) ---
 // null = élément actif par défaut ; sinon l'identifiant d'un programme / d'une séance libre, ou 'all'
 let statsScope = null;
+// 1.8.220 : « Méta-analyse » (js/meta.js), choisie dans le même volet ; le programme choisi avant reste gardé pour les autres choix
+let metaView = false;
+function metaActive() { return metaView && document.body.dataset.tab === 'progression' && typeof renderMeta === 'function'; }
 
 // 1.8.183 : tous les filtres de Progression sont mémorisés sur l'appareil (programme, poids/cardio, exercice, cardio, charge/volume)
 const FILTRES_KEY = 'h49_filtres';
@@ -16,7 +19,7 @@ let savedFilters = (() => { try { const o = JSON.parse(localStorage.getItem(FILT
 function saveFilters() {
   const sel = id => { const e = document.getElementById(id); return e && e.value ? e.value : undefined; };
   savedFilters = {
-    scope: statsScope || undefined, hero: heroMode, exMode: currentExMetricMode,
+    scope: statsScope || undefined, meta: metaView || undefined, hero: heroMode, exMode: currentExMetricMode,
     exercise: sel('exercise-filter') || savedFilters.exercise, cardio: sel('cardio-filter') || savedFilters.cardio
   };
   try { localStorage.setItem(FILTRES_KEY, JSON.stringify(savedFilters)); } catch (e) { /* stockage indisponible : le choix vaut pour cette ouverture */ }
@@ -83,6 +86,7 @@ function statsScopeStatusHtml(scope) {
 function renderStatsScopeButton() {
   const btn = document.getElementById('stats-scope-btn');
   if (!btn) return;
+  if (metaActive()) { renderMetaScopeButton(btn); return; }
   const scope = currentStatsScope();
   const libre = statsScopeIsLibre(scope);
   const active = scope !== 'all' && getProgram(scope) && getProgram(scope).status === 'active';
@@ -98,8 +102,9 @@ function openStatsScopeSheet() {
   const items = [];
   getPrograms().forEach(p => items.push({ id: p.id, name: p.name, libre: isLibre(p), has: statsHistory(p.id).length > 0 }));
   historyProgramList().forEach(x => { if (!getProgram(x.id)) items.push({ id: x.id, name: x.name, libre: statsScopeIsLibre(x.id), has: true }); });
+  const meta = metaActive();
   const row = (it) => {
-    const on = it.id === scope;
+    const on = !meta && it.id === scope;
     return `
       <button type="button" class="restore-item scope-item${on ? ' on' : ''}${it.libre ? ' libre' : ''}" ${it.has ? '' : 'disabled'} data-id="${escapeHtml(it.id)}" data-onclick="setStatsScope(this.dataset.id)">
         <span class="mem-ico${it.id === 'all' ? ' grid' : ''}">${it.id === 'all' ? GRID_SVG : (it.libre ? '1×' : SWAP_SVG)}</span>
@@ -107,10 +112,19 @@ function openStatsScopeSheet() {
         <span class="restore-box round">${on ? CHECK_SVG : ''}</span>
       </button>`;
   };
-  openSheet(`<h3 class="sheet-title">Voir les statistiques de</h3><div class="restore-list list-end">${items.map(row).join('')}${row({ id: 'all', name: 'Tous les programmes', has: true })}</div><button type="button" class="btn" data-onclick="closeSheet()">Fermer</button>`, { tall: true });
+  openSheet(`<h3 class="sheet-title">Voir les statistiques de</h3><div class="restore-list list-end">${items.map(row).join('')}${row({ id: 'all', name: 'Tous les programmes', has: true })}${document.body.dataset.tab === 'progression' && typeof metaScopeRowHtml === 'function' ? metaScopeRowHtml(meta) : ''}</div><button type="button" class="btn" data-onclick="closeSheet()">Fermer</button>`, { tall: true });
 }
 
 function setStatsScope(id) {
+  if (id === 'meta') {
+    metaView = true;
+    saveFilters();
+    closeSheet();
+    renderCharts();
+    const sc = document.getElementById('app-scroll'); if (sc) sc.scrollTop = 0;
+    return;
+  }
+  metaView = false;
   statsScope = id;
   saveFilters();
   currentVolumeFilter = 'all';
@@ -203,6 +217,7 @@ let heroMode = 'weight';          // 'weight' ou 'cardio'
 let heroCardioMetric = 'km';      // 'km' ou 'min'
 // Valeurs mémorisées, relues à l'ouverture (la validité du programme est revérifiée par currentStatsScope)
 if (savedFilters.scope) statsScope = savedFilters.scope;
+if (savedFilters.meta) metaView = true;
 if (savedFilters.hero === 'cardio') heroMode = 'cardio';
 if (savedFilters.exMode === 'volume') {
   currentExMetricMode = 'volume';
@@ -778,6 +793,8 @@ function renderCardioChart() {
 function renderCharts() {
   renderPeriodBar();
   renderStatsScopeButton();
+  document.body.classList.toggle('meta-on', metaActive());
+  if (metaActive()) { renderMeta(); return; }
   if (document.body.dataset.tab === 'trophees') { renderTrophies(); return; }
   updateSessionTypeButton();
   renderTonnageChart();

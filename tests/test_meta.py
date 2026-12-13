@@ -1,0 +1,110 @@
+"""Méta-analyse (1.8.220) : choix « Méta-analyse » de « Voir les statistiques de » (Progression), page à part :
+force globale (courbe verte / ambre), parcours (palier puis redécollage), niveau (Homme / Femme, année de naissance,
+âge de forme, repère de la moyenne), cardio (allure, test de 12 minutes), « À ce rythme… ». Données construites ici."""
+import json, os, sys, tempfile
+from harness import Srv, newpage, sync_playwright
+
+SHOTS = os.environ.get('SHOTS_DIR') or tempfile.gettempdir()
+os.makedirs(SHOTS, exist_ok=True)
+res = []
+
+
+def ok(n, c, extra=''):
+    res.append(bool(c)); print(('OK   ' if c else 'FAIL ') + n, '' if c else str(extra)[:300])
+
+
+# 30 séances sur 15 semaines : développé couché, squat, soulevé de terre, presse, tractions, rameur.
+# Semaines 0-4 : progression ; 5-9 : palier ; 10-14 : redécollage.
+def histoire():
+    import datetime
+    d0 = datetime.date.today() - datetime.timedelta(days=7 * 15)
+    d0 -= datetime.timedelta(days=d0.weekday())
+    h = []
+    for i in range(30):
+        wk = i // 2
+        f = 1 + 0.03 * min(wk, 5) + (0.04 * (wk - 9) if wk > 9 else 0)
+        day = d0 + datetime.timedelta(days=wk * 7 + (i % 2) * 3)
+        ex = lambda n, w, r: {'name': n, 'sets': [{'weight': w, 'reps': r}] * 3, 'maxWeight': w, 'totalVolume': w * r * 3}
+        h.append({'id': 1000 + i, 'date': day.isoformat(), 'type': 'A', 'sessionKey': 'A', 'programId': 'p1', 'programName': 'Essai', 'kind': 'program',
+                  'tonnage': 1000, 'duration': '60 min', 'exercises': [
+                      ex('Développé couché', round(60 * f / 2.5) * 2.5, 8), ex('Squat', round(80 * f / 2.5) * 2.5, 8),
+                      ex('Soulevé de terre', round(90 * f / 2.5) * 2.5, 6), ex('Presse à cuisses', round(120 * f / 5) * 5, 10),
+                      {'name': 'Tractions', 'sets': [{'weight': 0, 'reps': 6 + min(wk, 5) // 2, 'lest': 0}], 'maxWeight': 0, 'totalVolume': 0},
+                      {'name': 'Rameur', 'cardio': True, 'sets': [{'weight': 0, 'reps': 0, 'seconds': round(300 / f), 'meters': 1000}], 'maxWeight': 0, 'totalVolume': 0}]})
+    return h
+
+
+STATE = {'programs': [{'id': 'p1', 'name': 'Essai', 'status': 'active', 'kind': 'program', 'sessions': [{'key': 'A', 'name': 'A', 'exercises': [{'exId': 39}]}]}],
+         'history': histoire(), 'weights': [{'date': '2026-01-01', 'weight': 75}], 'nextType': 'A'}
+
+with Srv() as url, sync_playwright() as p:
+    br = p.chromium.launch()
+    for scheme in ('light', 'dark'):
+        for w in (390, 360):
+            tag = f'[{scheme} {w}]'
+            ctx, pg, errs = newpage(br, w=w, pref=scheme, scheme=scheme, seed=False)
+            pg.add_init_script("if(!sessionStorage.getItem('m')){localStorage.setItem('h49_state', %s);localStorage.setItem('h49_user_name','Test');localStorage.setItem('h49_maj_vue','9.9.9');sessionStorage.setItem('m','1')}" % json.dumps(json.dumps(STATE)))
+            pg.goto(url + 'index.html'); pg.wait_for_timeout(700)
+            pg.evaluate("switchTab('progression'); openStatsScopeSheet()"); pg.wait_for_timeout(300)
+            row = pg.query_selector('#sheet-overlay .meta-item')
+            ok(f'{tag} « Méta-analyse » en dernier dans le volet', row is not None and pg.evaluate("[...document.querySelectorAll('#sheet-overlay .scope-item')].pop().classList.contains('meta-item')"))
+            row.click(); pg.wait_for_timeout(400)
+            vis = pg.evaluate("""()=>({meta:!!document.getElementById('meta-view')&&getComputedStyle(document.getElementById('meta-view')).display!=='none',
+              hero:getComputedStyle(document.querySelector('#tab-progression .hero-card')).display,
+              seg:getComputedStyle(document.querySelector('#period-bar .seg-group')).display,
+              btn:getComputedStyle(document.getElementById('stats-scope-btn')).display,
+              name:document.querySelector('#stats-scope-btn .scope-name').textContent})""")
+            ok(f'{tag} page méta seule, sans période, bouton du choix gardé', vis['meta'] and vis['hero'] == 'none' and vis['seg'] == 'none' and vis['btn'] != 'none' and vis['name'] == 'Méta-analyse', vis)
+            m = pg.evaluate("(()=>{const m=metaAnalysis();return {total:m.total,phases:m.phases.map(p=>p.k),noms:m.phases.map(p=>p.nom),proj:m.proj.length,cardio:m.cardioList.map(c=>c.n)}})()")
+            ok(f'{tag} force globale en hausse', m['total'] > 0.2, m)
+            ok(f'{tag} parcours : progression, palier, redécollage', m['phases'][:3] == ['up', 'flat', 'up'] and m['noms'][2] == 'Redécollage', m)
+            ok(f'{tag} courbe verte et ambre', pg.evaluate("!!document.querySelector('.meta-chart .ml.up') && !!document.querySelector('.meta-chart .ml.flat')"))
+            ok(f'{tag} rameur suivi en cardio', 'Rameur' in m['cardio'], m)
+            ok(f'{tag} sans Homme / Femme : invitation à choisir, pas de niveau', pg.evaluate("!document.querySelector('.meta-lvls') && !!document.querySelector('.meta-niveau .meta-ask')"))
+            pg.click(".meta-sexe [data-onclick=\"setMetaSexe('f')\"]"); pg.wait_for_timeout(200)
+            pg.fill('#meta-naissance', '1977'); pg.dispatch_event('#meta-naissance', 'change'); pg.wait_for_timeout(300)
+            st = pg.evaluate("JSON.parse(localStorage.getItem('h49_state')).profil")
+            ok(f'{tag} Femme et année de naissance gardées sur le téléphone', st == {'sexe': 'f', 'naissance': 1977}, st)
+            lv = pg.evaluate("""()=>({n:document.querySelectorAll('.meta-lvl').length,moy:document.querySelectorAll('.meta-moy').length,
+              age:(document.querySelector('.meta-forme-big')||{}).textContent,reel:(document.querySelector('.meta-lvl-reel')||{}).textContent})""")
+            ok(f'{tag} 4 exercices avec repère de la moyenne, âge de forme, vraie série', lv['n'] == 4 and lv['moy'] == 4 and lv['age'] and 'en séance' in (lv['reel'] or ''), lv)
+            pg.click('.meta-test-btn'); pg.wait_for_timeout(300)
+            pg.fill('#meta-test-m', '100'); pg.click("#sheet-overlay [data-onclick='saveCardioTest()']"); pg.wait_for_timeout(200)
+            ok(f'{tag} distance impossible refusée', pg.evaluate("!document.getElementById('meta-test-err').hidden"))
+            pg.fill('#meta-test-m', '2150'); pg.click("#sheet-overlay [data-onclick='saveCardioTest()']"); pg.wait_for_timeout(300)
+            t = pg.evaluate("(()=>({s:JSON.parse(localStorage.getItem('h49_state')).cardioTests,txt:document.querySelector('.meta-test').textContent}))()")
+            ok(f'{tag} test de 12 min enregistré et jugé pour l’âge', len(t['s']) == 1 and t['s'][0]['m'] == 2150 and 'Au-dessus de la moyenne' in t['txt'], t)
+            pg.set_viewport_size({'width': w, 'height': 5000}); pg.evaluate("renderMeta()"); pg.wait_for_timeout(300)
+            over = pg.evaluate("(()=>{const v=document.getElementById('meta-view').getBoundingClientRect();return [...document.querySelectorAll('#meta-view *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.right>v.right+1||r.left<v.left-1)}).map(e=>e.className.baseVal!==undefined?e.className.baseVal:e.className).slice(0,5)})()")
+            ok(f'{tag} rien ne déborde', not over, over)
+            if w == 390:
+                pg.screenshot(path=os.path.join(SHOTS, f'meta-{scheme}.png'), full_page=True)
+            pg.set_viewport_size({'width': w, 'height': 844})
+            pg.reload(); pg.wait_for_timeout(700); pg.evaluate("switchTab('progression')"); pg.wait_for_timeout(300)
+            ok(f'{tag} choix gardé après réouverture', pg.evaluate("document.body.classList.contains('meta-on') && !!document.querySelector('#meta-view .meta-chart')"))
+            pg.evaluate("switchTab('trophees')"); pg.wait_for_timeout(300)
+            ok(f'{tag} Trophées : pas de méta-analyse', pg.evaluate("!document.body.classList.contains('meta-on') && document.querySelector('#stats-scope-btn .scope-name').textContent!=='Méta-analyse'"))
+            pg.evaluate("switchTab('progression'); setStatsScope('all')"); pg.wait_for_timeout(300)
+            ok(f'{tag} retour à « Tous les programmes » : page habituelle', pg.evaluate("!document.body.classList.contains('meta-on') && getComputedStyle(document.querySelector('#tab-progression .hero-card')).display!=='none' && getComputedStyle(document.querySelector('#period-bar .seg-group')).display!=='none'"))
+            ok(f'{tag} aucune erreur JavaScript', not errs, errs)
+            ctx.close()
+    # Premier usage : aucune séance
+    ctx, pg, errs = newpage(br, seed=False)
+    pg.add_init_script("localStorage.setItem('h49_state', JSON.stringify({programs:[],history:[],weights:[]}));localStorage.setItem('h49_user_name','Test')")
+    pg.goto(url + 'index.html'); pg.wait_for_timeout(600)
+    pg.evaluate("switchTab('progression'); setStatsScope('meta')"); pg.wait_for_timeout(300)
+    ok('[vide] message « Pas encore de séance »', 'Pas encore de séance' in pg.evaluate("document.getElementById('meta-view').textContent"))
+    ok('[vide] aucune erreur JavaScript', not errs, errs)
+    ctx.close()
+    # Anglais
+    ctx, pg, errs = newpage(br, seed=False)
+    pg.add_init_script("localStorage.setItem('h49_state', %s);localStorage.setItem('h49_user_name','Test');localStorage.setItem('h49_lang','en')" % json.dumps(json.dumps(STATE)))
+    pg.goto(url + 'index.html'); pg.wait_for_timeout(600)
+    pg.evaluate("switchTab('progression'); setStatsScope('meta')"); pg.wait_for_timeout(400)
+    txt = pg.evaluate("document.getElementById('meta-view').textContent")
+    ok('[en] page en anglais', 'Overall strength' in txt and 'Your journey' in txt, txt[:200])
+    ok('[en] aucune erreur JavaScript', not errs, errs)
+    ctx.close()
+
+print(f'\n{sum(res)}/{len(res)} réussis')
+sys.exit(0 if all(res) else 1)
