@@ -1377,3 +1377,50 @@ function closeSheet() {
 function openMemTile(ev, pid) { if (!ev.target.closest('.mem-btn')) openProgramDetail(pid); }
 // 1.8.211 : « Demander « … » » depuis une recherche sans résultat (CSP stricte)
 function askMissingExercise(el) { openFeedback({ type: 'exercice', text: el.dataset.ask, from: 'add' }); }
+
+// 1.8.212 (co-auteur : Claude) : animation d'ouverture, réglée par elle sur le prototype (artifact « Animation d'ouverture »,
+// 12 déc. 2026, valeurs telles que vues, sans le ralenti × 3 : 1,37 s en tout). À l'ouverture seulement, sur l'accueil de Programmes : le fond d'écran apparaît
+// en fondu, le haut (titre, +, salutation) descend, puis le menu et les programmes montent. Rien n'est bloqué pendant ce
+// temps : les boutons restent utilisables. « Réduire les animations » : fondu court sans mouvement, dans le même ordre.
+// [départ, durée, mouvement] en ms et px (mouvement négatif = vient du haut)
+const OUVERTURE = { fond: [20, 440, 0], haut: [70, 680, -20], menu: [400, 810, 20], prog: [530, 840, 31] };
+const OUVERTURE_REDUITE = { fond: [0, 150, 0], haut: [0, 150, 0], menu: [60, 150, 0], prog: [100, 150, 0] };
+function openingGroups() {
+  const ov = document.getElementById('program-overview');
+  const greet = ov ? [...ov.querySelectorAll('.prog-greet')] : [];
+  let prog = [];
+  if (ov) {
+    // les blocs de l'accueil, sans la salutation (elle part avec le haut) ; accueil vide : le contenu de .prog-empty
+    [...ov.children].forEach(el => {
+      if (el.classList.contains('prog-empty')) prog.push(...[...el.children].filter(c => !c.classList.contains('prog-greet')));
+      else if (!el.classList.contains('prog-greet') && !el.classList.contains('prog-spacer')) prog.push(el);
+    });
+  }
+  return {
+    fond: [document.getElementById('app-wallpaper')],
+    haut: [document.querySelector('header'), ...greet],
+    menu: [document.querySelector('nav')],
+    prog
+  };
+}
+function playOpeningAnimation() {
+  const root = document.documentElement;
+  if (!root.classList.contains('ouverture')) return; // pas demandée (tests, retour Google) ou délai de sécurité passé
+  try {
+    const home = document.body.dataset.tab === 'programme' && (!document.body.dataset.pview || document.body.dataset.pview === 'home');
+    if (home && typeof Element.prototype.animate === 'function') {
+      const reduit = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+      const reglage = reduit ? OUVERTURE_REDUITE : OUVERTURE;
+      const groupes = openingGroups();
+      Object.keys(reglage).forEach(k => {
+        const [depart, duree, px] = reglage[k];
+        groupes[k].forEach(el => {
+          if (!el) return;
+          el.animate([{ opacity: 0, transform: `translateY(${px}px)` }, { opacity: 1, transform: 'none' }],
+            { duration: duree, delay: depart, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+        });
+      });
+    }
+  } catch (e) { /* l'écran s'affiche simplement sans animation */ }
+  root.classList.remove('ouverture');
+}

@@ -96,6 +96,7 @@
   "1.8.209": ["Chaque record a maintenant son affiche à partager, avec un dessin adapté à l'exercice : même pour le cardio et le poids du corps."],
   "1.8.210": ["Dans l'Historique, touche une séance puis « Partager » pour envoyer l'affiche de son volume. Les records de durée ont aussi leur affiche."],
   "1.8.211": ["Tes séances prennent la date et l'heure de ton téléphone, même après minuit.", "Restaurer une sauvegarde est plus sûr : si elle pose problème, rien ne change.", "Google Drive garde aussi une copie de la semaine.", "L'app s'ouvre sur un fond sombre."],
+  "1.8.212": [],
   "en": {
     "1.8.138": ["New: the app is now available in English. Choose your language in Settings.", "Every exercise has a French and an English name, and search works in both.", "Exercise guides have been reviewed: corrected instructions, sources at the bottom, key info on one line under the name, and four new pictures.", "Small wording fixes in French."],
     "1.8.140": ["Main buttons all share the same colour, and every window has a button to close it.", "Input fields have the same shade on every screen.", "Actions that erase something are in red.", "The back arrow is always at the top left.", "Numbers use a decimal point: 57.5 kg, 84.1 T."],

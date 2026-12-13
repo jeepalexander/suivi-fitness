@@ -41,3 +41,15 @@
     if (/^(bienvenue|barre|halteres|kettlebell|ratelier|squat|poigne|disques|geometrie|salle|cordes|fente|rack|frontsquat|suspension|wod|slamball)$/.test(w || '')) document.documentElement.setAttribute('data-wallpaper', w);
   } catch (e) {}
 })();
+
+// 1.8.212 (co-auteur : Claude) : animation d'ouverture de l'écran Programmes (fond, haut, menu, programmes en fondu).
+// Les éléments restent masqués jusqu'au départ de l'animation (playOpeningAnimation, js/programmes.js) ;
+// filet de sécurité : tout réapparaît au bout de 3 s si le démarrage n'est pas allé jusque-là.
+(function () {
+  try {
+    if (navigator.webdriver && !window.__ouvertureTest) return; // tests automatiques : pas d'animation
+    if (document.documentElement.hasAttribute('data-drive-return')) return;
+    document.documentElement.classList.add('ouverture');
+    setTimeout(function () { document.documentElement.classList.remove('ouverture'); }, 3000);
+  } catch (e) {}
+})();

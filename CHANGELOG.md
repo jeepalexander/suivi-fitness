@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.212] - 2026-12-13
+### Programmes (co-auteur : Claude)
+- Animation d'ouverture (réglée par elle sur le prototype) : à l'ouverture de l'app, sur l'accueil de Programmes, le fond d'écran apparaît en fondu, le haut (titre, +, salutation) descend, puis le menu du bas et les programmes montent ; 1,37 s en tout, les boutons restent utilisables pendant. « Réduire les animations » du téléphone : fondu court sans mouvement. Pas d'animation en changeant d'onglet ni au retour de la connexion Google.
+
+---
+
 ## [1.8.211] - 2026-12-12
 ### Données (co-auteur : Claude)
 - Séances et pesées datées à l'heure et au fuseau du téléphone (avant : heure UTC, une séance après minuit était rangée la veille).

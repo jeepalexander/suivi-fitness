@@ -1777,3 +1777,6 @@ body[data-tab="seance"].editing-seance .page-header, body[data-tab="seance"].edi
   .wel .onb-title { margin-top: 8px; }
   .wel-list { margin-top: 13px; gap: 8px; }
 }
+
+/* 1.8.212 (co-auteur : Claude) : animation d'ouverture ; masqué jusqu'au départ de l'animation (js/demarrage.js, js/programmes.js) */
+html.ouverture #app-wallpaper, html.ouverture header, html.ouverture main, html.ouverture nav { opacity: 0; }
