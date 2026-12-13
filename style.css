@@ -158,7 +158,7 @@
   --sh-badge: 0 8px 12px -6px rgba(17, 17, 20, 0.35);
   --sh-toast: 0 10px 30px rgba(0, 0, 0, 0.28);
   /* voiles des fonds d'écran : Programmes et page Fond d'écran / autres écrans */
-  --veil-home: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.82) 22%, rgba(255, 255, 255, 0.15) 42%, rgba(255, 255, 255, 0.6) 72%, rgba(255, 255, 255, 0.88) 100%);
+  --veil-home: linear-gradient(180deg, rgba(238, 243, 248, 1) 3%, rgba(238, 243, 248, 0.49) 23%, rgba(238, 243, 248, 0.16) 48%, rgba(238, 243, 248, 0.42) 73%, rgba(238, 243, 248, 1) 100%); /* 1.8.215 : réglé par elle (outil « Calque du fond clair ») */
   --veil-page: linear-gradient(180deg, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0.95) 30%, rgba(255, 255, 255, 0.76) 72%, rgba(255, 255, 255, 1) 100%);
 }
 
@@ -1054,7 +1054,8 @@ body[data-pview="choose"] .prog-spacer { min-height: 0; }
 #app-wallpaper { display: none; position: fixed; inset: 0; z-index: var(--z-wallpaper); pointer-events: none; background-color: var(--bg); background-size: cover; background-position: center; background-repeat: no-repeat; }
 #app-wallpaper::after { content: ''; position: absolute; inset: 0; background: var(--veil-home); }
 /* Voile (1.7.12, valeurs de la planche, écrans 31 et 32) — Programmes : 95/82/15/60/88 % à 0/22/42/72/100 % de la hauteur ;
-   autres onglets (1.7.13) et éditeur de programme (1.7.15) : 100/95/76/100 % à 0/30/72/100 %. Mêmes opacités en noir pour le thème sombre. */
+   autres onglets (1.7.13) et éditeur de programme (1.7.15) : 100/95/76/100 % à 0/30/72/100 %. Mêmes opacités en noir pour le thème sombre.
+   1.8.215 : Programmes en clair réglé par elle, bleuté #EEF3F8 : 100/49/16/42/100 % à 3/23/48/73/100 % (le sombre ne change pas). */
 body:not([data-tab="programme"]) #app-wallpaper::after, body[data-pview="editor"] #app-wallpaper::after,
 body[data-pview="aide"] #app-wallpaper::after, body[data-pview="detail"] #app-wallpaper::after { background: var(--veil-page); } /* 1.8.85 : « Avec notre aide » comme l'éditeur (sous-textes gris lisibles en clair) */
 :root[data-wallpaper] #app-wallpaper { display: block; }

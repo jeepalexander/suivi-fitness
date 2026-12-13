@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.215] - 2026-12-13
+### Programmes (co-auteur : Claude)
+- Thème clair : nouveau voile sur l'image de fond de Programmes (et de la page Fond d'écran), réglé par elle avec l'outil « Calque du fond clair » : bleuté #EEF3F8, 100/49/16/42/100 % à 3/23/48/73/100 % de la hauteur ; l'image ressort davantage au milieu. Thème sombre inchangé.
+
+---
+
 ## [1.8.214] - 2026-12-13
 ### Trophées (co-auteur : Claude)
 - Nouveau trophée « Volume record » : une séance dont le tonnage dépasse celui de toutes les séances d'avant (même règle qu'en fin de séance : les séances de décharge ne le gagnent pas). Il compte dans le total et le graphique des Trophées.
