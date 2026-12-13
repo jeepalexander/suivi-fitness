@@ -8,6 +8,16 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.219] - 2026-12-13
+### Réglages (co-auteur : Claude)
+- Semaine de décharge : le cycle compte d'abord toutes ses séances normales (8, 12 ou 16), puis 3 séances de décharge (−20 % sur les charges), puis le compteur repart à 1. Avant : la décharge prenait les 3 dernières séances du cycle.
+- Pendant la décharge, le compteur des Réglages affiche « Décharge en cours » avec 1 / 3 à 3 / 3 (en ambre) à la place de 10 / 12.
+- Texte d'aide de Réglages et fenêtre « Décharge −20 % » mis à jour (« après chaque série de 12 séances »).
+- Changer 8 / 12 / 16 garde la place dans le cycle.
+- Passage à la nouvelle règle (son choix) : une décharge déjà commencée le reste (10 / 12 devient « Décharge 1 / 3 », 11 / 12 « 2 / 3 », 12 / 12 « 3 / 3 ») ; avant la décharge, le numéro ne change pas.
+
+---
+
 ## [1.8.218] - 2026-12-13
 ### 📱 Plein écran : retour à la 1.8.216 (co-auteur : Claude)
 - Redemande du plein écran au premier toucher (1.8.217) retirée à sa demande : Chrome affichait à chaque fois son message « Pour quitter le plein écran, faites glisser depuis le haut… », qu'une page ne peut pas cacher. La bande vide de la barre d'état au lancement revient (appui long sur le bouton des apps récentes pour la faire disparaître).
