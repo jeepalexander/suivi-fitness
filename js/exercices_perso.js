@@ -148,7 +148,7 @@ let persoForm = null; // { editId, name, group, poly, mode, unit, rest, muscles,
 // --- Silhouette à toucher : muscles travaillés par l'exercice ---
 function customMusclesInner() {
   const dir = muscleImagesDir(), chosen = persoForm.muscles || [];
-  const fig = v => `<div class="muscle-fig" data-vue="${v}" role="img" aria-label="${v === 'avant' ? 'Silhouette de face' : 'Silhouette de dos'}" onclick="tapCustomMuscle(event, '${v}')">
+  const fig = v => `<div class="muscle-fig" data-vue="${v}" role="img" aria-label="${v === 'avant' ? 'Silhouette de face' : 'Silhouette de dos'}" data-onclick="tapCustomMuscle(event, '${v}', this)">
     <img src="${dir}${v}_base.webp" alt="" width="300" height="750">${MUSCLE_VUES[v].filter(m => chosen.includes(m)).map(m => muscleLayer(dir, v, m, 'intense')).join('')}</div>`;
   return `<p class="perso-label">Muscles travaillés</p><p class="analysis-note">Touche les muscles</p>
     <div class="muscle-figs">${fig('avant')}${fig('arriere')}</div>
@@ -160,8 +160,9 @@ function muscleImage(src) {
   return muscleImageCache[src];
 }
 // Le muscle sous le doigt (ou le plus proche, à quelques points près) : on lit la transparence de chaque calque
-async function tapCustomMuscle(event, vue) {
-  const form = persoForm, box = event.currentTarget.getBoundingClientRect();
+// 1.8.211 : la silhouette touchée arrive en 3e argument (événements délégués : event.currentTarget est la page)
+async function tapCustomMuscle(event, vue, fig) {
+  const form = persoForm, box = (fig || event.currentTarget).getBoundingClientRect();
   const x = (event.clientX - box.left) / box.width, y = (event.clientY - box.top) / box.height;
   const R = 9, side = 2 * R + 1;
   const c = document.createElement('canvas'); c.width = c.height = side;
@@ -190,7 +191,7 @@ function createButtonHtml(asked) {
   const name = cleanExerciseName(asked);
   const twin = name && findExerciseByName(name);
   if (!name || (twin && !twin.hidden)) return '';
-  return `<button type="button" class="btn perso-create" onclick="openCustomForm()">Créer « ${escapeHtml(name)} »</button>`;
+  return `<button type="button" class="btn perso-create" data-onclick="openCustomForm()">Créer « ${escapeHtml(name)} »</button>`;
 }
 
 function openCustomForm() {
@@ -252,14 +253,14 @@ function stepCustomRest(dir) {
   redrawCustomForm();
 }
 function customRestHtml() {
-  const btn = (dir, label, svg) => `<button type="button" class="btn-set-count" data-rest="${dir}" aria-label="${label}" onclick="stepCustomRest(${dir})">${svg}</button>`;
+  const btn = (dir, label, svg) => `<button type="button" class="btn-set-count" data-rest="${dir}" aria-label="${label}" data-onclick="stepCustomRest(${dir})">${svg}</button>`;
   return `<p class="perso-label">Pause</p>
     <div class="perso-pause">${btn(-1, 'Moins 15 secondes', MINUS_PAUSE_SVG)}<span class="perso-pause-v" aria-live="polite">${formatDurationMS(customRestShown())}</span>${btn(1, 'Plus 15 secondes', PLUS_SVG)}</div>`;
 }
 
 function customChipsHtml(field, options) {
   return `<div class="perso-chips" role="radiogroup">${options.map(([v, label]) =>
-    `<button type="button" role="radio" aria-checked="${persoForm[field] === v}" class="filter-btn${persoForm[field] === v ? ' active' : ''}" data-v="${v}" onclick="setCustomField('${field}', this.dataset.v)">${label}</button>`).join('')}</div>`;
+    `<button type="button" role="radio" aria-checked="${persoForm[field] === v}" class="filter-btn${persoForm[field] === v ? ' active' : ''}" data-v="${v}" data-onclick="setCustomField('${field}', this.dataset.v)">${label}</button>`).join('')}</div>`;
 }
 
 function customFormHtml() {
@@ -271,7 +272,7 @@ function customFormHtml() {
     <div class="sheet-head"><h3 class="sheet-title">${editing ? 'Modifier l’exercice' : 'Nouvel exercice'}</h3></div>
     <div class="add-list perso-form" id="perso-form">
       <p class="perso-label">Nom</p>
-      <label class="add-search perso-name"><input id="perso-name" type="text" maxlength="${CUSTOM_NAME_MAX}" autocomplete="off" aria-label="Nom de l’exercice" value="${escapeHtml(f.name)}" oninput="persoForm.name = this.value"></label>
+      <label class="add-search perso-name"><input id="perso-name" type="text" maxlength="${CUSTOM_NAME_MAX}" autocomplete="off" aria-label="Nom de l’exercice" value="${escapeHtml(f.name)}" data-oninput="setCustomName(this.value)"></label>
       <p class="perso-label">Catégorie</p>
       ${customChipsHtml('group', groups.map(g => [g, g]))}
       ${cardio ? '' : `<div class="perso-muscles" id="perso-muscles">${customMusclesInner()}</div>`}
@@ -281,8 +282,8 @@ function customFormHtml() {
       ${customRestHtml()}
     </div>
     <div class="sheet-actions">
-      <button type="button" class="btn" onclick="confirmCustomExercise()">${editing ? 'Enregistrer' : 'Créer et ajouter'}</button>
-      <button type="button" class="btn btn-secondary" onclick="backToAddSheet()">Annuler</button>
+      <button type="button" class="btn" data-onclick="confirmCustomExercise()">${editing ? 'Enregistrer' : 'Créer et ajouter'}</button>
+      <button type="button" class="btn btn-secondary" data-onclick="backToAddSheet()">Annuler</button>
     </div>`;
 }
 
@@ -423,7 +424,7 @@ function reassignListHtml() {
   items.sort((a, b) => (q ? exerciseMatch(b, q).score - exerciseMatch(a, q).score
     : (!!b.custom - !!a.custom) || ((b.group === source.group) - (a.group === source.group))));
   if (!items.length) return '<p class="add-empty">Aucun exercice trouvé.</p>';
-  return items.map(e => `<button type="button" class="add-item" onclick="chooseReassignTarget(${e.id})">
+  return items.map(e => `<button type="button" class="add-item" data-onclick="chooseReassignTarget(${e.id})">
     <span class="ex-icon-badge">${getIcon(e.name, true)}</span>
     <span class="add-text"><span class="add-name">${escapeHtml(exLabel(e.id))}</span><span class="add-meta">${addMetaText(e)}</span></span></button>`).join('');
 }
@@ -431,12 +432,12 @@ function reassignListHtml() {
 function openReassignPicker(id, scope) {
   reassignState = { id, query: '', filter: 'Tous', scope: scope || null };
   const chips = CATALOGUE_BY_ID[id].cardio ? '' : `<div class="add-chips" role="tablist">${EXERCISE_FILTERS.filter(f => f !== 'Cardio')
-    .map(f => `<button type="button" class="filter-btn${f === 'Tous' ? ' active' : ''}" data-f="${f}" onclick="setReassignFilter(this)">${f}</button>`).join('')}</div>`;
+    .map(f => `<button type="button" class="filter-btn${f === 'Tous' ? ' active' : ''}" data-f="${f}" data-onclick="setReassignFilter(this)">${f}</button>`).join('')}</div>`;
   openSheet(`<div class="sheet-head"><h3 class="sheet-title">Réattribuer à…</h3></div>
     <label class="add-search">${SEARCH_SVG}<input id="reassign-search" type="search" placeholder="Rechercher un exercice" autocomplete="off" aria-label="Rechercher un exercice"></label>
     ${chips}
     <div class="add-list" id="reassign-list">${reassignListHtml()}</div>
-    <div class="sheet-actions"><button type="button" class="btn btn-secondary" onclick="closeSheet()">Annuler</button></div>`, { tall: true });
+    <div class="sheet-actions"><button type="button" class="btn btn-secondary" data-onclick="closeSheet()">Annuler</button></div>`, { tall: true });
   const input = document.getElementById('reassign-search');
   input.addEventListener('input', () => { reassignState.query = input.value; document.getElementById('reassign-list').innerHTML = reassignListHtml(); });
 }
@@ -577,3 +578,6 @@ function confirmCustomExercise() {
   }
   backToAddSheet();
 }
+
+// 1.8.211 : saisie du nom (CSP stricte : plus d'affectation écrite dans le HTML)
+function setCustomName(v) { if (persoForm) persoForm.name = v; }

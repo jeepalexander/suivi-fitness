@@ -6,6 +6,7 @@ from urllib.parse import unquote
 
 MODIFIED = '2026-11-03T20:00:00.000Z'
 LEGACY = 'sauvegarde_complete.json'
+WEEKLY = 'copie-de-la-semaine.json'
 _BASE = datetime(2026, 11, 7, 10, 0, 0, tzinfo=timezone.utc)
 
 
@@ -42,8 +43,12 @@ class FakeDrive:
         return b if isinstance(b, str) else json.dumps(b)
 
     def live(self):
-        """Fichiers présents (hors corbeille), du plus récent au plus ancien."""
-        return sorted([f for f in self.files if not f['trashed']], key=lambda f: (f['modifiedTime'], f['name']), reverse=True)
+        """Sauvegardes présentes (hors corbeille et hors copie de la semaine), de la plus récente à la plus ancienne."""
+        return sorted([f for f in self.files if not f['trashed'] and f['name'] != WEEKLY], key=lambda f: (f['modifiedTime'], f['name']), reverse=True)
+
+    def weekly(self):
+        """Copies de la semaine présentes (1.8.211)."""
+        return [f for f in self.files if not f['trashed'] and f['name'] == WEEKLY]
 
     # contenu de la sauvegarde la plus récente (texte) ; l'affecter remplace son contenu, None vide le dossier
     @property
@@ -116,6 +121,18 @@ class FakeDrive:
                 self.fail['search'] = self.fail['list_after_post']
             return self._json(route, 200, {'id': fid, 'name': name})
         mt = re.search(r'/drive/v3/files/([^/?]+)', u)
+        if mt and m == 'POST' and '/copy' in u:
+            # 1.8.211 : copie de la semaine (files.copy, date d'origine gardée)
+            self.copies = getattr(self, 'copies', 0) + 1
+            src = self._by_id(mt.group(1))
+            if not src or self.fail.get('copy', 200) != 200:
+                return self._json(route, self.fail.get('copy', 404), err)
+            meta = json.loads(r.post_data or '{}')
+            self._n += 1
+            fid = 'W%d' % self._n
+            self.files.append({'id': fid, 'name': meta.get('name', src['name']), 'modifiedTime': meta.get('modifiedTime', src['modifiedTime']),
+                               'body': src['body'], 'trashed': False, 'appProperties': meta.get('appProperties')})
+            return self._json(route, 200, {'id': fid})
         if mt and m == 'PATCH' and mt.group(1) in ('EXIST', 'NEWF', 'F1'):
             # renommage du dossier de l'application (1.7.6)
             try:
@@ -158,5 +175,6 @@ class FakeDrive:
             st = self.fail.get('search', 200)
             if st != 200:
                 return self._json(route, st, err)
-            return self._json(route, 200, {'files': [dict({'id': f['id'], 'name': f['name'], 'modifiedTime': f['modifiedTime']}, **({'appProperties': f['appProperties']} if f.get('appProperties') else {})) for f in self.live()]})
+            lst = self.weekly() if ("name='%s'" % WEEKLY) in u else self.live()
+            return self._json(route, 200, {'files': [dict({'id': f['id'], 'name': f['name'], 'modifiedTime': f['modifiedTime']}, **({'appProperties': f['appProperties']} if f.get('appProperties') else {})) for f in lst]})
         return self._json(route, 200, {'files': []})

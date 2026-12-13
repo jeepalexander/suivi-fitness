@@ -30,7 +30,7 @@ def toast(pg):
 
 def open_save(pg):
     pg.evaluate("switchTab('historique')"); pg.wait_for_timeout(150)
-    pg.click('button[onclick="openBackupSave()"]'); pg.wait_for_timeout(250)
+    pg.click('button[data-onclick="openBackupSave()"]'); pg.wait_for_timeout(250)
     return pg.evaluate("[...document.querySelectorAll('.sheet .backup-item')].map(b=>[b.dataset.k,b.getAttribute('aria-checked'),b.querySelector('.restore-name').textContent])")
 
 

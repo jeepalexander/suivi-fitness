@@ -8,6 +8,46 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.214] - 2026-12-13
+### Trophées (co-auteur : Claude)
+- Nouveau trophée « Volume record » : une séance dont le tonnage dépasse celui de toutes les séances d'avant (même règle qu'en fin de séance : les séances de décharge ne le gagnent pas). Il compte dans le total et le graphique des Trophées.
+- Une ligne en tête du bloc ambre (avec la régularité) : icône de disques empilés, « ×N » s'il a été battu plusieurs fois sur la période, dernier tonnage record en tonnes, bouton de partage ambre qui ouvre l'affiche du volume de cette séance.
+
+### Progression (co-auteur : Claude)
+- Le graphique violet « Poids total soulevé » s'appelle maintenant « Volume cumulé » (« Total volume » en anglais).
+
+---
+
+## [1.8.213] - 2026-12-13
+### Programmes (co-auteur : Claude)
+- Animation d'ouverture : la salutation (« Bonsoir… », « Bienvenue… ») ne fait plus de petite rotation à la fin ; l'animation déplace les éléments sans écraser leur inclinaison de -2°.
+
+---
+
+## [1.8.212] - 2026-12-13
+### Programmes (co-auteur : Claude)
+- Animation d'ouverture (réglée par elle sur le prototype) : à l'ouverture de l'app, sur l'accueil de Programmes, le fond d'écran apparaît en fondu, le haut (titre, +, salutation) descend, puis le menu du bas et les programmes montent ; 1,37 s en tout, les boutons restent utilisables pendant. « Réduire les animations » du téléphone : fondu court sans mouvement. Pas d'animation en changeant d'onglet ni au retour de la connexion Google.
+
+---
+
+## [1.8.211] - 2026-12-12
+### Données (co-auteur : Claude)
+- Séances et pesées datées à l'heure et au fuseau du téléphone (avant : heure UTC, une séance après minuit était rangée la veille).
+- Une version plus ancienne qui trouve des données écrites par une version plus récente les affiche sans les réécrire, ni sur l'appareil ni sur Google Drive (message « Données plus récentes »). Chaque écriture note sa version (`writtenBy`, `DATA_WRITER_VERSION`, mis à jour par `tools/release.py`).
+- Restauration sûre : copie des données en place, conversion, vérification, écriture relue ; au moindre échec, rien ne change. Une sauvegarde d'une version plus récente est refusée.
+- Restaurer pendant une séance : double confirmation, comme « Modifier » (1.8.137).
+### Google Drive (co-auteur : Claude)
+- Reconnexion sans changement : la dernière sauvegarde du Drive est reprise, aucune nouvelle version envoyée.
+- Copie de la semaine (`copie-de-la-semaine.json`) gardée en plus des 5 dernières : au premier envoi d'une nouvelle semaine, la sauvegarde d'avant y est copiée ; rubrique à part dans « Restaurer une sauvegarde ».
+### Sécurité (co-auteur : Claude)
+- CSP sans `'unsafe-inline'` pour les scripts : 174 attributs `onclick` / `oninput` / `onchange` / `onsubmit` remplacés par `data-on…`, lus par `js/evenements.js` (appels simples seulement, jamais de code exécuté) ; scripts de démarrage dans `js/demarrage.js`.
+### Apparence (co-auteur : Claude)
+- Fond de lancement sombre (`manifest.json`).
+### Tests (co-auteur : Claude)
+- Nouveaux : `test_donnees_sures.py` (28), `test_csp.py` (19) ; faux Drive : copie de fichier.
+
+---
+
 ## [1.8.210] - 2026-12-11
 ### Séance (co-auteur : Claude)
 - Dans l'Historique, touche une séance puis « Partager » pour envoyer l'affiche de son volume.

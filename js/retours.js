@@ -69,8 +69,8 @@ function feedbackHtml() {
     <label class="ed-field fb-mail"><input id="fb-mail" type="email" inputmode="email" autocomplete="email" maxlength="200" placeholder="Ton e-mail (facultatif, pour te répondre)" aria-label="Ton e-mail (facultatif)" value="${escapeHtml(s.mail)}"></label>
     <div class="fb-diag"><b>Informations transmises avec ton message</b>${fbDiagLines().map(escapeHtml).join('<br>')}
       <div class="fb-know"><b>Bon à savoir</b>Aucune de tes données personnelles ne m'est partagée : ni ton nom, ni ton prénom, ni tes séances, ni tes programmes. Seulement ton message, ces informations techniques, et ton e-mail si tu me le donnes pour que je te réponde.</div></div>
-    <div class="fb-actions"><button type="button" class="btn" id="fb-send" onclick="sendFeedback()"${feedbackReady() && !s.sending ? '' : ' disabled'}>${s.sending ? 'Envoi…' : 'Envoyer'}</button>
-    <button type="button" class="btn btn-secondary" id="fb-cancel" onclick="closeFeedback()">Annuler</button></div>`;
+    <div class="fb-actions"><button type="button" class="btn" id="fb-send" data-onclick="sendFeedback()"${feedbackReady() && !s.sending ? '' : ' disabled'}>${s.sending ? 'Envoi…' : 'Envoyer'}</button>
+    <button type="button" class="btn btn-secondary" id="fb-cancel" data-onclick="closeFeedback()">Annuler</button></div>`;
 }
 
 function feedbackReady() { return !!(fbState && fbState.type && fbState.text.trim().length >= 3); }

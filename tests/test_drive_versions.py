@@ -73,7 +73,7 @@ with Srv() as base, sync_playwright() as p:
     live = [f['name'] for f in d.live()]
     backups = [n for n in live if NAME_RE.match(n)]
     check("après l'envoi : 5 sauvegardes gardées (la nouvelle + les 4 plus récentes)", d.posts == 1 and len(backups) == 5 and d.post_names[0] in backups and 'fitness-backup-2026-10-06-08-00-00.json' in backups and 'fitness-backup-2026-10-03-08-00-00.json' in backups, backups)
-    check("les 2 plus anciennes mises à la corbeille (pas supprimées définitivement)", d.trashes == 2 and 'fitness-backup-2026-10-01-08-00-00.json' not in live and 'fitness-backup-2026-10-02-08-00-00.json' not in live and len(d.files) == 9, d.trashes)
+    check("les 2 plus anciennes mises à la corbeille (pas supprimées définitivement)", d.trashes == 2 and 'fitness-backup-2026-10-01-08-00-00.json' not in live and 'fitness-backup-2026-10-02-08-00-00.json' not in live and len([f for f in d.files if f['name'] != 'copie-de-la-semaine.json']) == 9, d.trashes)
     check("fichiers étrangers au format de sauvegarde jamais touchés", 'notes.txt' in live and 'fitness-backup-notes.json' in live)
     # l'ancien fichier unique compte comme une version
     d = FakeDrive(folder=True, backup=state_with(N - 6), versions=versions(5, 10))
@@ -114,7 +114,7 @@ with Srv() as base, sync_playwright() as p:
     check("Réglages : plus de bouton « Restaurer depuis Drive » hors conflit (la restauration se fait depuis l'Historique)", not pg.evaluate("document.getElementById('drive-restore-btn').offsetParent"))
     pg.evaluate("switchTab('historique')"); pg.wait_for_timeout(200)
     pg.click('#tab-historique .backup-card .btn-secondary'); pg.wait_for_timeout(1500)
-    ROWS = "[...document.querySelectorAll('.sheet .backup-item.drive')].map(r=>({t:r.querySelector('.restore-name').textContent,s:r.querySelector('.restore-when').textContent,on:r.classList.contains('on')}))"
+    ROWS = "[...document.querySelectorAll('.sheet .backup-item.drive:not(.weekly)')].map(r=>({t:r.querySelector('.restore-name').textContent,s:r.querySelector('.restore-when').textContent,on:r.classList.contains('on')}))"
     rows = pg.evaluate(ROWS)
     check("Historique « Restaurer » : fenêtre « Restaurer une sauvegarde » avec les 5 dernières sauvegardes Drive (sur 7)", hidden0 and len(rows) == 5 and 'Restaurer une sauvegarde' in pg.inner_text('.sheet'), len(rows))
     check("fenêtre : ligne « Choisir un fichier… » (sauvegarde de cet appareil)", pg.evaluate("document.querySelectorAll('.sheet .backup-item.file').length") == 1)
@@ -129,14 +129,14 @@ with Srv() as base, sync_playwright() as p:
     pg.evaluate("hideDriveBackupList(); restoreFromDrive()"); pg.wait_for_timeout(1200)
     check("réouverture : nombres gardés, sauvegardes non relues", [r['s'] for r in pg.evaluate(ROWS)][:2] == ['16 séances', '15 séances'] and sum(1 for (mm, u) in d.calls if 'alt=media' in u) == dl0)
     pg.evaluate("document.querySelector('.sheet').dataset.mark='1'")
-    pg.evaluate("document.querySelectorAll('.sheet .backup-item.drive')[2].click()"); pg.wait_for_timeout(100)
+    pg.evaluate("document.querySelectorAll('.sheet .backup-item.drive:not(.weekly)')[2].click()"); pg.wait_for_timeout(100)
     check("choisir une ligne ne rouvre pas la fenêtre (mise à jour sur place)", pg.evaluate("document.querySelector('.sheet').dataset.mark") == '1')
     check("choix d'une autre ligne : elle seule est cochée, bouton « Restaurer cette sauvegarde »", [r['on'] for r in pg.evaluate(ROWS)] == [False, False, True, False, False] and pg.inner_text('#backup-restore-go') == 'Restaurer cette sauvegarde')
-    pg.evaluate("document.querySelectorAll('.sheet .backup-item.drive')[2].click()"); pg.wait_for_timeout(100)
+    pg.evaluate("document.querySelectorAll('.sheet .backup-item.drive:not(.weekly)')[2].click()"); pg.wait_for_timeout(100)
     check("ligne décochée : plus de bouton de restauration (seul « Annuler » reste)", not pg.evaluate("!!document.getElementById('backup-restore-go')"))
     pg.evaluate("document.querySelector('.sheet .backup-item.file').click()"); pg.wait_for_timeout(100)
     check("« Choisir un fichier… » : bouton « Choisir le fichier »", pg.inner_text('#backup-restore-go') == 'Choisir le fichier')
-    pg.evaluate("document.querySelectorAll('.sheet .backup-item.drive')[2].click()"); pg.wait_for_timeout(100)
+    pg.evaluate("document.querySelectorAll('.sheet .backup-item.drive:not(.weekly)')[2].click()"); pg.wait_for_timeout(100)
     dlg.clear()
     pg.evaluate("document.getElementById('backup-restore-go').click()"); pg.wait_for_timeout(2500)
     conf = [mm for (t, mm) in dlg if t == 'confirm']
@@ -144,7 +144,7 @@ with Srv() as base, sync_playwright() as p:
     check("restaurer la 3e sauvegarde : l'appareil contient exactement cette version", len(local_state(pg)['history']) == 14 and ls(pg, 'h49_drive_backup_id') == 'V5', len(local_state(pg)['history']))
     check("après restauration : fenêtre refermée", not pg.evaluate("!!document.querySelector('#sheet-overlay.open')"))
     # restaurer la plus ancienne de la liste (5e)
-    restore = lambda i: (pg.evaluate("restoreFromDrive()"), pg.wait_for_timeout(1200), pg.evaluate("i=>{document.querySelectorAll('.sheet .backup-item.drive')[i].click();document.getElementById('backup-restore-go').click()}", i), pg.wait_for_timeout(2500))
+    restore = lambda i: (pg.evaluate("restoreFromDrive()"), pg.wait_for_timeout(1200), pg.evaluate("i=>{document.querySelectorAll('.sheet .backup-item.drive:not(.weekly)')[i].click();document.getElementById('backup-restore-go').click()}", i), pg.wait_for_timeout(2500))
     restore(4)
     check("restaurer la 5e (la plus ancienne affichée) : 12 séances", len(local_state(pg)['history']) == 12, len(local_state(pg)['history']))
     # sauvegarde disparue entre l'affichage et le choix
@@ -153,7 +153,7 @@ with Srv() as base, sync_playwright() as p:
         if f['id'] == 'V7': f['trashed'] = True
     dlg.clear(); n0 = len(local_state(pg)['history'])
     pg.evaluate("document.getElementById('backup-restore-go').click()"); pg.wait_for_timeout(2500)
-    check("sauvegarde supprimée entre-temps : message, données intactes, fenêtre rouverte avec la liste à jour", any("n'existe plus" in mm for (t, mm) in dlg) and len(local_state(pg)['history']) == n0 and pg.evaluate("document.querySelectorAll('.sheet .backup-item.drive').length") == 5, dlg[-1:])
+    check("sauvegarde supprimée entre-temps : message, données intactes, fenêtre rouverte avec la liste à jour", any("n'existe plus" in mm for (t, mm) in dlg) and len(local_state(pg)['history']) == n0 and pg.evaluate("document.querySelectorAll('.sheet .backup-item.drive:not(.weekly)').length") == 5, dlg[-1:])
     check("aucune erreur JavaScript", not [e for e in errs if 'Failed to load resource' not in e], errs[:3])
     # déconnexion : la fenêtre se ferme
     pg.evaluate("disconnectGoogleDrive()"); pg.wait_for_timeout(300)

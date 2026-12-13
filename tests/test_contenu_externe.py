@@ -6,7 +6,7 @@ Deux voies :
   A. import par le chemin réel (window.importData, donc security.js) ;
   B. état piégé écrit directement dans le stockage, sans passer par l'assainissement (cas d'une ancienne importation
      déjà rangée) : l'affichage doit tenir seul.
-Pour chaque voie, tour de tous les écrans (harness.ECRANS) et clic sur chaque bouton dont l'attribut onclick a été
+Pour chaque voie, tour de tous les écrans (harness.ECRANS) et clic sur chaque bouton dont l'attribut data-onclick (1.8.211 : onclick avant) a été
 touché. Le test cherche : exécution (window.__pwn), attribut onclick ou onerror contenant la marque, balise
 injectée. Aucun appel réseau."""
 import copy, json, sys
@@ -68,13 +68,13 @@ def pieger_enumerations(etat):
 
 OBSERVE = """() => {
   const attrs = [];
-  document.querySelectorAll('*').forEach(el => { for (const a of el.attributes) { if (a.value.includes('%s') && /^on/i.test(a.name)) attrs.push(el.tagName + '[' + a.name + ']'); } });
+  document.querySelectorAll('*').forEach(el => { for (const a of el.attributes) { if (a.value.includes('%s') && /^(data-)?on/i.test(a.name)) attrs.push(el.tagName + '[' + a.name + ']'); } });
   return { pwn: window.__pwn || [], attrs: attrs, img: document.querySelectorAll('img[src="x"], [onerror]').length };
 }""" % MARQUE
 
 
 def tour(pg, etiquette, errs):
-    """Ouvre chaque écran, clique chaque bouton dont l'onclick contient la marque, relève ce qui s'est exécuté."""
+    """Ouvre chaque écran, clique chaque bouton dont le data-onclick contient la marque, relève ce qui s'est exécuté."""
     trouves = set()
     for nom in ECRANS:
         try:
@@ -85,11 +85,11 @@ def tour(pg, etiquette, errs):
         trouves.update('exec:' + t for t in o['pwn'])
         trouves.update(f'{nom}:{a}' for a in o['attrs'])
         if o['img']: trouves.add(f'{nom}:balise-injectée')
-        # clic sur les boutons dont l'onclick a été touché (sans les confirmer : on observe seulement l'exécution)
-        n = pg.evaluate("document.querySelectorAll('[onclick*=\"%s\"]').length" % MARQUE)
+        # clic sur les boutons dont le data-onclick a été touché (sans les confirmer : on observe seulement l'exécution)
+        n = pg.evaluate("document.querySelectorAll('[data-onclick*=\"%s\"]').length" % MARQUE)
         for i in range(n):
             try:
-                pg.evaluate("document.querySelectorAll('[onclick*=\"%s\"]')[%d].click()" % (MARQUE, i))
+                pg.evaluate("document.querySelectorAll('[data-onclick*=\"%s\"]')[%d].click()" % (MARQUE, i))
             except Exception:
                 pass
         if n:

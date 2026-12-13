@@ -5,6 +5,20 @@
 
 const SESSION_MILESTONES = [10, 25, 50, 100, 150, 200, 300, 400, 500, 750, 1000];
 
+// 1.8.214 (co-auteur : Claude) : trophée « Volume record » : une séance dont le tonnage dépasse celui de toutes les séances
+// d'avant (même règle que la fin de séance, js/seance.js, et l'affiche de js/carte.js : les séances de décharge ne le gagnent pas)
+function volumeRecordsIn(hist, start, endEx) {
+  const H = (hist || []).filter(h => h.date).slice().sort((a, b) => a.date.localeCompare(b.date) || ((a.id || 0) - (b.id || 0)));
+  const out = [];
+  let max = 0;
+  H.forEach(h => {
+    const t = parseFloat(h.tonnage) || 0, x = dayNumOf(h.date);
+    if (t > max && max > 0 && !h.isDeload && x >= start && x < endEx) out.push({ id: h.id, date: h.date, cur: t, prev: max });
+    if (t > max) max = t;
+  });
+  return out;
+}
+
 // Paliers de régularité : séances cumulées, tous programmes confondus
 function sessionTrophies(history = state.history) {
   const dates = (history || []).filter(e => e.date).map(e => e.date).sort();
@@ -23,12 +37,13 @@ function periodTrophies(hist = state.history) {
     const b = { start: s, endEx: bucketNextNum(s, w.unit) };
     const records = periodRecordsIn(hist, b.start, b.endEx);
     records.forEach(r => times.set(r.name, (times.get(r.name) || 0) + 1));
-    const paliers = milestones.filter(e => { const x = dayNumOf(e.date); return x >= b.start && x < b.endEx; }).length;
+    const paliers = milestones.filter(e => { const x = dayNumOf(e.date); return x >= b.start && x < b.endEx; }).length
+      + volumeRecordsIn(hist, b.start, b.endEx).length;
     const tick = w.unit === 'month' && w.n > 7 ? bucketTick(b, 'month', false) : bucketShort(b, w.unit);
     cols.push({ key: dayKeyOf(s).slice(0, w.unit === 'month' ? 7 : 10), label: Array.isArray(tick) ? tick[0] : tick, count: records.length + paliers });
   }
   const records = periodRecordsList(hist).map(r => Object.assign(r, { times: times.get(r.exercise) || 1 }));
-  return { cols, records, milestones: milestones.slice().reverse(), total: cols.reduce((n, c) => n + c.count, 0) };
+  return { cols, records, milestones: milestones.slice().reverse(), volume: volumeRecordsIn(hist, w.start, w.endEx), total: cols.reduce((n, c) => n + c.count, 0) };
 }
 
 function trophyChartHtml(t) {
@@ -48,6 +63,7 @@ function trophyChartHtml(t) {
 const RECORD_ICONS = {
   weight: '<path transform="rotate(-45 12 12)" d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
   cardio: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  volume: '<rect x="3" y="15.5" width="18" height="5" rx="1.5"/><rect x="5.5" y="9.5" width="13" height="5" rx="1.5"/><rect x="8" y="3.5" width="8" height="5" rx="1.5"/>',   // disques empilés (1.8.214)
   streak: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/>'
 };
 // Carte à partager (js/carte.js) : records de charge et de cardio (ni poids du corps, ni gainage) ; icône SHARE_SVG de js/partage.js
@@ -57,7 +73,7 @@ const recordShare = r => {
   if (!cardio && !r.bw && r.temps == null && (r.cardio || r.valueText)) return '';
   const gain = cardio ? r.improvementText : Math.round(r.improvement * 100) / 100;
   const bw = r.bw ? ` data-bw="${escapeHtml(JSON.stringify(r.bw))}"` : '';
-  return `<button type="button" class="record-share" aria-label="Partager le record" data-ex="${escapeHtml(r.exercise)}" data-kg="${r.newMax}" data-gain="${escapeHtml(String(gain))}" data-cardio="${cardio ? 1 : 0}"${bw}${temps} onclick="partagerRecordListe(this)">${SHARE_SVG}</button>`;
+  return `<button type="button" class="record-share" aria-label="Partager le record" data-ex="${escapeHtml(r.exercise)}" data-kg="${r.newMax}" data-gain="${escapeHtml(String(gain))}" data-cardio="${cardio ? 1 : 0}"${bw}${temps} data-onclick="partagerRecordListe(this)">${SHARE_SVG}</button>`;
 };
 const recordIcon = k => `<span class="record-ico" aria-hidden="true"><svg viewBox="0 0 24 24">${RECORD_ICONS[k]}</svg></span>`;
 
@@ -68,7 +84,13 @@ function trophyListHtml(t) {
       <span class="record-value">${r.valueText || fmtNum(r.newMax, { maximumFractionDigits: 2 }) + ' kg'}</span>
       <span class="record-improvement">${r.improvementText || '+' + fmtNum(r.improvement, { maximumFractionDigits: 2 }) + ' kg'}</span>${recordShare(r)}</div>`;
   const block = (kind, rows) => rows ? `<div class="records-list records-${kind}">${rows}</div>` : '';
-  const streak = t.milestones.map(e => `<div class="record-item record-milestone">
+  // 1.8.214 : « Volume record » en tête du bloc ambre (trophées de séance) : le dernier tonnage record de la période, « ×N » s'il a été battu plusieurs fois
+  const v = (t.volume || [])[t.volume ? t.volume.length - 1 : 0];
+  const volume = v ? `<div class="record-item record-volume">
+      <span class="record-exercise">${recordIcon('volume')}<span>Volume record</span>${t.volume.length > 1 ? ` <span class="record-times">×${t.volume.length}</span>` : ''}</span>
+      <span class="record-value">${fmtNum(v.cur / 1000, { maximumFractionDigits: 2 })} t</span>
+      <button type="button" class="record-share" aria-label="Partager le record" data-id="${escapeHtml(String(v.id))}" data-onclick="partagerVolumeListe(this)">${SHARE_SVG}</button></div>` : '';
+  const streak = volume + t.milestones.map(e => `<div class="record-item record-milestone">
       <span class="record-exercise">${recordIcon('streak')}<span>Trophée de régularité</span></span><span class="record-value">${e.n} séances</span></div>`).join('');
   const strength = t.records.filter(r => !r.cardio).map(line).join('');
   const cardio = t.records.filter(r => r.cardio).map(line).join('');

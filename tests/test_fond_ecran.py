@@ -33,8 +33,10 @@ def main():
               and pg.is_visible('#fond-back')
               and pg.evaluate("document.getElementById('nav-reglages').classList.contains('active')"))
         opts = pg.evaluate("[...document.querySelectorAll('#wallpaper-grid .wallpaper-opt')].map(b=>[b.dataset.wallpaper,b.getAttribute('aria-checked'),b.textContent.trim()])")
-        miss = pg.evaluate("""(()=>{const css=[...document.styleSheets].flatMap(s=>{try{return [...s.cssRules].map(r=>r.cssText)}catch(e){return []}}).join(' ');
-          const idx=document.documentElement.outerHTML;return WALLPAPERS.filter(w=>w.id!=='none').filter(w=>!css.includes('data-wallpaper="'+w.id+'"')||!new RegExp('[(|]'+w.id+'[|)]').test(idx)).map(w=>w.id)})()""")
+        # 1.8.211 : le script de démarrage est dans js/demarrage.js (CSP stricte)
+        demarrage = (REPO / 'js' / 'demarrage.js').read_text(encoding='utf-8')
+        miss = pg.evaluate("""(idx)=>{const css=[...document.styleSheets].flatMap(s=>{try{return [...s.cssRules].map(r=>r.cssText)}catch(e){return []}}).join(' ');
+          return WALLPAPERS.filter(w=>w.id!=='none').filter(w=>!css.includes('data-wallpaper="'+w.id+'"')||!new RegExp('[(|]'+w.id+'[|)]').test(idx)).map(w=>w.id)}""", demarrage)
         check("1.7.94 : chaque fond a sa règle CSS et son entrée dans le script de démarrage", not miss, miss)
         check("18 choix (17 images rangées par style + Aucun), « Aucun » coché (1.7.94, Slam ball en 1.8.38 ; Course, Cuivre, Silhouette, Escaliers retirés en 1.8.70 ; Bienvenue en 1.8.72)", len(opts) == 18 and [o[0] for o in opts] == ['frontsquat', 'salle', 'halteres', 'barre', 'kettlebell', 'bienvenue', 'ratelier', 'suspension', 'wod', 'cordes', 'fente', 'squat', 'poigne', 'disques', 'rack', 'slamball', 'geometrie', 'none']
               and opts[-1][1] == 'true' and sum(o[1] == 'true' for o in opts) == 1, opts)

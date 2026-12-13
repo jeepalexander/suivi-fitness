@@ -115,7 +115,7 @@ function renderAide() {
 
 // --- Écrans ---
 function aideOptHtml({ title, sub, on, multi, onclick }) {
-  return `<button type="button" class="aide-row${on ? ' on' : ''}" role="${multi ? 'checkbox' : 'radio'}" aria-checked="${on ? 'true' : 'false'}" onclick="${onclick}">
+  return `<button type="button" class="aide-row${on ? ' on' : ''}" role="${multi ? 'checkbox' : 'radio'}" aria-checked="${on ? 'true' : 'false'}" data-onclick="${onclick}">
     <span class="aide-tick${multi ? ' sq' : ''}" aria-hidden="true">${on ? CHECK_SVG : '<i></i>'}</span>
     <span class="aide-row-t"><b>${escapeHtml(title)}</b>${sub ? `<span>${escapeHtml(sub)}</span>` : ''}</span>
   </button>`;
@@ -123,7 +123,7 @@ function aideOptHtml({ title, sub, on, multi, onclick }) {
 
 // 1.8.140 : flèche de retour en haut à gauche (étape précédente) ; en bas, « Annuler » quitte le questionnaire
 function aideTopHtml(title) {
-  return `<div class="ed-top aide-top"><button type="button" class="ed-back" aria-label="Retour" onclick="aideBack()">${BACK_SVG}</button><span class="choose-head">${title}</span></div>`;
+  return `<div class="ed-top aide-top"><button type="button" class="ed-back" aria-label="Retour" data-onclick="aideBack()">${BACK_SVG}</button><span class="choose-head">${title}</span></div>`;
 }
 
 function aideCancel() {
@@ -133,8 +133,8 @@ function aideCancel() {
 
 function aideNavHtml(label, ok, next) {
   return `<div class="prog-spacer" aria-hidden="true"></div>
-    <div class="aide-nav"><button type="button" class="btn btn-secondary" onclick="aideCancel()">Annuler</button>
-    <button type="button" class="btn" id="aide-next" onclick="${next || 'aideNext()'}"${ok ? '' : ' disabled'}>${label}</button></div>`;
+    <div class="aide-nav"><button type="button" class="btn btn-secondary" data-onclick="aideCancel()">Annuler</button>
+    <button type="button" class="btn" id="aide-next" data-onclick="${next || 'aideNext()'}"${ok ? '' : ' disabled'}>${label}</button></div>`;
 }
 
 function aideAmberHtml(icon, text, cls = '') {
@@ -214,7 +214,7 @@ function aideResultHtml() {
     content = `<div class="aide-sessions"><span class="aide-line" aria-hidden="true"></span>
       ${r.sessions.map(s => `<div class="aide-sess"><span class="type-pill type-pill-${s.key}">${s.key}</span><span class="aide-sess-t"><b>${escapeHtml(s.name)}</b><span>${aideSessionStats(s)}</span></span></div>
         ${aide.detail ? `<div class="ed-list aide-sess-ex">${s.exercises.map(e => aideExRowHtml(e, r.goal)).join('')}</div>` : ''}`).join('')}
-      <button type="button" class="aide-detail-btn" aria-expanded="${aide.detail}" onclick="aideToggleDetail()">${aide.detail ? '- de détail' : '+ de détail'}</button></div>`;
+      <button type="button" class="aide-detail-btn" aria-expanded="${aide.detail}" data-onclick="aideToggleDetail()">${aide.detail ? '- de détail' : '+ de détail'}</button></div>`;
   }
   const why = `<div class="advice-item advice-info aide-why"><span class="aide-why-h">Pourquoi ce choix ?</span>
     ${r.reasons.map(([t, src]) => `<p>${escapeHtml(t)}<small>${escapeHtml(src)}</small></p>`).join('')}</div>`;

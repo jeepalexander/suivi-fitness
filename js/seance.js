@@ -178,7 +178,7 @@ function setsHeadHtml(exName) {
 function setRowHtml(exName, number, weightVal, repsVal, done = false) {
   const e = exInfo(exName);
   const ex = escapeHtml(exName);
-  const check = (label) => `<button type="button" class="btn-check-set" aria-pressed="${done ? 'true' : 'false'}" aria-label="${label}" onclick="toggleSetDone(this)">${CHECK_SVG}</button>`;
+  const check = (label) => `<button type="button" class="btn-check-set" aria-pressed="${done ? 'true' : 'false'}" aria-label="${label}" data-onclick="toggleSetDone(this)">${CHECK_SVG}</button>`;
   const dur = v => (typeof v === 'number' ? formatDurationMS(v) : (v == null ? '' : v));
   if (e.mode === 'dist' || e.mode === 'floors') {
     // Cardio : « weight-input » = durée (min:ss), « reps-input » = distance ou étages. Nombre = secondes, texte = saisie telle quelle.
@@ -188,8 +188,8 @@ function setRowHtml(exName, number, weightVal, repsVal, done = false) {
     return `
     <div class="set-row${done ? ' done' : ''}">
       <span class="set-label">${number}</span>
-      <input type="text" inputmode="numeric" class="set-input weight-input" data-ex="${ex}" aria-label="Durée en minutes et secondes" placeholder="min:ss" value="${escapeHtml(d)}" oninput="onCardioInput(this); markInputActive(this)">
-      <input type="text" inputmode="${km ? 'decimal' : 'numeric'}" class="set-input reps-input" data-ex="${ex}" aria-label="${amountLabel}" placeholder="${e.mode === 'floors' ? 'étages' : (km ? 'km' : 'm')}" value="${escapeHtml(repsVal)}" oninput="onCardioInput(this); markInputActive(this)">
+      <input type="text" inputmode="numeric" class="set-input weight-input" data-ex="${ex}" aria-label="Durée en minutes et secondes" placeholder="min:ss" value="${escapeHtml(d)}" data-oninput="onCardioInput(this); markInputActive(this)">
+      <input type="text" inputmode="${km ? 'decimal' : 'numeric'}" class="set-input reps-input" data-ex="${ex}" aria-label="${amountLabel}" placeholder="${e.mode === 'floors' ? 'étages' : (km ? 'km' : 'm')}" value="${escapeHtml(repsVal)}" data-oninput="onCardioInput(this); markInputActive(this)">
       ${check(`Valider : ${ex}`)}
     </div>
     <div class="cardio-pace"><div class="cardio-cadence"><span></span><b></b></div></div>
@@ -199,7 +199,7 @@ function setRowHtml(exName, number, weightVal, repsVal, done = false) {
     return `
     <div class="set-row single hold-row${done ? ' done' : ''}${dur(weightVal) !== '' ? ' has-time' : ''}">
       <span class="set-label">${number}</span>
-      ${holdButtonHtml(number)}<input type="text" inputmode="numeric" class="set-input weight-input" data-ex="${ex}" aria-label="Série ${number}, durée en minutes et secondes" placeholder="min:ss" value="${escapeHtml(dur(weightVal))}" oninput="onDurationInput(this); markInputActive(this)">
+      ${holdButtonHtml(number)}<input type="text" inputmode="numeric" class="set-input weight-input" data-ex="${ex}" aria-label="Série ${number}, durée en minutes et secondes" placeholder="min:ss" value="${escapeHtml(dur(weightVal))}" data-oninput="onDurationInput(this); markInputActive(this)">
       <input type="hidden" class="reps-input" data-ex="${ex}" value="">
       ${check(`Valider la série ${number}`)}
     </div>
@@ -210,7 +210,7 @@ function setRowHtml(exName, number, weightVal, repsVal, done = false) {
     <div class="set-row single${done ? ' done' : ''}">
       <span class="set-label">${number}</span>
       <input type="hidden" class="weight-input" data-ex="${ex}" value="">
-      <input type="number" inputmode="numeric" class="set-input reps-input" data-ex="${ex}" aria-label="Série ${number}, répétitions" placeholder="reps" value="${escapeHtml(repsVal)}" oninput="markInputActive(this)">
+      <input type="number" inputmode="numeric" class="set-input reps-input" data-ex="${ex}" aria-label="Série ${number}, répétitions" placeholder="reps" value="${escapeHtml(repsVal)}" data-oninput="markInputActive(this)">
       ${check(`Valider la série ${number}`)}
     </div>
   `;
@@ -221,8 +221,8 @@ function setRowHtml(exName, number, weightVal, repsVal, done = false) {
     return `
     <div class="set-row${done ? ' done' : ''}">
       <span class="set-label">${number}</span>
-      <input type="text" class="set-input weight-input lest-input" data-ex="${ex}" aria-label="Série ${number}, lest en kg (vide = poids du corps, négatif = assistance)" placeholder="PDC" value="${escapeHtml(lestVal)}" oninput="markInputActive(this)">
-      <input type="number" inputmode="numeric" class="set-input reps-input" data-ex="${ex}" aria-label="Série ${number}, répétitions" placeholder="reps" value="${escapeHtml(repsVal)}" oninput="markInputActive(this)">
+      <input type="text" class="set-input weight-input lest-input" data-ex="${ex}" aria-label="Série ${number}, lest en kg (vide = poids du corps, négatif = assistance)" placeholder="PDC" value="${escapeHtml(lestVal)}" data-oninput="markInputActive(this)">
+      <input type="number" inputmode="numeric" class="set-input reps-input" data-ex="${ex}" aria-label="Série ${number}, répétitions" placeholder="reps" value="${escapeHtml(repsVal)}" data-oninput="markInputActive(this)">
       ${check(`Valider la série ${number}`)}
     </div>
   `;
@@ -230,8 +230,8 @@ function setRowHtml(exName, number, weightVal, repsVal, done = false) {
   return `
     <div class="set-row${done ? ' done' : ''}">
       <span class="set-label">${number}</span>
-      <input type="number" step="0.5" inputmode="decimal" class="set-input weight-input" data-ex="${ex}" aria-label="Série ${number}, poids en kg" placeholder="kg" value="${escapeHtml(weightVal)}" oninput="markInputActive(this)">
-      <input type="number" inputmode="numeric" class="set-input reps-input" data-ex="${ex}" aria-label="Série ${number}, répétitions" placeholder="reps" value="${escapeHtml(repsVal)}" oninput="markInputActive(this)">
+      <input type="number" step="0.5" inputmode="decimal" class="set-input weight-input" data-ex="${ex}" aria-label="Série ${number}, poids en kg" placeholder="kg" value="${escapeHtml(weightVal)}" data-oninput="markInputActive(this)">
+      <input type="number" inputmode="numeric" class="set-input reps-input" data-ex="${ex}" aria-label="Série ${number}, répétitions" placeholder="reps" value="${escapeHtml(repsVal)}" data-oninput="markInputActive(this)">
       ${check(`Valider la série ${number}`)}
     </div>
   `;
@@ -520,7 +520,7 @@ function renderSeanceHead(def, customSession) {
   }
   if (actionsEl) {
     if (customSession) actionsEl.innerHTML = '';
-    else if (isDeloadPostponed()) actionsEl.innerHTML = '<span class="deload-postponed">Décharge reportée à la prochaine séance</span> <button type="button" class="link-btn deload-link" onclick="cancelDeloadPostpone()">Annuler</button>';
+    else if (isDeloadPostponed()) actionsEl.innerHTML = '<span class="deload-postponed">Décharge reportée à la prochaine séance</span> <button type="button" class="link-btn deload-link" data-onclick="cancelDeloadPostpone()">Annuler</button>';
     else actionsEl.innerHTML = '';
     actionsEl.hidden = !actionsEl.innerHTML;
   }
@@ -641,7 +641,7 @@ function initWorkoutForm(customSession = null) {
     div.dataset.occ = occ;
     div.innerHTML = `
       <div class="ex-header">
-        <button type="button" class="ex-toggle" aria-expanded="false" onclick="toggleExercise(this)">
+        <button type="button" class="ex-toggle" aria-expanded="false" data-onclick="toggleExercise(this)">
           <span class="ex-icon-badge">${getIcon(ex.name, true)}</span>
           <span class="ex-text">
             <span class="ex-name${info.custom ? ' perso' : ''}">${escapeHtml(ex.name)}</span>
@@ -650,8 +650,8 @@ function initWorkoutForm(customSession = null) {
           <span class="ex-chevron">${CHEVRON_SVG}</span>
         </button>
         <span class="ex-controls" hidden>
-          <button type="button" class="btn-set-count" onclick="removeSet(this)" aria-label="Supprimer la dernière série" title="Supprimer la dernière série">${MINUS_SVG}</button>
-          <button type="button" class="btn-set-count" onclick="addSet(this)" aria-label="Ajouter une série" title="Ajouter une série">${PLUS_SVG}</button>
+          <button type="button" class="btn-set-count" data-onclick="removeSet(this)" aria-label="Supprimer la dernière série" title="Supprimer la dernière série">${MINUS_SVG}</button>
+          <button type="button" class="btn-set-count" data-onclick="addSet(this)" aria-label="Ajouter une série" title="Ajouter une série">${PLUS_SVG}</button>
         </span>
       </div>
       <div class="ex-body" hidden>
@@ -819,7 +819,7 @@ async function submitWorkout(e) {
     : getFormattedWorkoutDuration();
 
   const def = workoutDef;
-  const sessionDate = editingOriginalDate || new Date().toISOString().slice(0, 10);
+  const sessionDate = editingOriginalDate || localDateKey(new Date()); // 1.8.211 : date du téléphone (heure et fuseau locaux), plus l'heure UTC
   const sessionId = editingOriginalId || Date.now();
   const original = isEditing ? state.history.find(h => h.id === editingOriginalId) : null;
 
@@ -876,6 +876,7 @@ async function submitWorkout(e) {
   try {
     writeLocalState(nextState);
   } catch (e) {
+    if (e && e.name === 'VersionPlusRecente') { showDataLocked(); return; } // 1.8.211 : saisie gardée à l'écran
     appAlert('Séance non enregistrée', "Impossible d'écrire dans le stockage de cet appareil. Ta saisie est toujours à l'écran. Vérifie l'espace disponible, puis réessaie.", 'warn');
     return;
   }
@@ -1024,8 +1025,8 @@ function openFinishDialog(entry, previous, records) {
   // « Partager » : la carte d'un record de poids (js/carte.js) ; sans record de poids, le bouton reste grisé
   const card = carteData(entry, records);
   if (card) cartePreparer(card);
-  html += `<button type="button" class="btn btn-secondary finish-share"${card ? ' onclick="openCarte()"' : ' disabled'}>Partager</button>
-    <button type="button" class="btn finish-ok" onclick="finishDialogOk()">OK</button>`;
+  html += `<button type="button" class="btn btn-secondary finish-share"${card ? ' data-onclick="openCarte()"' : ' disabled'}>Partager</button>
+    <button type="button" class="btn finish-ok" data-onclick="finishDialogOk()">OK</button>`;
   const overlay = document.createElement('div');
   overlay.id = 'finish-overlay';
   overlay.className = 'finish-overlay';

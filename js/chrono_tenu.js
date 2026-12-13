@@ -16,7 +16,7 @@ let holdMenuRow = null;
 
 // Bouton de la gélule (appelé par setRowHtml)
 function holdButtonHtml(number) {
-  return `<button type="button" class="set-input hold-go" aria-label="Série ${number}, démarrer le chronomètre" onclick="holdOpen(this)">${HOLD_PLAY_SVG}<span>Démarrer</span></button>`;
+  return `<button type="button" class="set-input hold-go" aria-label="Série ${number}, démarrer le chronomètre" data-onclick="holdOpen(this)">${HOLD_PLAY_SVG}<span>Démarrer</span></button>`;
 }
 function holdSyncRow(row) {
   const input = row && row.querySelector('.weight-input');

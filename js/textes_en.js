@@ -339,7 +339,7 @@ const TEXTES_EN = {
  "Réinitialisation impossible": "Couldn't reset",
  "Erreur lors de la réinitialisation.": "Error while resetting.",
  "Poids total soulevé": "Total weight lifted", "Tendance :": "Trend:", "Tout": "All", "données insuffisantes": "not enough data",
- "Poids total soulevé (kg)": "Total weight lifted (kg)",
+ "Poids total soulevé (kg)": "Total weight lifted (kg)", "Volume cumulé (kg)": "Total volume (kg)", "Volume record": "Volume record",
  "Aucun entraînement": "No training",
  "Kilomètres": "Kilometers",
  "Cardio : distance (km)": "Cardio: distance (km)",
@@ -643,7 +643,17 @@ const TEXTES_EN = {
  "Point : minutes, puis secondes": "Decimal point: minutes, then seconds",
  "Point": "Decimal point",
  "Lest ou assistance": "Added weight or assistance",
- "Champ suivant": "Next field"
+ "Champ suivant": "Next field",
+ // 1.8.211 : données d'une version plus récente, restauration sûre
+ "Données plus récentes": "Newer data",
+ "Tes données viennent d'une version plus récente de l'app. Cette version les affiche mais ne les modifie pas, pour ne rien perdre.": "Your data comes from a newer version of the app. This version shows it but doesn't change it, so nothing gets lost.",
+ "Ouvre la version la plus récente pour enregistrer.": "Open the newest version to save.",
+ "Sauvegarde plus récente": "Newer backup",
+ "Cette sauvegarde vient d'une version plus récente de l'app : mets l'app à jour pour la restaurer. Rien n'a été modifié.": "This backup comes from a newer version of the app: update the app to restore it. Nothing was changed.",
+ "La sauvegarde n'a pas pu être gardée sur cet appareil (place pleine ou stockage bloqué) : tes données d'avant sont toujours là.": "The backup couldn't be kept on this device (storage full or blocked): your previous data is still there.",
+ "Restaurer une sauvegarde ?": "Restore a backup?",
+ "Restaurer quand même": "Restore anyway",
+ "Copie de la semaine": "Weekly copy",
 };
 
 const pl = (n, w) => `${n} ${w}${+n > 1 ? 's' : ''}`;
@@ -667,6 +677,7 @@ const MOTIFS_EN = [
   [/^(\d+) séances sans sauvegarde\. Touche « Sauvegarder » pour garder une copie\.$/, m => `${m[1]} workouts without a backup. Tap “Back up” to keep a copy.`],
   [/^Distance parcourue : (.+)$/, m => `Distance covered: ${m[1]}`],
   [/^Poids total soulevé : (.+)$/, m => `Total weight lifted: ${m[1]}`],
+  [/^Volume cumulé : (.+)$/, m => `Total volume: ${m[1]}`],
   [/^Décharge dans (\d+) séances?$/, m => `Deload in ${m[1]} workout${m[1] === '1' ? '' : 's'}`],
   [/^Décharge en cours$/, () => 'Deload in progress'],
   [/^Séance (\d+) sur (\d+) avant la fin du cycle de décharge$/, m => `Workout ${m[1]} of ${m[2]} before the end of the deload cycle`],

@@ -76,10 +76,10 @@ function shareCodeFrom(text) { const m = /[#&]prog=([\w-]+)/.exec(String(text ||
 
 // ---------- Envoi ----------
 function shareProgramButtonHtml() {
-  return `<button type="button" class="btn btn-secondary detail-share" onclick="openShareProgram()">${SHARE_SVG}Partager</button>`;
+  return `<button type="button" class="btn btn-secondary detail-share" data-onclick="openShareProgram()">${SHARE_SVG}Partager</button>`;
 }
 function shareItemHtml(ico, title, sub, fn) {
-  return `<button type="button" class="restore-item share-item" onclick="${fn}"><span class="share-ico">${ico}</span>
+  return `<button type="button" class="restore-item share-item" data-onclick="${fn}"><span class="share-ico">${ico}</span>
     <span class="restore-text"><span class="restore-name"><b>${title}</b></span><span class="restore-when">${sub}</span></span>
     <span class="share-chev">${SHARE_CHEVRON}</span></button>`;
 }
@@ -92,7 +92,7 @@ function openShareProgram() {
   openSheet(`<h3 class="sheet-title">Partager le programme</h3>
     <p class="sheet-text">${escapeHtml(p.name)} : ses séances et ses exercices, sans ton historique ni tes charges.</p>
     <div class="restore-list">${shareItemHtml(LINK_SVG, 'Envoyer le lien', 'WhatsApp, SMS, mail…', 'shareProgramLink()')}${shareItemHtml(QR_SVG, 'Afficher le QR code', 'À scanner face à face', 'showProgramQr()')}</div>
-    <button type="button" class="btn" onclick="closeSheet()">Fermer</button>`);
+    <button type="button" class="btn" data-onclick="closeSheet()">Fermer</button>`);
 }
 
 async function shareProgramLink() {
@@ -113,7 +113,7 @@ async function showProgramQr() {
   openSheet(`<h3 class="sheet-title small">${escapeHtml(p.name)}</h3>
     <p class="sheet-text center">Scanne ce QR code avec l'autre téléphone pour ajouter le programme.</p>
     <div class="invite-qr" data-url="${escapeHtml(url)}">${inviteQrSvg(url)}</div>
-    <button type="button" class="btn" onclick="closeSheet()">Fermer</button>`, { update: true });
+    <button type="button" class="btn" data-onclick="closeSheet()">Fermer</button>`, { update: true });
 }
 
 // ---------- Réception ----------
@@ -133,8 +133,8 @@ async function receiveProgramCode(code) {
   openSheet(`<h3 class="sheet-title center">${libre ? 'Séance libre reçue' : 'Programme reçu'}</h3>
     <p class="sheet-text center">« ${escapeHtml(p.name)} » ${where}</p>
     <ul class="miss-list">${rows}</ul>
-    <button type="button" class="btn" id="recv-add" onclick="addReceivedProgram()">Ajouter à mes programmes</button>
-    <button type="button" class="btn btn-secondary" onclick="closeSheet()">Annuler</button>`);
+    <button type="button" class="btn" id="recv-add" data-onclick="addReceivedProgram()">Ajouter à mes programmes</button>
+    <button type="button" class="btn btn-secondary" data-onclick="closeSheet()">Annuler</button>`);
   return true;
 }
 
@@ -178,7 +178,7 @@ window.addEventListener('hashchange', () => { if (state) receiveProgramFromLocat
 
 // Menu + : « Recevoir un programme »
 function receiveProgramButtonHtml() {
-  return `<button type="button" class="choose-recv" onclick="openReceiveProgram()">${QR_SVG}Recevoir un programme</button>`;
+  return `<button type="button" class="choose-recv" data-onclick="openReceiveProgram()">${QR_SVG}Recevoir un programme</button>`;
 }
 // 1.8.27 (co-auteur : Claude) : le scanner marche aussi sans le lecteur de Chrome (iPhone, Safari…) grâce à jsQR,
 // rangé dans l'app (js/jsqr.min.js) et chargé seulement à l'ouverture du scanner. Il suffit d'une caméra.
@@ -189,11 +189,11 @@ function openReceiveProgram() {
   // 1.8.120 (co-auteur : Claude) : « Scanner un QR code » d'abord, bouton principal noir, puis « ou », puis le champ du
   // lien et « Télécharger le programme » (avant « Voir le programme », gris quand le scanner existe) collé dessous
   const field = `<label class="ed-field recv-pen"><input id="recv-url" type="url" inputmode="url" placeholder="Colle le lien ici" autocomplete="off" aria-label="Lien du programme"><span class="ed-pen">${typeof PEN_SVG === 'string' ? PEN_SVG : ''}</span></label>
-    <button type="button" class="btn" onclick="receiveFromField()">Télécharger le programme</button>`;   // 1.8.140 : anthracite dans les deux cas
+    <button type="button" class="btn" data-onclick="receiveFromField()">Télécharger le programme</button>`;   // 1.8.140 : anthracite dans les deux cas
   openSheet(`<h3 class="sheet-title">Recevoir un programme</h3>
     <p class="sheet-text">${scan ? "Scanne le QR code qu'on t'a envoyé, ou colle son lien et clique pour télécharger." : "Colle le lien qu'on t'a envoyé et clique pour télécharger."}</p>
-    ${scan ? `<button type="button" class="btn recv-scan" onclick="openQrScanner()">Scanner un QR code</button><div class="recv-or" aria-hidden="true">ou</div>${field}<button type="button" class="btn btn-secondary recv-close" onclick="closeSheet()">Fermer</button>`
-      : `${field}<button type="button" class="btn btn-secondary recv-close" onclick="closeSheet()">Fermer</button>`}`);
+    ${scan ? `<button type="button" class="btn recv-scan" data-onclick="openQrScanner()">Scanner un QR code</button><div class="recv-or" aria-hidden="true">ou</div>${field}<button type="button" class="btn btn-secondary recv-close" data-onclick="closeSheet()">Fermer</button>`
+      : `${field}<button type="button" class="btn btn-secondary recv-close" data-onclick="closeSheet()">Fermer</button>`}`);
 }
 function receiveFromField() {
   const v = (document.getElementById('recv-url') || {}).value || '';
@@ -253,7 +253,7 @@ async function openQrScanner() {
   openSheet(`<h3 class="sheet-title center">Scanner un QR code</h3>
     <div class="qr-cam"><video id="qr-video" playsinline muted></video><span class="qr-frame" aria-hidden="true"></span></div>
     <p class="sheet-text center" id="qr-msg">Vise le QR code du programme.</p>
-    <button type="button" class="btn" onclick="closeSheet()">Annuler</button>`, { onClose: stopQrScanner });
+    <button type="button" class="btn" data-onclick="closeSheet()">Annuler</button>`, { onClose: stopQrScanner });
   let read;
   try {
     // caméra demandée tout de suite (geste de l'usager encore frais, utile sur iPhone), lecteur chargé en parallèle
