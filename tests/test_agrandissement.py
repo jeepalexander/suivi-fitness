@@ -17,7 +17,8 @@ def ok(n, c, extra=''):
 
 
 ZOOM = "parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-zoom'))"
-CUT = """()=>{const out=[];document.querySelectorAll('body *').forEach(e=>{if(e.offsetParent===null)return;
+# 1.8.216 : le titre de la Séance a une taille fixe et peut finir par « … » (son choix du 13 déc. : garder 28 px)
+CUT = """()=>{const out=[];document.querySelectorAll('body *').forEach(e=>{if(e.offsetParent===null||e.id==='page-title')return;
   if(getComputedStyle(e).textOverflow==='ellipsis'&&e.scrollWidth>e.clientWidth+1)out.push((e.textContent||'').trim().slice(0,30))});return out}"""
 NAV = """()=>{const n=document.querySelector('nav').getBoundingClientRect();return [...document.querySelectorAll('nav button')]
   .filter(b=>{const r=b.getBoundingClientRect();return r.right>n.right-2||r.left<n.left+2}).map(b=>b.getAttribute('aria-label'))}"""
