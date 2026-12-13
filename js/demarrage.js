@@ -53,3 +53,26 @@
     setTimeout(function () { document.documentElement.classList.remove('ouverture'); }, 3000);
   } catch (e) {}
 })();
+
+// 1.8.217 (co-auteur : Claude) : vrai plein écran sur Android. Au lancement de l'app installée par Chrome, Android
+// garde parfois vide mais visible la bande de la barre d'état (heure, notifications) : la fenêtre a été mise en page
+// avant que Chrome sache que la page s'étend sous la caméra (viewport-fit=cover). Un appui long sur le bouton des apps
+// récentes la refaisait. Ici, au premier toucher (et après un retour d'une autre app ou une sortie du plein écran),
+// la page redemande le plein écran à Chrome, ce qui refait la mise en page. Chrome exige un geste : rien au lancement.
+(function () {
+  try {
+    if (!/Android/i.test(navigator.userAgent)) return;
+    if (!window.matchMedia || !window.matchMedia('(display-mode: fullscreen)').matches) return;
+    var el = document.documentElement;
+    if (!el.requestFullscreen) return;
+    var enCours = false;
+    function pleinEcran() {
+      if (enCours || document.fullscreenElement) return;
+      enCours = true;
+      var fin = function () { enCours = false; };
+      try { el.requestFullscreen({ navigationUI: 'hide' }).then(fin, fin); } catch (e) { fin(); }
+    }
+    document.addEventListener('pointerup', pleinEcran, { capture: true, passive: true });
+    document.addEventListener('click', pleinEcran, { capture: true, passive: true });
+  } catch (e) {}
+})();

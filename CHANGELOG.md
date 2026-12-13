@@ -8,6 +8,13 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.217] - 2026-12-13
+### 📱 Vrai plein écran sur Android (co-auteur : Claude)
+- Application installée par Chrome sur Android : au lancement, la bande de la barre d'état (heure, notifications) restait parfois vide mais visible en haut de l'écran, jusqu'à un appui long sur le bouton des apps récentes. Au premier toucher sur l'écran, l'app redemande maintenant le plein écran à Chrome, ce qui fait disparaître cette bande. Redemandé aussi au toucher qui suit une sortie du plein écran (bouton retour, retour d'une autre app). Chrome exige un geste : rien ne se passe avant le premier toucher. Rien ne change dans le navigateur, sur iPhone ni sur ordinateur (`js/demarrage.js`).
+- `tests/test_plein_ecran.py` : 12 contrôles de plus (36).
+
+---
+
 ## [1.8.216] - 2026-12-13
 ### Séance (co-auteur : Claude)
 - Bandeau du haut d'une séance de programme sur une seule ligne de titre : flèche retour, pastille de la séance, nom de la séance (28 px) et nom du programme en petit dessous ; le bandeau a la hauteur de celui d'une séance unique (sa demande).
