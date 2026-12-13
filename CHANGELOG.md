@@ -8,6 +8,13 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.223] - 2026-12-13
+### Mise à jour (co-auteur : Claude)
+- Après la 1.8.222, styles revenus mais Progression vide sur son téléphone (bouton du choix vide, bloc violet sans graphique) : d'autres fichiers gardés depuis la 1.8.220 / 1.8.221 étaient sans doute abîmés aussi. Cette version ne reprend rien des anciens caches (`REPRISE_PERMISE = false` dans `sw.js`, à remettre à `true` à la version suivante) et remplace d'office une 1.8.220, 1.8.221 ou 1.8.222 acceptée.
+- `tests/test_telechargements.py` : le contrôle « seuls les fichiers changés téléchargés » s'adapte quand la reprise est coupée.
+
+---
+
 ## [1.8.222] - 2026-12-13
 ### Mise à jour (co-auteur : Claude)
 - Après la 1.8.220 / 1.8.221, l'app s'affichait sans aucun style sur son téléphone (feuilles de style du cache illisibles). Le service worker ne reprend plus jamais une feuille de style d'un ancien cache (toujours retéléchargée), refuse et retélécharge une feuille de style gardée sans le type `text/css`, et remplace d'office une version 1.8.220 ou 1.8.221 acceptée, sans attendre « Installer maintenant » (`sw.js`).
