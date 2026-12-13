@@ -62,13 +62,16 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
         </button>
         <span id="seance-prog-ico" class="prog-ico" aria-hidden="true"></span>
-        <h1 id="page-title">Programmes</h1>
+        <span id="seance-badge" class="type-pill type-pill-A" hidden>A</span><!-- 1.8.216 : pastille entre la flèche retour et le nom de la séance -->
+        <div class="page-title-text">
+          <h1 id="page-title">Programmes</h1>
+          <span id="seance-title-prog" class="seance-title-prog" hidden></span><!-- 1.8.216 : nom du programme, en petit sous le nom de la séance -->
+        </div>
       </div>
     </div>
 
     <div id="seance-sticky" class="seance-sticky">
     <div id="seance-head" class="session-head">
-      <span id="seance-badge" class="type-pill type-pill-A">A</span>
       <div class="session-head-text">
         <span id="seance-overline" class="overline" hidden></span>
         <span id="seance-type-title" class="session-name">Séance</span>
@@ -80,9 +83,9 @@
 
     <div class="workout-progress">
       <div class="workout-progress-row">
-        <div class="workout-counts"><!-- 1.7.48 : séries et durée empilées, à la hauteur du bouton de pause -->
+        <div class="workout-counts"><!-- 1.7.48 : séries et volume empilés, à la hauteur du bouton de pause -->
           <span><strong id="sets-progress-text">0 / 0</strong> séries</span>
-          <span class="workout-duration"><span id="workout-duration-label">Durée :</span> <strong id="workout-duration-display" data-onclick="toggleWorkoutTimer()">00:00</strong></span>
+          <span class="workout-volume"><span id="workout-volume-label">Volume cumulé :</span> <strong id="workout-volume-display">0 kg</strong></span><!-- 1.8.216 : à la place de la durée (toujours dans le menu) -->
         </div>
         <button id="timer-btn" class="timer-btn" data-onclick="toggleRestTimer()">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 3h6"/></svg>

@@ -100,6 +100,7 @@
   "1.8.213": [],
   "1.8.214": ["Trophées : nouveau trophée « Volume record », gagné quand une séance dépasse le tonnage de toutes les précédentes. Son bouton de partage envoie l'affiche de la séance.", "Progression : le graphique violet s'appelle maintenant « Volume cumulé »."],
   "1.8.215": [],
+  "1.8.216": ["Pendant une séance, le bandeau du haut est plus compact : le nom de la séance, avec celui du programme en petit, et le volume cumulé à la place de la durée (la durée reste dans le menu)."],
   "en": {
     "1.8.138": ["New: the app is now available in English. Choose your language in Settings.", "Every exercise has a French and an English name, and search works in both.", "Exercise guides have been reviewed: corrected instructions, sources at the bottom, key info on one line under the name, and four new pictures.", "Small wording fixes in French."],
     "1.8.140": ["Main buttons all share the same colour, and every window has a button to close it.", "Input fields have the same shade on every screen.", "Actions that erase something are in red.", "The back arrow is always at the top left.", "Numbers use a decimal point: 57.5 kg, 84.1 T."],
@@ -111,6 +112,7 @@
     "1.8.209": ["Every record now has its own poster to share, with a drawing matching the exercise, including cardio and bodyweight."],
     "1.8.210": ["In History, tap a session then \"Share\" to send a poster of its volume. Duration records have their own poster too."],
     "1.8.211": ["Your workouts use your phone's date and time, even after midnight.", "Restoring a backup is safer: if something is wrong, nothing changes.", "Google Drive also keeps a weekly copy.", "The app opens on a dark background."],
-    "1.8.214": ["Trophies: new “Volume record” trophy, earned when a workout beats the total weight of all previous ones. Its share button sends the workout's card.", "Progress: the purple chart is now called “Total volume”."]
+    "1.8.214": ["Trophies: new “Volume record” trophy, earned when a workout beats the total weight of all previous ones. Its share button sends the workout's card.", "Progress: the purple chart is now called “Total volume”."],
+    "1.8.216": ["During a workout, the top banner is more compact: the session name, with the program name in small type, and the total volume instead of the time (the time stays in the menu)."]
   }
 }

@@ -456,10 +456,9 @@ select.filter-select { -webkit-appearance: none; appearance: none; padding-right
 .workout-progress-row { display: flex; justify-content: space-between; align-items: center; gap: 13px; font-size: 17px; color: var(--text-muted); }
 .workout-counts { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 44px; min-width: 0; } /* 1.7.48 : séries puis durée, dans la hauteur du bouton de pause (44 px) */
 .workout-counts > span { line-height: 1.05; }
-.workout-counts > .workout-duration { font-size: 13px; line-height: 1.05; }
+.workout-counts > .workout-volume { font-size: 13px; line-height: 1.05; } /* 1.8.216 : volume cumulé à la place de la durée */
 .workout-progress-row strong { color: var(--text); font-weight: 600; }
 #sets-progress-text { font-family: var(--font-display); font-size: 22px; font-weight: 700; }
-#workout-duration-display { cursor: pointer; }
 .progress-track { height: 8px; background: var(--fill); border-radius: 999px; overflow: hidden; }
 .progress-fill { height: 100%; width: 0; border-radius: 999px; background: var(--indigo); transition: width var(--t-normal) ease; }
 #tab-seance .warmup-note { margin: 5px 0 13px; } /* 1.8.18 : dans l'exercice ouvert, au-dessus des intitulés */
@@ -1782,3 +1781,13 @@ body[data-tab="seance"].editing-seance .page-header, body[data-tab="seance"].edi
 
 /* 1.8.212 (co-auteur : Claude) : animation d'ouverture ; masqué jusqu'au départ de l'animation (js/demarrage.js, js/programmes.js) */
 html.ouverture #app-wallpaper, html.ouverture header, html.ouverture main, html.ouverture nav { opacity: 0; }
+
+/* 1.8.216 (co-auteur : Claude) : séance d'un programme sur une seule ligne de titre : flèche retour, pastille,
+   nom de la séance (28 px, la taille de l'ancienne 2e ligne) et nom du programme en petit dessous ;
+   le bloc tient dans la hauteur de la flèche, comme le titre d'une séance unique. */
+.page-title-text { flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+#seance-badge[hidden], .seance-title-prog[hidden] { display: none; }
+body[data-tab="seance"].seance-prog #page-title { font-size: 28px; }
+body[data-tab="seance"] #page-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* 1.8.216 : une seule ligne, taille fixe, « … » si trop long (son choix) */
+.seance-title-prog { font-size: 13px; font-weight: 600; line-height: 1.15; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body:not([data-tab="seance"]) #seance-badge, body:not([data-tab="seance"]) .seance-title-prog { display: none; }

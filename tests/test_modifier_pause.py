@@ -39,7 +39,7 @@ with Srv() as base, sync_playwright() as p:
     pg.click('#modal-edit-btn'); pg.wait_for_timeout(500)
     check("onglet Séance ouvert", pg.evaluate("document.body.dataset.tab") == 'seance')
     check("titre = programme en pause, pas le programme en cours",
-          pg.inner_text('#page-title') == 'Ancien programme', f"{pg.inner_text('#page-title')!r} (en cours : {info['active']!r})")
+          pg.inner_text('#seance-title-prog') == 'Ancien programme', f"{pg.inner_text('#seance-title-prog')!r} (en cours : {info['active']!r})")
     check("workoutDef = le programme de la séance", pg.evaluate("workoutDef && workoutDef.programId") == 'prog-pause-test')
     check("pastille = séance d'origine", pg.inner_text('#seance-badge') == info['key'], pg.inner_text('#seance-badge'))
     check("bandeau « Modification » en haut (titre et nom de la séance masqués, pas de message flottant)", pg.evaluate("getComputedStyle(document.getElementById('edit-banner')).display==='block' && getComputedStyle(document.querySelector('.page-header')).display==='none' && getComputedStyle(document.getElementById('seance-head')).display==='none' && /chargée dans le formulaire/.test(document.getElementById('edit-banner-text').innerText)"))
@@ -54,11 +54,11 @@ with Srv() as base, sync_playwright() as p:
     pg.evaluate("switchTab('progression')"); pg.wait_for_timeout(300)
     pg.evaluate("switchTab('seance')"); pg.wait_for_timeout(300)
     check("après un aller-retour : toujours la séance en modification", pg.evaluate("workoutDef && workoutDef.programId") == 'prog-pause-test'
-          and pg.inner_text('#page-title') == 'Ancien programme')
+          and pg.inner_text('#seance-title-prog') == 'Ancien programme')
     # Annuler la modification : retour à la séance du programme en cours
     pg.evaluate("cancelEditSession()"); pg.wait_for_timeout(300)
     pg.evaluate("switchTab('seance')"); pg.wait_for_timeout(300)
-    check("après « Annuler » : séance du programme en cours", pg.inner_text('#page-title') == info['active'], pg.inner_text('#page-title'))
+    check("après « Annuler » : séance du programme en cours", pg.inner_text('#seance-title-prog') == info['active'], pg.inner_text('#seance-title-prog'))
     check("aucune erreur JavaScript", not errs, str(errs))
     br.close()
 

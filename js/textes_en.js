@@ -573,7 +573,7 @@ const TEXTES_EN = {
  "série": "set",
  "PAUSE": "ADAPTIVE",
  "ADAPTATIVE": "REST",
- "Durée :": "Time:",
+ "Durée :": "Time:", "Volume cumulé :": "Total volume:",
  "Durée": "Time",
  "Réps": "Reps",
  "reps": "reps",

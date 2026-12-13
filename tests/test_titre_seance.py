@@ -19,8 +19,13 @@ with Srv() as base, sync_playwright() as p:
         ctx, pg, errs = newpage(br, w, 844, pref=scheme)
         pg.goto(base + 'index.html'); pg.wait_for_timeout(800)
         pg.evaluate("switchTab('seance')"); pg.wait_for_timeout(400)
-        check(tag + 'titre = nom du programme actif', pg.inner_text('#page-title') == 'Hypertrophie', pg.inner_text('#page-title'))
-        check(tag + 'nom de la séance toujours sous le titre', pg.inner_text('#seance-type-title') == 'Presse / Développé')
+        check(tag + '1.8.216 : titre = nom de la séance, nom du programme en petit dessous, pastille devant', pg.inner_text('#page-title') == 'Presse / Développé'
+              and pg.inner_text('#seance-title-prog') == 'Hypertrophie' and pg.is_visible('#seance-badge') and pg.inner_text('#seance-badge') == 'A' and not pg.is_visible('#seance-head'), pg.inner_text('#page-title'))
+        hb = pg.evaluate("(()=>{const r=s=>document.querySelector(s).getBoundingClientRect();const b=r('#seance-back'),t=r('.page-title-text');return [b.top,b.bottom,t.top,t.bottom]})()")
+        check(tag + '1.8.216 : titre et nom du programme dans la hauteur de la flèche retour (à 2 px près)', hb[2] >= hb[0] - 2 and hb[3] <= hb[1] + 2, hb)
+        check(tag + '1.8.216 : nom de la séance sur une ligne, 28 px', pg.evaluate("parseFloat(getComputedStyle(document.getElementById('page-title')).fontSize)") == 28
+              and pg.evaluate("document.getElementById('page-title').getBoundingClientRect().height") < 40, pg.evaluate("getComputedStyle(document.getElementById('page-title')).fontSize"))
+        check(tag + '1.8.216 : volume cumulé sous le compteur de séries (plus de durée)', pg.inner_text('.workout-counts .workout-volume') == 'Volume cumulé : 0 kg' and pg.locator('#workout-duration-display').count() == 0, pg.inner_text('.workout-counts .workout-volume'))
         check(tag + "1.8.95 : flèche retour (44 px) devant le titre, à la place de l'icône du programme", pg.is_visible('#seance-back') and not pg.is_visible('#seance-prog-ico')
               and pg.evaluate("document.querySelector('#seance-back').getBoundingClientRect().right") < pg.evaluate("document.querySelector('#page-title').getBoundingClientRect().left")
               and pg.evaluate("document.querySelector('#seance-back').getBoundingClientRect().width") == 44)
@@ -34,17 +39,20 @@ with Srv() as base, sync_playwright() as p:
         # 1.8.202 : plus de chrono sous un cardio : rien sous la ligne tant que la série n'est pas validée
         check(tag + 'aucune pastille sous une ligne cardio non validée', not pg.is_visible('#exercises-list .exercise-item .cardio-pace'))
 
-        # nom long : le titre descend sous le bouton
-        pg.evaluate("switchTab('seance'); getProgram('hypertrophie').name='Force printemps haut du corps'; initWorkoutForm()"); pg.wait_for_timeout(300)
-        t, b = pg.evaluate(f"({RECT})('#page-title')"), pg.evaluate(f"({RECT})('#timer-btn')")
-        check(tag + 'nom long : titre affiché sur deux lignes, à sa hauteur normale, sans débordement',
-              pg.inner_text('#page-title') == 'Force printemps haut du corps' and t['t'] == t_prog['t'] and not pg.evaluate(OVERFLOW_JS)['out'], f'{t} {t_prog}')
+        # 1.8.216 : nom long : taille fixe (28 px), coupé par « … », sur une ligne, bandeau de même hauteur (son choix)
+        pg.evaluate("switchTab('seance'); getProgram('hypertrophie').sessions[0].name='Force printemps haut du corps et gainage'; initWorkoutForm()"); pg.wait_for_timeout(300)
+        t = pg.evaluate(f"({RECT})('#page-title')")
+        lg = pg.evaluate("(()=>{const h=document.getElementById('page-title'),c=getComputedStyle(h);return {fs:parseFloat(c.fontSize),ell:c.textOverflow,cut:h.scrollWidth>h.clientWidth}})()")
+        check(tag + 'nom long : une ligne à 28 px, coupée par « … », même hauteur, sans débordement',
+              pg.inner_text('#page-title') == 'Force printemps haut du corps et gainage' and lg['fs'] == 28 and lg['ell'] == 'ellipsis' and lg['cut']
+              and t['b'] - t['t'] < 40 and pg.evaluate(f"({RECT})('#seance-back')")['t'] == ico_prog['t'] and not pg.evaluate(OVERFLOW_JS)['out'], f'{t} {lg}')
         # séance libre : icône 1× + nom, rien d'autre
         pg.evaluate("""(()=>{const p=JSON.parse(JSON.stringify(state.programs[0]));p.id='lib1';p.kind='libre';p.name='Dorsaux';p.sessions=[Object.assign(p.sessions[0],{key:'',name:'Dorsaux'})];state.programs.push(p);activateProgram('lib1');})()"""); pg.wait_for_timeout(300)
         pg.evaluate("switchTab('seance')"); pg.wait_for_timeout(300)
         check(tag + 'séance libre (1.8.18) : échauffement dans son 1er exercice de force', pg.evaluate("(document.getElementById('warmup-note').closest('.exercise-item')||{dataset:{}}).dataset.ex") == pg.evaluate("[...document.querySelectorAll('#exercises-list .exercise-item')].map(e=>e.dataset.ex).find(n=>!exInfo(n).cardio)") and not pg.evaluate("document.getElementById('warmup-note').hidden"))
-        check(tag + 'séance libre : titre et flèche retour à la même hauteur que pour un programme', pg.evaluate(f"({RECT})('#page-title')")['t'] == t_prog['t'] and pg.evaluate(f"({RECT})('#seance-back')")['t'] == ico_prog['t'] and pg.evaluate(f"({RECT})('#seance-back')")['b'] == ico_prog['b'], f"{t_prog} {ico_prog}")
-        check(tag + 'séance libre : flèche retour + nom en titre, plus de ligne pastille / nom (1.7.41, 1.8.95)', pg.inner_text('#page-title') == 'Dorsaux'
+        check(tag + 'séance libre : flèche retour à la même hauteur que pour un programme (1.8.216 : même hauteur de bandeau)', abs(pg.evaluate(f"({RECT})('#seance-back')")['t'] - ico_prog['t']) <= 1.5, f"{pg.evaluate(f'({RECT})(\'#seance-back\')')} {ico_prog}")
+        check(tag + 'séance libre : flèche retour, « 1× » (1.8.216) et nom en titre, plus de ligne pastille / nom (1.7.41, 1.8.95)', pg.inner_text('#page-title') == 'Dorsaux'
+              and pg.is_visible('#seance-badge') and pg.inner_text('#seance-badge') == '1×' and 'type-pill-libre' in pg.get_attribute('#seance-badge', 'class')
               and pg.is_visible('#seance-back') and not pg.is_visible('#seance-head') and not pg.evaluate(OVERFLOW_JS)['out'])
         pg.evaluate("switchTab('programme')"); pg.wait_for_timeout(200)
         hauteurs = {}
