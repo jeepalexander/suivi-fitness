@@ -35,6 +35,8 @@ with Srv() as base, sync_playwright() as p:
     check('animation : fond, haut, salutation, menu et programmes animés',
           not a['cls'] and a['fond'] and a['haut'] and a['greet'] and a['menu'] and a['prog'] >= 2, a)
     check('durée totale réglée (1,37 s)', abs(a['max'] - 1370) < 5, a['max'])
+    rot = pg.evaluate("getComputedStyle(document.querySelector('.prog-greet')).transform")
+    check('salutation : rotation de -2° gardée pendant l\'animation (1.8.213)', rot.startswith('matrix(') and abs(float(rot[7:].split(',')[1])) > 0.03, rot)
     o = pg.evaluate(OPAC)
     check('au départ : programmes encore invisibles', float(pg.evaluate("getComputedStyle(document.querySelector('.prog-tile')).opacity")) < 0.05, o)
     # les boutons sont utilisables pendant l'animation
@@ -51,7 +53,7 @@ with Srv() as base, sync_playwright() as p:
     pg.add_init_script("window.__ouvertureTest=1;localStorage.setItem('h49_wallpaper','bienvenue')")
     pg.goto(base + 'index.html'); pg.wait_for_timeout(150)
     a = pg.evaluate(ANIMS)
-    mouv = pg.evaluate("document.getAnimations().some(a=>a.effect.getKeyframes().some(k=>k.transform&&k.transform!=='none'&&!/translateY\\(0px\\)/.test(k.transform)))")
+    mouv = pg.evaluate("document.getAnimations().some(a=>a.effect.getKeyframes().some(k=>k.translate&&!/^0(px)? 0(px)?$|^0px$|^0$/.test(k.translate)))")
     check('réduire les animations : court et sans mouvement', a['max'] <= 300 and not mouv, (a, mouv))
     pg.wait_for_timeout(400)
     check('réduire les animations : tout visible ensuite', all(x in ('1', '-') for x in pg.evaluate(OPAC)))

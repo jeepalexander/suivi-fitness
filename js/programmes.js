@@ -1416,7 +1416,8 @@ function playOpeningAnimation() {
         const [depart, duree, px] = reglage[k];
         groupes[k].forEach(el => {
           if (!el) return;
-          el.animate([{ opacity: 0, transform: `translateY(${px}px)` }, { opacity: 1, transform: 'none' }],
+          // 1.8.213 : propriété translate (et non transform), pour garder la rotation de la salutation (-2°)
+          el.animate([{ opacity: 0, translate: `0 ${px}px` }, { opacity: 1, translate: '0 0' }],
             { duration: duree, delay: depart, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
         });
       });
