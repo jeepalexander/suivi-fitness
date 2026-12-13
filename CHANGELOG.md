@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.224] - 2026-12-13
+### Mise à jour (co-auteur : Claude)
+- Reprise des fichiers inchangés depuis l'ancien cache rétablie (`REPRISE_PERMISE = true` dans `sw.js`), coupée en 1.8.223 pour la réparation : une mise à jour ne retélécharge de nouveau que les fichiers modifiés (et les feuilles de style, toujours retéléchargées depuis la 1.8.222).
+
+---
+
 ## [1.8.223] - 2026-12-13
 ### Mise à jour (co-auteur : Claude)
 - Après la 1.8.222, styles revenus mais Progression vide sur son téléphone (bouton du choix vide, bloc violet sans graphique) : d'autres fichiers gardés depuis la 1.8.220 / 1.8.221 étaient sans doute abîmés aussi. Cette version ne reprend rien des anciens caches (`REPRISE_PERMISE = false` dans `sw.js`, à remettre à `true` à la version suivante) et remplace d'office une 1.8.220, 1.8.221 ou 1.8.222 acceptée.
