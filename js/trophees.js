@@ -91,7 +91,8 @@ function trophyListHtml(t) {
       <span class="record-value">${fmtNum(v.cur / 1000, { maximumFractionDigits: 2 })} t</span>
       <button type="button" class="record-share" aria-label="Partager le record" data-id="${escapeHtml(String(v.id))}" data-onclick="partagerVolumeListe(this)">${SHARE_SVG}</button></div>` : '';
   const streak = volume + t.milestones.map(e => `<div class="record-item record-milestone">
-      <span class="record-exercise">${recordIcon('streak')}<span>Trophée de régularité</span></span><span class="record-value">${e.n} séances</span></div>`).join('');
+      <span class="record-exercise">${recordIcon('streak')}<span>Trophée de régularité</span></span><span class="record-value">${e.n} séances</span>
+      <button type="button" class="record-share" aria-label="Partager le record" data-n="${e.n}" data-onclick="partagerRegulariteListe(this)">${SHARE_SVG}</button></div>`).join('');
   const strength = t.records.filter(r => !r.cardio).map(line).join('');
   const cardio = t.records.filter(r => r.cardio).map(line).join('');
   const html = block('streak', streak) + block('strength', strength) + block('cardio', cardio);

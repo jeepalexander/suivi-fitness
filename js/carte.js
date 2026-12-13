@@ -4,7 +4,7 @@
 // de séance ou depuis Progression par exercice. Dessins (dossier carte/) tirés de la maquette de l'autrice ; textes sans accents, à sa demande.
 
 const CARTE_INK = '#101012', CARTE_PAPER = '#F8F7F3';
-const CARTE_FONTS = [['CarteB', 900, 'barlow-latin-900-normal'], ['CarteC', 700, 'barlow-condensed-latin-700-normal'], ['CarteC', 800, 'barlow-condensed-latin-800-normal']];
+const CARTE_FONTS = [['CarteB', 900, 'barlow-latin-900-normal'], ['CarteC', 700, 'barlow-condensed-latin-700-normal'], ['CarteC', 800, 'barlow-condensed-latin-800-normal'], ['CarteS', 700, 'old-standard-tt-latin-700-normal']];
 // Dessin central selon le matériel de l'exercice (maquettes de l'autrice) : place { x, y, l } sur la carte de 1080 × 1920
 const CARTE_VISUELS = {
   barre: { x: 118, y: 1057, l: 828 },   // le disque de gauche passe devant le bas de « KG »
@@ -28,8 +28,14 @@ const CARTE_VISUELS = {
   bras: { x: 270, y: 1080, l: 540 },
   kettle: { x: 305, y: 1070, l: 470 },
   // record de volume de la séance : le casque
-  casque_volume: { x: 375, y: 1070, l: 330 }
+  casque_volume: { x: 375, y: 1070, l: 330 },
+  // trophée de régularité (séances cumulées) : le calendrier gravé, chiffres effacés et réécrits selon le palier
+  regularite: { x: 80, y: 900, l: 920 }
 };
+// Ses 35 cases, de droite à gauche et ligne par ligne comme sur son dessin (« 1 » en haut à droite, la coche en 32e) :
+// coins haut gauche, haut droit et bas gauche, en fractions de la largeur du dessin (prep_calendrier.py, assets_carte)
+const CARTE_CASES = [[[0.7001,0.0802],[0.761,0.0772],[0.7142,0.1477]],[[0.6258,0.0839],[0.6882,0.0809],[0.6392,0.1529]],[[0.5479,0.0876],[0.6132,0.0839],[0.5612,0.1581]],[[0.4677,0.0913],[0.5353,0.0876],[0.4811,0.1633]],[[0.3846,0.095],[0.4551,0.0921],[0.3979,0.1693]],[[0.2977,0.0995],[0.3712,0.0958],[0.3103,0.1745]],[[0.2086,0.1039],[0.2843,0.1002],[0.2197,0.1804]],[[0.7164,0.1611],[0.778,0.1566],[0.7313,0.2294]],[[0.6422,0.1656],[0.7045,0.1618],[0.6555,0.2353]],[[0.5635,0.1715],[0.6295,0.167],[0.5768,0.242]],[[0.4833,0.1767],[0.5509,0.1722],[0.4967,0.2487]],[[0.4001,0.1826],[0.4707,0.1774],[0.4128,0.2561]],[[0.3125,0.1886],[0.3868,0.1834],[0.3259,0.2635]],[[0.222,0.1945],[0.2992,0.1893],[0.2346,0.271]],[[0.7335,0.242],[0.7958,0.2368],[0.7483,0.3118]],[[0.6578,0.2487],[0.7216,0.2428],[0.6719,0.3192]],[[0.5798,0.2554],[0.6451,0.2494],[0.5939,0.3274]],[[0.4989,0.2628],[0.5672,0.2569],[0.5122,0.3356]],[[0.415,0.2695],[0.4863,0.2635],[0.4284,0.3445]],[[0.3274,0.2769],[0.4016,0.271],[0.3408,0.3534]],[[0.2368,0.2851],[0.3148,0.2784],[0.2494,0.3623]],[[0.7506,0.3244],[0.8137,0.3185],[0.7654,0.3957]],[[0.6748,0.3326],[0.7387,0.3259],[0.6889,0.4046]],[[0.5961,0.3408],[0.6622,0.3341],[0.6102,0.4143]],[[0.5152,0.3497],[0.5835,0.3422],[0.5286,0.4239]],[[0.4306,0.3586],[0.5019,0.3512],[0.4439,0.4343]],[[0.3437,0.3675],[0.4172,0.3601],[0.3563,0.4454]],[[0.2517,0.3771],[0.3296,0.369],[0.265,0.4566]],[[0.7684,0.4091],[0.8315,0.4009],[0.784,0.4826]],[[0.6919,0.418],[0.7558,0.4098],[0.7068,0.4944]],[[0.6132,0.4284],[0.6793,0.4195],[0.6281,0.5063]],[[0.5316,0.4388],[0.5999,0.4298],[0.5464,0.5182]],[[0.4469,0.4484],[0.5182,0.4402],[0.461,0.5308]],[[0.3593,0.4595],[0.4336,0.4506],[0.3734,0.5434]],[[0.2673,0.4714],[0.3452,0.461],[0.2814,0.5575]]];
+const CARTE_ROUGE = '#C62828';
 const CARTE_POULIE = ['tirage vertical', 'tirage horizontal', 'tirage bras tendus', 'tirage facial', 'extension triceps'];
 const CARTE_MACHINE = ['leg extension', 'leg extension unilateral', 'leg curl', 'leg curl assis'];
 
@@ -139,6 +145,32 @@ function carteDataSeance(h) {
   const record = prev > 0 && cur > prev && !h.isDeload;
   const nom = record ? '' : carteMajuscules(h.kind === 'libre' ? (historyProgramName(h) || h.sessionName || 'Séance libre') : `Séance ${h.sessionKey || h.type}`);
   return carteDataVolume(h, cur, prev, nom);
+}
+
+// 1.8.221 : affiche d'un trophée de régularité (10, 25, 50… séances) : « 50 SÉANCES RÉALISÉES » en texte droit, le
+// calendrier gravé avec la case du palier en rouge ; pied : jour du palier, semaines depuis la 1re séance, moyenne par semaine
+function carteDataRegularite(n) {
+  const dates = (state.history || []).filter(e => e.date).map(e => e.date).sort();
+  if (n < 1 || dates.length < n) return null;
+  const jours = Math.max(1, dayNumOf(dates[n - 1]) - dayNumOf(dates[0]) + 1), semaines = Math.max(1, Math.ceil(jours / 7));
+  return Object.assign(carteEntete({ date: dates[n - 1] }, ''), {
+    exercice: carteMajuscules('Trophée de régularité'),
+    visuel: 'regularite',
+    poids: String(n),
+    lignes: [String(n), carteMajuscules('Séances'), carteMajuscules('réalisées')],   // texte droit, sans perspective
+    plus: '',
+    milieuTitre: carteMajuscules('Semaines'),
+    milieu: String(semaines),
+    droiteTitre: carteMajuscules('Par semaine'),
+    droite: carteNombre(n / semaines, 1)
+  });
+}
+
+function partagerRegulariteListe(button) {
+  const data = carteDataRegularite(Number(button.dataset.n));
+  if (!data) return;
+  cartePreparer(data);
+  openCarte();
 }
 
 // Affiche d'un record de cardio : allure, vitesse, rythme ou durée ; distance (ou étages) et durée de la série record
@@ -330,6 +362,43 @@ function cartePinceau(g, x0, y0, x1, y1, th) {
   }
 }
 
+// Trophée de régularité : lignes droites, chacune à la largeur de l'affiche (880 px), hauteur plafonnée (« 25 »)
+function carteLignes(g, lignes) {
+  let y = 392;
+  lignes.forEach((t, i) => {
+    t = carteSansAccent(t);
+    g.font = '900 100px CarteB';
+    const m = g.measureText(t), k = Math.min(880 / m.width, i ? 2.2 : 2.8);
+    const size = Math.floor(100 * k);
+    g.font = `900 ${size}px CarteB`;
+    const mm = g.measureText(t), haut = mm.actualBoundingBoxAscent;
+    g.fillStyle = CARTE_INK; g.textAlign = 'center';
+    g.fillText(t, 540, y + haut);
+    y += haut + (i ? 26 : 34);
+  });
+}
+
+// Chiffres du calendrier : 1 à 31 jusqu'au palier de 31 séances, sinon les 31 séances finissant au palier ;
+// le palier en blanc sur une case rouge, la coche ensuite. Chaque chiffre suit l'inclinaison de sa case.
+function carteCalendrier(g, place, n) {
+  const debut = n > 31 ? n - 30 : 1;
+  CARTE_CASES.slice(0, 31).forEach(([hg, hd, bg], p) => {
+    const v = debut + p, pt = ([x, y]) => [place.x + x * place.l, place.y + y * place.l];
+    const [a, b, c] = [pt(hg), pt(hd), pt(bg)];
+    g.save();
+    g.setTransform((b[0] - a[0]) / 100, (b[1] - a[1]) / 100, (c[0] - a[0]) / 100, (c[1] - a[1]) / 100, a[0], a[1]);
+    const t = String(v);
+    let size = 60;
+    g.font = `700 ${size}px CarteS`;
+    while (g.measureText(t).width > 80 && size > 20) g.font = `700 ${--size}px CarteS`;
+    if (v === n) { g.fillStyle = CARTE_ROUGE; g.fillRect(4, 4, 92, 92); }   // la case du palier : fond rouge, chiffre blanc
+    g.fillStyle = v === n ? '#FFFFFF' : CARTE_INK;
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    g.fillText(t, 50, 50 + size * .35);
+    g.restore();
+  });
+}
+
 // Dessine la carte et renvoie le canvas
 async function carteDessiner(o) {
   const { visuels, autres: [casque, lion, calendrier, kettle, logo] } = await carteLoadAssets();
@@ -355,13 +424,15 @@ async function carteDessiner(o) {
     carteTrait(g, 540 + half, 296, 980, 296, 5);
   });
   const F = '900 300px CarteB';
-  bloc(.9, 348, 394, () => {
+  if (o.lignes) carteLignes(g, o.lignes);
+  else bloc(.9, 348, 394, () => {
     carteQuad(g, o.mot || 'RECORD', F, [[100, 348], [980, 348], [980, 560], [100, 668]]);
     carteQuad(g, o.poids, F, [[100, 676], [980, 568], [980, 975], [100, 917]]);
     // « TONNES » remplit toute la largeur ; le gain passe alors dessous, à droite du casque
     carteQuad(g, o.unite, F, o.large ? [[100, 925], [980, 965], [980, 1120], [100, 1232]] : [[100, 925], [640, 961], [640, 1118], [100, 1232]]);
   });
   g.drawImage(dessin, place.x, place.y, place.l, place.l * dessin.height / dessin.width);
+  if (o.visuel === 'regularite') carteCalendrier(g, place, Number(o.poids));
   if (o.plus) bloc(.9, 348, 394, () => {
     const dx = o.large ? 80 : 0, dy = o.large ? 195 : 0;
     cartePinceau(g, 660 + dx, 1052 + dy, 1010, 1020 + dy, 96);

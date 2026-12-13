@@ -8,6 +8,14 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.221] - 2026-12-13
+### Trophées (co-auteur : Claude)
+- Partage d'un trophée de régularité (10, 25, 50… séances) : bouton de partage sur chaque ligne « Trophée de régularité » de l'onglet Trophées.
+- Affiche du calendrier gravé (dessin de l'autrice, chiffres effacés et réécrits selon le palier) : « 25 SÉANCES RÉALISÉES » en texte droit, case du palier en rouge avec le chiffre en blanc ; au-delà de 31 séances, les 31 dernières séances finissant au palier, avant la coche. Pied : jour du palier, semaines depuis la 1re séance, moyenne par semaine.
+- Police Old Standard TT (chiffres du calendrier).
+
+---
+
 ## [1.8.220] - 2026-12-13
 ### Progression (co-auteur : Claude)
 - Nouvelle « Méta-analyse », proposée dans « Voir les statistiques de » (onglet Progression seulement), sous la liste des programmes : tout depuis la 1re séance, tous programmes confondus (`js/meta.js`).
