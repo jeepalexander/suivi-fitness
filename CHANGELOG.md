@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.222] - 2026-12-13
+### Mise à jour (co-auteur : Claude)
+- Après la 1.8.220 / 1.8.221, l'app s'affichait sans aucun style sur son téléphone (feuilles de style du cache illisibles). Le service worker ne reprend plus jamais une feuille de style d'un ancien cache (toujours retéléchargée), refuse et retélécharge une feuille de style gardée sans le type `text/css`, et remplace d'office une version 1.8.220 ou 1.8.221 acceptée, sans attendre « Installer maintenant » (`sw.js`).
+
+---
+
 ## [1.8.221] - 2026-12-13
 ### Trophées (co-auteur : Claude)
 - Partage d'un trophée de régularité (10, 25, 50… séances) : bouton de partage sur chaque ligne « Trophée de régularité » de l'onglet Trophées.

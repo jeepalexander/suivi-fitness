@@ -101,7 +101,7 @@ try:
         check('mise à jour acceptée : ancien cache supprimé', fini)
         pg.wait_for_timeout(800)
         fichiers = sorted(set(d for d in demandes if d))
-        check('mise à jour : seuls sw.js et app.js téléchargés', fichiers == ['app.js', 'sw.js'], fichiers)
+        check('mise à jour : seuls sw.js, app.js et les feuilles de style (toujours retéléchargées depuis la 1.8.222) téléchargés', fichiers == ['app.js', 'css/fonts.css', 'style.css', 'sw.js'], fichiers)
         n = pg.evaluate(EN_CACHE % ('9.9.9', liste))
         check(f'mise à jour : les {len(assets)} fichiers sont dans le nouveau cache', n == len(assets), n)
         neuf = pg.evaluate("(async()=>{const k=(await caches.keys()).find(n=>n.endsWith(':9.9.9'));return (await (await (await caches.open(k)).match('./app.js')).text()).includes('modif de test')})()")
