@@ -1724,6 +1724,7 @@ body[data-tab="trophees"] .period-bar .stats-scope { display: none; } /* 1.8.178
 .records-blocks .records-list { margin: 0; }
 .records-streak { background: var(--warn-tint); }
 .records-streak .record-exercise { color: var(--warn); }
+.records-streak .record-share { color: var(--warn); }   /* 1.8.214 : partage du « Volume record » */
 .records-streak .record-item + .record-item { border-top-color: color-mix(in srgb, var(--warn) 22%, transparent); }
 .records-cardio { background: var(--info-icon-bg); }
 .records-cardio .record-exercise, .records-cardio .record-improvement { color: var(--info); }

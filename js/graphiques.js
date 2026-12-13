@@ -195,7 +195,7 @@ function populateExerciseSelect() {
   if (names.includes(previous)) select.value = previous;
 }
 
-// Filtre unique du graphique « Poids total soulevé » (1.8.148) : un seul bouton qui tourne, à chaque appui :
+// Filtre unique du graphique « Volume cumulé » (ex « Poids total soulevé ») (1.8.148) : un seul bouton qui tourne, à chaque appui :
 // toutes les séances, puis chaque séance du programme (A, B, C…), puis de nouveau toutes les séances.
 // 1.8.150 : le bloc indigo parle du poids soulevé ou du cardio (deux gélules en haut) ; en cardio, le bouton tournant
 // passe de « Kilomètres » à « Durée ».
@@ -213,8 +213,8 @@ if (savedFilters.exMode === 'volume') {
 let heroTotalText = ''; // 1.8.170 : total de la période, posé par renderTonnageChart
 function updateHeroTitle() {
   const label = document.querySelector('#tab-progression .hero-label');
-  // 1.8.172 : Poids : « Poids total soulevé : 12,4 t » ; Cardio : « Distance parcourue : 42 km » (et « Durée totale : … » dessous)
-  if (label) label.textContent = heroMode === 'cardio' ? 'Distance parcourue' + (heroTotalText ? ' : ' + heroTotalText : '') : 'Poids total soulevé' + (heroTotalText ? ' : ' + heroTotalText : ' (kg)');
+  // 1.8.172 : Poids : « Volume cumulé : 12,4 t » (« Poids total soulevé » jusqu'à la 1.8.213) ; Cardio : « Distance parcourue : 42 km » (et « Durée totale : … » dessous)
+  if (label) label.textContent = heroMode === 'cardio' ? 'Distance parcourue' + (heroTotalText ? ' : ' + heroTotalText : '') : 'Volume cumulé' + (heroTotalText ? ' : ' + heroTotalText : ' (kg)');
   document.querySelectorAll('#hero-modes [data-hero]').forEach(b => b.classList.toggle('active', b.dataset.hero === heroMode));
 }
 

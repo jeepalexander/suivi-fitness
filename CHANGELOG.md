@@ -8,6 +8,16 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.214] - 2026-12-13
+### Trophées (co-auteur : Claude)
+- Nouveau trophée « Volume record » : une séance dont le tonnage dépasse celui de toutes les séances d'avant (même règle qu'en fin de séance : les séances de décharge ne le gagnent pas). Il compte dans le total et le graphique des Trophées.
+- Une ligne en tête du bloc ambre (avec la régularité) : icône de disques empilés, « ×N » s'il a été battu plusieurs fois sur la période, dernier tonnage record en tonnes, bouton de partage ambre qui ouvre l'affiche du volume de cette séance.
+
+### Progression (co-auteur : Claude)
+- Le graphique violet « Poids total soulevé » s'appelle maintenant « Volume cumulé » (« Total volume » en anglais).
+
+---
+
 ## [1.8.213] - 2026-12-13
 ### Programmes (co-auteur : Claude)
 - Animation d'ouverture : la salutation (« Bonsoir… », « Bienvenue… ») ne fait plus de petite rotation à la fin ; l'animation déplace les éléments sans écraser leur inclinaison de -2°.

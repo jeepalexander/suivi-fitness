@@ -267,6 +267,15 @@ function partagerRecordListe(button) {
   openCarte();
 }
 
+// 1.8.214 : depuis la ligne « Volume record » des Trophées : l'affiche de volume de cette séance
+function partagerVolumeListe(button) {
+  const h = (state.history || []).find(x => String(x.id) === button.dataset.id);
+  const data = h && carteDataSeance(h);
+  if (!data) return;
+  cartePreparer(data);
+  openCarte();
+}
+
 // Texte étiré dans un quadrilatère : bords gauche et droit verticaux, haut et bas libres (perspective à un point)
 function carteQuad(g, text, font, [tl, tr, br, bl]) {
   text = carteSansAccent(text);

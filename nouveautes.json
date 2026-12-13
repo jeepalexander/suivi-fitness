@@ -98,6 +98,7 @@
   "1.8.211": ["Tes séances prennent la date et l'heure de ton téléphone, même après minuit.", "Restaurer une sauvegarde est plus sûr : si elle pose problème, rien ne change.", "Google Drive garde aussi une copie de la semaine.", "L'app s'ouvre sur un fond sombre."],
   "1.8.212": [],
   "1.8.213": [],
+  "1.8.214": ["Trophées : nouveau trophée « Volume record », gagné quand une séance dépasse le tonnage de toutes les précédentes. Son bouton de partage envoie l'affiche de la séance.", "Progression : le graphique violet s'appelle maintenant « Volume cumulé »."],
   "en": {
     "1.8.138": ["New: the app is now available in English. Choose your language in Settings.", "Every exercise has a French and an English name, and search works in both.", "Exercise guides have been reviewed: corrected instructions, sources at the bottom, key info on one line under the name, and four new pictures.", "Small wording fixes in French."],
     "1.8.140": ["Main buttons all share the same colour, and every window has a button to close it.", "Input fields have the same shade on every screen.", "Actions that erase something are in red.", "The back arrow is always at the top left.", "Numbers use a decimal point: 57.5 kg, 84.1 T."],
@@ -108,6 +109,7 @@
     "1.8.207": ["End of session: see the muscles you just worked.", "New weight record? Tap “Share” and send your poster to your friends.", "In Progress, you can also share your best load on an exercise."],
     "1.8.209": ["Every record now has its own poster to share, with a drawing matching the exercise, including cardio and bodyweight."],
     "1.8.210": ["In History, tap a session then \"Share\" to send a poster of its volume. Duration records have their own poster too."],
-    "1.8.211": ["Your workouts use your phone's date and time, even after midnight.", "Restoring a backup is safer: if something is wrong, nothing changes.", "Google Drive also keeps a weekly copy.", "The app opens on a dark background."]
+    "1.8.211": ["Your workouts use your phone's date and time, even after midnight.", "Restoring a backup is safer: if something is wrong, nothing changes.", "Google Drive also keeps a weekly copy.", "The app opens on a dark background."],
+    "1.8.214": ["Trophies: new “Volume record” trophy, earned when a workout beats the total weight of all previous ones. Its share button sends the workout's card.", "Progress: the purple chart is now called “Total volume”."]
   }
 }

@@ -230,7 +230,7 @@ with Srv() as base, sync_playwright() as p:
 
     # ---------- 9. Progression : périmètre par défaut = actif, sélecteur, Tous ----------
     pg.evaluate("switchTab('progression')"); pg.wait_for_timeout(500)
-    check('Progression : statistiques de l\'élément actif (Sèche) par défaut', 'Sèche' in pg.inner_text('#stats-scope-btn') and pg.inner_text('#tab-progression .hero-label').startswith('Poids total soulevé'))
+    check('Progression : statistiques de l\'élément actif (Sèche) par défaut', 'Sèche' in pg.inner_text('#stats-scope-btn') and pg.inner_text('#tab-progression .hero-label').startswith('Volume cumulé'))
     check('plus de filtre de séances (1.8.172) : toutes les séances', pg.evaluate("!document.getElementById('hero-filters')"))
     check('graphique de volume limité à Sèche (même total que ses séances)', pg.evaluate("tonnageChart.data.datasets[0].data.reduce((a,b)=>a+b,0)") == pg.evaluate("statsHistory().reduce((a,e)=>a+(parseFloat(e.tonnage)||0),0)") > 0)
     check('Suivi cardio : menu limité au cardio de Sèche (Vélo elliptique, km/h)', 'Vélo elliptique' in pg.inner_text('#cardio-unit') and 'km/h' in pg.inner_text('#cardio-unit') and pg.inner_text('#cardio-current') == '16.5', pg.inner_text('#cardio-unit'))
@@ -246,7 +246,7 @@ with Srv() as base, sync_playwright() as p:
     idx = pg.inner_text('#hero-index')
     check('Hypertrophie : indice calculé (période Année)', idx.endswith('%') or idx == 'données insuffisantes', idx)
     pg.click('#stats-scope-btn'); pg.click('.scope-item >> text=Tous les programmes'); pg.wait_for_timeout(500)
-    check('Tous : même titre « Poids total soulevé », progression par programme', pg.inner_text('#tab-progression .hero-label').startswith('Poids total soulevé') and 'Progression par programme' in pg.inner_text('#monthly-analysis'))
+    check('Tous : même titre « Volume cumulé », progression par programme', pg.inner_text('#tab-progression .hero-label').startswith('Volume cumulé') and 'Progression par programme' in pg.inner_text('#monthly-analysis'))
     check('Tous : Progression par exercice, tous programmes confondus (Tractions et exercices d\'Hypertrophie)', all(n in ex_opts() for n in ['Tractions', 'Presse à cuisses', 'Leg extension']), ex_opts())
 
     # ---------- 10. Déload : reporter puis annuler ----------
