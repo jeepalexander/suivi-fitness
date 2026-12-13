@@ -92,7 +92,7 @@ with Srv() as url, sync_playwright() as p:
            not pg.is_disabled('.finish-share') and pg.evaluate("document.querySelector('.finish-share').nextElementSibling.classList.contains('finish-ok')"))
         pg.click('.finish-share'); pg.wait_for_selector('.carte-img'); pg.wait_for_timeout(300)
         ok(tag + "« Partager » : carte 1080 × 1920, fin de séance masquée derrière",
-           pg.evaluate("(()=>{const i=document.querySelector('.carte-img');return [i.naturalWidth,i.naturalHeight]})()") == [1080, 1920]
+           pg.evaluate("(()=>{const i=document.querySelector('.carte-img');return [i.width,i.height]})()") == [1080, 1920]
            and not pg.is_visible('.finish-sheet') and pg.is_visible('.carte-send') and pg.is_visible('.carte-close'))
         c = pg.evaluate(OVERFLOW_JS)
         ok(tag + "carte : rien ne déborde, « Fermer » à l'écran", c['docW'] <= c['vw']
@@ -198,8 +198,9 @@ with Srv() as url, sync_playwright() as p:
         cardio = pg.evaluate("""(()=>{const e={id:1,date:'2026-12-11',tonnage:0,exercises:[{name:'Rameur',cardio:true,sets:[{seconds:480,meters:2000}]}]};
           const d=carteData(e,[{name:'Rameur',value:'2:00 /500 m',cardio:{cur:120,prev:125}}]);return [d.poids,d.unite,d.plus,d.milieu,d.droite]})()""")
         ok(tag + "affiche cardio : allure, gain, distance et durée", cardio == ['2:00', '/500 M', '−0:05', '2\u202f000 M', '8:00'] or cardio == ['2:00', '/500 M', '−0:05', '2 000 M', '8:00'], cardio)
-        ok(tag + "affiche : les dix-huit dessins se chargent",
-           pg.evaluate("carteLoadAssets().then(a=>Object.values(a.visuels).filter(i=>i.naturalWidth>0).length)") == 18)
+        # 1.8.225 : chaque dessin est chargé quand il sert (carteDessin)
+        n_ok = pg.evaluate("Promise.all(Object.keys(CARTE_VISUELS).map(carteDessin)).then(l=>[l.filter(i=>i.naturalWidth>0).length,Object.keys(CARTE_VISUELS).length])")
+        ok(tag + "affiche : tous les dessins se chargent", n_ok[0] == n_ok[1], n_ok)
         vol = pg.evaluate("""(()=>{const keep=state.history; state.history=[{id:1,date:'2026-12-01',tonnage:5000,exercises:[]},{id:2,date:'2026-12-05',tonnage:8000,exercises:[]}];
           const e={id:3,date:'2026-12-11',tonnage:9250,exercises:[{name:'Développé couché',sets:[{weight:80,reps:8},{weight:80,reps:7}]}]};
           const a=sessionRecords(e).find(r=>r.volume); e.tonnage=7000; const b=sessionRecords(e).find(r=>r.volume); e.tonnage=9250;

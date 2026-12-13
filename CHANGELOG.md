@@ -8,6 +8,14 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.225] - 2026-12-13
+### Affiches à partager (co-auteur : Claude)
+- Affiches de record bien plus rapides : canvas en mémoire (willReadFrequently) au lieu de la carte graphique, où les quelque 3 000 bandes du texte en perspective prenaient environ 7 s sur Android.
+- L'aperçu montre le canvas dès qu'il est dessiné ; le PNG pour « Envoyer » est fabriqué ensuite, en tâche de fond ; l'image data: n'est plus faite qu'au téléchargement.
+- Chaque dessin central est chargé quand il sert (au lieu des 21 d'un coup) ; polices et images communes préchargées à l'ouverture des Trophées.
+
+---
+
 ## [1.8.224] - 2026-12-13
 ### Mise à jour (co-auteur : Claude)
 - Reprise des fichiers inchangés depuis l'ancien cache rétablie (`REPRISE_PERMISE = true` dans `sw.js`), coupée en 1.8.223 pour la réparation : une mise à jour ne retélécharge de nouveau que les fichiers modifiés (et les feuilles de style, toujours retéléchargées depuis la 1.8.222).

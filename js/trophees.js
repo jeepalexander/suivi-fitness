@@ -118,4 +118,5 @@ function renderTrophies() {
   }
   const t = periodTrophies();
   box.innerHTML = trophyChartHtml(t) + trophyListHtml(t) + sessionTrophiesHtml();
+  cartePrecharger();   // 1.8.225 : polices et images des affiches prêtes avant le toucher
 }

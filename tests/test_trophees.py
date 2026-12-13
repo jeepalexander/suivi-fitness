@@ -150,6 +150,8 @@ with Srv() as url, sync_playwright() as p:
         n = b.get_attribute('data-n'); b.click(); pg.wait_for_selector('.carte-img')
         d = pg.evaluate("carteCourante.data")
         ok('1.8.221 : affiche du calendrier, « N SÉANCES RÉALISÉES », semaines et moyenne', d['visuel'] == 'regularite' and d['poids'] == n and d['lignes'] == [n, 'SÉANCES', 'RÉALISÉES'] and d['milieu'] and d['droite'], d)
+        f = pg.evaluate("carteCourante.promise.then(c=>c.pret).then(f=>[f.type,f.size>100000,document.querySelector('canvas.carte-img').width])")
+        ok('1.8.225 : aperçu = le canvas (1080 px), PNG fabriqué ensuite pour « Envoyer »', f == ['image/png', True, 1080], f)
         pg.click('.carte-close')
     ok('régularité : aucune erreur JavaScript', not errs, errs)
     ctx.close()

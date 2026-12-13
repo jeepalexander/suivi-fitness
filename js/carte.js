@@ -67,7 +67,8 @@ function carteVisuel(name) {
   return 'barre';
 }
 
-let carteAssets = null;      // polices et dessins, chargés une fois
+let carteAssets = null;      // polices et images communes, chargées une fois
+const carteDessins = {};     // 1.8.225 : chaque dessin central chargé seulement quand il sert
 let carteCourante = null;    // { data, promise } : la carte de la fin de séance affichée
 
 const carteSansAccent = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[  ]/g, ' ');
@@ -76,16 +77,29 @@ function carteImage(src) {
   return new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error(src)); i.src = src; });
 }
 
+// 1.8.225 (co-auteur : Claude) : seules les polices et les cinq images de toutes les affiches ; avant, les 21 dessins
+// étaient chargés et décodés d'un coup au premier partage
 function carteLoadAssets() {
   if (!carteAssets) {
     carteAssets = Promise.all([
       Promise.all(CARTE_FONTS.map(([family, weight, file]) => new FontFace(family, `url(fonts/${file}.woff2)`, { weight: String(weight) })
         .load().then(f => { document.fonts.add(f); }))),
-      Promise.all([...Object.keys(CARTE_VISUELS).map(k => `carte/${k}.webp`),
-        'carte/casque.png', 'carte/lion.png', 'carte/calendrier.png', 'carte/kettle.png', 'icons/icon-512.png'].map(carteImage))
-    ]).then(r => ({ visuels: Object.fromEntries(Object.keys(CARTE_VISUELS).map((k, i) => [k, r[1][i]])), autres: r[1].slice(Object.keys(CARTE_VISUELS).length) })).catch(e => { carteAssets = null; throw e; });
+      Promise.all(['carte/casque.png', 'carte/lion.png', 'carte/calendrier.png', 'carte/kettle.png', 'icons/icon-512.png'].map(carteImage))
+    ]).then(r => ({ autres: r[1] })).catch(e => { carteAssets = null; throw e; });
   }
   return carteAssets;
+}
+
+function carteDessin(nom) {
+  if (!CARTE_VISUELS[nom]) nom = 'barre';
+  if (!carteDessins[nom]) carteDessins[nom] = carteImage(`carte/${nom}.webp`).catch(e => { delete carteDessins[nom]; throw e; });
+  return carteDessins[nom];
+}
+
+// Chargées sans attendre un partage, quand le téléphone ne fait rien (onglets Progression et Trophées)
+function cartePrecharger() {
+  const go = () => carteLoadAssets().catch(() => {});
+  if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 3000 }); else setTimeout(go, 500);
 }
 
 // Le record montré sur la carte : le plus gros gain en kg, puis le plus lourd ; sans record de poids, le premier record
@@ -311,7 +325,7 @@ function partagerVolumeListe(button) {
 // Texte étiré dans un quadrilatère : bords gauche et droit verticaux, haut et bas libres (perspective à un point)
 function carteQuad(g, text, font, [tl, tr, br, bl]) {
   text = carteSansAccent(text);
-  const s = document.createElement('canvas'), x = s.getContext('2d');
+  const s = document.createElement('canvas'), x = s.getContext('2d', { willReadFrequently: true });
   x.font = font;
   const t = x.measureText(text), left = t.actualBoundingBoxLeft, asc = t.actualBoundingBoxAscent;
   s.width = Math.ceil(left + t.actualBoundingBoxRight) + 2;
@@ -401,11 +415,12 @@ function carteCalendrier(g, place, n) {
 
 // Dessine la carte et renvoie le canvas
 async function carteDessiner(o) {
-  const { visuels, autres: [casque, lion, calendrier, kettle, logo] } = await carteLoadAssets();
+  const [{ autres: [casque, lion, calendrier, kettle, logo] }, dessin] = await Promise.all([carteLoadAssets(), carteDessin(o.visuel)]);
   const place = CARTE_VISUELS[o.visuel] || CARTE_VISUELS.barre;
-  const dessin = visuels[o.visuel] || visuels.barre;
   const c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
-  const g = c.getContext('2d');
+  // 1.8.225 (co-auteur : Claude) : canvas en mémoire (pas sur la carte graphique) : les milliers de fines bandes du
+  // texte en perspective y sont rapides ; sur la carte graphique d'un téléphone Android, l'affiche prenait 7 s
+  const g = c.getContext('2d', { willReadFrequently: true });
   // un bloc réduit autour de (540, cy) et replacé à la hauteur ny
   const bloc = (k, cy, ny, draw) => { g.save(); g.translate(540, ny); g.scale(k, k); g.translate(-540, -cy); draw(); g.restore(); };
   g.fillStyle = CARTE_PAPER; g.fillRect(0, 0, 1080, 1920);
@@ -459,12 +474,20 @@ async function carteDessiner(o) {
   return c;
 }
 
-// Préparée dès la fin de séance : le partage doit partir tout de suite au toucher (règle des navigateurs)
+// Préparée dès la fin de séance : le partage doit partir tout de suite au toucher (règle des navigateurs).
+// 1.8.225 (co-auteur : Claude) : l'aperçu montre le canvas lui-même ; le PNG (lent à fabriquer sur téléphone) est
+// fait ensuite, en tâche de fond, pour « Envoyer » ; l'image en data: n'est plus faite qu'au téléchargement.
 function cartePreparer(data) {
-  const promise = carteDessiner(data).then(c => new Promise((ok, ko) => {
-    const url = c.toDataURL('image/png');
-    c.toBlob(blob => blob ? ok({ url, file: new File([blob], 'record.png', { type: 'image/png' }) }) : ko(new Error('toBlob')), 'image/png');
-  }));
+  const promise = carteDessiner(data).then(canvas => {
+    const carte = { canvas, file: null };
+    carte.pret = new Promise((ok, ko) => canvas.toBlob(blob => {
+      if (!blob) return ko(new Error('toBlob'));
+      carte.file = new File([blob], 'record.png', { type: 'image/png' });
+      ok(carte.file);
+    }, 'image/png'));
+    carte.pret.catch(() => {});
+    return carte;
+  });
   promise.catch(() => {});
   carteCourante = { data, promise };
 }
@@ -482,9 +505,13 @@ async function openCarte() {
   overlay.id = 'carte-overlay';
   overlay.className = 'carte-overlay';
   overlay.innerHTML = `<div class="carte-box" role="dialog" aria-modal="true" aria-label="Carte à partager">
-    <img class="carte-img" alt="Carte à partager" src="${carte.url}">
     <button type="button" class="btn carte-send">Envoyer</button>
     <button type="button" class="btn btn-secondary carte-close">Fermer</button></div>`;
+  const img = carte.canvas;
+  img.className = 'carte-img';
+  img.setAttribute('role', 'img');
+  img.setAttribute('aria-label', 'Carte à partager');
+  overlay.querySelector('.carte-box').prepend(img);
   overlay.querySelector('.carte-send').onclick = () => carteEnvoyer(carte);
   overlay.querySelector('.carte-close').onclick = closeCarte;
   document.body.appendChild(overlay);
@@ -501,12 +528,14 @@ function closeCarte() {
 
 // Feuille de partage du téléphone ; sinon l'image est téléchargée
 async function carteEnvoyer(carte) {
-  if (navigator.canShare && navigator.canShare({ files: [carte.file] })) {
+  // le PNG est presque toujours prêt avant le toucher ; sinon on l'attend (quelques dixièmes de seconde)
+  const file = carte.file || await carte.pret.catch(() => null);
+  if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
     // le lien (cliquable) accompagne l'image
-    try { await navigator.share({ files: [carte.file], text: 'https://jeepalexander.github.io/suivi-fitness' }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.share({ files: [file], text: 'https://jeepalexander.github.io/suivi-fitness' }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
   }
   const a = document.createElement('a');
-  a.href = carte.url;
+  a.href = carte.canvas.toDataURL('image/png');
   a.download = 'record.png';
   document.body.appendChild(a);
   a.click();
