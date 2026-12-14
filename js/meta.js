@@ -35,6 +35,8 @@
   const esc = s => escapeHtml(String(s));
 
   // --- Repères de pratiquants (1RM ÷ poids du corps ; tractions : répétitions), début de chaque niveau ---
+  // Gain de force par mois jugé normal : novice, intermédiaire, avancé (choix de l'app, voir metaAnalysis)
+  const RYTHME_ATTENDU = [[0.03, 0.10], [0.015, 0.05], [0.005, 0.02]];
   const NIVEAUX = [['Débutant', 'Beginner'], ['Novice', 'Novice'], ['Intermédiaire', 'Intermediate'], ['Avancé', 'Advanced'], ['Élite', 'Elite']];
   const REPERES = {
     h: { 'Développé couché': [0.5, 0.75, 1.25, 1.75, 2.0], 'Squat': [0.75, 1.25, 1.5, 2.25, 2.75], 'Soulevé de terre': [1.0, 1.5, 2.0, 2.5, 3.0], 'Tractions': [0, 6, 13, 22, 31] },
@@ -209,8 +211,39 @@
     proj.sort((a, b) => a.when - b.when);
     const lastIdx = weeks[weeks.length - 1].idx, w8 = weeks[Math.max(0, weeks.length - 9)].idx;
     const mois = Math.max(1, (weeks.length - 1 - Math.max(0, weeks.length - 9)) / 4.35);
+    const rythmeMois = (lastIdx / w8 - 1) / mois;
+
+    // 6. Vitesse et régularité (1.8.229) : vitesse comparée au niveau médian des 4 grands exercices (sinon à
+    // l'ancienneté depuis la 1re séance : < 6 mois novice, < 2 ans intermédiaire) ; fourchettes par mois choisies dans
+    // l'ordre des gains de l'ACSM (≈ 40 % non entraînés, 20 % moyennement entraînés, 10 % avancés, Kraemer et Ratamess 2004)
+    let vitesse = null, regularite = null;
+    if (weeks.length >= 6) {
+      const lvs = niveaux.map(x => x.lv).sort((a, b) => a - b);
+      const lvMed = lvs.length ? lvs[Math.floor((lvs.length - 1) / 2)] : null;
+      const anc = (today - first) / 30.4;
+      const cl = lvMed !== null ? (lvMed <= 1 ? 0 : lvMed === 2 ? 1 : 2) : (anc < 6 ? 0 : anc < 24 ? 1 : 2);
+      const [bas, haut] = RYTHME_ATTENDU[cl];
+      vitesse = { v: rythmeMois, cl, bas, haut, parNiveau: lvMed !== null, k: rythmeMois < bas ? 0 : rythmeMois > haut ? 2 : 1 };
+      const xs = weeks.map((_, i) => i), ys = weeks.map(x => x.idx), mx2 = (xs.length - 1) / 2, my2 = ys.reduce((a, v) => a + v, 0) / ys.length;
+      const sxx2 = xs.reduce((a, x) => a + (x - mx2) ** 2, 0), b2 = xs.reduce((a, x, i) => a + (x - mx2) * (ys[i] - my2), 0) / sxx2;
+      const sst = ys.reduce((a, v) => a + (v - my2) ** 2, 0), sse = ys.reduce((a, v, i) => a + (v - (my2 + b2 * (i - mx2))) ** 2, 0);
+      const r2 = sst ? 1 - sse / sst : 0, paliers = phases.filter(p => p.k === 'flat').length;
+      const hausses = weeks.slice(1).filter((x, i) => x.idx > weeks[i].idx + 0.05).length;
+      regularite = { r2, paliers, hausses, sur: weeks.length - 1, k: r2 < 0.75 ? 2 : paliers >= 2 ? 1 : 0 };
+    }
+    // Bond brutal : 1RM estimé qui dépasse de plus de 10 % le meilleur des séances précédentes (au moins 4), ces 4 dernières
+    // semaines ; une séance faible suivie d'une normale ne compte pas
+    const bonds = [];
+    Object.keys(ser).forEach(n => {
+      if (exMode(n) !== 'weight') return;
+      const s = ser[n];
+      for (let i = s.length - 1; i >= 4 && today - s[i].n <= 28; i--) {
+        const rec = Math.max(...s.slice(0, i).map(p => p.v));
+        if (s[i].v > rec * 1.1) { bonds.push({ n, gain: s[i].v / rec - 1, j: s[i].n }); break; }
+      }
+    });
     return { first, last, nb: all.length, weeks, phases, niveaux, pop, cardioList, test, proj, bw, age, coef, sexe: P.sexe, naissance: P.naissance,
-      total: lastIdx / 100 - 1, rythmeMois: (lastIdx / w8 - 1) / mois };
+      total: lastIdx / 100 - 1, rythmeMois, vitesse, regularite, bonds };
   }
 
   // ------------------------------------------------------------------------------------------------------------------
@@ -329,7 +362,21 @@
   }
 
   function rythmeHtml(m) {
-    let html = `<p class="meta-rythme">${L(`Ta force globale gagne environ <b>${pct(m.rythmeMois)} par mois</b> en ce moment.`, `Your overall strength is gaining about <b>${pct(m.rythmeMois)} a month</b> right now.`)}</p>`;
+    let html = '';
+    const v = m.vitesse, r = m.regularite;
+    if (v && r) {
+      const VIT = [['Lente', 'Slow'], ['Normale', 'Normal'], ['Rapide', 'Fast']];
+      const REG = [['Régulière', 'Steady'], ['Par paliers', 'In steps'], ['Irrégulière', 'Uneven']];
+      const NIV3 = [['un novice', 'a novice'], ['un intermédiaire', 'an intermediate'], ['un avancé', 'an advanced lifter']];
+      const fourchette = `${fmtNum(Math.round(v.bas * 1000) / 10)} ${L('à', 'to')} ${fmtNum(Math.round(v.haut * 1000) / 10)} %`;
+      const pal = r.paliers === 0 ? L('sans palier', 'no plateau') : r.paliers === 1 ? L('un seul palier', 'one plateau') : L(`${r.paliers} paliers`, `${r.paliers} plateaus`);
+      html += `<div class="meta-forme meta-vitesse">
+          <div><span class="meta-forme-lab">${L('Vitesse', 'Speed')}</span><span class="meta-forme-big">${L(...VIT[v.k])}</span><span class="meta-forme-sub"><b class="${v.v >= 0 ? 'ok' : 'warn'}">${L(`${pct(v.v)} par mois`, `${pct(v.v)} a month`)}</b> ; ${L(`attendu pour ${NIV3[v.cl][0]} : ${fourchette}`, `expected for ${NIV3[v.cl][1]}: ${fourchette}`)}</span></div>
+          <div><span class="meta-forme-lab">${L('Régularité', 'Consistency')}</span><span class="meta-forme-big">${L(...REG[r.k])}</span><span class="meta-forme-sub">${L(`en hausse ${r.hausses} semaines sur ${r.sur}, ${pal}`, `up ${r.hausses} weeks out of ${r.sur}, ${pal}`)}</span></div>
+        </div>`;
+      m.bonds.forEach(b => { html += `<p class="meta-bond">${L(`${esc(exLabel(b.n))} : ${pct(b.gain)} d’un coup sur ton record, le ${court(b.j).replace(/\.$/, '')}. Vérifie la saisie, ou garde cette charge quelques séances.`, `${esc(exLabel(b.n))}: ${pct(b.gain)} above your record in one go, on ${court(b.j).replace(/\.$/, '')}. Check the entry, or keep this load for a few workouts.`)}</p>`; });
+      html += `<p class="analysis-note">${L(`Vitesse : gain des 8 dernières semaines, comparé à ${v.parNiveau ? 'ton niveau sur les grands exercices (« Ton niveau »)' : 'ton ancienneté depuis ta 1re séance'}. Les gains ralentissent avec le niveau : environ 40 % chez qui débute, 20 % chez qui s’entraîne depuis quelques mois, 10 % chez les avancés (ACSM). Un exercice qui dépasse d’un coup son record de plus de 10 % est signalé.`, `Speed: gain over the last 8 weeks, compared with ${v.parNiveau ? 'your level on the main lifts (“Your level”)' : 'how long you have trained since your first workout'}. Gains slow down with level: about 40 % for beginners, 20 % after a few months, 10 % for advanced lifters (ACSM). An exercise that suddenly beats its record by more than 10 % is flagged.`)}</p>`;
+    } else html += `<p class="meta-rythme">${L(`Ta force globale gagne environ <b>${pct(m.rythmeMois)} par mois</b> en ce moment.`, `Your overall strength is gaining about <b>${pct(m.rythmeMois)} a month</b> right now.`)}</p>`;
     if (m.proj.length) {
       html += `<p class="meta-sub">${L('Tu vas probablement battre ton record de :', 'You will probably beat your record on:')}</p><div class="records-list meta-records">`
         + m.proj.slice(0, 4).map(p => `<div class="record-item"><span class="record-exercise">${esc(exLabel(p.n))}<small>${L('record', 'record')} ${fmtNum(p.rec)} ${p.bw ? L('rép.', 'reps') : 'kg'}</small></span><span class="record-value">${vers(p.when)}</span></div>`).join('') + '</div>';

@@ -88,6 +88,25 @@ with Srv() as url, sync_playwright() as p:
             ok(f'{tag} retour à « Tous les programmes » : page habituelle', pg.evaluate("!document.body.classList.contains('meta-on') && getComputedStyle(document.querySelector('#tab-progression .hero-card')).display!=='none' && getComputedStyle(document.querySelector('#period-bar .seg-group')).display!=='none'"))
             ok(f'{tag} aucune erreur JavaScript', not errs, errs)
             ctx.close()
+    # 1.8.229 : vitesse et régularité
+    ctx, pg, errs = newpage(br, seed=False)
+    pg.add_init_script("localStorage.setItem('h49_state', %s);localStorage.setItem('h49_user_name','Test')" % json.dumps(json.dumps(STATE)))
+    pg.goto(url + 'index.html'); pg.wait_for_timeout(600)
+    pg.evaluate("switchTab('progression'); setStatsScope('meta')"); pg.wait_for_timeout(400)
+    blocs = pg.evaluate("[...document.querySelectorAll('.meta-vitesse > div .meta-forme-big')].map(e => e.textContent)")
+    ok('[rythme] deux blocs Vitesse et Régularité', len(blocs) == 2 and blocs[0] in ('Lente', 'Normale', 'Rapide') and blocs[1] in ('Régulière', 'Par paliers', 'Irrégulière'), blocs)
+    ok('[rythme] la phrase « gagne environ » est remplacée', 'gagne environ' not in pg.evaluate("document.getElementById('meta-view').textContent"))
+    v = pg.evaluate("(() => { const m = metaAnalysis(); return [m.vitesse.k, m.vitesse.cl, m.regularite.paliers, m.regularite.hausses, m.regularite.sur]; })()")
+    ok('[rythme] vitesse et régularité calculées', v[0] in (0, 1, 2) and v[1] in (0, 1, 2) and v[2] >= 1 and 0 < v[3] <= v[4], v)
+    # bond : une séance récente de développé couché à +30 % au-dessus du record
+    pg.evaluate("""(() => { const h = state.history, last = h[h.length - 1];
+      const ex = last.exercises.find(e => e.name === 'Développé couché') || h.slice().reverse().find(x => x.exercises.some(e => e.name === 'Développé couché')).exercises.find(e => e.name === 'Développé couché');
+      const rec = Math.max(...h.flatMap(x => x.exercises.filter(e => e.name === 'Développé couché').flatMap(e => e.sets.map(t => t.weight))));
+      h.push({ id: Date.now(), date: localDateKey(new Date()), type: 'A', programId: last.programId, exercises: [{ name: 'Développé couché', sets: [{ weight: Math.round(rec * 1.3), reps: ex.sets[0].reps }] }] });
+      renderMeta(); })()""")
+    ok('[rythme] bond de plus de 10 % signalé', 'Développé couché' in pg.evaluate("(document.querySelector('.meta-bond') || {}).textContent || ''"))
+    ok('[rythme] aucune erreur JavaScript', not errs, errs)
+    ctx.close()
     # Premier usage : aucune séance
     ctx, pg, errs = newpage(br, seed=False)
     pg.add_init_script("localStorage.setItem('h49_state', JSON.stringify({programs:[],history:[],weights:[]}));localStorage.setItem('h49_user_name','Test')")
@@ -102,7 +121,7 @@ with Srv() as url, sync_playwright() as p:
     pg.goto(url + 'index.html'); pg.wait_for_timeout(600)
     pg.evaluate("switchTab('progression'); setStatsScope('meta')"); pg.wait_for_timeout(400)
     txt = pg.evaluate("document.getElementById('meta-view').textContent")
-    ok('[en] page en anglais', 'Overall strength' in txt and 'Your journey' in txt, txt[:200])
+    ok('[en] page en anglais', 'Overall strength' in txt and 'Your journey' in txt and 'Consistency' in txt, txt[:200])
     ok('[en] aucune erreur JavaScript', not errs, errs)
     ctx.close()
 

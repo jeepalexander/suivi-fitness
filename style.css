@@ -1880,3 +1880,6 @@ body.meta-on[data-tab="progression"] #period-bar .seg-group { display: none; }  
 /* 1.8.228 (co-auteur : Claude) : en sombre, sélecteur de période (Progression, Trophées) et bouton du choix des statistiques
    au gris du bouton « Déconnecter » (--soft #2A2A32) : --fill #1A1A1F se perdait sur le fond (son choix, 14 déc.) */
 :root[data-theme="dark"] .period-bar :is(.seg-group, .stats-scope) { --fill: var(--soft); }
+/* 1.8.229 (co-auteur : Claude) : Méta-analyse, « À ce rythme… » : blocs Vitesse / Régularité et alerte de bond */
+.meta-vitesse { margin: 4px 0 8px; }
+.meta-bond { font-size: 15px; line-height: 1.35; color: var(--warn); margin: 0 0 8px; }

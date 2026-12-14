@@ -8,6 +8,14 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.230] - 2026-12-14
+### Progression (co-auteur : Claude)
+- Méta-analyse, carte « À ce rythme… » : deux blocs **Vitesse** (lente, normale, rapide : gain des 8 dernières semaines comparé au niveau médian des 4 grands exercices, sinon à l'ancienneté depuis la 1re séance ; fourchettes par mois choisies dans l'ordre des gains de l'ACSM, Kraemer et Ratamess 2004 : novice 3–10 %, intermédiaire 1,5–5 %, avancé 0,5–2 %) et **Régularité** (régulière, par paliers, irrégulière : ajustement de la courbe et nombre de paliers), à la place de la phrase « Ta force globale gagne environ… ».
+- Alerte en ambre quand un exercice dépasse d'un coup son record de plus de 10 % (1RM estimé, ces 4 dernières semaines).
+- `tests/test_meta.py` : 5 contrôles de plus (73).
+
+---
+
 ## [1.8.229] - 2026-12-14
 ### Réglages (co-auteur : Claude)
 - Changement de langue : la page Programmes n'apparaît plus un instant avant Réglages. Au rechargement, `js/demarrage.js` masque la page (`html[data-lang-return]`) jusqu'à l'ouverture de Réglages à la bonne hauteur (filet de sécurité de 3 s).

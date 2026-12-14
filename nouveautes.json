@@ -114,6 +114,7 @@
   "1.8.227": [],
   "1.8.228": [],
   "1.8.229": [],
+  "1.8.230": ["Méta-analyse : « À ce rythme… » juge maintenant ta vitesse de progression (lente, normale, rapide) selon ton niveau, et ta régularité."],
   "en": {
     "1.8.138": ["New: the app is now available in English. Choose your language in Settings.", "Every exercise has a French and an English name, and search works in both.", "Exercise guides have been reviewed: corrected instructions, sources at the bottom, key info on one line under the name, and four new pictures.", "Small wording fixes in French."],
     "1.8.140": ["Main buttons all share the same colour, and every window has a button to close it.", "Input fields have the same shade on every screen.", "Actions that erase something are in red.", "The back arrow is always at the top left.", "Numbers use a decimal point: 57.5 kg, 84.1 T."],
@@ -128,6 +129,7 @@
     "1.8.214": ["Trophies: new “Volume record” trophy, earned when a workout beats the total weight of all previous ones. Its share button sends the workout's card.", "Progress: the purple chart is now called “Total volume”."],
     "1.8.216": ["During a workout, the top banner is more compact: the session name, with the program name in small type, and the total volume instead of the time (the time stays in the menu)."],
     "1.8.220": ["Progress: new Meta-analysis in “Show statistics for”: your overall strength since your first workout, your plateaus and take-offs, your level and fitness age, your cardio and your next records."],
-    "1.8.221": ["Share your consistency trophies: a poster with the calendar, from the Trophies tab."]
+    "1.8.221": ["Share your consistency trophies: a poster with the calendar, from the Trophies tab."],
+    "1.8.230": ["Meta-analysis: “At this rate…” now rates your progress speed (slow, normal, fast) for your level, and your consistency."]
   }
 }
