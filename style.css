@@ -1074,8 +1074,13 @@ body[data-pview="aide"] #app-wallpaper::after, body[data-pview="detail"] #app-wa
 :root[data-wallpaper="rack"] #app-wallpaper { background-image: url('wallpapers/rack.jpg'); background-position: center 50%; }
 :root[data-wallpaper="slamball"] #app-wallpaper { background-image: url('wallpapers/slamball.jpg'); background-position: center 45%; } /* 1.8.38 */
 :root[data-wallpaper="frontsquat"] #app-wallpaper { background-image: url('wallpapers/frontsquat.jpg'); background-position: 75% center; }   /* 1.7.94 */
-:root[data-wallpaper="suspension"] #app-wallpaper { background-image: url('wallpapers/suspension.jpg'); background-position: right center; }
-:root[data-wallpaper="wod"] #app-wallpaper { background-image: url('wallpapers/wod.jpg'); background-position: center 62%; }
+/* 1.8.236 : 6 nouveaux fonds ; Suspension et Carnet WOD retirés */
+:root[data-wallpaper="minimal"] #app-wallpaper { background-image: url('wallpapers/minimal.jpg'); background-position: center center; }
+:root[data-wallpaper="saut"] #app-wallpaper { background-image: url('wallpapers/saut.jpg'); background-position: center center; }
+:root[data-wallpaper="desert"] #app-wallpaper { background-image: url('wallpapers/desert.jpg'); background-position: 60% center; }
+:root[data-wallpaper="kbrouge"] #app-wallpaper { background-image: url('wallpapers/kbrouge.jpg'); background-position: 30% center; }
+:root[data-wallpaper="doree"] #app-wallpaper { background-image: url('wallpapers/doree.jpg'); background-position: center center; }
+:root[data-wallpaper="turquoise"] #app-wallpaper { background-image: url('wallpapers/turquoise.jpg'); background-position: 45% center; }
 /* Page Fond d'écran (1.7.19) : voile de l'accueil Programmes, pour voir le fond choisi */
 body[data-tab="fond"] #app-wallpaper::after { background: var(--veil-home); }
 :root[data-wallpaper] header, :root[data-wallpaper] .ed-row { background: transparent; }

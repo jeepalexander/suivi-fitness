@@ -45,7 +45,9 @@
         setTimeout(function () { document.documentElement.removeAttribute('data-lang-return'); }, 3000); // filet de sécurité
       }
     } catch (e) {}
-    if (/^(bienvenue|barre|halteres|kettlebell|ratelier|squat|poigne|disques|geometrie|salle|cordes|fente|rack|frontsquat|suspension|wod|slamball)$/.test(w || '')) document.documentElement.setAttribute('data-wallpaper', w);
+    // 1.8.236 : Suspension et Carnet WOD retirés : qui les avait passe au fond par défaut « Bienvenue »
+    if (w === 'suspension' || w === 'wod') { w = 'bienvenue'; localStorage.setItem('h49_wallpaper', w); }
+    if (/^(bienvenue|barre|halteres|kettlebell|ratelier|squat|poigne|disques|geometrie|salle|cordes|fente|rack|frontsquat|slamball|minimal|saut|desert|kbrouge|doree|turquoise)$/.test(w || '')) document.documentElement.setAttribute('data-wallpaper', w);
   } catch (e) {}
 })();
 

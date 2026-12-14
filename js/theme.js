@@ -71,28 +71,32 @@ function initTheme() {
 const WALLPAPER_KEY = 'h49_wallpaper';
 // 1.7.94 : rangés par style ; Traction retiré (un fond retiré ramène à « Aucun ») ; Squat avant, Suspension, Carnet WOD ajoutés
 const WALLPAPERS = [
-  // Illustrations
-  { id: 'frontsquat', name: 'Squat avant', pos: '75% center' },
-  // Clairs
-  { id: 'salle', name: 'Salle blanche', pos: 'right center' },
-  { id: 'halteres', name: 'Haltères', pos: 'center 45%' },
-  { id: 'barre', name: 'Barre', pos: 'center 55%' },
-  { id: 'kettlebell', name: 'Kettlebell', pos: 'center 45%' },
-  // Ambiance de salle
+  // 1.8.236 : 6 fonds ajoutés (Épure, Saut, Désert, Briques, Salle dorée, Turquoise),
+  // Suspension et Carnet WOD retirés (texte « CROSSFIT ») : qui les avait passe à « Bienvenue » (js/demarrage.js)
+  // Avec personnage (1.8.236, ordre choisi par elle : personnages, salles seules, gros plans)
   { id: 'bienvenue', name: 'Bienvenue', pos: 'center center' }, // 1.8.72 : dernière image du film d'accueil
-  { id: 'ratelier', name: 'Râtelier', pos: 'center 60%' },
-  { id: 'suspension', name: 'Suspension', pos: 'right center' },
-  { id: 'wod', name: 'Carnet WOD', pos: 'center 62%' },
-  { id: 'cordes', name: 'Cordes', pos: 'center 50%' },
   { id: 'fente', name: 'Fente', pos: '45% center' },
-  // Gros plans sombres
+  { id: 'saut', name: 'Saut', pos: 'center center' },
+  { id: 'desert', name: 'Désert', pos: '60% center' },
+  { id: 'frontsquat', name: 'Squat avant', pos: '75% center' },
+  { id: 'salle', name: 'Salle blanche', pos: 'right center' },
+  { id: 'cordes', name: 'Cordes', pos: 'center 50%' },
+  { id: 'turquoise', name: 'Turquoise', pos: '45% center' },
+  // Salles seules
+  { id: 'kbrouge', name: 'Briques', pos: '30% center' },
+  { id: 'doree', name: 'Salle dorée', pos: 'center center' },
+  { id: 'minimal', name: 'Épure', pos: 'center center' },
+  { id: 'ratelier', name: 'Râtelier', pos: 'center 60%' },
+  { id: 'barre', name: 'Barre', pos: 'center 55%' },
+  { id: 'geometrie', name: 'Géométrie', pos: 'center 50%' },
+  // Gros plans
+  { id: 'kettlebell', name: 'Kettlebell', pos: 'center 45%' },
+  { id: 'halteres', name: 'Haltères', pos: 'center 45%' },
   { id: 'squat', name: 'Squat', pos: 'center 40%' },
   { id: 'poigne', name: 'Poigne', pos: 'center 40%' },
   { id: 'disques', name: 'Disques', pos: 'center 50%' },
   { id: 'rack', name: 'Rack', pos: 'center 50%' },
   { id: 'slamball', name: 'Slam ball', pos: 'center 45%' }, // 1.8.38 : Eduardo Cano (Unsplash)
-  // Graphiques et couleurs vives
-  { id: 'geometrie', name: 'Géométrie', pos: 'center 50%' },
   { id: 'none', name: 'Aucun' }
 ];
 

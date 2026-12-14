@@ -8,6 +8,14 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.236] - 2026-12-14
+### Fond d'écran (co-auteur : Claude)
+- 6 nouveaux fonds d'écran (créations générées avec ChatGPT, choisies par elle le 14 déc.) : Épure, Saut, Désert, Briques, Salle dorée, Turquoise (`wallpapers/minimal`, `saut`, `desert`, `kbrouge`, `doree`, `turquoise`, avec miniatures, cache du service worker, crédits, NOTICE, noms anglais).
+- Suspension et Carnet WOD retirés (texte « CROSSFIT », marque déposée) : qui les avait passe à « Bienvenue » (`js/demarrage.js`).
+- Nouvel ordre du choix, décidé par elle : vues avec personnage, puis salles seules, puis gros plans ; « Aucun » à la fin.
+
+---
+
 ## [1.8.235] - 2026-12-14
 ### Programmes (co-auteur : Claude)
 - Tuiles de l'écran Programmes plus transparentes sur le fond d'écran : tuile active à 72 % avec un flou de 4 px (avant 84 % et 8 px), et tuiles « En mémoire » à 72 % et 4 px aussi (avant opaques), en clair comme en sombre. Valeurs réglées par elle avec l'outil « Transparence des tuiles ».
