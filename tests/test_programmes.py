@@ -59,7 +59,7 @@ with Srv() as base, sync_playwright() as p:
     last = DATA['history'][-1]['type']
     attendu = {'A': 'B', 'B': 'C', 'C': 'A'}[last]
     check('migration : prochaine séance = celle qui suit la dernière faite', progs[0]['nextKey'] == attendu and st['nextType'] == attendu, f"{progs[0]['nextKey']} (dernière : {last})")
-    check('migration : schéma 2 et déload initialisé', st.get('schema') == 2 and st.get('deload') == {'shift': 0, 'postponedAt': None})
+    check('migration : schéma 2 et déload initialisé', st.get('schema') == 2 and st.get('deload', {}).get('cycle') == 2 and st['deload'].get('postponedAt') is None, st.get('deload'))
     pg.reload(); pg.wait_for_timeout(700); pg.evaluate("memListOpen = true; renderProgramOverview()")  # 1.8.97 : liste « En mémoire » dépliée pour les contrôles
     check('migration faite une seule fois (rechargement : rien ne change)', state(pg)['programs'] == state(pg)['programs'] and len(state(pg)['programs']) == 1)
 
@@ -149,8 +149,8 @@ with Srv() as base, sync_playwright() as p:
     pg.evaluate("localStorage.setItem('h49_state', JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('h49_state')), {weights:[{date:'2026-11-01',weight:78}]})))")
     pg.reload(); pg.wait_for_timeout(800); pg.evaluate("memListOpen = true; renderProgramOverview()")  # 1.8.97 : liste « En mémoire » dépliée pour les contrôles
     pg.evaluate("switchTab('seance')"); pg.wait_for_timeout(300)
-    check('Séance : titre de la page = nom du programme (1.7.40)', pg.inner_text('#page-title') == pg.evaluate('workoutDef.programName') != 'Séance', pg.inner_text('#page-title'))
-    check('Séance : plus de « Séance du jour · programme » (1.7.27), séance A « Haut »', not pg.is_visible('#seance-overline') and pg.inner_text('#seance-type-title') == 'Haut' and pg.inner_text('#seance-badge') == 'A')
+    check('Séance : nom du programme en petit sous le titre (1.7.40, 1.8.216)', pg.inner_text('#seance-title-prog') == pg.evaluate('workoutDef.programName') != 'Séance', pg.inner_text('#seance-title-prog'))
+    check('Séance : plus de « Séance du jour · programme » (1.7.27), séance A « Haut »', not pg.is_visible('#seance-overline') and pg.inner_text('#page-title') == 'Haut' and pg.inner_text('#seance-badge') == 'A')
     heads = pg.evaluate("[...document.querySelectorAll('#exercises-list .exercise-item')[0].querySelectorAll('.sets-head span')].map(s=>s.textContent).join('|')")
     check('Tractions : colonnes Série | Lest (kg) | Réps', heads == 'Série|Lest (kg)|Réps|', heads)
     check('Tractions : historique ancien (charge totale 80 kg) -> lest proposé +2,5 (80 − 78 arrondi)', pg.input_value('#exercises-list .exercise-item[data-ex="Tractions"] .weight-input') == '+2.5', pg.input_value('#exercises-list .exercise-item[data-ex="Tractions"] .weight-input'))
@@ -188,7 +188,7 @@ with Srv() as base, sync_playwright() as p:
     pg.click('.mem-tile.libre .mem-btn'); pg.wait_for_timeout(300)
     check('séance libre activée : « Séance libre active », tuile sable « Dorsaux » sans ligne de prochaine séance', pg.inner_text('.prog-status').strip() == 'Séance libre active' and pg.inner_text('.prog-tile-name') == 'Dorsaux' and not pg.locator('.prog-tile .prog-tile-next').count() and pg.locator('.prog-tile.libre').count() == 1)
     pg.evaluate("switchTab('seance')"); pg.wait_for_timeout(300)
-    check('Séance libre (1.7.41) : plus de ligne pastille + nom sous le titre, icône 1× devant le titre', not pg.is_visible('#seance-head') and pg.inner_text('#seance-prog-ico') == '1×' and 'libre' in pg.get_attribute('#seance-prog-ico', 'class'))
+    check('Séance libre (1.7.41, 1.8.216) : plus de ligne pastille + nom sous le titre, « 1× » devant le titre', not pg.is_visible('#seance-head') and pg.is_visible('#seance-badge') and pg.inner_text('#seance-badge') == '1×' and 'type-pill-libre' in pg.get_attribute('#seance-badge', 'class'))
     check('Séance libre : titre de la page = son nom (1.7.40)', pg.inner_text('#page-title') == 'Dorsaux', pg.inner_text('#page-title'))
     check_set(pg, 'Tirage vertical', 0, 50, 10)
     pg.evaluate("document.getElementById('workout-form').requestSubmit()"); pg.wait_for_timeout(400); pg.evaluate("closeFinishDialog()")
@@ -256,26 +256,40 @@ with Srv() as base, sync_playwright() as p:
       for(const e of [0,8,12,16]){ state.deload.every=e; out[e]=[];
         for(let n=1;n<=24;n++){ state.deload.shift=(state.history.length+1)-n; if(checkDeloadStatus()) out[e].push(n); } }
       state.deload=JSON.parse(save); return out}""")
-    check('décharge : 12 = séances 10, 11, 12, 22, 23, 24 (comme avant)', r['12'] == [10, 11, 12, 22, 23, 24], r['12'])
-    check('décharge : 8 = 6, 7, 8, 14, 15, 16, 22, 23, 24 ; 16 = 14, 15, 16 ; Jamais = aucune', r['8'] == [6, 7, 8, 14, 15, 16, 22, 23, 24] and r['16'] == [14, 15, 16] and r['0'] == [], r)
+    check('décharge (nouveau cycle) : 12 = séances 13, 14, 15 après les 12 normales, puis 28, 29, 30', r['12'] == [13, 14, 15], r['12'])
+    check('décharge : 8 = 9, 10, 11, 20, 21, 22 ; 16 = 17, 18, 19 hors des 24 ; Jamais = aucune', r['8'] == [9, 10, 11, 20, 21, 22] and r['16'] == [17, 18, 19] and r['0'] == [], r)
     pg.evaluate("switchTab('reglages')"); pg.wait_for_timeout(200)
     pg.click('[data-deload-choice="16"]'); pg.wait_for_timeout(200)
     check('Réglages : choisir 16 est gardé (état, bouton actif, texte)', pg.evaluate("state.deload.every") == 16 and pg.evaluate("document.querySelector('#deload-choice .active').dataset.deloadChoice") == '16' and 'de 16' in pg.inner_text('#deload-hint'), pg.inner_text('#deload-hint'))
     txt = {}; pg.evaluate("state.deload.every=12")
-    for nn in (1, 9, 10, 12, 13):
+    for nn in (1, 10, 12, 13, 15, 16):
         pg.evaluate(f"state.deload.shift=(state.history.length+1)-{nn}; syncDeloadChoice()")
         txt[nn] = [pg.inner_text('#deload-next-label'), pg.inner_text('#deload-next-text'), pg.evaluate("document.getElementById('deload-next-fill').style.width"), pg.evaluate("document.getElementById('deload-next').classList.contains('active')")]
     pg.evaluate("state.deload.every=12; syncDeloadChoice()")
     one = pg.evaluate("(()=>{const r=[...document.querySelectorAll('#deload-next > *')].map(e=>e.getBoundingClientRect().top); return Math.max(...r)-Math.min(...r)})()")
-    check('Réglages : barre « séance en cours / cycle » sur une ligne (1/12, 9/12, 10/12 et 12/12 en ambre, 13e = 1/12)',
-          txt == {1: ['Décharge dans 9 séances', '1 / 12', '8%', False], 9: ['Décharge dans 1 séance', '9 / 12', '75%', False], 10: ['Décharge en cours', '10 / 12', '83%', True], 12: ['Décharge en cours', '12 / 12', '100%', True], 13: ['Décharge dans 9 séances', '1 / 12', '8%', False]} and one < 12, [txt, one])
+    check('Réglages : compteur sur une ligne (1/12 à 12/12, puis « Décharge en cours » 1/3 à 3/3 en ambre, 16e = 1/12)',
+          txt == {1: ['Décharge dans 12 séances', '1 / 12', '8%', False], 10: ['Décharge dans 3 séances', '10 / 12', '83%', False], 12: ['Décharge dans 1 séance', '12 / 12', '100%', False], 13: ['Décharge en cours', '1 / 3', '33%', True], 15: ['Décharge en cours', '3 / 3', '100%', True], 16: ['Décharge dans 12 séances', '1 / 12', '8%', False]} and one < 12, [txt, one])
+    # migration de l'ancien cycle : 10 / 12 (décharge) devient « Décharge 1 / 3 », 12 / 12 « 3 / 3 », 7 / 12 reste 7 / 12
+    mig = pg.evaluate("""()=>{const save=JSON.stringify(state.deload), out=[];
+      for (const n of [22, 24, 7]) { state.deload={shift:(state.history.length+1)-n, postponedAt:null, every:12}; migrateDeloadCycle();
+        const c=deloadCountdown(); out.push(c.pos+'/'+c.every+(checkDeloadStatus()?'D':'')+(state.deload.cycle===2?'':'?')); }
+      migrateDeloadCycle(); out.push(deloadCountdown().pos);
+      state.deload=JSON.parse(save); return out}""")
+    check('migration : ancien 10 / 12 = Décharge 1 / 3, 12 / 12 = 3 / 3, 7 / 12 inchangé, une seule fois', mig == ['1/3D', '3/3D', '7/12', 7], mig)
+    # changer la longueur garde la place : 10/12 -> 8 = décharge 1/3 ; décharge 2/3 en 12 -> 2/3 en 16
+    ch = pg.evaluate("""()=>{const save=JSON.stringify(state.deload), out=[];
+      state.deload={shift:(state.history.length+1)-10, postponedAt:null, every:12, cycle:2}; setDeloadEvery(8); out.push(deloadCountdown().pos+'/'+deloadCountdown().every+(checkDeloadStatus()?'D':''));
+      state.deload={shift:(state.history.length+1)-14, postponedAt:null, every:12, cycle:2}; setDeloadEvery(16); out.push(deloadCountdown().pos+'/'+deloadCountdown().every+(checkDeloadStatus()?'D':''));
+      state.deload={shift:(state.history.length+1)-5, postponedAt:null, every:12, cycle:2}; setDeloadEvery(8); out.push(deloadCountdown().pos+'/'+deloadCountdown().every+(checkDeloadStatus()?'D':''));
+      state.deload=JSON.parse(save); return out}""")
+    check('changer 8/12/16 garde la place dans le cycle', ch == ['1/3D', '2/3D', '5/8'], ch)
     pg.click('[data-deload-choice="0"]'); pg.wait_for_timeout(200)
     check('Réglages : Jamais = aucune décharge proposée, texte adapté', pg.evaluate("checkDeloadStatus()") is False and 'Aucune semaine de décharge' in pg.inner_text('#deload-hint'))
     pg.click('[data-deload-choice="12"]'); pg.wait_for_timeout(200)
     # 1.8.157 : reporter décale tout le bloc de 3 séances, depuis n'importe laquelle des 3
     r = pg.evaluate("""()=>{const save=JSON.stringify(state.deload), hist=state.history.slice(), out={};
       for(const e of [12,8]) for(const at of [0,1,2]) {
-        state.history=[]; state.deload={shift:0,postponedAt:null,every:e}; const seq=[]; let k=-1, done=false, undo=null;
+        state.history=[]; state.deload={shift:0,postponedAt:null,every:e,cycle:2}; const seq=[]; let k=-1, done=false, undo=null;
         for(let i=0;i<e*2;i++){
           let d=checkDeloadStatus();
           if(d){ k++; if(k===at && !done){ postponeDeload(); done=true; d=checkDeloadStatus();
@@ -285,14 +299,12 @@ with Srv() as base, sync_playwright() as p:
         out[e+'/'+at]=[seq.join(''), undo];
       }
       state.deload=JSON.parse(save); state.history=hist; return out}""")
-    check('report de la décharge : depuis la 1re séance, tout le bloc de 3 est décalé d\'une séance', r['12/0'][0].startswith('..........DDD.') and r['8/0'][0].startswith('......DDD.'), r)
-    check('report depuis la 2e ou la 3e séance : séance suivante normale puis 3 séances de décharge', r['12/1'][0].startswith('.........D.DDD.') and r['12/2'][0].startswith('.........DD.DDD.') and r['8/2'][0].startswith('.....DD.DDD.'), r)
+    check('report de la décharge : depuis la 1re séance, tout le bloc de 3 est décalé d\'une séance', r['12/0'][0].startswith('.............DDD.') and r['8/0'][0].startswith('.........DDD.'), r)
+    check('report depuis la 2e ou la 3e séance : séance suivante normale puis 3 séances de décharge', r['12/1'][0].startswith('............D.DDD.') and r['12/2'][0].startswith('............DD.DDD.') and r['8/2'][0].startswith('........DD.DDD.'), r)
     check('annuler le report remet la séance en décharge (quelle que soit la séance)', all(v[1] is True for v in r.values()), r)
     pg.evaluate("switchTab('seance')"); pg.wait_for_timeout(300)
-    n = len(state(pg)['history']) + 1
-    deload_now = n % 12 == 0 or n % 12 >= 10
-    if not deload_now:
-        pg.evaluate("state.deload.shift = (state.history.length + 1) - 10; saveState(); initWorkoutForm()"); pg.wait_for_timeout(200)
+    if not pg.evaluate("checkDeloadStatus()"):  # nouveau cycle : 1re séance de décharge = 13e du cycle de 12
+        pg.evaluate("state.deload.shift = (state.history.length + 1) - 13; saveState(); initWorkoutForm()"); pg.wait_for_timeout(200)
     check('1.7.96 : bouton « Déload −20 % › » pleine largeur, plume, plus de lien sous le bouton',
           pg.is_visible('#deload-subtitle') and pg.inner_text('#deload-subtitle').strip() == 'Décharge −20 %'
           and pg.evaluate("document.getElementById('deload-actions').hidden")
@@ -303,7 +315,7 @@ with Srv() as base, sync_playwright() as p:
     pg.click('#deload-subtitle'); pg.wait_for_timeout(200)
     a = pg.evaluate("window.__lastAsk")
     check('le bouton ouvre l\'explication : ⓘ, « Suivre le conseil de décharge » en noir, « Reporter » en gris',
-          a and a['tone'] == 'info' and a['ok'] == 'Suivre le conseil de décharge' and a['cancel'] == 'Reporter' and 'toutes les 12 séances' in a['text'])
+          a and a['tone'] == 'info' and a['ok'] == 'Suivre le conseil de décharge' and a['cancel'] == 'Reporter' and 'après chaque série de 12 séances' in a['text'])
     check('fermer la fenêtre : le déload reste', pg.is_visible('#deload-subtitle'))
     pg.evaluate("window.__askHook=o=>true"); pg.click('#deload-subtitle'); pg.wait_for_timeout(200)
     check('« Suivre le conseil de décharge » : le déload reste', pg.is_visible('#deload-subtitle'))

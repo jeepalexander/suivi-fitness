@@ -67,6 +67,7 @@ FICHIERS = [
     ('js/installation.js', ['test_installation.py']),
     ('js/periode.js', ['test_periode.py', 'test_progression_seance.py']),
     ('js/trophees.js', ['test_trophees.py', 'test_periode.py']),
+    ('js/meta.js', ['test_meta.py']),
     ('js/retours.js', ['test_retours.py']),
     ('js/muscles.js', ['test_muscles.py', 'test_reglages.py']),
     ('js/carte.js', ['test_fin_seance.py', 'test_trophees.py']),

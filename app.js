@@ -313,7 +313,7 @@ let lastUpdateCheck = 0;
 // 1.8.211 (co-auteur : Claude) : chaque écriture note la version qui l'a faite (`writtenBy`). Test et production partagent
 // le même stockage : une version plus ancienne qui trouve des données d'une version plus récente les affiche sans les
 // réécrire (ni sur l'appareil ni sur Drive), pour ne rien perdre de ce que la plus récente y a mis.
-const DATA_WRITER_VERSION = '1.8.214'; // mis à jour par tools/release.py, comme APP_VERSION de sw.js
+const DATA_WRITER_VERSION = '1.8.231'; // mis à jour par tools/release.py, comme APP_VERSION de sw.js
 let dataLockedBy = null; // version plus récente qui a écrit les données (null = écriture permise)
 function isNewerDataVersion(v) {
   if (typeof v !== 'string' || !/^\d+\.\d+\.\d+$/.test(v)) return false;
@@ -644,6 +644,7 @@ function normalizePrograms() {
   mergeRemovedExercises();
   if (!Array.isArray(state.programs)) state.programs = [];
   if (!state.deload || typeof state.deload !== 'object') state.deload = { shift: 0, postponedAt: null };
+  migrateDeloadCycle();
   syncDeloadChoice();
   try { QuickLogic.adoptMemory(state, localStorage); } catch (e) { /* mémoire de la saisie rapide : facultative */ }
   let seenActive = false;
@@ -807,25 +808,60 @@ function lestText(lest) {
 // ============================================================
 // 5. DÉLOAD (SEMAINE DE RELÂCHE)
 // ============================================================
-// Déload global (tous programmes confondus) : les 3 dernières séances de chaque cycle (10, 11 et 12 pour un cycle de 12).
+// Déload global (tous programmes confondus). Déc. 2026 : un cycle = e séances normales PUIS 3 séances de décharge
+// (pour 12 : séances 1 à 12 normales, 13, 14 et 15 en décharge), puis le compteur repart à 1.
 // 1.8.156 : la longueur du cycle se règle dans Réglages (state.deload.every : 8, 12 ou 16 ; 0 = jamais de décharge).
 const DELOAD_CHOICES = [0, 8, 12, 16];
+const DELOAD_LENGTH = 3;
 function deloadEvery() {
   const e = state && state.deload ? state.deload.every : undefined;
   return DELOAD_CHOICES.includes(e) ? e : 12;
 }
-// Place de la séance en cours dans le cycle de décharge : « 7 / 12 » (les 3 dernières sont des séances de décharge)
+// Place de la prochaine séance dans le cycle complet (1 à e + 3), ou 0 sans décharge
+function deloadCyclePos() {
+  const e = deloadEvery();
+  if (!e || !state || !state.history) return 0;
+  const n = deloadCycleNumber(), len = e + DELOAD_LENGTH;
+  return ((((n - 1) % len) + len) % len) + 1;
+}
+// Compteur des Réglages : « 7 / 12 » pendant les séances normales, « 1 / 3 » pendant la décharge
 function deloadCountdown() {
   const e = deloadEvery();
   if (!e || !state || !state.history) return null;
-  const n = deloadCycleNumber();
-  return { pos: n > 0 ? ((n - 1) % e) + 1 : 1, every: e, active: checkDeloadStatus() };
+  const p = deloadCyclePos(), active = p > e;
+  return active ? { pos: p - e, every: DELOAD_LENGTH, active, left: 0 } : { pos: p, every: e, active, left: e - p + 1 };
+}
+// Place la prochaine séance à la position p du cycle (en gardant la façon de compter : séances faites + 1 − décalage)
+function setDeloadCyclePos(p) {
+  if (!state.deload) state.deload = { shift: 0, postponedAt: null };
+  state.deload.shift = (state.history ? state.history.length : 0) + 1 - p;
+  state.deload.postponedAt = null; state.deload.postponedBy = null;
+}
+// Passage de l'ancien cycle (décharge sur les 3 dernières des e séances) au nouveau (3 séances après les e).
+// Choix de l'autrice : une décharge déjà commencée le reste (10 / 12 devient « Décharge 1 / 3 », 11 / 12 « 2 / 3 »,
+// 12 / 12 « 3 / 3 ») ; avant la décharge, la séance garde son numéro (7 / 12 reste 7 / 12).
+function migrateDeloadCycle() {
+  if (!state) return;
+  if (!state.deload || typeof state.deload !== 'object') state.deload = { shift: 0, postponedAt: null };
+  if (state.deload.cycle === 2) return;
+  const e = deloadEvery();
+  if (e) {
+    const n = (state.history ? state.history.length : 0) + 1 - (parseInt(state.deload.shift, 10) || 0);
+    const p = n > 0 ? ((n - 1) % e) + 1 : 1;
+    setDeloadCyclePos(p > e - DELOAD_LENGTH ? e + p - (e - DELOAD_LENGTH) : p);
+  }
+  state.deload.cycle = 2;
 }
 function setDeloadEvery(v) {
   v = parseInt(v, 10);
   if (!state || !DELOAD_CHOICES.includes(v)) return;
   if (!state.deload) state.deload = { shift: 0, postponedAt: null };
+  // Déc. 2026 : changer la longueur garde la place dans le cycle (une séance normale déjà au-delà de la nouvelle
+  // longueur passe à la 1re séance de décharge ; une séance de décharge garde son rang sur 3)
+  const old = deloadEvery(), p = deloadCyclePos();
   state.deload.every = v;
+  if (old && v && p) setDeloadCyclePos(p > old ? v + (p - old) : Math.min(p, v + 1));
+  state.deload.cycle = 2;
   saveState();
   syncDeloadChoice();
   if (editingOriginalId === null) refreshDeloadUi();
@@ -844,17 +880,16 @@ function syncDeloadChoice() {
       next.classList.toggle('active', c.active);
       document.getElementById('deload-next-fill').style.width = Math.round(100 * c.pos / c.every) + '%';
       document.getElementById('deload-next-text').textContent = `${c.pos} / ${c.every}`;
-      const left = c.every - 2 - c.pos;
-      document.getElementById('deload-next-label').textContent = c.active ? 'Décharge en cours' : `Décharge dans ${left} séance${left > 1 ? 's' : ''}`;
-      next.setAttribute('aria-label', `Séance ${c.pos} sur ${c.every} avant la fin du cycle de décharge`);
+      document.getElementById('deload-next-label').textContent = c.active ? 'Décharge en cours' : `Décharge dans ${c.left} séance${c.left > 1 ? 's' : ''}`;
+      next.setAttribute('aria-label', c.active ? `Séance de décharge ${c.pos} sur ${c.every}` : `Séance ${c.pos} sur ${c.every} avant la décharge`);
     }
   }
   const hint = document.getElementById('deload-hint');
   if (hint) hint.textContent = e
-    ? `Choisis le nombre de séances entre deux décharges. Une semaine de décharge (−20 % sur les charges) est proposée sur les 3 dernières séances de chaque série de ${e}. Tu peux toujours la reporter.`
+    ? `Choisis le nombre de séances entre deux décharges. Après chaque série de ${e} séances, 3 séances de décharge (−20 % sur les charges) te sont proposées, puis le compteur repart à zéro. Tu peux toujours la reporter.`
     : "Aucune semaine de décharge n'est proposée. Tu peux la remettre quand tu veux.";
 }
-// « Reporter à la prochaine séance » décale le cycle d'une séance (state.deload.shift) ; tant que la séance en
+// « Reporter à la prochaine séance » décale le cycle (state.deload.shift) ; tant que la séance en
 // cours n'est pas enregistrée (postponedAt = nombre de séances au moment du report), le report peut être annulé.
 function deloadCycleNumber() {
   const shift = state && state.deload ? (parseInt(state.deload.shift, 10) || 0) : 0;
@@ -863,9 +898,7 @@ function deloadCycleNumber() {
 function checkDeloadStatus() {
   if (!state || !state.history) return false;
   const e = deloadEvery();
-  if (!e) return false;
-  const n = deloadCycleNumber();
-  return n > 0 && (n % e === 0 || (n % e >= e - 2));
+  return !!e && deloadCyclePos() > e;
 }
 function isDeloadPostponed() {
   return !!(state && state.deload && state.deload.postponedAt !== null && state.deload.postponedAt !== undefined
@@ -874,7 +907,7 @@ function isDeloadPostponed() {
 async function openDeloadInfo() { // 1.7.96
   if (!isDeloadActive() || editingOriginalId !== null) return;
   const choix = await askSheet({ tone: 'info', title: 'Décharge −20 %',
-    text: `La semaine de décharge est automatiquement proposée toutes les ${deloadEvery()} séances. Elle permet aux muscles de récupérer. Si tu te sens vraiment bien, tu peux la reporter à la prochaine séance.`,
+    text: `La semaine de décharge est automatiquement proposée après chaque série de ${deloadEvery()} séances. Elle permet aux muscles de récupérer. Si tu te sens vraiment bien, tu peux la reporter à la prochaine séance.`,
     ok: 'Suivre le conseil de décharge', cancel: 'Reporter', cancelValue: 'reporter' });
   if (choix === 'reporter') postponeDeload(); // « Suivre le conseil » ou fermer : le déload reste
 }
@@ -883,8 +916,8 @@ function postponeDeload() {
   if (!state.deload) state.deload = { shift: 0, postponedAt: null };
   // 1.8.157 : reporter décale tout le bloc de 3 séances de décharge, quelle que soit celle où on le fait
   // (1re : +1, 2e : +2, 3e : +3), pour que la prochaine séance soit normale et que les 3 de décharge suivent.
-  const e = deloadEvery(), r = deloadCycleNumber() % e;
-  const step = r === 0 ? 3 : Math.max(1, r - (e - 3));
+  // Déc. 2026 : 1re séance de décharge : +1, 2e : +2, 3e : +3 (la séance suivante redevient la dernière normale)
+  const step = Math.max(1, deloadCyclePos() - deloadEvery());
   state.deload.shift = (parseInt(state.deload.shift, 10) || 0) + step;
   state.deload.postponedBy = step;
   state.deload.postponedAt = state.history.length;
@@ -893,7 +926,7 @@ function postponeDeload() {
 }
 function cancelDeloadPostpone() {
   if (!isDeloadPostponed()) return;
-  state.deload.shift = Math.max(0, (parseInt(state.deload.shift, 10) || 0) - (parseInt(state.deload.postponedBy, 10) || 1));
+  state.deload.shift = (parseInt(state.deload.shift, 10) || 0) - (parseInt(state.deload.postponedBy, 10) || 1);
   state.deload.postponedAt = null; state.deload.postponedBy = null;
   saveState();
   refreshDeloadUi();
@@ -1170,6 +1203,19 @@ async function initApp() {
   initWorkoutFormKeepingSeance(); // 1.8.137 : avant l'accueil, qui montre la durée sur la tuile
   renderProgramOverview();
   refreshNavSeance(); // 1.8.114 : séance reprise après rechargement → durée dans le menu
+  // 1.8.226 : après un changement de langue, on reste dans Réglages, à la même hauteur
+  const langReturn = typeof takeLanguageReturn === 'function' ? takeLanguageReturn() : null;
+  if (langReturn !== null && !driveReturn) {
+    switchTab('reglages');
+    const sc = document.getElementById('app-scroll');
+    if (sc) sc.scrollTop = langReturn;
+  }
+  // 1.8.229 : la page, masquée depuis js/demarrage.js, apparaît directement sur Réglages, à la bonne hauteur
+  requestAnimationFrame(() => {
+    const sc = document.getElementById('app-scroll');
+    if (langReturn !== null && sc) sc.scrollTop = langReturn;
+    document.documentElement.removeAttribute('data-lang-return');
+  });
   if (!driveReturn) playOpeningAnimation(); else document.documentElement.classList.remove('ouverture'); // 1.8.212
   populateExerciseSelect();
   renderHistory();

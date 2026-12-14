@@ -34,9 +34,22 @@ with Srv() as url, sync_playwright() as p:
         ouvrir(pg, 'reglages')
         b.ok(t + 'deux drapeaux dans les réglages', pg.locator('#lang-choice .flag').count() == 2)
         pg.screenshot(path=f'{SHOTS}/langue-reglages-{th}-{w}.png')
+        # 1.8.226 : après le changement de langue, on reste dans Réglages, à la même hauteur (pas de retour sur Programmes)
+        y0 = pg.evaluate("(() => { const s = document.getElementById('app-scroll'); s.scrollTop = 150; return s.scrollTop; })()")
+        # 1.8.229 : à chaque image affichée, Programmes ne doit jamais être visible pendant le rechargement
+        pg.add_init_script("""if (sessionStorage.getItem('h49_lang_retour') !== null) { window.__vuProg = 0; (function f() {
+            const m = document.querySelector('main'), p = document.getElementById('tab-programme');
+            if (m && p && p.classList.contains('active') && getComputedStyle(m).visibility === 'visible') window.__vuProg++;
+            if (performance.now() < 4000) requestAnimationFrame(f); })(); }""")
         with pg.expect_navigation():
             pg.click('[data-lang-choice="en"]')
         pg.wait_for_timeout(600)
+        b.ok(t + 'changement de langue : Programmes jamais affiché', pg.evaluate("window.__vuProg") == 0, pg.evaluate("window.__vuProg"))
+        apres = pg.evaluate("[document.body.dataset.tab, document.getElementById('app-scroll').scrollTop, document.documentElement.classList.contains('ouverture') || document.documentElement.hasAttribute('data-lang-return'), sessionStorage.getItem('h49_lang_retour')]")
+        b.ok(t + 'changement de langue : on reste dans Réglages', apres[0] == 'reglages' and not apres[2] and apres[3] is None, apres)
+        b.ok(t + 'changement de langue : même hauteur dans Réglages', y0 > 0 and abs(apres[1] - y0) <= 40, (y0, apres[1]))
+        pg.reload(); pg.wait_for_timeout(600)
+        b.ok(t + 'rechargement suivant : retour sur Programmes', pg.evaluate("document.body.dataset.tab") == 'programme')
         for ecran, attendu in (('programmes', 'Active program'), ('plus', 'Receive a program'), ('editeur', 'Add an exercise'), ('seance', 'Cancel workout'), ('seance-ouverte', 'Add a set')):
             ouvrir(pg, ecran, 500)
             vu = pg.evaluate("document.body.innerText + [...document.querySelectorAll('[aria-label]')].map(e=>e.getAttribute('aria-label')).join(' ')")

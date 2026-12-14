@@ -34,7 +34,7 @@ with Srv() as base, sync_playwright() as p:
     check('téléphone neuf : le programme reçu devient actif', pg.evaluate("(getActiveProgram()||{}).name") == 'Full body test')
     check('onglet Séance : séance A chargée, plus « Aucune séance prévue »',
           'Aucune séance prévue' not in txt and 'Tractions' in txt, txt[:120])
-    check('titre de la Séance = nom du programme', 'Full body test' in pg.inner_text('#page-title'), pg.inner_text('#page-title'))
+    check('nom du programme sous le titre de la Séance (1.8.216)', 'Full body test' in pg.inner_text('#seance-title-prog'), pg.inner_text('#seance-title-prog'))
     check('aucune erreur', not errs, errs)
     ctx.close()
     # 2. Téléphone neuf : séance libre reçue

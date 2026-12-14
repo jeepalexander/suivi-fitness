@@ -163,12 +163,29 @@ function renderLanguageChoice() {
   });
 }
 
-// Changement de langue : l'app se recharge (la séance en cours est gardée, 1.8.137)
+// Changement de langue : l'app se recharge (la séance en cours est gardée, 1.8.137).
+// 1.8.226 : on retient la hauteur de défilement des Réglages ; au rechargement, l'app rouvre Réglages à la même place
+// (au lieu de Programmes), sans l'animation d'ouverture (js/demarrage.js).
+const LANG_RETURN_KEY = 'h49_lang_retour';
 function setLanguage(lang) {
   const next = lang === 'en' ? 'en' : 'fr';
   if (next === getLang()) return;
   try { localStorage.setItem(LANG_KEY, next); } catch (e) { return; }
+  try {
+    const sc = document.getElementById('app-scroll');
+    sessionStorage.setItem(LANG_RETURN_KEY, String(sc ? Math.round(sc.scrollTop) : 0));
+  } catch (e) { /* on reviendra simplement sur Programmes */ }
   location.reload();
+}
+
+// Au démarrage (initApp) : hauteur de défilement à retrouver dans Réglages, ou null si la langue n'a pas changé
+function takeLanguageReturn() {
+  try {
+    const v = sessionStorage.getItem(LANG_RETURN_KEY);
+    if (v === null) return null;
+    sessionStorage.removeItem(LANG_RETURN_KEY);
+    return Math.max(0, Number(v) || 0);
+  } catch (e) { return null; }
 }
 
 // ---------- Remplacement des textes à l'écran ----------

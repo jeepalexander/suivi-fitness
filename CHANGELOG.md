@@ -8,6 +8,131 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.231] - 2026-12-14
+### Nouveautés (co-auteur : Claude)
+- Phrases de nouveautés (relues par elle) pour des changements déjà sur DEV : cycle de décharge revu (1.8.219) et affiches de record plus rapides (1.8.225). Aucun changement de code.
+
+---
+
+## [1.8.230] - 2026-12-14
+### Progression (co-auteur : Claude)
+- Méta-analyse, carte « À ce rythme… » : deux blocs **Vitesse** (lente, normale, rapide : gain des 8 dernières semaines comparé au niveau médian des 4 grands exercices, sinon à l'ancienneté depuis la 1re séance ; fourchettes par mois choisies dans l'ordre des gains de l'ACSM, Kraemer et Ratamess 2004 : novice 3–10 %, intermédiaire 1,5–5 %, avancé 0,5–2 %) et **Régularité** (régulière, par paliers, irrégulière : ajustement de la courbe et nombre de paliers), à la place de la phrase « Ta force globale gagne environ… ».
+- Alerte en ambre quand un exercice dépasse d'un coup son record de plus de 10 % (1RM estimé, ces 4 dernières semaines).
+- `tests/test_meta.py` : 5 contrôles de plus (73).
+
+---
+
+## [1.8.229] - 2026-12-14
+### Réglages (co-auteur : Claude)
+- Changement de langue : la page Programmes n'apparaît plus un instant avant Réglages. Au rechargement, `js/demarrage.js` masque la page (`html[data-lang-return]`) jusqu'à l'ouverture de Réglages à la bonne hauteur (filet de sécurité de 3 s).
+- `tests/test_langue.py` : Programmes n'est visible sur aucune image pendant le rechargement (11 à 12 images avant la correction).
+
+---
+
+## [1.8.228] - 2026-12-14
+### Progression et Trophées (co-auteur : Claude)
+- Thème sombre : le sélecteur Semaine / Mois / Semestre / Année (Progression, Trophées) et le bouton du choix des statistiques (programme, Méta-analyse) prennent le gris du bouton « Déconnecter » (`--soft` #2A2A32) au lieu de `--fill` #1A1A1F, peu visible sur le fond (son choix). Clair inchangé.
+
+---
+
+## [1.8.227] - 2026-12-14
+### Progression (co-auteur : Claude)
+- Méta-analyse, thème clair : blocs gris (âge de forme, comparaison population, test de 12 min) et barres de niveau vides en `--icon-pastille` #E4E4E9 au lieu de `--soft` #F3F3F5, qui se voyait à peine sur le fond voilé (variante B, son choix) ; les deux sous-blocs du test cardio en blanc (`--card-bg`). Sombre inchangé.
+
+---
+
+## [1.8.226] - 2026-12-14
+### Réglages (co-auteur : Claude)
+- Changer de langue dans Réglages ne renvoie plus sur Programmes : après le rechargement, l'app rouvre Réglages à la même hauteur, sans l'animation d'ouverture (hauteur retenue dans sessionStorage `h49_lang_retour`, lue une seule fois au démarrage).
+- `tests/test_langue.py` : on reste dans Réglages, à la même hauteur, et le rechargement suivant revient sur Programmes.
+
+---
+
+## [1.8.225] - 2026-12-13
+### Affiches à partager (co-auteur : Claude)
+- Affiches de record bien plus rapides : canvas en mémoire (willReadFrequently) au lieu de la carte graphique, où les quelque 3 000 bandes du texte en perspective prenaient environ 7 s sur Android.
+- L'aperçu montre le canvas dès qu'il est dessiné ; le PNG pour « Envoyer » est fabriqué ensuite, en tâche de fond ; l'image data: n'est plus faite qu'au téléchargement.
+- Chaque dessin central est chargé quand il sert (au lieu des 21 d'un coup) ; polices et images communes préchargées à l'ouverture des Trophées.
+
+---
+
+## [1.8.224] - 2026-12-13
+### Mise à jour (co-auteur : Claude)
+- Reprise des fichiers inchangés depuis l'ancien cache rétablie (`REPRISE_PERMISE = true` dans `sw.js`), coupée en 1.8.223 pour la réparation : une mise à jour ne retélécharge de nouveau que les fichiers modifiés (et les feuilles de style, toujours retéléchargées depuis la 1.8.222).
+
+---
+
+## [1.8.223] - 2026-12-13
+### Mise à jour (co-auteur : Claude)
+- Après la 1.8.222, styles revenus mais Progression vide sur son téléphone (bouton du choix vide, bloc violet sans graphique) : d'autres fichiers gardés depuis la 1.8.220 / 1.8.221 étaient sans doute abîmés aussi. Cette version ne reprend rien des anciens caches (`REPRISE_PERMISE = false` dans `sw.js`, à remettre à `true` à la version suivante) et remplace d'office une 1.8.220, 1.8.221 ou 1.8.222 acceptée.
+- `tests/test_telechargements.py` : le contrôle « seuls les fichiers changés téléchargés » s'adapte quand la reprise est coupée.
+
+---
+
+## [1.8.222] - 2026-12-13
+### Mise à jour (co-auteur : Claude)
+- Après la 1.8.220 / 1.8.221, l'app s'affichait sans aucun style sur son téléphone (feuilles de style du cache illisibles). Le service worker ne reprend plus jamais une feuille de style d'un ancien cache (toujours retéléchargée), refuse et retélécharge une feuille de style gardée sans le type `text/css`, et remplace d'office une version 1.8.220 ou 1.8.221 acceptée, sans attendre « Installer maintenant » (`sw.js`).
+
+---
+
+## [1.8.221] - 2026-12-13
+### Trophées (co-auteur : Claude)
+- Partage d'un trophée de régularité (10, 25, 50… séances) : bouton de partage sur chaque ligne « Trophée de régularité » de l'onglet Trophées.
+- Affiche du calendrier gravé (dessin de l'autrice, chiffres effacés et réécrits selon le palier) : « 25 SÉANCES RÉALISÉES » en texte droit, case du palier en rouge avec le chiffre en blanc ; au-delà de 31 séances, les 31 dernières séances finissant au palier, avant la coche. Pied : jour du palier, semaines depuis la 1re séance, moyenne par semaine.
+- Police Old Standard TT (chiffres du calendrier).
+
+---
+
+## [1.8.220] - 2026-12-13
+### Progression (co-auteur : Claude)
+- Nouvelle « Méta-analyse », proposée dans « Voir les statistiques de » (onglet Progression seulement), sous la liste des programmes : tout depuis la 1re séance, tous programmes confondus (`js/meta.js`).
+- Force globale : indice de chaque exercice suivi (au moins 6 séances hors décharge ; 1RM estimé, ou répétitions au poids du corps) par rapport à ses 3 premières séances, médiane de la semaine ; courbe en vert pour les progressions, en ambre pour les paliers (sans fond violet, son choix).
+- Ton parcours : démarrage, paliers (au moins 2 semaines sans gagner 3 %), redécollages et stabilisation.
+- Ton niveau : toggle Homme / Femme et année de naissance (gardés sur le téléphone, suivent les sauvegardes) ; développé couché, squat, soulevé de terre et tractions comparés aux standards des pratiquants (coefficient d'âge), avec un repère bleu pour les pratiquants du même âge et la meilleure vraie série (« en séance : 85 kg × 9 ») ; « séries longues, estimation basse » au-delà de 12 répétitions ; âge de forme d'après les normes du Cooper Institute (population générale).
+- Ton cardio : allure des exercices de cardio depuis le début, test facultatif de 12 minutes (test de Cooper) noté dans un volet (300 à 6 000 m, un par jour) : catégorie pour l'âge et le sexe, VO₂max estimée, âge de forme cardio.
+- À ce rythme… : gain de force par mois et records probables (tendance des 6 dernières séances, exercices proches de leur record).
+- `tests/test_meta.py` (68 contrôles).
+
+---
+
+## [1.8.219] - 2026-12-13
+### Réglages (co-auteur : Claude)
+- Semaine de décharge : le cycle compte d'abord toutes ses séances normales (8, 12 ou 16), puis 3 séances de décharge (−20 % sur les charges), puis le compteur repart à 1. Avant : la décharge prenait les 3 dernières séances du cycle.
+- Pendant la décharge, le compteur des Réglages affiche « Décharge en cours » avec 1 / 3 à 3 / 3 (en ambre) à la place de 10 / 12.
+- Texte d'aide de Réglages et fenêtre « Décharge −20 % » mis à jour (« après chaque série de 12 séances »).
+- Changer 8 / 12 / 16 garde la place dans le cycle.
+- Passage à la nouvelle règle (son choix) : une décharge déjà commencée le reste (10 / 12 devient « Décharge 1 / 3 », 11 / 12 « 2 / 3 », 12 / 12 « 3 / 3 ») ; avant la décharge, le numéro ne change pas.
+
+---
+
+## [1.8.218] - 2026-12-13
+### 📱 Plein écran : retour à la 1.8.216 (co-auteur : Claude)
+- Redemande du plein écran au premier toucher (1.8.217) retirée à sa demande : Chrome affichait à chaque fois son message « Pour quitter le plein écran, faites glisser depuis le haut… », qu'une page ne peut pas cacher. La bande vide de la barre d'état au lancement revient (appui long sur le bouton des apps récentes pour la faire disparaître).
+
+---
+
+## [1.8.217] - 2026-12-13
+### 📱 Vrai plein écran sur Android (co-auteur : Claude)
+- Application installée par Chrome sur Android : au lancement, la bande de la barre d'état (heure, notifications) restait parfois vide mais visible en haut de l'écran, jusqu'à un appui long sur le bouton des apps récentes. Au premier toucher sur l'écran, l'app redemande maintenant le plein écran à Chrome, ce qui fait disparaître cette bande. Redemandé aussi au toucher qui suit une sortie du plein écran (bouton retour, retour d'une autre app). Chrome exige un geste : rien ne se passe avant le premier toucher. Rien ne change dans le navigateur, sur iPhone ni sur ordinateur (`js/demarrage.js`).
+- `tests/test_plein_ecran.py` : 12 contrôles de plus (36).
+
+---
+
+## [1.8.216] - 2026-12-13
+### Séance (co-auteur : Claude)
+- Bandeau du haut d'une séance de programme sur une seule ligne de titre : flèche retour, pastille de la séance, nom de la séance (28 px) et nom du programme en petit dessous ; le bandeau a la hauteur de celui d'une séance unique (sa demande).
+- Séance unique : picto « 1× » entre la flèche retour et le nom, à la place de la pastille.
+- Titre à taille fixe, sur une ligne, coupé par « … » s'il est trop long (son choix : pas de réduction de taille).
+- « Volume cumulé » sous le compteur de séries, à la place de la durée (toujours affichée dans le menu) : séries validées, même calcul et même écriture que la fin de séance (kg, puis t au-delà de 1 000 kg).
+
+---
+
+## [1.8.215] - 2026-12-13
+### Programmes (co-auteur : Claude)
+- Thème clair : nouveau voile sur l'image de fond de Programmes (et de la page Fond d'écran), réglé par elle avec l'outil « Calque du fond clair » : bleuté #EEF3F8, 100/49/16/42/100 % à 3/23/48/73/100 % de la hauteur ; l'image ressort davantage au milieu. Thème sombre inchangé.
+
+---
+
 ## [1.8.214] - 2026-12-13
 ### Trophées (co-auteur : Claude)
 - Nouveau trophée « Volume record » : une séance dont le tonnage dépasse celui de toutes les séances d'avant (même règle qu'en fin de séance : les séances de décharge ne le gagnent pas). Il compte dans le total et le graphique des Trophées.

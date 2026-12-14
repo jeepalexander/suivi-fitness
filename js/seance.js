@@ -146,6 +146,7 @@ function markInputActive(input) {
   startWorkoutTimer();
   input.classList.add('active-input');
   saveDraft();
+  refreshLiveVolume(); // 1.8.216 : une série validée corrigée change le volume cumulé
 }
 
 function findProgramExercise(name) {
@@ -287,8 +288,36 @@ function updateSetsProgress() {
   if(textEl) textEl.innerText = `${doneRows} / ${totalRows}`;
   const barEl = document.getElementById('sets-progress-bar');
   if (barEl) barEl.style.width = totalRows ? `${Math.round((doneRows / totalRows) * 100)}%` : '0%';
+  refreshLiveVolume();
   refreshExerciseStates();
   refreshCardioCadence(); // 1.8.105 : cadence des séries cardio validées
+}
+
+// 1.8.216 (co-auteur : Claude) : volume cumulé de la séance en cours, sous le compteur de séries (à la place de la durée).
+// Même calcul que l'enregistrement (séries validées ; × 2 avec deux haltères ; poids du corps = pesée + lest),
+// même écriture que la fin de séance : kg sous 1 000 kg, tonnes au-delà.
+function liveSessionTonnage() {
+  let bodyKg = null, total = 0;
+  document.querySelectorAll('#exercises-list .set-row.done').forEach(row => {
+    const wInput = row.querySelector('.weight-input'), rInput = row.querySelector('.reps-input');
+    if (!wInput || !rInput) return;
+    const exName = wInput.dataset.ex, mode = exMode(exName);
+    if (mode !== 'weight' && mode !== 'bw') return;
+    const r = Number(rInput.value) || 0;
+    let w;
+    if (mode === 'bw') {
+      if (bodyKg === null) bodyKg = latestBodyWeight() || 0;
+      const lest = parseLest(wInput.value);
+      w = Math.max(0, Math.round((bodyKg + (Number.isNaN(lest) ? 0 : lest)) * 10) / 10);
+    } else w = Number(wInput.value) || 0;
+    total += w * r * (mode === 'weight' ? tonnageMultiplier(exName) : 1);
+  });
+  return Math.round(total);
+}
+function formatTonnage(t) { return t >= 1000 ? `${fmtNum(t / 1000, { maximumFractionDigits: 2 })} t` : `${Math.round(t)} kg`; }
+function refreshLiveVolume() {
+  const el = document.getElementById('workout-volume-display');
+  if (el) el.innerText = formatTonnage(liveSessionTonnage());
 }
 
 // Texte de la ligne repliée : « 4 séries · 32.5 → 55 kg · 2/4 faites » (ou « Terminé · 4 séries »)
@@ -464,7 +493,13 @@ function updateSeancePageTitle() {
   if (document.body.dataset.tab !== 'seance') return;
   const pageTitle = document.getElementById('page-title');
   if (!pageTitle) return;
-  pageTitle.innerText = (workoutDef && workoutDef.programName) || PAGE_TITLES.seance;
+  // 1.8.216 : programme = nom de la séance en titre, nom du programme en petit dessous, pastille devant
+  // (une seule ligne de titre : le bandeau a la hauteur de celui d'une séance unique)
+  const prog = !!workoutDef && workoutDef.kind !== 'libre';
+  pageTitle.innerText = (workoutDef && (prog ? workoutDef.sessionName : workoutDef.programName)) || PAGE_TITLES.seance;
+  document.body.classList.toggle('seance-prog', prog);
+  const sub = document.getElementById('seance-title-prog');
+  if (sub) { sub.innerText = prog ? (workoutDef.programName || '') : ''; sub.hidden = !prog || !sub.innerText; }
   // 1.7.41 : icône du type de programme devant le nom (cycle pour un programme, 1× pour une séance libre)
   const ico = document.getElementById('seance-prog-ico');
   if (ico) {
@@ -489,10 +524,11 @@ function renderSeanceHead(def, customSession) {
   // 1.7.41 : séance libre = seulement l'icône 1× et le nom dans le titre de la page ;
   // en modification d'une ancienne séance libre, seule la ligne « Modification · date » reste
   const libreHead = def.kind === 'libre';
-  if (badge) badge.hidden = libreHead;
+  if (badge) badge.hidden = false; // 1.8.216 : séance unique = picto « 1× » à la place de la pastille (sa demande)
   if (titleEl) titleEl.hidden = libreHead;
+  // 1.8.216 : plus de 2e ligne pastille + nom : tout est dans le titre (en modification, le bandeau « Modification » la remplace)
   const headEl = document.getElementById('seance-head');
-  if (headEl) headEl.hidden = libreHead && !customSession;
+  if (headEl) headEl.hidden = true;
   updateSeancePageTitle();
   // Ligne au-dessus du nom : seulement en modification d'une ancienne séance (1.7.27)
   const overlineEl = document.getElementById('seance-overline');
@@ -568,23 +604,6 @@ function initWorkoutForm(customSession = null) {
   if (cancelSessionBtn) cancelSessionBtn.style.display = isEditing ? 'none' : 'block';
   const submitBtn = document.getElementById('submit-workout-btn');
   if (submitBtn) submitBtn.innerText = isEditing ? 'Enregistrer les modifications' : 'Valider & Enregistrer la séance';
-
-  // Compteur de durée : en modification, on affiche la durée enregistrée de la séance
-  // (et non un 00:00 trompeur) ; en création, on retrouve le chrono classique.
-  const durationLabel = document.getElementById('workout-duration-label');
-  const durationDisplay = document.getElementById('workout-duration-display');
-  if (durationLabel) durationLabel.innerText = isEditing ? 'Durée enregistrée :' : 'Durée :';
-  if (durationDisplay) {
-    if (isEditing) {
-      durationDisplay.innerText = editingOriginalDuration || 'N/A';
-      durationDisplay.style.cursor = 'default';
-      durationDisplay.title = "Durée d'origine conservée (le chrono est désactivé en modification)";
-    } else {
-      durationDisplay.innerText = '00:00';
-      durationDisplay.style.cursor = 'pointer';
-      durationDisplay.title = '';
-    }
-  }
 
   if(!container) return;
   container.innerHTML = '';

@@ -158,7 +158,7 @@
   --sh-badge: 0 8px 12px -6px rgba(17, 17, 20, 0.35);
   --sh-toast: 0 10px 30px rgba(0, 0, 0, 0.28);
   /* voiles des fonds d'écran : Programmes et page Fond d'écran / autres écrans */
-  --veil-home: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.82) 22%, rgba(255, 255, 255, 0.15) 42%, rgba(255, 255, 255, 0.6) 72%, rgba(255, 255, 255, 0.88) 100%);
+  --veil-home: linear-gradient(180deg, rgba(238, 243, 248, 1) 3%, rgba(238, 243, 248, 0.49) 23%, rgba(238, 243, 248, 0.16) 48%, rgba(238, 243, 248, 0.42) 73%, rgba(238, 243, 248, 1) 100%); /* 1.8.215 : réglé par elle (outil « Calque du fond clair ») */
   --veil-page: linear-gradient(180deg, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0.95) 30%, rgba(255, 255, 255, 0.76) 72%, rgba(255, 255, 255, 1) 100%);
 }
 
@@ -321,6 +321,7 @@ body[data-tab="seance"] .seance-sticky { display: block; }
 nav { position: fixed; left: 30px; right: 30px; bottom: calc(16px + var(--safe-bottom)); max-width: 508px; height: 64px; margin: 0 auto; padding: 0 8px; display: flex; align-items: center; justify-content: space-between; gap: 0; background: var(--surface); border: none; border-radius: 999px; box-shadow: var(--sh-card); z-index: var(--z-header); }
 /* 1.8.6 : halo en dégradé en bas de l'écran, sous la barre : le contenu s'efface avant de passer derrière elle */
 html[data-drive-return] .container, html[data-drive-return] nav { visibility: hidden; } /* 1.8.23 : retour de connexion Google */
+html[data-lang-return] #app-wallpaper, html[data-lang-return] header, html[data-lang-return] main, html[data-lang-return] nav { visibility: hidden; } /* 1.8.229 : changement de langue, jusqu'à l'ouverture de Réglages */
 body::after { content: ''; position: fixed; left: 0; right: 0; bottom: 0; height: calc(110px + var(--safe-bottom)); pointer-events: none; z-index: calc(var(--z-header) - 1); background: linear-gradient(to bottom, rgba(var(--nav-halo-rgb), 0) 0%, rgba(var(--nav-halo-rgb), 0.5) 25%, rgba(var(--nav-halo-rgb), 0.88) 55%, rgba(var(--nav-halo-rgb), 1) 100%); } /* 1.8.24 : variante C, plus court et plus dense */
 nav button { position: relative; flex: none; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; height: 44px; min-width: 44px; padding: 0; background: none; border: none; border-radius: 999px; color: var(--text-muted); font-size: 0; font-weight: 600; cursor: pointer; transition: background var(--t-fast) ease, color var(--t-fast) ease; }
 nav button.active { background: var(--primary-strong); color: var(--on-strong); font-size: 17px; font-weight: 600; padding: 0 21px 0 13px; box-shadow: var(--sh-chip); }
@@ -456,10 +457,9 @@ select.filter-select { -webkit-appearance: none; appearance: none; padding-right
 .workout-progress-row { display: flex; justify-content: space-between; align-items: center; gap: 13px; font-size: 17px; color: var(--text-muted); }
 .workout-counts { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 44px; min-width: 0; } /* 1.7.48 : séries puis durée, dans la hauteur du bouton de pause (44 px) */
 .workout-counts > span { line-height: 1.05; }
-.workout-counts > .workout-duration { font-size: 13px; line-height: 1.05; }
+.workout-counts > .workout-volume { font-size: 13px; line-height: 1.05; } /* 1.8.216 : volume cumulé à la place de la durée */
 .workout-progress-row strong { color: var(--text); font-weight: 600; }
 #sets-progress-text { font-family: var(--font-display); font-size: 22px; font-weight: 700; }
-#workout-duration-display { cursor: pointer; }
 .progress-track { height: 8px; background: var(--fill); border-radius: 999px; overflow: hidden; }
 .progress-fill { height: 100%; width: 0; border-radius: 999px; background: var(--indigo); transition: width var(--t-normal) ease; }
 #tab-seance .warmup-note { margin: 5px 0 13px; } /* 1.8.18 : dans l'exercice ouvert, au-dessus des intitulés */
@@ -1054,7 +1054,8 @@ body[data-pview="choose"] .prog-spacer { min-height: 0; }
 #app-wallpaper { display: none; position: fixed; inset: 0; z-index: var(--z-wallpaper); pointer-events: none; background-color: var(--bg); background-size: cover; background-position: center; background-repeat: no-repeat; }
 #app-wallpaper::after { content: ''; position: absolute; inset: 0; background: var(--veil-home); }
 /* Voile (1.7.12, valeurs de la planche, écrans 31 et 32) — Programmes : 95/82/15/60/88 % à 0/22/42/72/100 % de la hauteur ;
-   autres onglets (1.7.13) et éditeur de programme (1.7.15) : 100/95/76/100 % à 0/30/72/100 %. Mêmes opacités en noir pour le thème sombre. */
+   autres onglets (1.7.13) et éditeur de programme (1.7.15) : 100/95/76/100 % à 0/30/72/100 %. Mêmes opacités en noir pour le thème sombre.
+   1.8.215 : Programmes en clair réglé par elle, bleuté #EEF3F8 : 100/49/16/42/100 % à 3/23/48/73/100 % (le sombre ne change pas). */
 body:not([data-tab="programme"]) #app-wallpaper::after, body[data-pview="editor"] #app-wallpaper::after,
 body[data-pview="aide"] #app-wallpaper::after, body[data-pview="detail"] #app-wallpaper::after { background: var(--veil-page); } /* 1.8.85 : « Avec notre aide » comme l'éditeur (sous-textes gris lisibles en clair) */
 :root[data-wallpaper] #app-wallpaper { display: block; }
@@ -1781,3 +1782,104 @@ body[data-tab="seance"].editing-seance .page-header, body[data-tab="seance"].edi
 
 /* 1.8.212 (co-auteur : Claude) : animation d'ouverture ; masqué jusqu'au départ de l'animation (js/demarrage.js, js/programmes.js) */
 html.ouverture #app-wallpaper, html.ouverture header, html.ouverture main, html.ouverture nav { opacity: 0; }
+
+/* 1.8.216 (co-auteur : Claude) : séance d'un programme sur une seule ligne de titre : flèche retour, pastille,
+   nom de la séance (28 px, la taille de l'ancienne 2e ligne) et nom du programme en petit dessous ;
+   le bloc tient dans la hauteur de la flèche, comme le titre d'une séance unique. */
+.page-title-text { flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+#seance-badge[hidden], .seance-title-prog[hidden] { display: none; }
+body[data-tab="seance"].seance-prog #page-title { font-size: 28px; }
+body[data-tab="seance"] #page-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* 1.8.216 : une seule ligne, taille fixe, « … » si trop long (son choix) */
+.seance-title-prog { font-size: 13px; font-weight: 600; line-height: 1.15; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body:not([data-tab="seance"]) #seance-badge, body:not([data-tab="seance"]) .seance-title-prog { display: none; }
+
+/* ============================================
+   Méta-analyse (1.8.220, js/meta.js) : choix « Méta-analyse » de Progression, maquette validée par elle le 13 déc.
+   (courbe version 3 : verte en progression, ambre en palier, sur le fond de la page)
+   ============================================ */
+body.meta-on[data-tab="progression"] #tab-progression > :not(#meta-view) { display: none !important; }
+body:not(.meta-on) #meta-view, body:not([data-tab="progression"]) #meta-view { display: none; }
+body.meta-on[data-tab="progression"] #period-bar .seg-group { display: none; }   /* pas de période : tout depuis la 1re séance */
+.meta-hero-sub { margin: -8px 0 0; font-size: 15px; color: var(--text-muted); }
+.meta-chart { display: block; margin: 10px 0 0; overflow: visible; }
+.meta-chart .mg { stroke: var(--chart-grid); stroke-width: 1; }
+.meta-chart .mt { fill: var(--chart-tick); font-size: 12px; font-family: var(--font-body, inherit); }
+.meta-chart .ma.up { fill: color-mix(in srgb, var(--success) 18%, transparent); }
+.meta-chart .ma.flat { fill: color-mix(in srgb, #F6C26B 45%, transparent); }
+.meta-chart .ml { fill: none; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+.meta-chart .ml.up { stroke: var(--success); } .meta-chart .ml.flat { stroke: #E0A33A; }
+.meta-chart .md.up { fill: var(--success); } .meta-chart .md.flat { fill: #E0A33A; }
+.meta-chart .ml-lab { font-family: var(--font-display); font-weight: 700; font-size: 15px; }
+.meta-chart .ml-lab.up { fill: var(--success); } .meta-chart .ml-lab.flat { fill: var(--warn); }
+.meta-legend { display: flex; gap: 16px; margin: 8px 0 0; font-size: 13px; color: var(--text-muted); }
+.meta-legend i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; margin-right: 6px; vertical-align: 3px; }
+.meta-legend i.up { background: var(--success); } .meta-legend i.flat { background: #E0A33A; }
+.meta-phases { display: flex; flex-direction: column; }
+.meta-phase { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 10px; padding: 11px 0; }
+.meta-phase + .meta-phase { border-top: 1px solid var(--border); }
+.meta-dot { width: 14px; height: 14px; border-radius: 50%; justify-self: center; }
+.meta-phase.up .meta-dot { background: var(--success); }
+.meta-phase.flat .meta-dot { background: var(--warn-border); box-shadow: inset 0 0 0 2px var(--warn); }
+.meta-ph-text { display: flex; flex-direction: column; font-size: 17px; line-height: 1.3; min-width: 0; }
+.meta-ph-text span { font-size: 13px; color: var(--text-muted); }
+.meta-phase.up b { color: var(--success); } .meta-phase.flat b { color: var(--warn); }
+.meta-ph-val { font-family: var(--font-display); font-weight: 700; font-size: 17px; white-space: nowrap; }
+.meta-sexe { margin-bottom: 10px; }
+.meta-age { position: relative; margin-bottom: 20px; flex: none; }
+.meta-age-txt { font-size: 15px; color: var(--text-muted); white-space: nowrap; }
+.meta-ask { font-size: 15px; line-height: 1.35; color: var(--text-muted); margin: 0; }
+.meta-forme { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 22px; }
+.meta-forme > div { background: var(--soft); border-radius: 21px; padding: 13px 15px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.meta-forme-lab { font-size: 13px; color: var(--text-muted); }
+.meta-forme-big { font-family: var(--font-display); font-weight: 700; font-size: 28px; line-height: 1.1; }
+.meta-forme-sub { font-size: 13px; color: var(--text-muted); line-height: 1.3; }
+.meta-forme-sub b.ok, .meta-lvl-reel b.ok { color: var(--success); } .meta-forme-sub b.warn { color: var(--warn); }
+.meta-pop { gap: 0 !important; }
+.meta-pop .meta-pop-val { margin-bottom: 6px; }
+.meta-pop-val { font-family: var(--font-display); font-weight: 700; font-size: 17px; line-height: 1.2; }
+.meta-h4 { font-size: 15px; font-weight: 600; color: var(--text-muted); margin: 0 0 12px; }
+.meta-lvls { display: flex; flex-direction: column; gap: 18px; }
+.meta-lvl-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 17px; }
+.meta-lvl-name { font-weight: 600; min-width: 0; }
+.meta-lvl-val { font-family: var(--font-display); font-weight: 700; white-space: nowrap; }
+.meta-lvl-val small { font-family: var(--font-body, inherit); font-weight: 400; font-size: 13px; color: var(--text-muted); }
+.meta-lvl-reel { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+.meta-lvl-reel .warn { color: var(--warn); font-weight: 600; }
+.meta-lvl-barw { position: relative; margin: 22px 0 6px; }
+.meta-lvl-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.meta-lvl-bar i { height: 8px; border-radius: 4px; background: var(--soft); }
+.meta-lvl-bar i.f { background: var(--text); }
+.meta-lvl-bar i.c { background: linear-gradient(90deg, var(--text) var(--p), var(--soft) var(--p)); }
+.meta-moy { position: absolute; left: calc(40% + 0.8px); top: -6px; bottom: -4px; width: 2px; background: var(--accent-a); border-radius: 1px; }
+.meta-moy span { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 1px; font-size: 11px; font-weight: 600; color: var(--accent-a); white-space: nowrap; }
+.meta-lvl-bot { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--text-muted); align-items: center; }
+.meta-badge { font-weight: 600; color: var(--text); }
+.meta-badge.ok { color: var(--success); }
+.meta-cardio { display: flex; flex-direction: column; gap: 4px; margin-bottom: 18px; }
+.meta-cardio .meta-lvl-reel + .meta-lvl-top { margin-top: 12px; }
+.meta-test { background: var(--soft); border-radius: 25px; padding: 15px; }
+.meta-test .meta-forme { margin: 12px 0 0; }
+.meta-test .meta-forme > div { background: var(--card-bg); }
+.meta-test .meta-ask { margin-top: 8px; }
+.meta-test-head { display: flex; align-items: center; gap: 10px; font-size: 17px; }
+.meta-test-ico { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--primary-strong); color: var(--on-strong); display: flex; align-items: center; justify-content: center; }
+.meta-test-ico svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.meta-test-btn { margin-top: 14px; width: 100%; }
+.meta-test-field { flex: none; margin: 4px 0 14px; }
+.meta-test-err { color: var(--danger); }
+.meta-rythme { font-size: 17px; line-height: 1.35; margin: 0 0 14px; }
+.meta-sub { font-size: 15px; color: var(--text-muted); margin: 16px 0 8px; }
+.meta-records .record-exercise { display: flex; flex-direction: column; align-items: flex-start; }
+.meta-records .record-exercise small { font-size: 13px; font-weight: 400; color: var(--text-muted); }
+/* 1.8.226 (co-auteur : Claude) : en clair, blocs gris de la Méta-analyse en #E4E4E9 (gris des pastilles d'icônes, variante B
+   choisie par elle : #F3F3F5 se voyait à peine sur le fond voilé), barres de niveau vides aussi ; sous-blocs du test cardio en blanc */
+:root:not([data-theme="dark"]) .meta-forme > div, :root:not([data-theme="dark"]) .meta-test { background: var(--icon-pastille); }
+:root:not([data-theme="dark"]) .meta-lvl-bar i:not(.f):not(.c) { background: var(--icon-pastille); }
+:root:not([data-theme="dark"]) .meta-lvl-bar i.c { background: linear-gradient(90deg, var(--text) var(--p), var(--icon-pastille) var(--p)); }
+:root:not([data-theme="dark"]) .meta-test .meta-forme > div { background: var(--card-bg); }
+/* 1.8.228 (co-auteur : Claude) : en sombre, sélecteur de période (Progression, Trophées) et bouton du choix des statistiques
+   au gris du bouton « Déconnecter » (--soft #2A2A32) : --fill #1A1A1F se perdait sur le fond (son choix, 14 déc.) */
+:root[data-theme="dark"] .period-bar :is(.seg-group, .stats-scope) { --fill: var(--soft); }
+/* 1.8.229 (co-auteur : Claude) : Méta-analyse, « À ce rythme… » : blocs Vitesse / Régularité et alerte de bond */
+.meta-vitesse { margin: 4px 0 8px; }
+.meta-bond { font-size: 15px; line-height: 1.35; color: var(--warn); margin: 0 0 8px; }

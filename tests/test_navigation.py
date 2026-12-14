@@ -25,7 +25,7 @@ with Srv() as url, sync_playwright() as p:
         pg.click('.prog-tile .btn-start'); pg.wait_for_timeout(1300)
         b.ok(tag + '« C\'est parti » : séance ouverte, chrono lancé, Programmes allumé',
              pg.evaluate("document.body.dataset.tab") == 'seance' and pg.evaluate("localStorage.getItem('workout_start_time')") is not None
-             and pg.inner_text('#workout-duration-display') != '00:00' and pg.evaluate(actif) == 'nav-programme', (pg.inner_text('#workout-duration-display'), pg.evaluate(actif)))
+             and pg.evaluate('workoutSeconds') > 0 and pg.evaluate(actif) == 'nav-programme', (pg.evaluate('workoutSeconds'), pg.evaluate(actif)))
         b.ok(tag + 'flèche retour à la place de l\'icône du programme, sans débordement',
              pg.is_visible('#seance-back') and not pg.is_visible('#seance-prog-ico') and not debordements(pg), debordements(pg))
         pg.screenshot(path=f'{OUT}/{w}_{theme}_2_seance.png')
@@ -55,8 +55,8 @@ with Srv() as url, sync_playwright() as p:
         pg.evaluate("localStorage.setItem('workout_start_time', String(Date.now() - 754000))")
         pg.click('#nav-programme'); pg.wait_for_timeout(1200)
         b.ok(tag + 'depuis Réglages, Programmes ramène dans la séance en cours', pg.evaluate("document.body.dataset.tab") == 'seance' and pg.evaluate(actif) == 'nav-programme')
-        b.ok(tag + 'la durée continue (séance sans série touchée)', pg.inner_text('#workout-duration-display').startswith('12:3')
-             and pg.inner_text('#nav-programme .nav-label').startswith('12:3'), (pg.inner_text('#workout-duration-display'), pg.inner_text('#nav-programme .nav-label')))
+        b.ok(tag + 'la durée continue (séance sans série touchée)', pg.evaluate('workoutSeconds') >= 750
+             and pg.inner_text('#nav-programme .nav-label').startswith('12:3'), (pg.evaluate('workoutSeconds'), pg.inner_text('#nav-programme .nav-label')))
         pg.click('#nav-progression'); pg.wait_for_timeout(300); pg.click('#nav-programme'); pg.wait_for_timeout(400)
         b.ok(tag + 'depuis Progression aussi', pg.evaluate("document.body.dataset.tab") == 'seance')
         pg.evaluate("resetWorkoutTimer()"); pg.wait_for_timeout(200)

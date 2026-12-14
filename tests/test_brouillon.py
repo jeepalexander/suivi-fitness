@@ -5,7 +5,7 @@ def snap(pg):
     return pg.evaluate("""()=>({
       rows:[...document.querySelectorAll('#exercises-list .exercise-item')].map(it=>({n:it.dataset.ex,open:it.classList.contains('open'),
         sets:[...it.querySelectorAll('.set-row')].map(r=>[r.querySelector('.weight-input').value,r.querySelector('.reps-input').value,r.classList.contains('done'),r.querySelector('.weight-input').classList.contains('active-input')])})),
-      progress:document.getElementById('sets-progress-text').innerText, timer:document.getElementById('workout-duration-display').innerText,
+      progress:document.getElementById('sets-progress-text').innerText, timer:localStorage.getItem('workout_start_time'), volume:document.getElementById('workout-volume-display').innerText,
       type:document.getElementById('seance-badge').innerText, draft:!!localStorage.getItem('h49_draft')})""")
 res=[]
 def check(name,ok,extra=''):
@@ -28,6 +28,8 @@ with Srv() as base, sync_playwright() as p:
     pg.fill('#exercises-list .exercise-item:nth-of-type(2) .set-row:nth-child(1) .weight-input','61.5')
     pg.fill('#exercises-list .exercise-item:nth-of-type(2) .set-row:nth-child(1) .reps-input','11')
     pg.click('#exercises-list .exercise-item:nth-of-type(2) .set-row:nth-child(1) .btn-check-set'); pg.wait_for_timeout(300)
+    vol = pg.inner_text('#workout-volume-display')
+    check('1.8.216 : volume cumulé = séries validées (61.5 × 11 × poids compté)', vol == f"{int(0.5 + 61.5 * 11 * pg.evaluate('tonnageMultiplier(\"Presse à cuisses\")'))} kg", vol)
     pg.evaluate("document.querySelector('#exercises-list .exercise-item.open .btn-set-count:last-child').click()"); pg.wait_for_timeout(200)
     pg.fill('#exercises-list .exercise-item.open .set-row:nth-child(2) .weight-input','67.5')
     pg.wait_for_timeout(2300)

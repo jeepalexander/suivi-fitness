@@ -39,7 +39,7 @@ with Srv() as base, sync_playwright() as p:
     pg.click('#cancel-session-btn'); pg.wait_for_timeout(300)
     check("confirmation demandée ; « Annuler » dans la boîte : rien ne change", len(dialogs) == 1 and pg.evaluate("localStorage.getItem('workout_start_time')!==null"), str(dialogs))
     pg.click('#cancel-session-btn'); pg.wait_for_timeout(500)
-    check("confirmé : chrono arrêté et supprimé", pg.evaluate("localStorage.getItem('workout_start_time')") is None and pg.inner_text('#workout-duration-display') == '00:00')
+    check("confirmé : chrono arrêté et supprimé", pg.evaluate("localStorage.getItem('workout_start_time')") is None and pg.evaluate('workoutSeconds') == 0)
     check("confirmé : chrono de pause arrêté, remis à « PAUSE / ADAPTATIVE », rien en mémoire",
           pg.evaluate("localStorage.getItem('rest_end_time')") is None and pg.evaluate("document.getElementById('timer-btn').className")=='timer-btn' and pg.inner_text('#timer-display').startswith('PAUSE'), pg.inner_text('#timer-display'))
     pg.wait_for_timeout(1500)
@@ -48,9 +48,9 @@ with Srv() as base, sync_playwright() as p:
     check("confirmé : historique inchangé", pg.evaluate("state.history.length") == hist0)
     check("confirmé : retour à l'écran Programme", pg.evaluate("document.getElementById('tab-programme').classList.contains('active')"))
     pg.evaluate("switchTab('seance')"); pg.wait_for_timeout(300)
-    check("nouvelle ouverture : champ vide, chrono à 0", pg.evaluate("document.querySelector('#exercises-list .weight-input').value") != '50' and pg.inner_text('#workout-duration-display') == '00:00', pg.input_value('#exercises-list .weight-input'))
+    check("nouvelle ouverture : champ vide, chrono à 0", pg.evaluate("document.querySelector('#exercises-list .weight-input').value") != '50' and pg.evaluate('workoutSeconds') == 0, pg.input_value('#exercises-list .weight-input'))
     pg.wait_for_timeout(2200)
-    check("le chrono ne tourne plus tout seul", pg.inner_text('#workout-duration-display') == '00:00', pg.inner_text('#workout-duration-display'))
+    check("le chrono ne tourne plus tout seul", pg.evaluate('workoutSeconds') == 0, pg.evaluate('workoutSeconds'))
     check("aucune erreur JavaScript", not errs, str(errs))
     br.close()
 
