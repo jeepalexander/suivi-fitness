@@ -8,6 +8,14 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.240] - 2026-12-14
+### Premier lancement et page de présentation (co-auteur : Claude)
+- Accueil du premier lancement : 9 arguments au lieu de 6, sous-titres courts pour tenir sur un seul écran ; nouveaux : « Des fiches sourcées », « Une décharge au bon moment », « Une méta-analyse de ta progression » (textes dictés par elle pour les fiches, la pause et la méta-analyse) ; traduits en anglais.
+- `presentation.html` : partie « En images » (6 captures d'un carnet de démonstration, clair et sombre, défilantes sur téléphone, en grille sur ordinateur, dossier `presentation/`) ; partie « Ce qui la distingue » avec les 9 textes de l'accueil (mêmes textes) ; « Ce que fait l'application » mis à jour (fiches sourcées, décharge, méta-analyse, trophées) ; description de la page mise à jour.
+- `test_premier_lancement.py` : 9 arguments.
+
+---
+
 ## [1.8.239] - 2026-12-14
 ### Progression (co-auteur : Claude)
 - Axe vertical fixe des graphiques (violet, exercice, cardio, poids) : les chiffres sont reposés après chaque mise en page de Chart.js (plugin `fixedYAxisSync`, `app.js`). Avec le zoom de l'interface (110 % sur son téléphone), le graphique était redimensionné juste après sa création et les chiffres gardaient l'ancienne échelle, de plus en plus décalés vers le bas.

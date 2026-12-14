@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mon Carnet de Salle</title>
   <link rel="canonical" href="https://jeepalexander.github.io/">
-  <meta name="description" content="Mon Carnet de Salle : le carnet d'entraînement de salle sur ton téléphone. Programmes sur mesure, séances, progression. Sauvegarde facultative dans ton propre Google Drive.">
+  <meta name="description" content="Mon Carnet de Salle : le carnet d'entraînement de salle sur ton téléphone. Programmes sur mesure, fiches d'exercices sourcées, décharge au bon moment, méta-analyse de ta progression. Gratuite, sans compte, sauvegarde facultative dans ton propre Google Drive.">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link href="css/fonts.css" rel="stylesheet">
   <style>
@@ -34,6 +34,18 @@ code { font-size: .92em; padding: 1px 6px; border-radius: 6px; background: var(-
 footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
 footer p { margin: 0 0 8px; }
 .en { margin-top: 16px; }
+/* 1.8.240 (co-auteur : Claude) : captures de l'app (carnet de démonstration, aucune vraie donnée), défilantes sur téléphone */
+.shots { display: flex; gap: 12px; margin: 12px -16px 0; padding: 4px 16px 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 16px; scrollbar-width: none; }
+.shots::-webkit-scrollbar { display: none; }
+.shots figure { flex: 0 0 62%; max-width: 240px; margin: 0; scroll-snap-align: start; }
+.shots img { display: block; width: 100%; height: auto; border-radius: 18px; border: 1px solid var(--line); }
+.shots figcaption { margin-top: 8px; font-size: 14px; line-height: 1.35; color: var(--muted); }
+.shots figcaption b { display: block; color: var(--text); }
+.hint { margin: 0; font-size: 13px; color: var(--muted); }
+@media (min-width: 720px) { .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 12px 0 0; padding: 0; overflow: visible; } .shots figure { max-width: none; } .hint { display: none; } }
+.points { list-style: none; padding: 0; margin: 8px 0 0; }
+.points li { margin: 0 0 12px; }
+.points b { display: block; }
   </style>
 </head>
 <body>
@@ -47,12 +59,37 @@ footer p { margin: 0 0 8px; }
   <a class="btn" href="./">Ouvrir l'application</a>
   <p class="note">Gratuite, sans compte, sans publicité. Fonctionne aussi sans connexion.</p>
 
+  <h2>En images</h2>
+  <p class="hint">Fais défiler les captures →</p>
+  <div class="shots">
+    <figure><picture><source srcset="presentation/programmes_sombre.webp" media="(prefers-color-scheme: dark)"><img src="presentation/programmes_clair.webp" alt="Écran Programmes : programme actif en semaine de décharge" width="540" height="1169" loading="lazy"></picture><figcaption><b>Ton programme, prêt à lancer</b>Ici en semaine de décharge : charges allégées de 20 %.</figcaption></figure>
+    <figure><picture><source srcset="presentation/saisie_sombre.webp" media="(prefers-color-scheme: dark)"><img src="presentation/saisie_clair.webp" alt="Saisie rapide d’une série au développé couché" width="540" height="1169" loading="lazy"></picture><figcaption><b>Saisie pensée pour la salle</b>La barre se dessine avec tes disques.</figcaption></figure>
+    <figure><picture><source srcset="presentation/fiche_sombre.webp" media="(prefers-color-scheme: dark)"><img src="presentation/fiche_clair.webp" alt="Fiche du développé couché avec ses sources" width="540" height="1169" loading="lazy"></picture><figcaption><b>Des fiches sourcées</b>Bien faire, à éviter, et les sources en bas.</figcaption></figure>
+    <figure><picture><source srcset="presentation/meta_sombre.webp" media="(prefers-color-scheme: dark)"><img src="presentation/meta_clair.webp" alt="Méta-analyse : courbe de la force globale" width="540" height="1169" loading="lazy"></picture><figcaption><b>Méta-analyse</b>Ta force globale depuis ta première séance.</figcaption></figure>
+    <figure><picture><source srcset="presentation/niveau_sombre.webp" media="(prefers-color-scheme: dark)"><img src="presentation/niveau_clair.webp" alt="Méta-analyse : niveau par exercice et cardio" width="540" height="1169" loading="lazy"></picture><figcaption><b>Ton niveau</b>Comparé aux pratiquants de ton âge.</figcaption></figure>
+    <figure><picture><source srcset="presentation/trophees_sombre.webp" media="(prefers-color-scheme: dark)"><img src="presentation/trophees_clair.webp" alt="Trophées : records et volume record" width="540" height="1169" loading="lazy"></picture><figcaption><b>Trophées et records</b>À partager, sans classement.</figcaption></figure>
+  </div>
+
+  <h2>Ce qui la distingue</h2>
+  <ul class="points">
+    <li><b>Gratuite et sans compte</b>Ni publicité, ni traceur, ni version payante.</li>
+    <li><b>Tes données restent à toi</b>Sur ton téléphone, ou dans ton Google Drive.</li>
+    <li><b>L’essentiel, pensé pour un usage facile</b>Gros boutons, et tout marche sans réseau.</li>
+    <li><b>Des fiches sourcées</b>Le bon geste, les erreurs à ne pas commettre.</li>
+    <li><b>Une pause adaptative</b>Rien à faire, la durée s’adapte à l’exercice, basée sur les études.</li>
+    <li><b>Une décharge au bon moment</b>Après 8, 12 ou 16 séances, 3 séances à −20 % pour récupérer.</li>
+    <li><b>Une méta-analyse de ta progression</b>Une analyse fine de tes progrès basée sur ton âge.</li>
+    <li><b>Pour tous les goûts</b>Thème, fond d’écran, silhouette au choix.</li>
+    <li><b>Entre amis, sans comparaison</b>Pas de classement, des programmes à partager.</li>
+  </ul>
+
   <h2>Ce que fait l'application</h2>
   <ul>
-    <li><strong>Programmes sur mesure</strong> : de 2 à 6 séances (A à F) qui s'enchaînent, ou des séances libres.</li>
-    <li><strong>86 exercices</strong> avec séries, répétitions et temps de repos réglés d'après la littérature scientifique.</li>
+    <li><strong>Programmes sur mesure</strong> : de 2 à 6 séances (A à F) qui s'enchaînent, ou des séances libres ; tu les crées toi-même ou avec notre aide, en quelques questions.</li>
+    <li><strong>86 exercices</strong>, chacun avec sa fiche sourcée, et des séries, répétitions et temps de repos réglés d'après la littérature scientifique.</li>
     <li><strong>Saisie en salle</strong> : charges, répétitions, lest, durées et cardio, avec un chrono de repos.</li>
-    <li><strong>Progression</strong> : indice de progression, records, paliers, 1RM estimé et poids corporel.</li>
+    <li><strong>Décharge</strong> : 3 séances à −20 % après 8, 12 ou 16 séances, que tu peux reporter.</li>
+    <li><strong>Progression</strong> : records, paliers, 1RM estimé, poids corporel, trophées, et une méta-analyse de ton rythme et de ton niveau.</li>
     <li><strong>Historique</strong> de toutes tes séances, modifiable.</li>
   </ul>
 

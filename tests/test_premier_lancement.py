@@ -14,7 +14,7 @@ with Srv() as base, sync_playwright() as p:
         pg.goto(base + 'index.html'); pg.wait_for_timeout(900)
         vis = lambda s: pg.evaluate(f"(()=>{{const e=document.querySelector('{s}');return !!e && getComputedStyle(e).display!=='none'}})()")
         t = pg.inner_text('.wel')
-        check(f'[{scheme}] 1.8.204 : page de présentation avant le prénom (6 arguments, « Commencer »)', pg.locator('.wel-list li').count() == 6 and 'Bienvenue dans' in t and 'Gratuite et sans compte' in t and pg.locator('#onb-name').count() == 0)
+        check(f'[{scheme}] 1.8.204 : page de présentation avant le prénom (9 arguments depuis la 1.8.240, « Commencer »)', pg.locator('.wel-list li').count() == 9 and 'Bienvenue dans' in t and 'Des fiches sourcées' in t and 'Une décharge au bon moment' in t and 'Une méta-analyse de ta progression' in t and 'Gratuite et sans compte' in t and pg.locator('#onb-name').count() == 0)
         bas = pg.evaluate("(()=>{const r=document.getElementById('wel-start').getBoundingClientRect();return [r.bottom, innerHeight]})()")
         check(f'[{scheme}] présentation : « Commencer » à l\'écran, 56 px', bas[0] <= bas[1] and pg.evaluate("document.getElementById('wel-start').offsetHeight") == 56, bas)
         passer_bienvenue(pg, 300)

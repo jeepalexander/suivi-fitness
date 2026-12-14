@@ -66,14 +66,19 @@ function isOnboarding() {
 }
 // 1.8.204 (co-auteur : Claude) : page de présentation avant l'écran du prénom, au premier lancement.
 // Rien n'est gardé : tant que le prénom n'est pas saisi, elle revient à la réouverture.
+// 1.8.240 (co-auteur : Claude) : fiches sourcées, décharge et méta-analyse ajoutées ; mêmes textes que presentation.html ;
+// sous-titres raccourcis pour tenir sur un seul écran (sa demande).
 let welcomeDone = false;
 const WELCOME_ITEMS = [
-  ['Gratuite et sans compte', 'Pas de publicité, pas de traceur, pas de version payante.'],
-  ['Tes données restent à toi', 'Sur ton téléphone et, si tu le veux, dans ton Google Drive. Tu peux toutes les récupérer.'],
-  ['L’essentiel, pensé pour un usage facile', 'De gros boutons, faciles à toucher, même en plein effort. Et tout marche sans réseau. Pas 5000 exercices dans lesquels te perdre : s’il en manque, les plus pertinents arriveront au fur et à mesure.'],
-  ['Une pause adaptative', 'Le temps de repos suit ton exercice et ton objectif, d’après des études scientifiques.'],
-  ['Pour tous les goûts', 'Jolie et personnalisable : thème clair ou sombre, fond d’écran, silhouette homme ou femme au choix.'],
-  ['Entre amis, sans comparaison', 'Pas de classement, pas de malaise, mais tu peux partager tes programmes avec tes amis.']
+  ['Gratuite et sans compte', 'Ni publicité, ni traceur, ni version payante.'],
+  ['Tes données restent à toi', 'Sur ton téléphone, ou dans ton Google Drive.'],
+  ['L’essentiel, pensé pour un usage facile', 'Gros boutons, et tout marche sans réseau.'],
+  ['Des fiches sourcées', 'Le bon geste, les erreurs à ne pas commettre.'],
+  ['Une pause adaptative', 'Rien à faire, la durée s’adapte à l’exercice, basée sur les études.'],
+  ['Une décharge au bon moment', 'Après 8, 12 ou 16 séances, 3 séances à −20 % pour récupérer.'],
+  ['Une méta-analyse de ta progression', 'Une analyse fine de tes progrès basée sur ton âge.'],
+  ['Pour tous les goûts', 'Thème, fond d’écran, silhouette au choix.'],
+  ['Entre amis, sans comparaison', 'Pas de classement, des programmes à partager.']
 ];
 function welcomePending() { return !welcomeDone && isOnboarding(); }
 function welcomeHtml() {
