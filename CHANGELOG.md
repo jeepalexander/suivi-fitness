@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.235] - 2026-12-14
+### Programmes (co-auteur : Claude)
+- Tuiles de l'écran Programmes plus transparentes sur le fond d'écran : tuile active à 72 % avec un flou de 4 px (avant 84 % et 8 px), et tuiles « En mémoire » à 72 % et 4 px aussi (avant opaques), en clair comme en sombre. Valeurs réglées par elle avec l'outil « Transparence des tuiles ».
+
+---
+
 ## [1.8.234] - 2026-12-14
 ### Progression (co-auteur : Claude)
 - Points des courbes d'exercice, de cardio et de poids plus faciles à toucher : la bulle s'ouvre pour la colonne la plus proche du doigt, sans viser le point au pixel près (avant : 4 px autour du point). Sur la courbe à deux traits (charge max et 1RM estimé), la bulle montre toujours une seule valeur, celle du trait le plus proche du doigt. Nouveau test `test_toucher_points.py`.
