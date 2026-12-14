@@ -192,8 +192,17 @@ if (typeof Chart !== 'undefined') {
     }
   });
   // 1.8.239 : l'axe vertical fixe (renderFixedYAxis) suit chaque redimensionnement du graphique
+  // 1.8.241 : à sa création, Chart.js mesure son cadre en pixels agrandis par le zoom de l'interface (231 px au lieu de 210),
+  // puis se corrige une image plus tard : courbe et chiffres sautaient au changement de période. On lui donne tout de suite
+  // la taille de mise en page de son cadre (clientWidth / clientHeight, sans le zoom).
   Chart.register({
     id: 'fixedYAxisSync',
+    afterInit(chart) {
+      const box = chart.canvas && chart.canvas.parentNode;
+      if (!box || !chart.options.responsive) return;
+      const w = box.clientWidth, h = box.clientHeight;
+      if (w > 0 && h > 0 && (Math.abs(chart.width - w) > 0.5 || Math.abs(chart.height - h) > 0.5)) chart.resize(w, h);
+    },
     afterLayout(chart) {
       const f = chart.$fixedYAxis;
       if (f && chart.scales && chart.scales.y && typeof renderFixedYAxis === 'function') renderFixedYAxis(chart, f.boxId, f.fmt);
@@ -321,7 +330,7 @@ let lastUpdateCheck = 0;
 // 1.8.211 (co-auteur : Claude) : chaque écriture note la version qui l'a faite (`writtenBy`). Test et production partagent
 // le même stockage : une version plus ancienne qui trouve des données d'une version plus récente les affiche sans les
 // réécrire (ni sur l'appareil ni sur Drive), pour ne rien perdre de ce que la plus récente y a mis.
-const DATA_WRITER_VERSION = '1.8.240'; // mis à jour par tools/release.py, comme APP_VERSION de sw.js
+const DATA_WRITER_VERSION = '1.8.241'; // mis à jour par tools/release.py, comme APP_VERSION de sw.js
 let dataLockedBy = null; // version plus récente qui a écrit les données (null = écriture permise)
 function isNewerDataVersion(v) {
   if (typeof v !== 'string' || !/^\d+\.\d+\.\d+$/.test(v)) return false;

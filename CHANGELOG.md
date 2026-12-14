@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.241] - 2026-12-14
+### Progression (co-auteur : Claude)
+- Plus de saut des graphiques au changement de période : avec le zoom de l'interface, Chart.js se créait à la taille agrandie (231 px au lieu de 210) puis se corrigeait une image plus tard (courbe et chiffres de l'axe sautaient). Il reçoit maintenant dès sa création la taille de mise en page de son cadre (`afterInit` du plugin `fixedYAxisSync`, `app.js`).
+
+---
+
 ## [1.8.240] - 2026-12-14
 ### Premier lancement et page de présentation (co-auteur : Claude)
 - Accueil du premier lancement : 9 arguments au lieu de 6, sous-titres courts pour tenir sur un seul écran ; nouveaux : « Des fiches sourcées », « Une décharge au bon moment », « Une méta-analyse de ta progression » (textes dictés par elle pour les fiches, la pause et la méta-analyse) ; traduits en anglais.
