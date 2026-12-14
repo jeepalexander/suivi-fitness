@@ -8,6 +8,13 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.226] - 2026-12-14
+### Réglages (co-auteur : Claude)
+- Changer de langue dans Réglages ne renvoie plus sur Programmes : après le rechargement, l'app rouvre Réglages à la même hauteur, sans l'animation d'ouverture (hauteur retenue dans sessionStorage `h49_lang_retour`, lue une seule fois au démarrage).
+- `tests/test_langue.py` : on reste dans Réglages, à la même hauteur, et le rechargement suivant revient sur Programmes.
+
+---
+
 ## [1.8.225] - 2026-12-13
 ### Affiches à partager (co-auteur : Claude)
 - Affiches de record bien plus rapides : canvas en mémoire (willReadFrequently) au lieu de la carte graphique, où les quelque 3 000 bandes du texte en perspective prenaient environ 7 s sur Android.

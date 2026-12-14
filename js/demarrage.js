@@ -49,6 +49,7 @@
   try {
     if (navigator.webdriver && !window.__ouvertureTest) return; // tests automatiques : pas d'animation
     if (document.documentElement.hasAttribute('data-drive-return')) return;
+    try { if (sessionStorage.getItem('h49_lang_retour') !== null) return; } catch (e) {} // 1.8.226 : retour dans Réglages
     document.documentElement.classList.add('ouverture');
     setTimeout(function () { document.documentElement.classList.remove('ouverture'); }, 3000);
   } catch (e) {}
