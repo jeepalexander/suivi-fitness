@@ -111,9 +111,16 @@ function periodBuckets(firstNum, period = statsPeriod) {
 }
 
 function two(n) { return String(n).padStart(2, '0'); }
-// Légende sous le point : jour et semaine = « 07/12 » ; mois = « déc. » (l'année s'ajoute en janvier et au 1er point)
+// Légende sous le point : jour = « 07/12 » ; semaine = « 23–29/11 » ou « 30/11–06/12 » (1.8.233, à sa demande : le lundi seul
+// se lisait comme la date d'une séance) ; mois = « déc. » (l'année s'ajoute en janvier et au 1er point)
 function bucketTick(b, unit, first) {
   const d = dayDate(b.start);
+  if (unit === 'week') {
+    const e = dayDate(b.start + 6);
+    return d.getUTCMonth() === e.getUTCMonth()
+      ? `${two(d.getUTCDate())}–${two(e.getUTCDate())}/${two(e.getUTCMonth() + 1)}`
+      : `${two(d.getUTCDate())}/${two(d.getUTCMonth() + 1)}–${two(e.getUTCDate())}/${two(e.getUTCMonth() + 1)}`;
+  }
   if (unit !== 'month') return `${two(d.getUTCDate())}/${two(d.getUTCMonth() + 1)}`;
   const short = d.toLocaleDateString(uiLocale(), { month: 'short', timeZone: 'UTC' }).replace('.', '');
   const FR3 = { janv: 'jan', févr: 'fév', mars: 'mar', avr: 'avr', mai: 'mai', juin: 'jun', juil: 'jul', août: 'aoû', sept: 'sep', oct: 'oct', nov: 'nov', déc: 'déc' };

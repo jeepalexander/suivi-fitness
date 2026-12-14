@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.233] - 2026-12-14
+### Progression (co-auteur : Claude)
+- Courbes par semaine (période Mois) : sous chaque point, la semaine entière (« 23–29/11 », « 30/11–06/12 ») au lieu du seul lundi, qui se lisait comme la date d'une séance (« séance fantôme » du 23 nov. sur la presse à cuisses). Courbes de l'exercice, du cardio et du poids (`bucketTick`, `js/periode.js`).
+
+---
+
 ## [1.8.232] - 2026-12-14
 ### Progression (co-auteur : Claude)
 - Méta-analyse disponible seulement après 6 semaines depuis la 1re séance ET un exercice suivi sur 6 séances (hors décharge) (son choix). Avant, la ligne du volet « Voir les statistiques de » est grisée avec ce qui manque : « Encore 3 semaines », puis « Encore 2 séances » ; un ancien choix « Méta-analyse » revient aux statistiques habituelles tant que les seuils ne sont pas atteints (`metaPret` dans `js/meta.js`).
