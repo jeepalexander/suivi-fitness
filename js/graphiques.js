@@ -11,7 +11,7 @@
 let statsScope = null;
 // 1.8.220 : « Méta-analyse » (js/meta.js), choisie dans le même volet ; le programme choisi avant reste gardé pour les autres choix
 let metaView = false;
-function metaActive() { return metaView && document.body.dataset.tab === 'progression' && typeof renderMeta === 'function'; }
+function metaActive() { return metaView && document.body.dataset.tab === 'progression' && typeof renderMeta === 'function' && metaPret().ok; }
 
 // 1.8.183 : tous les filtres de Progression sont mémorisés sur l'appareil (programme, poids/cardio, exercice, cardio, charge/volume)
 const FILTRES_KEY = 'h49_filtres';
@@ -117,6 +117,7 @@ function openStatsScopeSheet() {
 
 function setStatsScope(id) {
   if (id === 'meta') {
+    if (!metaPret().ok) return;   // 1.8.232 : pas encore disponible (ligne grisée)
     metaView = true;
     saveFilters();
     closeSheet();

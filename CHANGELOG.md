@@ -8,6 +8,13 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.232] - 2026-12-14
+### Progression (co-auteur : Claude)
+- Méta-analyse disponible seulement après 6 semaines depuis la 1re séance ET un exercice suivi sur 6 séances (hors décharge) (son choix). Avant, la ligne du volet « Voir les statistiques de » est grisée avec ce qui manque : « Encore 3 semaines », puis « Encore 2 séances » ; un ancien choix « Méta-analyse » revient aux statistiques habituelles tant que les seuils ne sont pas atteints (`metaPret` dans `js/meta.js`).
+- `tests/test_meta.py` : 3 contrôles de plus (76).
+
+---
+
 ## [1.8.231] - 2026-12-14
 ### Nouveautés (co-auteur : Claude)
 - Phrases de nouveautés (relues par elle) pour des changements déjà sur DEV : cycle de décharge revu (1.8.219) et affiches de record plus rapides (1.8.225). Aucun changement de code.

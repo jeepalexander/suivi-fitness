@@ -424,11 +424,34 @@
     const sub = all.length ? L(`${all.length} séances depuis le ${court(dayNumOf(all[0]))}`, `${all.length} workouts since ${court(dayNumOf(all[0]))}`) : L('Tout depuis ta 1re séance', 'Everything since your first workout');
     btn.innerHTML = `<span class="mem-ico grid meta-ico">${META_SVG}</span><span class="scope-text"><span class="scope-name">${L('Méta-analyse', 'Meta-analysis')}</span><span class="scope-sub">${sub}</span></span><span class="scope-chevron">${CHEVRON_SVG}</span>`;
   }
+  // 1.8.232 (son choix, 14 déc.) : la Méta-analyse s'ouvre après 6 semaines depuis la 1re séance ET un exercice suivi sur
+  // 6 séances (hors décharge) ; avant, la ligne du volet est grisée avec ce qui manque (« Encore 3 semaines », puis séances)
+  function metaPret() {
+    const all = (state.history || []).filter(h => h && h.date);
+    if (!all.length) return { ok: false, semaines: 6, seances: 6 };
+    const first = Math.min(...all.map(h => dayNumOf(h.date))), today = periodTodayNum();
+    const nb = {};
+    all.filter(h => !h.isDeload && Array.isArray(h.exercises)).forEach(h => {
+      const vus = new Set();
+      mergeExercises(h.exercises).forEach(ex => {
+        if (ex.cardio || !(ex.sets || []).some(isPerformedSet)) return;
+        const n = canonicalExerciseName(ex.name || '');
+        if (n && !vus.has(n)) { vus.add(n); nb[n] = (nb[n] || 0) + 1; }
+      });
+    });
+    const semaines = Math.max(0, Math.ceil((first + 42 - today) / 7));
+    const seances = Math.max(0, 6 - Math.max(0, ...Object.values(nb)));
+    return { ok: !semaines && !seances, semaines, seances };
+  }
   function metaScopeRowHtml(on) {
+    const p = metaPret();
+    const quand = p.ok ? L('Tout depuis ta 1re séance', 'Everything since your first workout')
+      : p.semaines ? (p.semaines > 1 ? L(`Encore ${p.semaines} semaines`, `${p.semaines} more weeks`) : L('Encore 1 semaine', '1 more week'))
+      : (p.seances > 1 ? L(`Encore ${p.seances} séances`, `${p.seances} more workouts`) : L('Encore 1 séance', '1 more workout'));
     return `
-      <button type="button" class="restore-item scope-item meta-item${on ? ' on' : ''}" data-onclick="setStatsScope('meta')">
+      <button type="button" class="restore-item scope-item meta-item${on ? ' on' : ''}" ${p.ok ? '' : 'disabled '}data-onclick="setStatsScope('meta')">
         <span class="mem-ico grid meta-ico">${META_SVG}</span>
-        <span class="restore-text"><span class="restore-name"><b>${L('Méta-analyse', 'Meta-analysis')}</b></span><span class="restore-when">${L('Tout depuis ta 1re séance', 'Everything since your first workout')}</span></span>
+        <span class="restore-text"><span class="restore-name"><b>${L('Méta-analyse', 'Meta-analysis')}</b></span><span class="restore-when">${quand}</span></span>
         <span class="restore-box round">${on ? CHECK_SVG : ''}</span>
       </button>`;
   }
@@ -460,5 +483,5 @@
     renderMeta();
   }
 
-  Object.assign(window, { metaAnalysis, renderMeta, renderMetaScopeButton, metaScopeRowHtml, setMetaSexe, setMetaNaissance, openCardioTestSheet, saveCardioTest });
+  Object.assign(window, { metaAnalysis, metaPret, renderMeta, renderMetaScopeButton, metaScopeRowHtml, setMetaSexe, setMetaNaissance, openCardioTestSheet, saveCardioTest });
 })();
