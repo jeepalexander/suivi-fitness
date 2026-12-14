@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.227] - 2026-12-14
+### Progression (co-auteur : Claude)
+- Méta-analyse, thème clair : blocs gris (âge de forme, comparaison population, test de 12 min) et barres de niveau vides en `--icon-pastille` #E4E4E9 au lieu de `--soft` #F3F3F5, qui se voyait à peine sur le fond voilé (variante B, son choix) ; les deux sous-blocs du test cardio en blanc (`--card-bg`). Sombre inchangé.
+
+---
+
 ## [1.8.226] - 2026-12-14
 ### Réglages (co-auteur : Claude)
 - Changer de langue dans Réglages ne renvoie plus sur Programmes : après le rechargement, l'app rouvre Réglages à la même hauteur, sans l'animation d'ouverture (hauteur retenue dans sessionStorage `h49_lang_retour`, lue une seule fois au démarrage).

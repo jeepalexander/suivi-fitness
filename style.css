@@ -1870,3 +1870,9 @@ body.meta-on[data-tab="progression"] #period-bar .seg-group { display: none; }  
 .meta-sub { font-size: 15px; color: var(--text-muted); margin: 16px 0 8px; }
 .meta-records .record-exercise { display: flex; flex-direction: column; align-items: flex-start; }
 .meta-records .record-exercise small { font-size: 13px; font-weight: 400; color: var(--text-muted); }
+/* 1.8.226 (co-auteur : Claude) : en clair, blocs gris de la Méta-analyse en #E4E4E9 (gris des pastilles d'icônes, variante B
+   choisie par elle : #F3F3F5 se voyait à peine sur le fond voilé), barres de niveau vides aussi ; sous-blocs du test cardio en blanc */
+:root:not([data-theme="dark"]) .meta-forme > div, :root:not([data-theme="dark"]) .meta-test { background: var(--icon-pastille); }
+:root:not([data-theme="dark"]) .meta-lvl-bar i:not(.f):not(.c) { background: var(--icon-pastille); }
+:root:not([data-theme="dark"]) .meta-lvl-bar i.c { background: linear-gradient(90deg, var(--text) var(--p), var(--icon-pastille) var(--p)); }
+:root:not([data-theme="dark"]) .meta-test .meta-forme > div { background: var(--card-bg); }
