@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.237] - 2026-12-14
+### Crédits (co-auteur : Claude)
+- Crédits des 6 nouveaux fonds corrigés selon elle : Épure et Briques générées avec Manus, Saut, Désert, Salle dorée et Turquoise avec Meta AI (pas ChatGPT) ; page Crédits et NOTICE.
+
+---
+
 ## [1.8.236] - 2026-12-14
 ### Fond d'écran (co-auteur : Claude)
 - 6 nouveaux fonds d'écran (créations générées avec ChatGPT, choisies par elle le 14 déc.) : Épure, Saut, Désert, Briques, Salle dorée, Turquoise (`wallpapers/minimal`, `saut`, `desert`, `kbrouge`, `doree`, `turquoise`, avec miniatures, cache du service worker, crédits, NOTICE, noms anglais).
