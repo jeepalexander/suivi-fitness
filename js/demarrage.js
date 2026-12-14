@@ -38,6 +38,13 @@
     var w = localStorage.getItem('h49_wallpaper');
     // 1.8.23 : retour de la connexion Google (« Reconnecter ») : la page reste masquée jusqu'au choix de l'onglet (sinon Programme s'affichait d'abord)
     if (/(^#|&)(access_token|error)=/.test(location.hash) && /state=/.test(location.hash)) document.documentElement.setAttribute('data-drive-return', '');
+    // 1.8.229 : retour d'un changement de langue : la page reste masquée jusqu'à l'ouverture de Réglages (sinon Programmes apparaissait d'abord)
+    try {
+      if (sessionStorage.getItem('h49_lang_retour') !== null) {
+        document.documentElement.setAttribute('data-lang-return', '');
+        setTimeout(function () { document.documentElement.removeAttribute('data-lang-return'); }, 3000); // filet de sécurité
+      }
+    } catch (e) {}
     if (/^(bienvenue|barre|halteres|kettlebell|ratelier|squat|poigne|disques|geometrie|salle|cordes|fente|rack|frontsquat|suspension|wod|slamball)$/.test(w || '')) document.documentElement.setAttribute('data-wallpaper', w);
   } catch (e) {}
 })();
@@ -49,7 +56,7 @@
   try {
     if (navigator.webdriver && !window.__ouvertureTest) return; // tests automatiques : pas d'animation
     if (document.documentElement.hasAttribute('data-drive-return')) return;
-    try { if (sessionStorage.getItem('h49_lang_retour') !== null) return; } catch (e) {} // 1.8.226 : retour dans Réglages
+    if (document.documentElement.hasAttribute('data-lang-return')) return; // 1.8.226 : retour dans Réglages
     document.documentElement.classList.add('ouverture');
     setTimeout(function () { document.documentElement.classList.remove('ouverture'); }, 3000);
   } catch (e) {}

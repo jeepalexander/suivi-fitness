@@ -8,6 +8,13 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.229] - 2026-12-14
+### Réglages (co-auteur : Claude)
+- Changement de langue : la page Programmes n'apparaît plus un instant avant Réglages. Au rechargement, `js/demarrage.js` masque la page (`html[data-lang-return]`) jusqu'à l'ouverture de Réglages à la bonne hauteur (filet de sécurité de 3 s).
+- `tests/test_langue.py` : Programmes n'est visible sur aucune image pendant le rechargement (11 à 12 images avant la correction).
+
+---
+
 ## [1.8.228] - 2026-12-14
 ### Progression et Trophées (co-auteur : Claude)
 - Thème sombre : le sélecteur Semaine / Mois / Semestre / Année (Progression, Trophées) et le bouton du choix des statistiques (programme, Méta-analyse) prennent le gris du bouton « Déconnecter » (`--soft` #2A2A32) au lieu de `--fill` #1A1A1F, peu visible sur le fond (son choix). Clair inchangé.
