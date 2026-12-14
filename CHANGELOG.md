@@ -8,6 +8,13 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.239] - 2026-12-14
+### Progression (co-auteur : Claude)
+- Axe vertical fixe des graphiques (violet, exercice, cardio, poids) : les chiffres sont reposés après chaque mise en page de Chart.js (plugin `fixedYAxisSync`, `app.js`). Avec le zoom de l'interface (110 % sur son téléphone), le graphique était redimensionné juste après sa création et les chiffres gardaient l'ancienne échelle, de plus en plus décalés vers le bas.
+- Graphique violet, vue Mois : numéro de semaine ISO sous les dates (« 1–6 » / « S49 »), `isoWeekLabel` dans `js/periode.js`.
+
+---
+
 ## [1.8.238] - 2026-12-14
 ### Crédits (co-auteur : Claude)
 - Résumé anglais de la page Crédits : « Manus, Meta AI or Artlist » (ChatGPT ne sert plus à aucun fond depuis le retrait de Suspension et Carnet WOD).

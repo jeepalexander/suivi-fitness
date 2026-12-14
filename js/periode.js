@@ -57,7 +57,8 @@ function heroCalendar(period = statsPeriod) {
     const mois = dayDate(m0).toLocaleDateString(uiLocale(), { month: 'long', timeZone: 'UTC' });
     for (let s = m0; s < m1;) {
       const e = Math.min(mondayNum(s) + 7, m1), a = dayDate(s).getUTCDate(), z = dayDate(e - 1).getUTCDate();
-      add(s, e, 'week', a === z ? String(a) : `${a}–${z}`, a === z ? `${a} ${mois}` : `${a} – ${z} ${mois}`);
+      // 1.8.239 (à sa demande) : numéro de semaine ISO sous les dates (« 1–6 » puis « S49 »)
+      add(s, e, 'week', [a === z ? String(a) : `${a}–${z}`, isoWeekLabel(s)], a === z ? `${a} ${mois}` : `${a} – ${z} ${mois}`);
       s = e;
     }
   } else {
@@ -77,7 +78,11 @@ function heroWatermark(period = statsPeriod) {
   if (period === 'year') return String(td.getUTCFullYear());
   if (period === 'semester') return getLang() === 'en' ? '6 mo.' : '6 mois';
   if (period === 'month') { const m = td.toLocaleDateString(uiLocale(), { month: 'short', timeZone: 'UTC' }); return m.charAt(0).toUpperCase() + m.slice(1); }
-  const t = new Date(Date.UTC(td.getUTCFullYear(), td.getUTCMonth(), td.getUTCDate())), k = t.getUTCDay() || 7;
+  return isoWeekLabel(periodTodayNum());
+}
+// Numéro de semaine ISO du jour donné (numéro de jour UTC) : « S50 » (« W50 » en anglais)
+function isoWeekLabel(num) {
+  const t = dayDate(num), k = t.getUTCDay() || 7;
   t.setUTCDate(t.getUTCDate() + 4 - k);
   const wk = Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / DAY_MS + 1) / 7);
   return (getLang() === 'en' ? 'W' : 'S') + wk;

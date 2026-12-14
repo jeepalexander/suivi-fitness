@@ -288,6 +288,9 @@ function renderFixedYAxis(chart, boxId = 'hero-yaxis', fmt = v => fmtNum(v, { ma
   box.innerHTML = '';
   box.classList.toggle('on', !!chart);
   if (!chart) return;
+  // 1.8.239 : graduations reposées après chaque mise en page du graphique (Chart.js le redimensionne juste après sa création
+  // avec le zoom de l'interface : les chiffres posés avant gardaient l'ancienne échelle et glissaient sous les lignes)
+  chart.$fixedYAxis = { boxId, fmt };
   const y = chart.scales.y;
   y.ticks.forEach(t => {
     const span = document.createElement('span');

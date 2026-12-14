@@ -123,6 +123,7 @@
   "1.8.236": ["6 nouveaux fonds d'écran : Épure, Saut, Désert, Briques, Salle dorée et Turquoise. Suspension et Carnet WOD sont retirés : si tu les avais, tu passes sur Bienvenue."],
   "1.8.237": [],
   "1.8.238": [],
+  "1.8.239": ["Progression : les chiffres de l'axe tombent pile sur leurs lignes, et la vue Mois affiche le numéro de chaque semaine."],
   "en": {
     "1.8.138": ["New: the app is now available in English. Choose your language in Settings.", "Every exercise has a French and an English name, and search works in both.", "Exercise guides have been reviewed: corrected instructions, sources at the bottom, key info on one line under the name, and four new pictures.", "Small wording fixes in French."],
     "1.8.140": ["Main buttons all share the same colour, and every window has a button to close it.", "Input fields have the same shade on every screen.", "Actions that erase something are in red.", "The back arrow is always at the top left.", "Numbers use a decimal point: 57.5 kg, 84.1 T."],
@@ -141,6 +142,7 @@
     "1.8.230": ["Meta-analysis: “At this rate…” now rates your progress speed (slow, normal, fast) for your level, and your consistency."],
     "1.8.231": ["Deload: your cycle now counts all its sessions first (8, 12 or 16), then 3 deload sessions at −20%. Settings show where you are.", "Record posters now appear much faster."],
     "1.8.233": ["Progress: each weekly point on a chart now shows the whole week (e.g. 23–29/11), not just its Monday."],
-    "1.8.236": ["6 new wallpapers: Pure, Jump, Desert, Bricks, Golden gym and Turquoise. Hanging and WOD notebook are gone: if you had one, you now have Welcome."]
+    "1.8.236": ["6 new wallpapers: Pure, Jump, Desert, Bricks, Golden gym and Turquoise. Hanging and WOD notebook are gone: if you had one, you now have Welcome."],
+    "1.8.239": ["Progress: axis numbers now line up with their grid lines, and the Month view shows each week number."]
   }
 }
