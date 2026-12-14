@@ -3,6 +3,19 @@
 // Onglet Progression : filtres et courbes (ancienne section 12 de app.js) — sorti de app.js tel quel en 1.8.90 (co-auteur : Claude), aucun changement de fonctionnement.
 // Chargé juste après app.js (index.html) ; fonctions et variables globales, comme dans app.js.
 
+// 1.8.234 : toucher un point des courbes (exercice, cardio, poids) sans viser au pixel près.
+// La colonne la plus proche du doigt est choisie (n'importe où dans la hauteur), puis, s'il y a deux courbes
+// (charge et 1RM), le point le plus proche en hauteur : la bulle montre toujours une seule valeur, comme avant.
+if (typeof Chart !== 'undefined' && Chart.Interaction && !Chart.Interaction.modes.colonne) {
+  Chart.Interaction.modes.colonne = function (chart, e, options, useFinalPosition) {
+    const items = Chart.Interaction.modes.index(chart, e, { intersect: false, axis: 'x' }, useFinalPosition);
+    if (items.length < 2) return items;
+    const pos = Chart.helpers.getRelativePosition(e, chart);
+    return [items.reduce((a, b) => (Math.abs(b.element.y - pos.y) < Math.abs(a.element.y - pos.y) ? b : a))];
+  };
+}
+const TOUCHER_POINT = { mode: 'colonne', intersect: false };
+
 // ============================================================
 // 12. ÉCRAN GRAPHIQUES : FILTRES ET COURBES
 // ============================================================
@@ -648,6 +661,7 @@ function renderExerciseChart() {
       responsive: true,
       maintainAspectRatio: false, // hauteur fixe (--pc-h, voir .pc-scroll-inner)
       layout: { padding: { top: hasRm ? 24 : 6 } }, // 1.8.11 : place pour le trophée et l'étoile
+      interaction: TOUCHER_POINT, // 1.8.234
       plugins: {
         legend: { display: false },
         // Poids du corps : « 12 rép. », et le lest quand il y en a un (« 12 rép. · PDC +5 kg »)
@@ -777,6 +791,7 @@ function renderCardioChart() {
       responsive: true,
       maintainAspectRatio: false,
       layout: { padding: { top: 24 } }, // 1.8.112 : place pour la coupe du record
+      interaction: TOUCHER_POINT, // 1.8.234
       plugins: { legend: { display: false }, tooltip: { callbacks: { title: items => bucketTitle(bx.buckets[items[0].dataIndex], sbox.spec.unit), label: c => `${unit.fmt(c.parsed.y)} ${unit.suffix}` } } },
       scales: {
         x: periodXScale(sbox, CHART_COLORS.tick),
@@ -838,6 +853,7 @@ function renderCharts() {
       responsive: true,
       maintainAspectRatio: false,
       layout: { padding: { top: 6 } },
+      interaction: TOUCHER_POINT, // 1.8.234
       plugins: { legend: { display: false }, tooltip: { callbacks: { title: items => bucketTitle(wx.buckets[items[0].dataIndex], sbox.spec.unit) } } },
       scales: {
         x: periodXScale(sbox, CHART_COLORS.tick),

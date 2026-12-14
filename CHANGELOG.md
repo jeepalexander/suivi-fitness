@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.234] - 2026-12-14
+### Progression (co-auteur : Claude)
+- Points des courbes d'exercice, de cardio et de poids plus faciles à toucher : la bulle s'ouvre pour la colonne la plus proche du doigt, sans viser le point au pixel près (avant : 4 px autour du point). Sur la courbe à deux traits (charge max et 1RM estimé), la bulle montre toujours une seule valeur, celle du trait le plus proche du doigt. Nouveau test `test_toucher_points.py`.
+
+---
+
 ## [1.8.233] - 2026-12-14
 ### Progression (co-auteur : Claude)
 - Courbes par semaine (période Mois) : sous chaque point, la semaine entière (« 23–29/11 », « 30/11–06/12 ») au lieu du seul lundi, qui se lisait comme la date d'une séance (« séance fantôme » du 23 nov. sur la presse à cuisses). Courbes de l'exercice, du cardio et du poids (`bucketTick`, `js/periode.js`).
