@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.231] - 2026-12-14
+### Nouveautés (co-auteur : Claude)
+- Phrases de nouveautés (relues par elle) pour des changements déjà sur DEV : cycle de décharge revu (1.8.219) et affiches de record plus rapides (1.8.225). Aucun changement de code.
+
+---
+
 ## [1.8.230] - 2026-12-14
 ### Progression (co-auteur : Claude)
 - Méta-analyse, carte « À ce rythme… » : deux blocs **Vitesse** (lente, normale, rapide : gain des 8 dernières semaines comparé au niveau médian des 4 grands exercices, sinon à l'ancienneté depuis la 1re séance ; fourchettes par mois choisies dans l'ordre des gains de l'ACSM, Kraemer et Ratamess 2004 : novice 3–10 %, intermédiaire 1,5–5 %, avancé 0,5–2 %) et **Régularité** (régulière, par paliers, irrégulière : ajustement de la courbe et nombre de paliers), à la place de la phrase « Ta force globale gagne environ… ».
