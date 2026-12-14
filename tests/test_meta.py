@@ -112,7 +112,17 @@ with Srv() as url, sync_playwright() as p:
     pg.add_init_script("localStorage.setItem('h49_state', JSON.stringify({programs:[],history:[],weights:[]}));localStorage.setItem('h49_user_name','Test')")
     pg.goto(url + 'index.html'); pg.wait_for_timeout(600)
     pg.evaluate("switchTab('progression'); setStatsScope('meta')"); pg.wait_for_timeout(300)
-    ok('[vide] message « Pas encore de séance »', 'Pas encore de séance' in pg.evaluate("document.getElementById('meta-view').textContent"))
+    ok('[vide] Méta-analyse pas ouverte', not pg.evaluate("document.body.classList.contains('meta-on')"))
+    pg.evaluate("openStatsScopeSheet()"); pg.wait_for_timeout(300)
+    r = pg.evaluate("(() => { const b = document.querySelector('.meta-item'); return [b.disabled, b.querySelector('.restore-when').textContent]; })()")
+    ok('[vide] ligne grisée « Encore 6 semaines »', r == [True, 'Encore 6 semaines'], r)
+    # 1.8.232 : 3 semaines et 4 séances d'un exercice : « Encore 3 semaines » ; 7 semaines et 4 séances : « Encore 2 séances »
+    for jours, attendu in ((21, 'Encore 3 semaines'), (49, 'Encore 2 séances')):
+        pg.evaluate("""j => { const t = new Date(); state.history = [0, 1, 2, 3].map(i => { const d = new Date(t); d.setDate(t.getDate() - j + i * 3);
+          return { id: i + 1, date: localDateKey(d), type: 'A', exercises: [{ name: 'Développé couché', sets: [{ weight: 50, reps: 8 }] }] }; }); }""", jours)
+        pg.evaluate("closeSheet(); openStatsScopeSheet()"); pg.wait_for_timeout(300)
+        r = pg.evaluate("(() => { const b = document.querySelector('.meta-item'); return [b.disabled, b.querySelector('.restore-when').textContent]; })()")
+        ok(f'[pas prête] ligne grisée « {attendu} »', r == [True, attendu], r)
     ok('[vide] aucune erreur JavaScript', not errs, errs)
     ctx.close()
     # Anglais
