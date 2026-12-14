@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<!-- Maquette UX (prototype, ne fait pas partie de l'application) : page de présentation réordonnée,
+     arguments scientifiques en tête et captures d'écran de l'application montrées.
+     Reprend le langage visuel de presentation.html (Figtree, Saira Semi Condensed, mêmes variables). -->
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mon Carnet de Salle — maquette de présentation</title>
+<link href="../css/fonts.css" rel="stylesheet">
+<style>
+:root { --bg:#FFFFFF; --text:#111114; --muted:#5E5E66; --fill:#F3F3F5; --line:#E4E4E9; --strong:#131316; --on-strong:#FFFFFF; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0E0E11; --text:#F2F2F4; --muted:#A9A9B2; --fill:#1A1A1F; --line:#2C2C33; --strong:#F2F2F4; --on-strong:#111114; } }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Figtree', system-ui, sans-serif; font-size: 16px; line-height: 1.6; }
+main { max-width: 720px; margin: 0 auto; padding: 32px 16px 56px; }
+.kicker { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: .14em; color: var(--muted); }
+.hero { display: flex; align-items: center; gap: 16px; margin-top: 16px; }
+.app-icon { width: 72px; height: 72px; border-radius: 16px; flex: none; }
+h1 { margin: 0; font-family: 'Saira Semi Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 38px; line-height: 1.05; }
+h2 { margin: 32px 0 8px; font-family: 'Saira Semi Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 22px; line-height: 1.15; }
+.lead { margin: 16px 0 0; font-size: 17px; }
+.btn { display: flex; align-items: center; justify-content: center; height: 56px; margin-top: 20px; border-radius: 999px; background: var(--strong); color: var(--on-strong); font-weight: 600; font-size: 17px; text-decoration: none; box-shadow: 0 12px 22px -8px rgba(19,19,22,.5), 0 3px 6px rgba(19,19,22,.2); }
+.note { margin: 12px 0 0; color: var(--muted); font-size: 14px; text-align: center; }
+ul { padding-left: 1.2em; }
+li { margin: 10px 0; }
+li b { display: block; }
+.badge { display: inline-block; margin-right: 8px; padding: 1px 8px; border-radius: 999px; background: var(--fill); font-size: 13px; font-weight: 600; color: var(--muted); }
+.shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+.shots figure { margin: 0; }
+.shots img { width: 100%; display: block; border-radius: 18px; border: 1px solid var(--line); box-shadow: 0 10px 24px -12px rgba(0,0,0,.35); }
+.shots figcaption { margin-top: 6px; font-size: 13px; color: var(--muted); text-align: center; }
+footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+footer p { margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">MON CARNET DE SALLE</p>
+  <div class="hero">
+    <img class="app-icon" src="../icons/icon-192.png" alt="" width="72" height="72">
+    <h1>Le carnet qui t'explique, te programme et te mesure.</h1>
+  </div>
+  <p class="lead">Musculation, du premier entraînement au palier suivant — avec la science à chaque étape.</p>
+
+  <h2>Ce qui le distingue</h2>
+  <ul>
+    <li><span class="badge">1</span><b>Il t'explique chaque exercice.</b> Touche n'importe quelle image d'exercice : « Bien faire », « À éviter », muscles, et les sources (ACE, NASM…) en bas de fiche.</li>
+    <li><span class="badge">2</span><b>Il te programme, et le dit.</b> « Avec notre aide » pose 5 questions, propose une séance, et l'explique avec ses sources avant de l'ouvrir dans l'éditeur.</li>
+    <li><span class="badge">3</span><b>Il mesure vraiment ta progression.</b> 1RM estimé, paliers détectés, deload automatique et méta-analyse de ta vitesse de progression, adossée à la littérature (ACSM, Kraemer &amp; Ratamess).</li>
+    <li><span class="badge">4</span><b>Gratuite, sans compte, sans publicité.</b> Tes données restent sur ton téléphone ; la sauvegarde facultative va dans ton propre Google Drive.</li>
+    <li><span class="badge">5</span><b>Saisie pensée pour la salle.</b> Touche une série : la barre se dessine avec tes disques, le pavé numérique est intégré, l'écran reste allumé.</li>
+  </ul>
+
+  <h2>Regarde ce que ça donne</h2>
+  <div class="shots">
+    <figure><img src="captures/06-saisie-rapide.png" alt="Volet de saisie rapide"><figcaption>Saisie : la barre se dessine</figcaption></figure>
+    <figure><img src="captures/04-accueil.png" alt="Accueil personnalisé"><figcaption>Accueil personnalisé</figcaption></figure>
+    <figure><img src="captures/05-seance.png" alt="Suivi de séance"><figcaption>Série par série</figcaption></figure>
+  </div>
+
+  <a class="btn" href="../index.html">Ouvrir l'application</a>
+  <p class="note">Gratuite · sans compte · fonctionne hors ligne · installation en un geste</p>
+
+  <footer>
+    <p><b>Maquette</b> — prototype de la page de présentation (science en tête + captures). Ne fait pas partie de l'application : aucun fichier existant n'a été modifié.</p>
+    <p>Contenu des arguments repris du README et des fiches existantes, à relire avant toute mise en production.</p>
+  </footer>
+</main>
+</body>
+</html>
