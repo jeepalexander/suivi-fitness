@@ -11,11 +11,12 @@ def check(name, ok, extra=''):
     print(('OK   ' if ok else 'ÉCHEC'), name, extra)
 
 
+# 1.8.250 : les animations sans fin (« C'est parti », « Offrir un café ») ne font pas partie de l'ouverture : écartées
 ANIMS = """()=>{const q=s=>document.querySelector(s);const n=el=>el?el.getAnimations().length:0;
 const ov=[...document.querySelectorAll('#program-overview > *')].filter(e=>!e.matches('.prog-greet,.prog-spacer'));
 return {cls:document.documentElement.classList.contains('ouverture'),fond:n(q('#app-wallpaper')),haut:n(q('header')),
 greet:n(q('.prog-greet')),menu:n(q('nav')),prog:ov.filter(e=>n(e)).length,
-max:Math.max(0,...document.getAnimations().map(a=>a.effect.getTiming().delay+a.effect.getTiming().duration))}}"""
+max:Math.max(0,...document.getAnimations().filter(a=>a.effect.getTiming().iterations!==Infinity).map(a=>a.effect.getTiming().delay+a.effect.getTiming().duration))}}"""
 OPAC = """()=>['#app-wallpaper','header','main','nav','.prog-tile'].map(s=>{const e=document.querySelector(s);return e?getComputedStyle(e).opacity:'-'})"""
 
 with Srv() as base, sync_playwright() as p:
@@ -44,7 +45,7 @@ with Srv() as base, sync_playwright() as p:
     check('onglet utilisable pendant l\'animation', pg.evaluate("document.body.dataset.tab") == 'historique')
     pg.evaluate("switchTab('programme')"); pg.wait_for_timeout(1600)
     o = pg.evaluate(OPAC)
-    check('à la fin : tout est visible', all(x in ('1', '-') for x in o) and not pg.evaluate("document.getAnimations().filter(a=>a.playState==='running').length"), o)
+    check('à la fin : tout est visible', all(x in ('1', '-') for x in o) and not pg.evaluate("document.getAnimations().filter(a=>a.playState==='running'&&a.effect.getTiming().iterations!==Infinity).length"), o)
     check('aucune erreur', not errs, errs)
     ctx.close()
     # 3. Réduire les animations : fondu court, sans mouvement
