@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.243] - 2026-12-15
+### Fiches (co-auteur : Claude)
+- Fiche du soulevé de terre roumain : la barre descend sous les genoux (jusqu'au milieu des tibias si on est souple), tant que le dos reste plat ; départ depuis un rack (plus « ou au sol »). Sources NSCA et NASM ajoutées à celle de l'ACE.
+
+---
+
 ## [1.8.242] - 2026-12-15
 ### Fiches (co-auteur : Claude)
 - Fiches d'exercice : les étapes « Bien faire » partent maintenant de la position de départ (installation, prise de la barre ou des haltères, sécurités de la machine), puis suivent le geste dans l'ordre. Demandé pour le soulevé de terre roumain ; 29 fiches revues (presse, squat, squat bulgare, hack squat, fentes marchées, montées sur banc, soulevé de terre roumain et jambes tendues, hip thrust barre et haltères, tirage vertical, tractions assistées, rowing barre et haltères, développés couché, haltères, incliné, incliné haltères et décliné, écartés plat et incliné, développé haltères assis, développé machine, élévations latérales et frontales, oiseau, relevé de buste, crunch poulie, rotation russe), en français et en anglais. Rien d'autre ne change à l'écran.
