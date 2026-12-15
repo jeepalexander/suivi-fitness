@@ -157,15 +157,21 @@
     const P = profil(), bw = latestBodyWeight();
     const age = P.naissance ? new Date().getFullYear() - P.naissance : null, coef = ageCoef(age);
     const TABLE = REPERES[P.sexe || 'h'];
-    const niveaux = !bw ? [] : Object.keys(TABLE).filter(n => ser[n]).map(n => {
+    // 1.8.247 (son choix, 15 déc.) : si le soulevé de terre roumain est celui de la routine actuelle (fait plus récemment
+    // que le classique), il prend sa place, avec les repères du classique abaissés de 25 % (écart moyen de charge entre les deux)
+    const RDL = 'Soulevé de terre roumain', SDT_CORR = 0.75;
+    const niveaux = !bw ? [] : Object.keys(TABLE).map(cle => {
+      const roumain = cle === 'Soulevé de terre' && ser[RDL] && (!ser[cle] || ser[RDL][ser[RDL].length - 1].n > ser[cle][ser[cle].length - 1].n);
+      return { cle, n: roumain ? RDL : cle, k: roumain ? SDT_CORR : 1 };
+    }).filter(x => ser[x.n]).map(({ cle, n, k }) => {
       const s = ser[n], best = Math.max(...s.slice(-6).map(p => p.v)), tractions = n === 'Tractions';
-      const rep = TABLE[n].map(t => (tractions ? Math.round(t / coef) : t / coef));
+      const rep = TABLE[cle].map(t => (tractions ? Math.round(t / coef) : t * k / coef));
       const ratio = tractions ? best : best / bw;
       let lv = 0; rep.forEach((t, i) => { if (ratio >= t) lv = i; });
       const pos = lv >= 4 ? 1 : (ratio - rep[lv]) / ((rep[lv + 1] - rep[lv]) || 1);
       const l6 = s.slice(-6).map(p => p.v), stable = Math.max(...l6.slice(-3)) <= Math.max(...l6.slice(0, 3)) * 1.02;
       const moy = tractions ? rep[2] : Math.round(rep[2] * bw / 2.5) * 2.5;
-      return { n, best, ratio, lv, pos: Math.max(0, Math.min(1, pos)), stable, moy, seances: s.length, reel: reel[n], longues: !!(reel[n] && reel[n].r > 12) };
+      return { n, best, ratio, lv, pos: Math.max(0, Math.min(1, pos)), stable, moy, seances: s.length, reel: reel[n], longues: !!(reel[n] && reel[n].r > 12), transpose: k !== 1 };
     });
     let pop = null;
     if (P.sexe && age && bw) {
@@ -331,7 +337,7 @@
     }
     if (m.pop) html += `<p class="analysis-note">${L('Âge de forme : la plus jeune tranche d’âge dont tu dépasses la moyenne, au développé couché et à la presse (normes de la population générale du Cooper Institute, mesurées sur machine guidée).', 'Fitness age: the youngest age group whose average you beat, on bench press and leg press (general-population norms from the Cooper Institute, measured on a guided machine).')}</p>`;
     const ajust = m.coef !== 1 ? L(`, ajustés à ${m.age} ans (${m.coef > 1 ? '−' : '+'}${fmtNum(Math.round(Math.abs(1 - 1 / m.coef) * 100))} %)`, `, adjusted to age ${m.age} (${m.coef > 1 ? '−' : '+'}${fmtNum(Math.round(Math.abs(1 - 1 / m.coef) * 100))} %)`) : '';
-    if (m.niveaux.length) html += `<p class="analysis-note">${L(`Barres : repères moyens de pratiquants ${sexe === 'f' ? 'femmes' : 'hommes'} de ton poids${ajust}, comparés à ta charge maximale estimée (1RM) ; le trait bleu marque leur moyenne. « Satisfaisant » : intermédiaire ou plus. Ces deux réponses restent sur ton téléphone.`, `Bars: average benchmarks of ${sexe === 'f' ? 'women' : 'men'} who train, at your weight${ajust}, compared with your estimated one-rep max (1RM); the blue line marks their average. “Good”: intermediate or better. These two answers stay on your phone.`)}</p>`;
+    if (m.niveaux.length) html += `<p class="analysis-note">${L(`Barres : repères moyens de pratiquants ${sexe === 'f' ? 'femmes' : 'hommes'} de ton poids${ajust}, comparés à ta charge maximale estimée (1RM) ; le trait bleu marque leur moyenne.${m.niveaux.some(x => x.transpose) ? ' Soulevé de terre roumain : repères du soulevé classique abaissés de 25 %, car c’est celui de ta routine actuelle.' : ''} « Satisfaisant » : intermédiaire ou plus. Ces deux réponses restent sur ton téléphone.`, `Bars: average benchmarks of ${sexe === 'f' ? 'women' : 'men'} who train, at your weight${ajust}, compared with your estimated one-rep max (1RM); the blue line marks their average.${m.niveaux.some(x => x.transpose) ? ' Romanian deadlift: conventional deadlift benchmarks lowered by 25 %, as it is the one in your current routine.' : ''} “Good”: intermediate or better. These two answers stay on your phone.`)}</p>`;
     return html;
   }
 

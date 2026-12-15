@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.248] - 2026-12-15
+### Progression (co-auteur : Claude)
+- Méta-analyse, « Ton niveau » : si le soulevé de terre roumain est fait plus récemment que le classique (routine actuelle), il prend sa ligne, avec les repères du soulevé classique abaissés de 25 % ; une phrase de la note l'indique.
+
+---
+
 ## [1.8.247] - 2026-12-15
 ### Accessibilité (co-auteur : Claude)
 - Sans aucun changement à l'écran (32 écrans comparés au pixel près avant / après, clair et sombre). Demandé par elle (points 1 à 6 de la liste du 15 déc.) ; axe-core ne relève plus rien sur les 16 écrans, sauf le zoom interdit (point 7, pas fait).
