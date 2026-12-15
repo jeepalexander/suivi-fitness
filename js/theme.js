@@ -127,8 +127,6 @@ function applyWallpaper() {
   const cur = WALLPAPERS.find(w => w.id === id);
   const name = document.getElementById('wallpaper-row-name');
   if (name) name.textContent = cur.name;
-  const row = document.getElementById('wallpaper-row');
-  if (row) row.setAttribute('aria-label', 'Fond d\'écran : ' + cur.name + '. Changer');
   const img = document.getElementById('wallpaper-row-img');
   if (img) {
     if (id === 'none') { img.hidden = true; img.removeAttribute('src'); }
@@ -153,7 +151,7 @@ function renderWallpaperGrid() {
   if (!grid) return;
   const cur = getWallpaper();
   grid.innerHTML = WALLPAPERS.map(w => `
-    <li><button type="button" class="wallpaper-opt" role="radio" data-wallpaper="${w.id}" aria-checked="${w.id === cur}" data-onclick="setWallpaper('${w.id}')">
+    <li role="none"><button type="button" class="wallpaper-opt" role="radio" data-wallpaper="${w.id}" aria-checked="${w.id === cur}" data-onclick="setWallpaper('${w.id}')">
       <span class="wallpaper-thumb">${w.id === 'none' ? '' : `<img src="${wallpaperThumb(w.id)}" alt="" loading="lazy" style="object-position:${w.pos}">`}<span class="wallpaper-check">${CHECK_SVG}</span></span>
       <span class="wallpaper-name">${w.name}</span>
     </button></li>`).join('');
@@ -196,7 +194,7 @@ function openInviteSheet() {
   // un partage abandonné restait en attente et bloquait ensuite les menus de choix et le choix de fichier.
   const url = appShareUrl();
   openSheet(`
-    <h3 class="sheet-title small">Inviter quelqu'un</h3>
+    <h2 class="sheet-title small">Inviter quelqu'un</h2>
     <p class="sheet-text center">Scanne ce QR code avec l'appareil photo de son téléphone pour ouvrir l'application.</p>
     <div class="invite-qr">${inviteQrSvg(url)}</div>
     <p class="invite-link">${escapeHtml(url)}</p>

@@ -368,14 +368,16 @@ function seanceElapsedText() {
 }
 function startButtonHtml(libre) {
   const cls = `btn-start${libre ? ' libre' : ''}`;
-  if (seanceInProgress()) return `<button type="button" class="${cls} running" aria-label="Reprendre la séance en cours" data-onclick="startSeance()"><span class="tile-dur">${seanceElapsedText()}</span>${ARROW_SVG}</button>`;
-  return `<button type="button" class="${cls}" aria-label="Démarrer la séance" data-onclick="startSeance()">C'est parti</button>`;
+  // 1.8.247 (accessibilité) : le nom lu contient ce qui est écrit sur le bouton (commande vocale « C'est parti »)
+  if (seanceInProgress()) return `<button type="button" class="${cls} running" aria-label="Reprendre la séance en cours, ${seanceElapsedText()}" data-onclick="startSeance()"><span class="tile-dur">${seanceElapsedText()}</span>${ARROW_SVG}</button>`;
+  return `<button type="button" class="${cls}" data-onclick="startSeance()">C'est parti</button>`;
 }
 let tileTimerInterval = null;
 function tickTileTimer() {
   const el = document.querySelector('.prog-tile .btn-start.running .tile-dur');
   if (!el) { clearInterval(tileTimerInterval); tileTimerInterval = null; return; }
   el.textContent = seanceElapsedText();
+  el.parentElement.setAttribute('aria-label', 'Reprendre la séance en cours, ' + el.textContent);
 }
 
 // 1.8.97 : déplier / replier la liste « En mémoire »
@@ -739,8 +741,8 @@ function editorHtml() {
   } else {
     html += `
     <div class="ed-kind"><span class="prog-ico dark">${SWAP_SVG}</span><div><div class="ed-kind-title">Séances A, B…</div><div class="ed-kind-sub">Elles tournent en boucle (${SESSION_MIN} minimum)</div></div></div>
-    <div class="ed-seg" role="tablist" aria-label="Séances du programme">
-      ${d.sessions.map((x, i) => `<button type="button" role="tab" class="ed-seg-btn${i === d.idx ? ' active' : ''}" aria-selected="${i === d.idx}" data-onclick="selectDraftSession(${i})">${x.key}</button>`).join('')}
+    <div class="ed-seg" role="group" aria-label="Séances du programme">
+      ${d.sessions.map((x, i) => `<button type="button" class="ed-seg-btn${i === d.idx ? ' active' : ''}" aria-pressed="${i === d.idx}" aria-label="Séance ${x.key}" data-onclick="selectDraftSession(${i})">${x.key}</button>`).join('')}
       <span class="ed-seg-gap"></span>
       <button type="button" class="ed-seg-btn ed-seg-op" aria-label="Retirer la séance ${s.key}" data-onclick="removeDraftSession()" ${d.sessions.length <= SESSION_MIN ? 'disabled' : ''}>${MINUS_SVG}</button>
       <button type="button" class="ed-seg-btn ed-seg-op plus" aria-label="Ajouter une séance" data-onclick="addDraftSession()" ${d.sessions.length >= SESSION_MAX ? 'disabled' : ''}>${PLUS_SVG}</button>
@@ -895,7 +897,7 @@ function openMissingSessions() {
     </li>`;
   }).join('');
   openSheet(`
-    <h3 class="sheet-title center">Presque prêt</h3>
+    <h2 class="sheet-title center">Presque prêt</h2>
     <p class="sheet-text center">${text}</p>
     <ul class="miss-list">${rows}</ul>
     <button type="button" class="btn" id="miss-go" data-onclick="completeMissingSession()">Compléter la séance ${empty[0].key}</button>
@@ -979,7 +981,7 @@ function exerciseMenuHtml(i) {
     info.id && editingOriginalId === null && menuScope() && sessionsWith(name, menuScope()) ? round('swap', 'Réattribuer les séances', `startReassign(${info.id})`) : ''
   ].filter(Boolean);
   return `
-    <h3 class="sheet-title small">${escapeHtml(name)}</h3>
+    <h2 class="sheet-title small">${escapeHtml(name)}</h2>
     <div class="ex-acts${acts.length > 3 ? '' : ' few'}">${acts.join('')}</div>
     <div class="ex-tiles">${tile('out', 'Retirer de la séance', `removeDraftExercise(${i})`)}${canEditCustom(info) ? tile('trash', 'Supprimer l’exercice', `startDelete(${info.id})`) : ''}</div>
     <button type="button" class="btn" data-onclick="closeSheet()">Fermer</button>`;
@@ -1022,10 +1024,10 @@ function addSheetHtml() {
   const title = draftIsLibre() ? 'Ajouter à la séance' : `Ajouter à la séance ${s.key}`;
   return `
     <div class="sheet-head">
-      <h3 class="sheet-title">${title}</h3>
+      <h2 class="sheet-title">${title}</h2>
     </div>
     <label class="add-search">${SEARCH_SVG}<input id="add-search" type="search" placeholder="Rechercher un exercice" autocomplete="off" aria-label="Rechercher un exercice"></label>
-    <div class="add-chips" role="tablist">${EXERCISE_FILTERS.map(f => `<button type="button" class="filter-btn${f === 'Tous' ? ' active' : ''}" data-f="${f}">${f}</button>`).join('')}</div>
+    <div class="add-chips" role="group" aria-label="Filtrer les exercices">${EXERCISE_FILTERS.map(f => `<button type="button" class="filter-btn${f === 'Tous' ? ' active' : ''}" data-f="${f}" aria-pressed="${f === 'Tous'}">${f}</button>`).join('')}</div>
     <div class="add-list" id="add-list">${addListHtml()}</div>
     <div class="sheet-actions" id="add-actions">${addActionsHtml()}</div>`;
 }
@@ -1084,7 +1086,7 @@ function bindAddSheet() {
   if (search) search.addEventListener('input', () => { addSheet.query = search.value; refreshAddSheet(); });
   document.querySelectorAll('.add-chips .filter-btn').forEach(b => b.addEventListener('click', () => {
     addSheet.filter = b.dataset.f;
-    document.querySelectorAll('.add-chips .filter-btn').forEach(x => x.classList.toggle('active', x === b));
+    document.querySelectorAll('.add-chips .filter-btn').forEach(x => { x.classList.toggle('active', x === b); x.setAttribute('aria-pressed', x === b); });
     refreshAddSheet();
   }));
   const list = document.getElementById('add-list');
@@ -1132,7 +1134,7 @@ function openDeleteProgram() {
     : `Les ${keys.length} séances ${keys.slice(0, -1).join(', ')} et ${keys[keys.length - 1]} seront supprimées. Les séances déjà faites restent dans l’historique et les graphiques.`;
   openSheet(`
     <div class="sheet-icon danger">${TRASH_SVG}</div>
-    <h3 class="sheet-title center">Supprimer « ${escapeHtml(p.name)} » ?</h3>
+    <h2 class="sheet-title center">Supprimer « ${escapeHtml(p.name)} » ?</h2>
     <p class="sheet-text center">${text}</p>
     <button type="button" class="btn btn-delete" data-id="${escapeHtml(p.id)}" data-onclick="deleteProgram(this.dataset.id)">${libre ? 'Supprimer la séance libre' : 'Supprimer le programme'}</button>
     <button type="button" class="btn btn-secondary" data-onclick="closeSheet()">Annuler</button>`);
@@ -1167,7 +1169,7 @@ function openProgramRestore() {
   if (!getDriveToken()) {
     openSheet(`
       <div class="sheet-icon">${CLOUD_SVG}</div>
-      <h3 class="sheet-title center">Restaurer un programme</h3>
+      <h2 class="sheet-title center">Restaurer un programme</h2>
       <p class="sheet-text center">Connecte ton compte Google pour retrouver tes programmes sauvegardés.</p>
       <button type="button" class="btn" data-onclick="connectDriveForRestore()">Se connecter à Google Drive</button>
       <button type="button" class="btn btn-secondary" data-onclick="closeSheet()">Annuler</button>`);
@@ -1195,7 +1197,7 @@ function resumeProgramRestoreIfPending() {
 async function loadProgramRestoreList() {
   const token = getDriveToken();
   if (!token) return;
-  openSheet(`<h3 class="sheet-title">Restaurer un programme</h3><p class="sheet-text">Recherche de tes programmes sur Google Drive…</p><button type="button" class="btn" data-onclick="closeSheet()">Fermer</button>`);
+  openSheet(`<h2 class="sheet-title">Restaurer un programme</h2><p class="sheet-text">Recherche de tes programmes sur Google Drive…</p><button type="button" class="btn" data-onclick="closeSheet()">Fermer</button>`);
   try {
     const folderId = await ensureDriveFolder(token.access_token);
     const files = await listDriveBackups(token.access_token, folderId);
@@ -1206,12 +1208,12 @@ async function loadProgramRestoreList() {
     restoreCandidates = (data.programs || []).filter(p => p && p.id && Array.isArray(p.sessions) && p.sessions.length);
     restoreSelected = new Set();
     if (!restoreCandidates.length) {
-      openSheet(`<h3 class="sheet-title">Restaurer un programme</h3><p class="sheet-text">La dernière sauvegarde de ton Drive ne contient aucun programme.</p><button type="button" class="btn" data-onclick="closeSheet()">Fermer</button>`);
+      openSheet(`<h2 class="sheet-title">Restaurer un programme</h2><p class="sheet-text">La dernière sauvegarde de ton Drive ne contient aucun programme.</p><button type="button" class="btn" data-onclick="closeSheet()">Fermer</button>`);
       return;
     }
     renderProgramRestoreList();
   } catch (e) {
-    openSheet(`<h3 class="sheet-title">Restaurer un programme</h3><p class="sheet-text">Aucun programme trouvé sur ton Drive (${escapeHtml(e && e.message ? e.message : 'erreur réseau')}).</p><button type="button" class="btn" data-onclick="closeSheet()">Fermer</button>`);
+    openSheet(`<h2 class="sheet-title">Restaurer un programme</h2><p class="sheet-text">Aucun programme trouvé sur ton Drive (${escapeHtml(e && e.message ? e.message : 'erreur réseau')}).</p><button type="button" class="btn" data-onclick="closeSheet()">Fermer</button>`);
   }
 }
 
@@ -1232,7 +1234,7 @@ function renderProgramRestoreList() {
       </button>`;
   }).join('');
   openSheet(`
-    <h3 class="sheet-title">Restaurer un programme</h3>
+    <h2 class="sheet-title">Restaurer un programme</h2>
     <p class="sheet-text">Coche les programmes à reprendre. Ils arriveront en pause, à toi de réactiver celui de ton choix. Ton historique de séances n'est pas concerné.</p>
     <div class="restore-list">${rows}</div>
     ${n ? `<button type="button" class="btn" data-onclick="restoreSelectedPrograms()">${n > 1 ? `Restaurer les ${n} programmes` : 'Restaurer le programme'}</button>` : ''}
@@ -1295,12 +1297,26 @@ function openSheet(html, opts = {}) {
     const scroller = current.querySelector('.backup-scroll');
     const top = scroller ? scroller.scrollTop : 0;
     current.innerHTML = html; // 1.7.87 : plus de barre grise (aucun volet ne se ferme en glissant)
+    nameDialog(current, opts.label);
     const again = current.querySelector('.backup-scroll');
     if (again) again.scrollTop = top;
     return;
   }
   overlay.innerHTML = `<div class="sheet${opts.tall ? ' tall' : ''}" role="dialog" aria-modal="true">${html}</div>`;
+  nameDialog(overlay.querySelector('.sheet'), opts.label);
   overlay.classList.add('open');
+}
+// 1.8.247 (accessibilité) : un volet porte le nom de son titre, lu par les lecteurs d'écran à l'ouverture
+// (« Ajouter à la séance A », « Inviter quelqu'un »…) ; label = nom à donner quand le volet n'a pas de titre.
+let dialogNameSeq = 0;
+function nameDialog(box, label) {
+  if (!box) return;
+  box.removeAttribute('aria-labelledby'); box.removeAttribute('aria-label');
+  const h = box.querySelector('h1, h2, h3, h4, .sheet-title');
+  if (h && h.textContent.trim()) {
+    if (!h.id) h.id = 'dialog-title-' + (++dialogNameSeq);
+    box.setAttribute('aria-labelledby', h.id);
+  } else if (label) box.setAttribute('aria-label', label);
 }
 
 // ============================================================
@@ -1339,7 +1355,7 @@ function askSheet({ tone = 'warn', title = '', text = '', ok = 'OK', cancel = nu
   const paras = String(text || '').split(/\n\s*\n/).filter(Boolean).map(t => `<p class="sheet-text center">${escapeHtml(t.trim()).replace(/\n/g, '<br>')}</p>`).join('');
   overlay.innerHTML = `<div class="sheet ask-sheet" role="alertdialog" aria-modal="true" aria-labelledby="ask-title">
     <div class="sheet-icon ${tone}">${iconSvg}</div>
-    <h3 class="sheet-title center" id="ask-title">${escapeHtml(title)}</h3>
+    <h2 class="sheet-title center" id="ask-title">${escapeHtml(title)}</h2>
     ${paras}
     ${list && list.length ? `<ul class="exf-list news-list">${list.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>` : ''}
     ${html || ''}

@@ -53,7 +53,7 @@ FICHIERS = [
     ('tests/quick_logic.test.mjs', ['test_saisie_logique.py']),
     ('js/historique.js', ['historique']),
     ('js/sauvegarde.js', ['historique', 'test_drive_reset.py', 'test_sauvegarde_rappel.py', 'test_donnees_sures.py']),
-    ('js/graphiques.js', ['progression']),
+    ('js/graphiques.js', ['progression', 'test_accessibilite.py']),
     ('js/analyse.js', ['test_trophees.py', 'test_periode.py']),
     ('js/programmes.js', ['programmes']),
     ('js/bonhomme.js', ['test_bonhomme.py', 'test_programmes.py']),

@@ -62,7 +62,7 @@ function fbDiagLines() {
 function feedbackHtml() {
   const s = fbState;
   const t = FEEDBACK_TYPES.find(x => x.k === s.type);
-  return `<h3 class="sheet-title">Une idée ? Un souci ?</h3>
+  return `<h2 class="sheet-title">Une idée ? Un souci ?</h2>
     <p class="sheet-text">Ton message m'arrive directement. Je lis tout, même si je ne peux pas répondre à chacun.</p>
     <div class="aide-rows fb-rows" role="radiogroup" aria-label="Type de message">${FEEDBACK_TYPES.map(x => aideOptHtml({ title: x.t, sub: '', on: s.type === x.k, multi: false, onclick: `feedbackPick('${x.k}')` })).join('')}</div>
     <textarea class="fb-area" id="fb-text" maxlength="4000" aria-label="Ton message" placeholder="${escapeHtml(t ? t.ph : 'Écris ton message ici')}">${escapeHtml(s.text)}</textarea>

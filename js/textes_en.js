@@ -658,6 +658,15 @@ const TEXTES_EN = {
  "Restaurer une sauvegarde ?": "Restore a backup?",
  "Restaurer quand même": "Restore anyway",
  "Copie de la semaine": "Weekly copy",
+ // 1.8.247 : accessibilité (noms lus par les lecteurs d'écran)
+ "Saisie rapide": "Quick entry",
+ "Filtrer les exercices": "Filter exercises",
+ "Type de graphique": "Chart type",
+ "Mesure affichée": "Displayed measure",
+ "Graphique du volume, défile de côté": "Volume chart, scrolls sideways",
+ "Graphique par exercice, défile de côté": "Exercise chart, scrolls sideways",
+ "Graphique cardio, défile de côté": "Cardio chart, scrolls sideways",
+ "Graphique du poids, défile de côté": "Weight chart, scrolls sideways",
 };
 
 const pl = (n, w) => `${n} ${w}${+n > 1 ? 's' : ''}`;
@@ -773,7 +782,8 @@ const MOTIFS_EN = [
   [/^Demander « (.+) »$/, m => `Request “${m[1]}”`],
   [/^Objectif : (.+)$/, (m, t) => `Goal: ${t(m[1])}`],
   [/^Aller à (.+)$/, (m, t) => `Go to ${t(m[1])}`],
-  [/^Séance en cours, (.+)$/, m => `Workout in progress, ${m[1]}`]
+  [/^Séance en cours, (.+)$/, m => `Workout in progress, ${m[1]}`],
+  [/^Reprendre la séance en cours, (.+)$/, m => `Resume the workout in progress, ${m[1]}`]
 ];
 
 const JOURS_EN = { Lun: 'Mon', Mar: 'Tue', Mer: 'Wed', Jeu: 'Thu', Ven: 'Fri', Sam: 'Sat', Dim: 'Sun' };

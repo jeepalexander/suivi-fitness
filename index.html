@@ -50,7 +50,7 @@
       <p id="edit-banner-text" class="edit-banner-text"></p>
     </div>
     <div class="page-header">
-      <p id="app-title" class="app-kicker">MON CARNET DE SALLE</p>
+      <p id="app-title" class="app-kicker" role="heading" aria-level="1">MON CARNET DE SALLE</p><!-- 1.8.247 : titre principal pour les lecteurs d’écran (le titre de page est caché sur l’accueil, l’éditeur et l’aide) -->
       <div class="page-title-row">
         <button id="fond-back" class="ed-back" type="button" data-onclick="switchTab('reglages')" aria-label="Retour aux réglages">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
@@ -111,11 +111,11 @@
       <button type="button" class="filter-btn" data-period="semester" data-onclick="setStatsPeriod('semester')">Semestre</button>
       <button type="button" class="filter-btn" data-period="year" data-onclick="setStatsPeriod('year')">Année</button>
     </div>
-    <button type="button" id="stats-scope-btn" class="stats-scope" data-onclick="openStatsScopeSheet()" aria-label="Choisir le programme des statistiques"></button>
+    <button type="button" id="stats-scope-btn" class="stats-scope" data-onclick="openStatsScopeSheet()" aria-haspopup="dialog"></button><!-- 1.8.247 : nom lu = ce qui est écrit dessus (programme, temps d’entraînement) -->
   </div>
 </header>
 
-  <main id="app-scroll">
+  <main id="app-scroll" tabindex="0"><!-- 1.8.247 : défilement au clavier même sur un écran sans bouton (Trophées) -->
 
   <div id="tab-programme" class="container active">
     <div id="program-overview"></div>
@@ -142,19 +142,19 @@
 
   <div id="tab-progression" class="container">
     <div class="hero-card">
-      <div class="filter-group hero-modes" id="hero-modes">
+      <div class="filter-group hero-modes" id="hero-modes" role="group" aria-label="Type de graphique">
         <button type="button" class="filter-btn active" data-hero="weight" data-onclick="setHeroMode('weight')"><svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(-45 12 12)" d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Poids</button>
         <button type="button" class="filter-btn" data-hero="cardio" data-onclick="setHeroMode('cardio')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Cardio</button>
       </div>
-      <h3 class="analysis-section-title hero-label">Volume cumulé (kg)</h3>
+      <h2 class="analysis-section-title hero-label">Volume cumulé (kg)</h2>
       <div class="hero-row">
         <span id="hero-trend-label" class="hero-trend-label" hidden>Tendance :</span>
         <span id="hero-index" class="hero-index">–</span>
       </div>
-      <div class="hero-chart"><div id="hero-yaxis" class="hero-yaxis" aria-hidden="true"></div><div id="hero-scroll" class="hero-scroll"><div id="hero-scroll-inner" class="hero-scroll-inner"><canvas id="tonnageChart" height="200"></canvas></div></div></div>
+      <div class="hero-chart"><div id="hero-yaxis" class="hero-yaxis" aria-hidden="true"></div><div id="hero-scroll" class="hero-scroll" tabindex="0" role="region" aria-label="Graphique du volume, défile de côté"><div id="hero-scroll-inner" class="hero-scroll-inner"><canvas id="tonnageChart" height="200"></canvas></div></div></div>
     </div>
     <div class="card" id="muscle-card">
-      <h3 class="analysis-section-title">Muscles travaillés</h3>
+      <h2 class="analysis-section-title">Muscles travaillés</h2>
       <p class="analysis-note">Intensité par muscle</p>
       <div id="muscle-figures" class="muscle-figs"></div>
       <div class="muscle-legend">
@@ -167,17 +167,17 @@
     </div>
     <div id="monthly-analysis" class="progress-analysis"></div>
     <div class="card" id="exercise-card">
-      <h3 class="analysis-section-title">Progression par exercice</h3>
+      <h2 class="analysis-section-title">Progression par exercice</h2>
       <div class="ex-picker">
         <select id="exercise-filter" class="filter-select" data-onchange="renderExerciseChart()" aria-label="Exercice"></select>
         <button type="button" class="ex-step" id="exercise-prev" data-onclick="stepExercise(-1)" aria-label="Exercice précédent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
         <button type="button" class="ex-step" id="exercise-next" data-onclick="stepExercise(1)" aria-label="Exercice suivant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
       </div>
-      <div class="filter-group seg-group">
+      <div class="filter-group seg-group" role="group" aria-label="Mesure affichée">
         <button class="filter-btn active" id="btn-mode-max" data-onclick="setExMetricMode('max', this)">Charge max</button>
         <button class="filter-btn" id="btn-mode-vol" data-onclick="setExMetricMode('volume', this)">Volume cumulé</button>
       </div>
-      <div class="pc" style="--pc-h:200px"><div id="exercise-yaxis" class="pc-yaxis" aria-hidden="true"></div><div id="exercise-scroll" class="pc-scroll"><div id="exercise-scroll-inner" class="pc-scroll-inner"><canvas id="exerciseChart" height="200"></canvas></div></div></div>
+      <div class="pc" style="--pc-h:200px"><div id="exercise-yaxis" class="pc-yaxis" aria-hidden="true"></div><div id="exercise-scroll" class="pc-scroll" tabindex="0" role="region" aria-label="Graphique par exercice, défile de côté"><div id="exercise-scroll-inner" class="pc-scroll-inner"><canvas id="exerciseChart" height="200"></canvas></div></div></div>
       <div id="exercise-legend" class="ex-legend" hidden>
         <span><svg viewBox="0 0 24 4" aria-hidden="true"><line x1="0" y1="2" x2="24" y2="2"></line></svg><span id="exercise-legend-max-label">Charge max</span> <b id="exercise-legend-max"></b></span>
         <span><svg class="rm-line" viewBox="0 0 24 4" aria-hidden="true"><line class="dash" x1="0" y1="2" x2="24" y2="2"></line></svg><span id="exercise-legend-rm-label">1RM estimé</span> <b id="exercise-legend-rm"></b></span>
@@ -188,21 +188,21 @@
       <p id="exercise-plateau-note" class="analysis-note" hidden>La bande ambre marque les séances sans progression (palier).</p>
     </div>
     <div class="card" id="cardio-card">
-      <h3 class="analysis-section-title">Suivi cardio</h3>
+      <h2 class="analysis-section-title">Suivi cardio</h2>
       <div class="ex-picker" id="cardio-picker">
         <select id="cardio-filter" class="filter-select" data-onchange="renderCardioChart()" aria-label="Exercice cardio"></select>
         <button type="button" class="ex-step" id="cardio-prev" data-onclick="stepCardio(-1)" aria-label="Exercice cardio précédent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
         <button type="button" class="ex-step" id="cardio-next" data-onclick="stepCardio(1)" aria-label="Exercice cardio suivant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
       </div>
       <div class="weight-current"><span id="cardio-current" class="weight-value">–</span><span id="cardio-unit" class="weight-unit">/500 m · Rameur</span></div>
-      <div class="pc" id="cardio-pc" style="--pc-h:170px"><div id="cardio-yaxis" class="pc-yaxis" aria-hidden="true"></div><div id="cardio-scroll" class="pc-scroll"><div id="cardio-scroll-inner" class="pc-scroll-inner"><canvas id="cardioChart" height="170"></canvas></div></div></div>
+      <div class="pc" id="cardio-pc" style="--pc-h:170px"><div id="cardio-yaxis" class="pc-yaxis" aria-hidden="true"></div><div id="cardio-scroll" class="pc-scroll" tabindex="0" role="region" aria-label="Graphique cardio, défile de côté"><div id="cardio-scroll-inner" class="pc-scroll-inner"><canvas id="cardioChart" height="170"></canvas></div></div></div>
       <div id="cardio-legend" class="ex-legend" hidden><span>Record <b id="cardio-legend-rec"></b></span></div>
       <p id="cardio-empty" class="analysis-note">Pas encore de séance avec le rameur.</p>
     </div>
     <div class="card">
-      <h3 class="analysis-section-title">Poids corporel</h3>
+      <h2 class="analysis-section-title">Poids corporel</h2>
       <div class="weight-current"><span id="weight-current" class="weight-value">–</span><span class="weight-unit">kg</span></div>
-      <div class="pc" style="--pc-h:170px"><div id="weight-yaxis" class="pc-yaxis" aria-hidden="true"></div><div id="weight-scroll" class="pc-scroll"><div id="weight-scroll-inner" class="pc-scroll-inner"><canvas id="weightChart" height="170"></canvas></div></div></div>
+      <div class="pc" style="--pc-h:170px"><div id="weight-yaxis" class="pc-yaxis" aria-hidden="true"></div><div id="weight-scroll" class="pc-scroll" tabindex="0" role="region" aria-label="Graphique du poids, défile de côté"><div id="weight-scroll-inner" class="pc-scroll-inner"><canvas id="weightChart" height="170"></canvas></div></div></div>
       <div class="weight-form">
         <label class="ed-field weight-pen"><input type="number" step="0.1" id="new-weight" placeholder="Poids (kg)" inputmode="decimal" data-oninput="saveWeightDraft()"><span class="ed-pen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span></label>
         <button data-onclick="addWeight()" class="btn weight-add">Ajouter</button>
@@ -256,7 +256,7 @@
     </div>
     <div class="card wallpaper-card">
       <div class="card-title">Fond d'écran</div>
-      <button type="button" id="wallpaper-row" class="wallpaper-row" data-onclick="switchTab('fond')" aria-label="Fond d'écran : Aucun. Changer">
+      <button type="button" id="wallpaper-row" class="wallpaper-row" data-onclick="switchTab('fond')"><!-- 1.8.247 : nom lu = ce qui est écrit sur la ligne, sous le titre « Fond d'écran » -->
         <span class="wallpaper-row-thumb" aria-hidden="true"><img id="wallpaper-row-img" alt="" hidden></span>
         <span class="wallpaper-row-text"><span id="wallpaper-row-name" class="wallpaper-row-name">Aucun</span><span class="wallpaper-row-sub">Image affichée derrière tes écrans</span></span>
         <svg class="wallpaper-row-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>

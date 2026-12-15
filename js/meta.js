@@ -313,7 +313,7 @@
         </div>`;
     }
     if (m.niveaux.length) {
-      html += `<h4 class="meta-h4">${L('Face aux pratiquants qui s’entraînent', 'Compared with people who train')}</h4><div class="meta-lvls">` + m.niveaux.map(x => {
+      html += `<h3 class="meta-h4">${L('Face aux pratiquants qui s’entraînent', 'Compared with people who train')}</h3><div class="meta-lvls">` + m.niveaux.map(x => {
         const tractions = x.n === 'Tractions', ok = x.lv >= 2;
         const val = tractions ? `${x.best} ${L('rép.', 'reps')}` : `${fmtNum(x.best)} kg<small> ${L('estimés', 'est.')}</small>`;
         const ratio = tractions ? L('au poids du corps', 'bodyweight') : `× ${fmtNum(Math.round(x.ratio * 100) / 100)} ${L('ton poids', 'your weight')}`;
@@ -395,26 +395,26 @@
     const W = Math.max(240, Math.round((tab.clientWidth || document.documentElement.clientWidth) - 2 * 26));
     v.innerHTML = `
       <div class="card meta-hero">
-        <h3 class="analysis-section-title">${L('Force globale', 'Overall strength')} : ${pct(m.total)}</h3>
+        <h2 class="analysis-section-title">${L('Force globale', 'Overall strength')} : ${pct(m.total)}</h2>
         <p class="meta-hero-sub">${L(`depuis ta 1re séance, le ${court(m.first)}`, `since your first workout on ${court(m.first)}`)}</p>
         ${m.weeks.length >= 2 ? chartSvg(m, W) : ''}
         <div class="meta-legend"><span><i class="up"></i>${L('progression', 'progress')}</span><span><i class="flat"></i>${L('palier', 'plateau')}</span></div>
       </div>
       <div class="card">
-        <h3 class="analysis-section-title">${L('Ton parcours', 'Your journey')}</h3>
+        <h2 class="analysis-section-title">${L('Ton parcours', 'Your journey')}</h2>
         <div class="meta-phases">${phasesHtml(m)}</div>
         <p class="analysis-note">${L('Un palier, c’est au moins 2 semaines sans gagner 3 % ; un redécollage, la reprise qui suit. C’est normal : le corps progresse par marches.', 'A plateau is at least 2 weeks without gaining 3 %; a take-off is the climb that follows. That is normal: the body progresses in steps.')}</p>
       </div>
       <div class="card meta-niveau">
-        <h3 class="analysis-section-title">${m.bw ? L(`Ton niveau pour ${fmtNum(m.bw)} kg`, `Your level at ${fmtNum(m.bw)} kg`) : L('Ton niveau', 'Your level')}</h3>
+        <h2 class="analysis-section-title">${m.bw ? L(`Ton niveau pour ${fmtNum(m.bw)} kg`, `Your level at ${fmtNum(m.bw)} kg`) : L('Ton niveau', 'Your level')}</h2>
         ${niveauHtml(m)}
       </div>
       <div class="card meta-cardio-card">
-        <h3 class="analysis-section-title">${L('Ton cardio', 'Your cardio')}</h3>
+        <h2 class="analysis-section-title">${L('Ton cardio', 'Your cardio')}</h2>
         ${cardioHtml(m)}
       </div>
       <div class="card">
-        <h3 class="analysis-section-title">${L('À ce rythme…', 'At this rate…')}</h3>
+        <h2 class="analysis-section-title">${L('À ce rythme…', 'At this rate…')}</h2>
         ${rythmeHtml(m)}
       </div>`;
   }
@@ -464,7 +464,7 @@
     renderMeta();
   }
   function openCardioTestSheet() {
-    openSheet(`<h3 class="sheet-title">${L('Test de 12 minutes', '12-minute test')}</h3>
+    openSheet(`<h2 class="sheet-title">${L('Test de 12 minutes', '12-minute test')}</h2>
       <p class="sheet-text">${L('Après un bon échauffement, cours (ou marche vite) le plus loin possible en 12 minutes sur le tapis, sans pente. Note la distance affichée à la fin.', 'After a good warm-up, run (or walk fast) as far as you can in 12 minutes on the treadmill, with no incline. Enter the distance shown at the end.')}</p>
       <label class="ed-field meta-test-field"><input id="meta-test-m" type="number" inputmode="numeric" min="300" max="6000" placeholder="${L('Distance en mètres', 'Distance in metres')}" aria-label="${L('Distance en mètres', 'Distance in metres')}"><span class="meta-age-txt">m</span></label>
       <p id="meta-test-err" class="sheet-text small meta-test-err" hidden>${L('Entre une distance entre 300 et 6 000 m.', 'Enter a distance between 300 and 6,000 m.')}</p>

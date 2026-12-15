@@ -212,7 +212,7 @@ function holdMenu(row) {
   const time = row.querySelector('.weight-input').value;
   const name = row.closest('.exercise-item').dataset.ex;
   ov.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="hold-menu-title">
-    <h3 class="sheet-title center" id="hold-menu-title">${escapeHtml(name)}</h3>
+    <h2 class="sheet-title center" id="hold-menu-title">${escapeHtml(name)}</h2>
     <p class="sheet-text center">${time ? escapeHtml(time) : 'Aucun temps pour cette série.'}</p>
     <button type="button" class="btn" data-menu="redo">${time ? 'Refaire' : 'Démarrer'}</button>
     <button type="button" class="btn btn-secondary" data-menu="edit">${time ? 'Corriger le temps' : 'Saisir le temps'}</button>

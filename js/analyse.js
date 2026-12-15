@@ -336,7 +336,7 @@ function progressRowsCardHtml(stats) {
   if (!rows.length) return '';
   const byProgram = scope === 'all';
   const maxAbs = Math.max(...rows.map(r => Math.abs(r.percent || 0)), 1);
-  let html = `<div class="card"><h3 class="analysis-section-title">${byProgram ? 'Progression par programme' : 'Progression par séance'}</h3>`;
+  let html = `<div class="card"><h2 class="analysis-section-title">${byProgram ? 'Progression par programme' : 'Progression par séance'}</h2>`;
   rows.forEach(r => {
     const known = r.percent !== null && r.percent !== undefined;
     const cls = !known ? 'none' : r.percent >= 0 ? 'positive' : 'negative';
@@ -378,7 +378,7 @@ function renderProgressAnalysis() {
   // 1.8.153 : la liste « volume par jour/semaine/mois » (reste des bilans) est retirée : le graphique indigo et la Régularité donnent déjà ces chiffres
 
   // 3. Paliers détectés (1.7.88 : une ligne par palier, nom et charge, dans un seul bloc ambré)
-  html += `<div class="card"><h3 class="analysis-section-title">Paliers détectés</h3>`;
+  html += `<div class="card"><h2 class="analysis-section-title">Paliers détectés</h2>`;
   if (analysis.plateaus.length > 0) {
     html += `<div class="plateaus-list">`;
     analysis.plateaus.forEach(plateau => {

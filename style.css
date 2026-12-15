@@ -1891,3 +1891,9 @@ body.meta-on[data-tab="progression"] #period-bar .seg-group { display: none; }  
 /* 1.8.229 (co-auteur : Claude) : Méta-analyse, « À ce rythme… » : blocs Vitesse / Régularité et alerte de bond */
 .meta-vitesse { margin: 4px 0 8px; }
 .meta-bond { font-size: 15px; line-height: 1.35; color: var(--warn); margin: 0 0 8px; }
+/* 1.8.247 (co-auteur : Claude, accessibilité) : téléphone réglé sur « Supprimer les animations » : plus de mouvement
+   (ouverture des volets, clignotements, fondus) ; tout arrive directement dans son état final. Rien ne change sinon. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
+}
+#app-scroll:focus-visible, .pc-scroll:focus-visible, .hero-scroll:focus-visible { outline-offset: -2px; } /* 1.8.247 : anneau du clavier dans la zone qui défile (au clavier seulement) */

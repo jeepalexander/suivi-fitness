@@ -53,7 +53,7 @@ function trophyChartHtml(t) {
       <span class="trophy-n">${c.count}</span>
       ${c.count ? `<span class="trophy-ico">${TROPHY_SVG}</span>` : '<span class="trophy-dot"></span>'}
       <span class="trophy-stem" style="height:${c.count ? Math.round(84 * c.count / max) : 0}px"></span></div><span class="trophy-month">${c.label}</span></div>`).join('');
-  return `<div class="card trophy-card"><h3 class="analysis-section-title">Trophées</h3>
+  return `<div class="card trophy-card"><h2 class="analysis-section-title">Trophées</h2>
     <div class="weight-current"><span class="weight-value" id="trophy-total">${t.total}</span><span class="weight-unit" id="trophy-period">sur les ${periodPhrase()}</span></div>
     <div class="trophy-chart" role="img" aria-label="${escapeHtml(aria)}"><div class="trophy-grid" aria-hidden="true"><span></span><span></span><span></span></div>
     <div class="trophy-cols${t.cols.length > 7 ? ' many' : ''}">${cols}</div></div></div>`;
@@ -105,7 +105,7 @@ function sessionTrophiesHtml() {
   const next = t.next ? `<div class="reg-next"><div class="reg-next-head"><span class="reg-label">Prochain trophée</span><span class="reg-value">${t.next}<span class="reg-of"> séances</span></span></div>
       <div class="bar-track"><div class="bar-fill current" style="width:${Math.round(100 * (t.count - t.previous) / (t.next - t.previous))}%"></div></div>
       <p class="reg-remaining"><span class="reg-remaining-n">${t.next - t.count}</span> <span class="reg-remaining-t">${t.next - t.count > 1 ? 'séances à faire' : 'séance à faire'}</span> <span class="reg-total">· ${t.count} au total</span></p></div>` : '';
-  return `<div class="card sessions-trophy-card"><h3 class="analysis-section-title">Trophées de régularité</h3>
+  return `<div class="card sessions-trophy-card"><h2 class="analysis-section-title">Trophées de régularité</h2>
     <div class="weight-current"><span class="weight-value">${n}</span><span class="weight-unit">${n > 1 ? 'séances' : 'séance'} sur les ${periodPhrase()}</span></div>${next}</div>`;
 }
 

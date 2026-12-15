@@ -8,6 +8,20 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.247] - 2026-12-15
+### Accessibilité (co-auteur : Claude)
+- Sans aucun changement à l'écran (32 écrans comparés au pixel près avant / après, clair et sombre). Demandé par elle (points 1 à 6 de la liste du 15 déc.) ; axe-core ne relève plus rien sur les 16 écrans, sauf le zoom interdit (point 7, pas fait).
+- Volets : chaque volet porte le nom de son titre (`nameDialog`, appelée par `openSheet`) ; saisie rapide nommée « Saisie rapide ».
+- Groupes de boutons : filtres de « Ajouter un exercice » et de « Réattribuer à… », séances A, B, C… de l'éditeur, Poids / Cardio du bloc violet, Charge max / Volume cumulé : rôle `group` et `aria-pressed` (plus de faux `tablist`).
+- Titres : nom de l'app en titre de niveau 1 (`role="heading"`), titres des cartes, des volets et des mois de l'historique en niveau 2 (au lieu de 3), « Face aux pratiquants… » de la méta-analyse en niveau 3 ; liste des fonds d'écran corrigée (`li role="none"`).
+- Noms lus = texte écrit : « C'est parti », lignes de l'historique, choix du programme des statistiques, ligne « Fond d'écran » des Réglages (commande vocale).
+- Zones qui défilent (graphiques de Progression, écran Trophées) atteignables au clavier (`tabindex="0"`), anneau du clavier dans la zone.
+- Graphiques (volume, exercice, cardio, poids) : résumé lu par les lecteurs d'écran (nombre de valeurs, début, fin, plus haut, avec la période), en français et en anglais (`chartA11y`).
+- Téléphone réglé sur « Supprimer les animations » : animations et transitions CSS coupées, graphiques sans animation.
+- Nouveau test `test_accessibilite.py` (45 contrôles).
+
+---
+
 ## [1.8.246] - 2026-12-15
 ### Programmes (co-auteur : Claude)
 - Tuiles de l'écran Programmes encore plus transparentes : tuile active et tuiles « En mémoire » à 60 % (avant 72 %), flou de 4 px inchangé, en clair comme en sombre. Nouveau réglage fait par elle avec l'outil « Transparence des tuiles ».

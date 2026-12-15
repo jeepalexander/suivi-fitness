@@ -313,7 +313,7 @@ function regularityCardHtml() {
   // la phrase de fréquence se range dans les colonnes des autres lignes : le nombre à gauche, le reste à droite
   const [freqN, ...freqRest] = r.frequency.split(' '), freqLabel = freqRest.join(' ');
   const freqRow = r.frequency ? `<div class="reg-row reg-freq">${regIcon('freq')}<span class="reg-value">${freqN}</span><span class="reg-label">${freqLabel.charAt(0).toUpperCase() + freqLabel.slice(1)}</span></div>` : '';
-  return `<div class="card regularity-card"><h3 class="analysis-section-title">Régularité</h3>
+  return `<div class="card regularity-card"><h2 class="analysis-section-title">Régularité</h2>
     <p class="reg-period">${periodPhrase()}</p>
     <div class="reg-list">
       <div class="reg-row">${regIcon('count')}<span class="reg-value">${r.count}</span><span class="reg-label">${r.count > 1 ? 'Séances' : 'Séance'}</span></div>

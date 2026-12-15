@@ -66,7 +66,7 @@ function renderHistory() {
     section.className = 'history-month';
     section.innerHTML = `
       <div class="history-month-head">
-        <h3 class="history-month-title">${HISTORY_MONTHS[(+mm || 1) - 1]} ${y}</h3>
+        <h2 class="history-month-title">${HISTORY_MONTHS[(+mm || 1) - 1]} ${y}</h2>
         <span class="history-month-meta">${g.items.length} séance${g.items.length > 1 ? 's' : ''} · ${historyTonnes(g.tonnage)} T</span>
       </div>`;
     const card = document.createElement('div');
@@ -81,7 +81,7 @@ function renderHistory() {
       row.type = 'button';
       row.className = 'history-item';
       row.dataset.id = String(h.id);
-      row.setAttribute('aria-label', `${historySessionTitle(h)} : modifier`);
+      // 1.8.247 (accessibilité) : plus de nom à part (« Séance C du 10/10 : modifier ») : le lecteur d'écran lit ce qui est écrit sur la ligne
       row.onclick = () => openSessionModal(realIndex);
       row.innerHTML = `
         ${sessionPillHtml(h)}
@@ -147,7 +147,7 @@ function injectSessionModalHtml() {
     <div id="session-modal" class="modal-overlay" style="display:none;" data-onclick="closeSessionModalOutside(event, this)">
       <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modal-session-title">
         <div id="modal-session-pill"></div>
-        <h3 id="modal-session-title" class="modal-title">Séance</h3>
+        <h2 id="modal-session-title" class="modal-title">Séance</h2>
         <p id="modal-session-origin" class="modal-origin"></p>
         <p id="modal-session-meta" class="modal-meta"></p>
         <button id="modal-edit-btn" class="btn">Modifier la séance</button>
