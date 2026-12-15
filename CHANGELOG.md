@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.244] - 2026-12-15
+### Fiches (co-auteur : Claude)
+- Fiches, deuxième relecture : presse à cuisses (sécurités « s'il y en a »), soulevé de terre jambes tendues et rowing barre (barre prise au sol comme pour un soulevé de terre).
+
+---
+
 ## [1.8.243] - 2026-12-15
 ### Fiches (co-auteur : Claude)
 - Fiche du soulevé de terre roumain : la barre descend sous les genoux (jusqu'au milieu des tibias si on est souple), tant que le dos reste plat ; départ depuis un rack (plus « ou au sol »). Sources NSCA et NASM ajoutées à celle de l'ACE.

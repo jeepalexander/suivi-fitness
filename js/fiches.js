@@ -7,7 +7,7 @@
 // Conseils généraux de technique ; ils ne remplacent pas l'avis d'un coach ou d'un professionnel de santé.
 const FICHES = {
   // ---------- Jambes ----------
-  1: { f: ["Assis, dos et bassin bien plaqués contre le dossier.", "Pieds à largeur de hanches, au milieu de la plateforme, talons toujours en contact.", "Pousse la plateforme jusqu'aux jambes presque tendues et libère les sécurités.", "Descends jusqu'à ce que les genoux forment un angle droit environ, sans décoller le bas du dos.", "Remonte en poussant avec tout le pied, genoux dans l'axe des pieds, sans verrouiller ; remets les sécurités à la fin de la série."],
+  1: { f: ["Assis, dos et bassin bien plaqués contre le dossier.", "Pieds à largeur de hanches, au milieu de la plateforme, talons toujours en contact.", "Pousse la plateforme jusqu'aux jambes presque tendues et libère les sécurités s'il y en a.", "Descends jusqu'à ce que les genoux forment un angle droit environ, sans décoller le bas du dos.", "Remonte en poussant avec tout le pied, genoux dans l'axe des pieds, sans verrouiller ; s'il y a des sécurités, remets-les à la fin de la série."],
        e: ["Laisser les genoux rentrer vers l'intérieur.", "Descendre si bas que le bassin s'enroule.", "Verrouiller les genoux en extension."], m: "Quadriceps, fessiers, ischio-jambiers.",
        s: [["ACE : seated leg press", "https://www.acefitness.org/resources/everyone/exercise-library/154/seated-leg-press/"],
            ["NASM : leg press", "https://www.nasm.org/resource-center/exercise-library/leg-press"]] },
@@ -53,7 +53,7 @@ const FICHES = {
        s: [["ACE : ace technique series romanian deadlift", "https://www.acefitness.org/continuing-education/prosource/january-2016/5767/ace-technique-series-romanian-deadlift/"],
            ["NSCA : Romanian deadlift (RDL)", "https://www.nsca.com/education/articles/kinetic-select/romanian-deadlift-rdl/"],
            ["NASM : Romanian deadlift barbell", "https://www.nasm.org/resource-center/exercise-library/romanian-deadlift-barbell"]] },
-  12: { f: ["Barre sur un rack à hauteur des cuisses, ou au sol ; pieds à largeur de hanches.", "Saisis-la mains à largeur d'épaules et redresse-toi : debout, bras tendus, jambes presque tendues.", "Bascule le buste vers l'avant en gardant le dos plat et la barre près des jambes.", "Descends jusqu'à l'étirement des ischio-jambiers, sans forcer.", "Remonte en contrôlant, hanches vers l'avant."],
+  12: { f: ["Barre sur un rack à hauteur des cuisses, ou au sol (soulève-la alors comme un soulevé de terre) ; pieds à largeur de hanches.", "Saisis-la mains à largeur d'épaules et redresse-toi : debout, bras tendus, jambes presque tendues.", "Bascule le buste vers l'avant en gardant le dos plat et la barre près des jambes.", "Descends jusqu'à l'étirement des ischio-jambiers, sans forcer.", "Remonte en contrôlant, hanches vers l'avant."],
         e: ["Arrondir le dos.", "Verrouiller les genoux complètement."], m: "Ischio-jambiers, fessiers, lombaires.",
        s: [["NFPT : how to do stiff leg deadlifts", "https://nfpt.com/how-to-do-stiff-leg-deadlifts/"]] },
   13: { f: ["Assis au sol, haut du dos contre le bord d'un banc, barre roulée sur le pli des hanches (avec une mousse).", "Pieds à plat, tibias verticaux en haut du mouvement.", "Pousse les hanches vers le haut jusqu'à l'alignement épaules-hanches-genoux.", "Serre les fessiers une seconde en haut, puis redescends en contrôlant."],
@@ -108,7 +108,7 @@ const FICHES = {
        s: [["StrengthLog : assisted pull up", "https://www.strengthlog.com/assisted-pull-up/"]] },
   28: { f: ["Suspendu aux poignées parallèles, paumes face à face.", "Abaisse les épaules, gaine le ventre.", "Tire jusqu'au menton au-dessus des poignées, coudes près du corps.", "Redescends en contrôlant jusqu'aux bras tendus."],
         e: ["Se balancer.", "Lâcher la descente."], m: "Grand dorsal, biceps, brachial." },
-  29: { f: ["Prends la barre au sol ou sur un rack, mains à largeur d'épaules ou un peu plus, et redresse-toi, genoux légèrement fléchis.", "Penche le buste en pliant les hanches, à 45° environ, dos plat, bras tendus.", "Tire la barre vers le bas du ventre en serrant les omoplates.", "Redescends en contrôlant, sans redresser le buste."],
+  29: { f: ["Prends la barre sur un rack, ou au sol comme pour un soulevé de terre, mains à largeur d'épaules ou un peu plus, et redresse-toi, genoux légèrement fléchis.", "Penche le buste en pliant les hanches, à 45° environ, dos plat, bras tendus.", "Tire la barre vers le bas du ventre en serrant les omoplates.", "Redescends en contrôlant, sans redresser le buste."],
         e: ["Arrondir le dos.", "Se redresser à chaque répétition."], m: "Grand dorsal, rhomboïdes, trapèzes, biceps.",
        s: [["ACE : bent over row", "https://www.acefitness.org/resources/everyone/exercise-library/12/bent-over-row/"]] },
   30: { f: ["Debout, un haltère dans chaque main, genoux légèrement fléchis.", "Penche le buste à 45° environ en pliant les hanches, dos plat, bras tendus sous les épaules.", "Tire les haltères vers les hanches en serrant les omoplates.", "Redescends lentement."],
