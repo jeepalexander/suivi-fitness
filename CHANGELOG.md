@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.246] - 2026-12-15
+### Programmes (co-auteur : Claude)
+- Tuiles de l'écran Programmes encore plus transparentes : tuile active et tuiles « En mémoire » à 60 % (avant 72 %), flou de 4 px inchangé, en clair comme en sombre. Nouveau réglage fait par elle avec l'outil « Transparence des tuiles ».
+
+---
+
 ## [1.8.245] - 2026-12-15
 ### Séance (co-auteur : Claude)
 - Décharge reportée en cours de séance : les séries pas encore faites reprennent les charges normales (avant, elles gardaient les −20 %) ; les séries déjà cochées et les charges retouchées à la main ne changent pas. Annuler le report remet les −20 % de la même façon.
