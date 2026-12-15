@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.252] - 2026-12-15
+### Programmes (co-auteur : Claude)
+- Haltère devant « Programme actif » et flèche de « En mémoire » en noir (`--text`, blanc cassé en sombre), comme la boîte d'archive : le vert de l'haltère et le gris de la flèche se voyaient mal selon le fond. Le rond vert pâle derrière l'haltère reste. Demandé par elle.
+
+---
+
 ## [1.8.251] - 2026-12-15
 ### Programmes (co-auteur : Claude)
 - Durée de la séance en cours : le menu et le bouton de la tuile changent de seconde ensemble. Une seule horloge (`refreshNavSeance`, `setTimeout` calé sur la seconde de départ de la séance) écrit les deux durées ; la tuile n'a plus sa propre minuterie (avant : deux `setInterval` lancés à des moments différents, jusqu'à près d'une seconde d'écart). Signalé par elle.

@@ -1617,7 +1617,7 @@ body[data-pview="detail"] .aide-sessions.libre .aide-line { top: -16px; bottom: 
 /* 1.8.97 (co-auteur : Claude) : « En mémoire » repliable, flèche vers le bas en bout de ligne (vers le haut quand la liste est ouverte) */
 .mem-toggle { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0; border: none; background: none; color: inherit; font: inherit; font-family: var(--font-display); font-size: 22px; font-weight: 700; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .mem-toggle-label { flex: 1; font-family: var(--font-display); }
-.mem-chevron { display: flex; color: var(--text-muted); transform: rotate(90deg); transition: transform var(--t-fast) ease; }
+.mem-chevron { display: flex; color: var(--text); transform: rotate(90deg); transition: transform var(--t-fast) ease; }
 .mem-chevron svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .mem-toggle[aria-expanded="true"] .mem-chevron { transform: rotate(-90deg); }
 .mem-list[hidden] { display: none; }
@@ -1628,9 +1628,9 @@ body[data-pview="detail"] .aide-sessions.libre .aide-line { top: -16px; bottom: 
    vert sur un cercle vert pâle quand un programme est actif, gris sinon */
 .prog-weight { flex: none; position: relative; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; color: var(--neutral); }
 .prog-weight svg { position: relative; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.prog-weight.on { color: var(--live); }
+/* 1.8.252 (co-auteur : Claude) : haltère et flèche de « En mémoire » en noir (--text) comme la boîte d'archive : le vert se voyait mal */
+.prog-weight.on { color: var(--text); }
 .prog-weight.on::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: color-mix(in srgb, var(--live) 28%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--live) 28%, transparent); } /* halo de 28 px sans déborder de la case */
-.prog-weight.on svg { filter: drop-shadow(0 0 1.5px var(--live-glow)); }
 /* 1.8.114 : pendant une séance, point vert clignotant et durée à la place de « Programmes » dans le menu */
 .nav-live[hidden] { display: none; }
 .nav-live { flex: none; width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--live) 28%, transparent); }
