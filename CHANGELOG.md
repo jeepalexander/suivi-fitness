@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.250] - 2026-12-15
+### Programmes (co-auteur : Claude)
+- Bouton « C'est parti » de la tuile du programme actif animé façon IA : trois nuées de verts (citron, menthe, vert profond) dérivent au hasard sous le texte (six mouvements de durées différentes, `@property`) et un liseré lumineux tourne sur le bord (4,7 s). Rien pendant une séance en cours (bouton avec la durée) ; immobile si le téléphone demande moins d'animations. Choisi par elle parmi six essais (vague, flux d'énergie, lueur façon IA).
+
+---
+
 ## [1.8.249] - 2026-12-15
 ### Accessibilité (co-auteur : Claude)
 - Zoom à deux doigts permis partout, fiches comprises (son choix, point 7 de la liste du 15 déc.) : viewport sans `maximum-scale=1` ni `user-scalable=no` ; blocage du pincer sur la fiche (1.8.118 : `touch-action: pan-y`, `touchmove` à deux doigts et `gesturestart` annulés) retiré.

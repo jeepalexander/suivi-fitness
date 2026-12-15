@@ -1331,6 +1331,43 @@ body.onboarding #app-title, body.onboarding nav, body.onboarding #settings-btn {
 .prog-greet-hello { overflow-wrap: anywhere; }
 .prog-sep { display: block; width: 50%; height: 0; margin: 13px auto 0; border: none; border-top: 1px solid var(--text-muted); opacity: 0.5; } /* 1.8.62 : demi-ligne entre « Tes autres programmes… » et l'astuce */
 .prog-tile .btn-start { width: auto; height: 56px; padding: 0 21px; border-radius: 999px; background: var(--success); color: var(--on-success); box-shadow: 0 2px 2px rgba(11, 122, 67, 0.45), 0 7px 10px -3px rgba(11, 122, 67, 0.5); font-family: var(--font-body); font-size: 17px; font-weight: 700; }
+/* 1.8.250 (co-auteur : Claude) : « C'est parti » s'anime façon IA : trois nuées de verts (citron, menthe, vert profond)
+   dérivent au hasard sous le texte (six mouvements de durées différentes) et un liseré lumineux tourne sur le bord.
+   Pas pendant une séance en cours (durée affichée) ; immobile si le téléphone demande moins d'animations. */
+@property --ax { syntax: '<percentage>'; inherits: false; initial-value: 15%; }
+@property --ay { syntax: '<percentage>'; inherits: false; initial-value: 30%; }
+@property --bx { syntax: '<percentage>'; inherits: false; initial-value: 80%; }
+@property --by { syntax: '<percentage>'; inherits: false; initial-value: 70%; }
+@property --cx { syntax: '<percentage>'; inherits: false; initial-value: 50%; }
+@property --cy { syntax: '<percentage>'; inherits: false; initial-value: 100%; }
+.prog-tile .btn-start:not(.running) { position: relative; overflow: hidden; isolation: isolate; }
+.prog-tile .btn-start:not(.running)::before {
+  content: ""; position: absolute; inset: -20%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(38% 70% at var(--ax) var(--ay), color-mix(in srgb, var(--success), #E8FF6A 55%), transparent 70%),
+    radial-gradient(34% 80% at var(--bx) var(--by), color-mix(in srgb, var(--success), #6FF7D8 60%), transparent 70%),
+    radial-gradient(45% 60% at var(--cx) var(--cy), color-mix(in srgb, var(--success), #003D22 45%), transparent 70%);
+  opacity: 0.8; filter: blur(4px);
+  animation: cp-ax 3.1s ease-in-out infinite alternate, cp-ay 4.3s ease-in-out infinite alternate,
+             cp-bx 5.9s ease-in-out infinite alternate, cp-by 3.7s ease-in-out infinite alternate,
+             cp-cx 4.9s ease-in-out infinite alternate, cp-cy 6.1s ease-in-out infinite alternate;
+}
+@keyframes cp-ax { 0% { --ax: 10%; } 40% { --ax: 55%; } 100% { --ax: 30%; } }
+@keyframes cp-ay { 0% { --ay: 20%; } 60% { --ay: 85%; } 100% { --ay: 40%; } }
+@keyframes cp-bx { 0% { --bx: 90%; } 50% { --bx: 35%; } 100% { --bx: 70%; } }
+@keyframes cp-by { 0% { --by: 80%; } 35% { --by: 15%; } 100% { --by: 60%; } }
+@keyframes cp-cx { 0% { --cx: 40%; } 55% { --cx: 85%; } 100% { --cx: 15%; } }
+@keyframes cp-cy { 0% { --cy: 95%; } 45% { --cy: 30%; } 100% { --cy: 75%; } }
+@property --ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.prog-tile .btn-start:not(.running)::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; padding: 2px;
+  background: conic-gradient(from var(--ang), transparent 0deg, color-mix(in srgb, var(--success), #E8FF6A 70%) 60deg, transparent 120deg, color-mix(in srgb, var(--success), #6FF7D8 70%) 220deg, transparent 290deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  filter: blur(1.5px); animation: cp-ang 4.7s linear infinite;
+}
+@keyframes cp-ang { to { --ang: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .prog-tile .btn-start::before, .prog-tile .btn-start::after { animation: none; } }
 .recv-pen + .btn { margin-top: 0; } /* 1.8.62 : une seule marge sous le champ du lien */
 .sheet .recv-pen { margin-bottom: 8px; } /* 1.8.120 : « Télécharger le programme » collé au champ du lien */
 .sheet .recv-scan { margin: 0; } /* 1.8.120 : « Scanner un QR code » en premier, bouton principal */
