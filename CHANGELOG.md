@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.242] - 2026-12-15
+### Fiches (co-auteur : Claude)
+- Fiches d'exercice : les étapes « Bien faire » partent maintenant de la position de départ (installation, prise de la barre ou des haltères, sécurités de la machine), puis suivent le geste dans l'ordre. Demandé pour le soulevé de terre roumain ; 29 fiches revues (presse, squat, squat bulgare, hack squat, fentes marchées, montées sur banc, soulevé de terre roumain et jambes tendues, hip thrust barre et haltères, tirage vertical, tractions assistées, rowing barre et haltères, développés couché, haltères, incliné, incliné haltères et décliné, écartés plat et incliné, développé haltères assis, développé machine, élévations latérales et frontales, oiseau, relevé de buste, crunch poulie, rotation russe), en français et en anglais. Rien d'autre ne change à l'écran.
+
+---
+
 ## [1.8.241] - 2026-12-14
 ### Progression (co-auteur : Claude)
 - Plus de saut des graphiques au changement de période : avec le zoom de l'interface, Chart.js se créait à la taille agrandie (231 px au lieu de 210) puis se corrigeait une image plus tard (courbe et chiffres de l'axe sautaient). Il reçoit maintenant dès sa création la taille de mise en page de son cadre (`afterInit` du plugin `fixedYAxisSync`, `app.js`).
