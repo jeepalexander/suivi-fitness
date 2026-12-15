@@ -1628,9 +1628,9 @@ body[data-pview="detail"] .aide-sessions.libre .aide-line { top: -16px; bottom: 
    vert sur un cercle vert pâle quand un programme est actif, gris sinon */
 .prog-weight { flex: none; position: relative; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; color: var(--neutral); }
 .prog-weight svg { position: relative; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-/* 1.8.252 (co-auteur : Claude) : haltère et flèche de « En mémoire » en noir (--text) comme la boîte d'archive : le vert se voyait mal */
+/* 1.8.252 (co-auteur : Claude) : haltère et flèche de « En mémoire » en noir (--text) comme la boîte d'archive : le vert se voyait mal ;
+   1.8.253 : sans le rond vert pâle derrière l'haltère */
 .prog-weight.on { color: var(--text); }
-.prog-weight.on::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: color-mix(in srgb, var(--live) 28%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--live) 28%, transparent); } /* halo de 28 px sans déborder de la case */
 /* 1.8.114 : pendant une séance, point vert clignotant et durée à la place de « Programmes » dans le menu */
 .nav-live[hidden] { display: none; }
 .nav-live { flex: none; width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--live) 28%, transparent); }

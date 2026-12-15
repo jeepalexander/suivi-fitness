@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.253] - 2026-12-15
+### Programmes (co-auteur : Claude)
+- Haltère devant « Programme actif » sans le rond vert pâle (noir seul, comme la boîte d'archive). Demandé par elle.
+
+---
+
 ## [1.8.252] - 2026-12-15
 ### Programmes (co-auteur : Claude)
 - Haltère devant « Programme actif » et flèche de « En mémoire » en noir (`--text`, blanc cassé en sombre), comme la boîte d'archive : le vert de l'haltère et le gris de la flèche se voyaient mal selon le fond. Le rond vert pâle derrière l'haltère reste. Demandé par elle.
