@@ -343,7 +343,10 @@ function saveDraft() {
   try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch (e) {}
 }
 
-function restoreDraft(type) {
+// freshWeights (1.8.245, report ou annulation de la décharge en cours de séance) : une série ni cochée ni
+// retouchée prend la charge que le formulaire vient de proposer (charge normale, ou −20 % en décharge), au lieu
+// de garder celle du brouillon ; les séries faites et les valeurs saisies à la main restent telles quelles.
+function restoreDraft(type, freshWeights = false) {
   const d = readDraft();
   if (!d || d.type !== type) return false;
   const clean = v => String(v == null ? '' : v).replace(/[^0-9.,\-+]/g, '');
@@ -356,7 +359,13 @@ function restoreDraft(type) {
       const grid = item.querySelector('.sets-grid');
       const mode = exMode(item.dataset.ex);
       const durFirst = mode === 'dist' || mode === 'floors' || mode === 'time';
-      grid.innerHTML = saved.sets.map((s, i) => setRowHtml(item.dataset.ex, i + 1, durFirst ? cleanDuration(s.w) : clean(s.w), clean(s.r))).join('');
+      const fresh = freshWeights && !durFirst && mode !== 'reps'
+        ? [...grid.querySelectorAll('.set-row .weight-input')].map(w => w.value) : null;
+      const weightOf = (s, i) => {
+        if (!fresh || !fresh.length || s.done || s.aw) return s.w;
+        return fresh[Math.min(i, fresh.length - 1)]; // série ajoutée : comme la dernière proposée
+      };
+      grid.innerHTML = saved.sets.map((s, i) => setRowHtml(item.dataset.ex, i + 1, durFirst ? cleanDuration(s.w) : clean(weightOf(s, i)), clean(s.r))).join('');
       grid.querySelectorAll('.set-row').forEach((row, i) => {
         const s = saved.sets[i];
         const w = row.querySelector('.weight-input'), r = row.querySelector('.reps-input');

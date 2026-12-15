@@ -562,7 +562,7 @@ function renderSeanceHead(def, customSession) {
   }
 }
 
-function initWorkoutForm(customSession = null) {
+function initWorkoutForm(customSession = null, freshWeights = false) {
   resetWorkoutTimer();
   if(!state) return;
 
@@ -692,7 +692,7 @@ function initWorkoutForm(customSession = null) {
   }
 
   // Saisie en cours retrouvée après un rechargement (jamais en modification d'une ancienne séance)
-  if (!customSession && editingOriginalId === null) restoreDraft(def.draftKey);
+  if (!customSession && editingOriginalId === null) restoreDraft(def.draftKey, freshWeights);
 
   updateSetsProgress();
   updateStickyOffsets();

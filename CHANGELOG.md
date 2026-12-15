@@ -8,6 +8,13 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.245] - 2026-12-15
+### Séance (co-auteur : Claude)
+- Décharge reportée en cours de séance : les séries pas encore faites reprennent les charges normales (avant, elles gardaient les −20 %) ; les séries déjà cochées et les charges retouchées à la main ne changent pas. Annuler le report remet les −20 % de la même façon.
+- Test ajouté : la séance reportée est enregistrée normale, puis viennent les 3 séances de décharge, puis le compteur repart.
+
+---
+
 ## [1.8.244] - 2026-12-15
 ### Fiches (co-auteur : Claude)
 - Fiches, deuxième relecture : presse à cuisses (sécurités « s'il y en a »), soulevé de terre jambes tendues et rowing barre (barre prise au sol comme pour un soulevé de terre).
