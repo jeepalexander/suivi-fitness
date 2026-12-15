@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.251] - 2026-12-15
+### Programmes (co-auteur : Claude)
+- Durée de la séance en cours : le menu et le bouton de la tuile changent de seconde ensemble. Une seule horloge (`refreshNavSeance`, `setTimeout` calé sur la seconde de départ de la séance) écrit les deux durées ; la tuile n'a plus sa propre minuterie (avant : deux `setInterval` lancés à des moments différents, jusqu'à près d'une seconde d'écart). Signalé par elle.
+
+---
+
 ## [1.8.250] - 2026-12-15
 ### Programmes (co-auteur : Claude)
 - Bouton « C'est parti » de la tuile du programme actif animé façon IA : trois nuées de verts (citron, menthe, vert profond) dérivent au hasard sous le texte (six mouvements de durées différentes, `@property`) et un liseré lumineux tourne sur le bord (4,7 s). Rien pendant une séance en cours (bouton avec la durée) ; immobile si le téléphone demande moins d'animations. Choisi par elle parmi six essais (vague, flux d'énergie, lueur façon IA).

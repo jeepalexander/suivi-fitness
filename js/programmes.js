@@ -251,7 +251,8 @@ function renderProgramOverview() {
   }
   container.innerHTML = html;
   if (typeof bonhommeAttach === 'function') bonhommeAttach(); // 1.8.97 : petit bonhomme pixel
-  if (!tileTimerInterval && document.querySelector('.prog-tile .btn-start.running')) tileTimerInterval = setInterval(tickTileTimer, 1000);
+  // 1.8.251 : la durée de la tuile suit l'horloge commune du menu (refreshNavSeance), plus de minuterie à elle
+  if (!navSeanceInterval && document.querySelector('.prog-tile .btn-start.running')) refreshNavSeance();
 }
 
 // Message d'accueil manuscrit (1.7.24, variantes en 1.7.78) : « Bonjour » ou « Bonsoir » selon l'heure, puis une phrase
@@ -372,11 +373,10 @@ function startButtonHtml(libre) {
   if (seanceInProgress()) return `<button type="button" class="${cls} running" aria-label="Reprendre la séance en cours, ${seanceElapsedText()}" data-onclick="startSeance()"><span class="tile-dur">${seanceElapsedText()}</span>${ARROW_SVG}</button>`;
   return `<button type="button" class="${cls}" data-onclick="startSeance()">C'est parti</button>`;
 }
-let tileTimerInterval = null;
-function tickTileTimer() {
+function tickTileTimer(t) {
   const el = document.querySelector('.prog-tile .btn-start.running .tile-dur');
-  if (!el) { clearInterval(tileTimerInterval); tileTimerInterval = null; return; }
-  el.textContent = seanceElapsedText();
+  if (!el || el.textContent === t) return;
+  el.textContent = t;
   el.parentElement.setAttribute('aria-label', 'Reprendre la séance en cours, ' + el.textContent);
 }
 
@@ -833,7 +833,15 @@ async function navProgramme() {
 
 // 1.8.114 (co-auteur : Claude) : pendant une séance, l'onglet Programmes du menu montre un point vert clignotant
 // et la durée de la séance à la place de « Programmes » ; à la fin ou à l'annulation, « Programmes » revient.
-let navSeanceInterval = null;
+// 1.8.251 (co-auteur : Claude) : une seule horloge pour les trois durées (menu, bouton de la tuile, en-tête de Séance),
+// calée sur la seconde de départ de la séance : avant, chacune avait sa minuterie et changeait de seconde à un autre moment.
+let navSeanceInterval = null; // setTimeout de la prochaine seconde
+function scheduleSeanceTick() {
+  let t0 = 0;
+  try { t0 = parseInt(localStorage.getItem('workout_start_time'), 10) || 0; } catch (e) { /* ignoré */ }
+  const ms = t0 ? 1000 - (((Date.now() - t0) % 1000) + 1000) % 1000 : 1000;
+  navSeanceInterval = setTimeout(() => { navSeanceInterval = null; refreshNavSeance(); }, ms + 20);
+}
 let navSeanceLive = null; // 1.8.115 : dernier état vu, pour l'écran allumé
 function refreshNavSeance() {
   const btn = document.getElementById('nav-programme');
@@ -846,13 +854,16 @@ function refreshNavSeance() {
     if (dot) dot.hidden = false;
     btn.classList.add('live');
     btn.setAttribute('aria-label', `Séance en cours, ${t}`);
-    if (!navSeanceInterval) navSeanceInterval = setInterval(refreshNavSeance, 1000);
+    tickTileTimer(t);
+    const hd = document.getElementById('workout-duration-display');
+    if (hd && hd.textContent !== t) hd.textContent = t;
+    if (!navSeanceInterval) scheduleSeanceTick();
   } else {
     if (label && label.textContent !== 'Programmes') label.textContent = 'Programmes';
     if (dot) dot.hidden = true;
     btn.classList.remove('live');
     btn.setAttribute('aria-label', 'Programmes');
-    if (navSeanceInterval) { clearInterval(navSeanceInterval); navSeanceInterval = null; }
+    if (navSeanceInterval) { clearTimeout(navSeanceInterval); navSeanceInterval = null; }
   }
   // 1.8.115 : écran allumé pendant la séance (js/chronos.js) ; seulement aux changements, pas à chaque seconde
   if (live !== navSeanceLive) { navSeanceLive = live; if (typeof syncWakeLock === 'function') syncWakeLock(); }

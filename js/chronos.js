@@ -186,7 +186,8 @@ function startWorkoutTimer() {
       const m = Math.floor(workoutSeconds / 60);
       const s = workoutSeconds % 60;
       const el = document.getElementById('workout-duration-display');
-      if(el) {
+      // 1.8.251 : pendant une séance lancée, l'horloge commune du menu (refreshNavSeance) écrit cette durée
+      if (el && !(typeof seanceInProgress === 'function' && seanceInProgress())) {
         el.innerText = `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
       }
     };
