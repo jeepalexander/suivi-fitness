@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.254] - 2026-12-15
+### Réglages (co-auteur : Claude)
+- « Offrir un café » s'anime comme « C'est parti » : nuées blanches qui dérivent au hasard sur le jaune et liseré blanc qui tourne (mêmes `@property` et `@keyframes cp-*`) ; la fumée de la tasse garde son débordement ; immobile si le téléphone demande moins d'animations. Demandé par elle (« plutôt des nuées blanches »).
+
+---
+
 ## [1.8.253] - 2026-12-15
 ### Programmes (co-auteur : Claude)
 - Haltère devant « Programme actif » sans le rond vert pâle (noir seul, comme la boîte d'archive). Demandé par elle.
