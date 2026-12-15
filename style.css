@@ -1280,7 +1280,7 @@ body[data-tab="seance"] #page-title { overflow-wrap: anywhere; }
 /* 1.7.84 : fiche d'un exercice (appui long sur son image) — au-dessus des volets, mêmes styles de volet */
 .fiche-overlay { z-index: var(--z-ask); }
 .sheet.tall.fiche-sheet { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; } /* 1.7.86 : la fiche défile au doigt (.sheet.tall la bloquait) */
-.fiche-overlay, .fiche-overlay * { touch-action: pan-y; } /* 1.8.118 : pas de zoom à deux doigts ni de double toucher sur la fiche, seul le défilement vertical reste */
+/* 1.8.249 : la fiche se zoome à deux doigts (règle pan-y de la 1.8.118 retirée, son choix) */
 .fiche-sheet > * { flex-shrink: 0; }
 .sheet.tall.fiche-sheet { position: relative; }
 .fiche-close { position: absolute; top: 16px; right: var(--gutter); z-index: var(--z-raised); } /* 1.7.87 : croix en haut à droite, défile avec la fiche */
@@ -1897,3 +1897,6 @@ body.meta-on[data-tab="progression"] #period-bar .seg-group { display: none; }  
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
 }
 #app-scroll:focus-visible, .pc-scroll:focus-visible, .hero-scroll:focus-visible { outline-offset: -2px; } /* 1.8.247 : anneau du clavier dans la zone qui défile (au clavier seulement) */
+/* 1.8.249 (co-auteur : Claude, accessibilité, son choix du 15 déc.) : le zoom à deux doigts est permis (viewport sans
+   user-scalable=no), fiches comprises ; le double toucher ne zoome jamais (boutons + / − ou coches touchés vite). */
+* { touch-action: manipulation; }

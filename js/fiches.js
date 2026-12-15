@@ -352,10 +352,8 @@ function closeFiche() {
   if (overlay) { overlay.classList.remove('open'); overlay.innerHTML = ''; }
 }
 
-// 1.8.118 (co-auteur : Claude) : la fiche ne se zoome pas (pincer à deux doigts, geste iOS) ; le défilement reste
-const ficheOpen = () => { const o = document.getElementById('fiche-overlay'); return !!(o && o.classList.contains('open')); };
-document.addEventListener('touchmove', ev => { if (ev.touches && ev.touches.length > 1 && ficheOpen()) ev.preventDefault(); }, { passive: false });
-['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, ev => { if (ficheOpen()) ev.preventDefault(); }, { passive: false }));
+// 1.8.249 (accessibilité, son choix du 15 déc.) : la fiche se zoome à deux doigts comme le reste de l'app
+// (le blocage du pincer et du geste iOS de la 1.8.118 est retiré) ; le double toucher ne zoome pas (style.css).
 
 document.addEventListener('keydown', ev => {
   if (ev.key === 'Escape') { const o = document.getElementById('fiche-overlay'); if (o && o.classList.contains('open')) { ev.stopPropagation(); closeFiche(); } }

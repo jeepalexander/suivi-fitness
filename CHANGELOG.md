@@ -8,6 +8,13 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.249] - 2026-12-15
+### Accessibilité (co-auteur : Claude)
+- Zoom à deux doigts permis partout, fiches comprises (son choix, point 7 de la liste du 15 déc.) : viewport sans `maximum-scale=1` ni `user-scalable=no` ; blocage du pincer sur la fiche (1.8.118 : `touch-action: pan-y`, `touchmove` à deux doigts et `gesturestart` annulés) retiré.
+- Le double toucher ne zoome jamais (`* { touch-action: manipulation; }`) : + / −, coches et pavé de saisie touchés vite restent sans zoom. Rien ne change à l'écran sans zoom (32 écrans comparés). axe-core ne relève plus aucun défaut.
+
+---
+
 ## [1.8.248] - 2026-12-15
 ### Progression (co-auteur : Claude)
 - Méta-analyse, « Ton niveau » : si le soulevé de terre roumain est fait plus récemment que le classique (routine actuelle), il prend sa ligne, avec les repères du soulevé classique abaissés de 25 % ; une phrase de la note l'indique.

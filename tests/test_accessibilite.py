@@ -20,6 +20,9 @@ with Srv() as base, sync_playwright() as p:
         tag = f'[{scheme}]'
         ctx, pg, errs = newpage(br, pref=scheme)
         pg.goto(base); pg.wait_for_timeout(1500)
+        vp = pg.evaluate("document.querySelector('meta[name=viewport]').content")
+        ok(f'{tag} zoom à deux doigts permis (1.8.249)', 'user-scalable' not in vp and 'maximum-scale' not in vp, vp)
+        ok(f'{tag} double toucher sans zoom sur les boutons et la page', pg.evaluate("[document.body, document.getElementById('app-scroll'), document.querySelector('#nav-programme, nav button')].every(e=>e&&getComputedStyle(e).touchAction==='manipulation')"))
         ok(f'{tag} titre principal de niveau 1 (nom de l’app)', pg.evaluate("(()=>{const t=document.getElementById('app-title');return t.getAttribute('role')==='heading'&&t.getAttribute('aria-level')==='1'})()"))
         for e in ('ajout', 'invitation', 'perimetre'):
             ouvrir(pg, e, 500)
@@ -31,6 +34,8 @@ with Srv() as base, sync_playwright() as p:
         ok(f'{tag} filtre touché : seul lui est enfoncé', pg.evaluate("[...document.querySelectorAll('.add-chips button')].map(b=>b.getAttribute('aria-pressed')).join()").startswith('false,true,false'))
         ouvrir(pg, 'editeur', 500)
         ok(f'{tag} séances de l’éditeur : groupe, séance affichée enfoncée, nom « Séance A »', pg.evaluate("(()=>{const g=document.querySelector('.ed-seg');const b=g.querySelector('.ed-seg-btn.active');return g.getAttribute('role')==='group'&&!g.querySelector('[role=tab]')&&b.getAttribute('aria-pressed')==='true'&&b.getAttribute('aria-label')==='Séance A'})()"))
+        ouvrir(pg, 'fiche', 600)
+        ok(f'{tag} fiche : zoom à deux doigts permis, double toucher sans zoom', pg.evaluate("[...document.querySelectorAll('.fiche-overlay, .fiche-overlay *')].every(e=>getComputedStyle(e).touchAction==='manipulation')"))
         ouvrir(pg, 'fond', 500)
         ok(f'{tag} fonds d’écran : éléments de liste sans rôle de liste', pg.evaluate("[...document.querySelectorAll('#wallpaper-grid > li')].every(li=>li.getAttribute('role')==='none')"))
         for e in ('progression', 'trophees', 'historique', 'detail', 'perimetre', 'reglages'):
