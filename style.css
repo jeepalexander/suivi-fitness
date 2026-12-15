@@ -1233,25 +1233,25 @@ body[data-tab="seance"] #page-title { overflow-wrap: anywhere; }
 }
 @media (prefers-reduced-motion: reduce) { .bmc-steam { display: none; } }
 /* 1.8.254 (co-auteur : Claude) : « Offrir un café » s'anime comme « C'est parti » (nuées qui dérivent au hasard, liseré qui tourne),
-   en nuées blanches (son choix) ; mêmes @property et @keyframes cp-* (après « .prog-tile .btn-start »). La fumée garde son débordement :
+   blanc et café #8B5A2B (1.8.255 : couleurs validées par elle dans l'outil « Couleurs du bouton café » : nuées 54 %, liseré 65 %) ; mêmes @property et @keyframes cp-* (après « .prog-tile .btn-start »). La fumée garde son débordement :
    pas d'overflow: hidden, les nuées restent dans la gélule (inset: 0, sans flou). */
 .support-btn { position: relative; isolation: isolate; }
 .support-btn::before {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
   background:
-    radial-gradient(30% 90% at var(--ax) var(--ay), rgba(255, 255, 255, 0.85), transparent 70%),
-    radial-gradient(26% 100% at var(--bx) var(--by), rgba(255, 255, 255, 0.6), transparent 70%),
-    radial-gradient(36% 80% at var(--cx) var(--cy), rgba(255, 255, 255, 0.45), transparent 70%);
+    radial-gradient(30% 90% at var(--ax) var(--ay), rgba(255, 255, 255, 0.54), transparent 70%),
+    radial-gradient(26% 100% at var(--bx) var(--by), rgba(139, 90, 43, 0.43), transparent 70%),
+    radial-gradient(36% 80% at var(--cx) var(--cy), rgba(255, 255, 255, 0.3), transparent 70%);
   animation: cp-ax 3.1s ease-in-out infinite alternate, cp-ay 4.3s ease-in-out infinite alternate,
              cp-bx 5.9s ease-in-out infinite alternate, cp-by 3.7s ease-in-out infinite alternate,
              cp-cx 4.9s ease-in-out infinite alternate, cp-cy 6.1s ease-in-out infinite alternate;
 }
 .support-btn::after {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; padding: 2px;
-  background: conic-gradient(from var(--ang), transparent 0deg, #FFFFFF 60deg, transparent 120deg, rgba(255, 255, 255, 0.7) 220deg, transparent 290deg);
+  background: conic-gradient(from var(--ang), transparent 0deg, #FFFFFF 60deg, transparent 120deg, #8B5A2B 220deg, transparent 290deg);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
           mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  filter: blur(1px); animation: cp-ang 4.7s linear infinite;
+  filter: blur(1px); opacity: 0.65; animation: cp-ang 4.7s linear infinite;
 }
 @media (prefers-reduced-motion: reduce) { .support-btn::before, .support-btn::after { animation: none; } }
 

@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.255] - 2026-12-15
+### Réglages (co-auteur : Claude)
+- « Offrir un café » : couleurs de l'animation réglées par elle dans l'outil « Couleurs du bouton café » : nuées blanches (54 %, 30 %) et café #8B5A2B (43 %), liseré blanc et café à 65 %.
+
+---
+
 ## [1.8.254] - 2026-12-15
 ### Réglages (co-auteur : Claude)
 - « Offrir un café » s'anime comme « C'est parti » : nuées blanches qui dérivent au hasard sur le jaune et liseré blanc qui tourne (mêmes `@property` et `@keyframes cp-*`) ; la fumée de la tasse garde son débordement ; immobile si le téléphone demande moins d'animations. Demandé par elle (« plutôt des nuées blanches »).
