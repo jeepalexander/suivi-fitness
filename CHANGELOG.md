@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.259] - 2026-12-16
+### Séance (co-auteur : Claude)
+- Validation d'une série : plus de clignotement des champs de poids et de répétitions de la série validée et de la suivante. Le fond des champs passait en fondu (0,25 s) alors que le texte changeait de couleur d'un coup : le chiffre disparaissait un instant (blanc sur blanc en clair, noir sur noir en sombre). Les champs changent maintenant d'un seul coup, comme la gélule de la série.
+
+---
+
 ## [1.8.258] - 2026-12-16
 ### Menu (co-auteur : Claude)
 - Thème clair : galbe de l'onglet actif retouché par elle dans l'outil (gris foncé en haut à gauche, reflet blanc léger en bas à droite, flou 8 px).
