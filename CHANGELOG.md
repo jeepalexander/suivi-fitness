@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.257] - 2026-12-16
+### Menu (co-auteur : Claude)
+- Thème clair : onglet actif du menu réglé par elle dans l'outil « Réglage du menu bombé » : menu noir → #454545, gélule gris clair embossée (ombre intérieure en haut, reflet blanc en bas), galbe flou avec reflet blanc en bas à droite. Sombre inchangé.
+
+---
+
 ## [1.8.256] - 2026-12-16
 ### Menu (co-auteur : Claude)
 - Bouton actif du menu « bombé » : la surface du menu remonte jusqu'au bouton (galbe), raccord par un trait fin ; sombre : menu gris dégradé et lumière blanche en haut à gauche ; clair : menu anthracite dégradé, relief gris, gélule blanche unie. Choisi par elle (essais A à F, 16 déc.).
