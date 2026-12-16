@@ -330,6 +330,17 @@ nav button.active svg { stroke-width: 1.95; }
 /* Pastille quand une nouvelle version est prête (sur l'icône Historique) */
 nav button.has-update::after { content: ''; position: absolute; top: 7px; right: 7px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--card-bg); }
 nav button.active.has-update::after { right: 5px; top: 6px; }
+/* 1.8.256 : bouton actif « bombé » (neumorphisme), choisi par elle le 16 déc. : la surface du menu remonte jusqu'au bouton
+   (pseudo-élément flouté derrière lui, rogné par le menu), raccord par un trait fin. Sombre : menu gris, lumière blanche en haut à gauche ;
+   clair : menu anthracite, relief gris (arête claire en haut, flanc sombre en bas), gélule blanche unie, sans ombre dedans. */
+nav { overflow: hidden; background-image: linear-gradient(180deg, #34343B, #26262C); } /* la couleur de fond reste --surface (gris inversé) sous le dégradé */
+nav button.active::before { content: ''; position: absolute; inset: 0; border-radius: 999px; z-index: -1; pointer-events: none; filter: blur(4px); box-shadow: 0 -7px 0 3px #74747E, 0 -2px 0 6px #52525B, 0 8px 0 4px #141418, 0 3px 0 7px #202025; } /* galbe en ombres : elles ne font pas déborder le bouton */
+nav button.active { border: 1.5px solid transparent; background: linear-gradient(180deg, #FFFFFF 0%, #F2F2F4 100%) padding-box, linear-gradient(180deg, #A2A2AC, #7C7C86) border-box; box-shadow: 0 -3px 6px rgba(110, 110, 122, 0.55), 0 8px 12px rgba(0, 0, 0, 0.8); }
+:root[data-theme="dark"] nav { background-image: linear-gradient(180deg, #D6D8DF, #C4C7D0); }
+:root[data-theme="dark"] nav button.active { border: none; background: radial-gradient(120% 140% at 30% 20%, #3A3A42 0%, #1A1A1F 55%, #0B0B0D 100%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2), inset 0 -2px 3px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.35),
+    -6px -6px 16px #FFFFFF, -3px -3px 6px #FFFFFF, 0 0 5px 2px rgba(255, 255, 255, 0.85), 8px 9px 16px rgba(45, 35, 75, 0.5); }
+:root[data-theme="dark"] nav button.active::before { filter: blur(6px); box-shadow: -4px -5px 0 7px #FFFFFF, -2px -2px 0 9px #F6F7F9, 6px 7px 0 7px rgba(80, 70, 110, 0.45); }
 
 /* ============================================
    5. COMPOSANTS COMMUNS

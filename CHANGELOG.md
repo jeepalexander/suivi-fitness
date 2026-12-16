@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.256] - 2026-12-16
+### Menu (co-auteur : Claude)
+- Bouton actif du menu « bombé » : la surface du menu remonte jusqu'au bouton (galbe), raccord par un trait fin ; sombre : menu gris dégradé et lumière blanche en haut à gauche ; clair : menu anthracite dégradé, relief gris, gélule blanche unie. Choisi par elle (essais A à F, 16 déc.).
+
+---
+
 ## [1.8.255] - 2026-12-15
 ### Réglages (co-auteur : Claude)
 - « Offrir un café » : couleurs de l'animation réglées par elle dans l'outil « Couleurs du bouton café » : nuées blanches (54 %, 30 %) et café #8B5A2B (43 %), liseré blanc et café à 65 %.
