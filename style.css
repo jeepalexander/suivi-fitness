@@ -333,9 +333,9 @@ nav button.active.has-update::after { right: 5px; top: 6px; }
 /* 1.8.256–1.8.257 : bouton actif « bombé » (neumorphisme), choisi par elle le 16 déc. : la surface du menu remonte jusqu'au bouton
    (pseudo-élément flouté derrière lui, rogné par le menu), raccord par un trait fin. Sombre : menu gris, lumière blanche en haut à gauche ;
    clair (1.8.257, réglé par elle dans l'outil « Réglage du menu bombé ») : menu noir → #454545, gélule gris clair embossée
-   (ombre intérieure en haut, reflet blanc en bas), galbe flou avec reflet blanc en bas à droite, ombres sombres larges. */
+   (ombre intérieure en haut, reflet blanc en bas), galbe flou (1.8.258 : gris foncé en haut à gauche, reflet blanc léger en bas à droite), ombres sombres larges. */
 nav { overflow: hidden; background-image: linear-gradient(180deg, #000000, #454545); } /* la couleur de fond reste --surface (gris inversé) sous le dégradé */
-nav button.active::before { content: ''; position: absolute; inset: 0; border-radius: 999px; z-index: -1; pointer-events: none; filter: blur(10px); box-shadow: -8px -7px 0 3px rgba(255, 255, 255, 0.3), 6px 6px 0 2px #FFFFFF; } /* galbe en ombres : elles ne font pas déborder le bouton */
+nav button.active::before { content: ''; position: absolute; inset: 0; border-radius: 999px; z-index: -1; pointer-events: none; filter: blur(8px); box-shadow: -8px -10px 0 5px #383838, 8px 14px 0 6px rgba(255, 255, 255, 0.25); } /* galbe en ombres : elles ne font pas déborder le bouton */
 nav button.active { border: 1px solid transparent; background: linear-gradient(180deg, #EDE3E3 0%, #D5D5DC 55%, #F2F2F4 100%) padding-box, linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(0, 0, 0, 0.35)) border-box;
   box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.22), inset 0 -3.5px 6.5px #FFFFFF, 2px 2px 6px -3px rgba(255, 255, 255, 0.91), 3px 3px 23px 9px #242323, 3px 3px 7px 9px #121212, 3px 3px 10px 10px rgba(39, 38, 38, 0.6); }
 :root[data-theme="dark"] nav { background-image: linear-gradient(180deg, #D6D8DF, #C4C7D0); }
