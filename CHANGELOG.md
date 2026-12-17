@@ -8,6 +8,14 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.263] - 2026-12-17
+### Séance (co-auteur : Claude)
+- Nouveautés : phrase pour la pause dans le bandeau (1.8.261), « Nouvelle gélule de pause. », choisie par elle.
+- Maquette `prototype/` (autre session) effacée à sa demande, avant la production.
+- Test des contrastes : bouton actif bombé du menu écarté (fond en dégradé, non mesurable).
+
+---
+
 ## [1.8.261] - 2026-12-17
 ### Séance (co-auteur : Claude)
 - Pause dans le bandeau : quand le décompte démarre, une gélule en verre givré s'ouvre depuis le bouton de pause sur toute la largeur du bandeau (séries, volume et progression s'effacent le temps de la pause) : « On se relaxe… reprise dans 1:12 », deux vagues vertes lentes, trait vert de 6 px qui fait le tour et se vide depuis le haut. À la fin, les vagues montent et remplissent la gélule en passant au rouge (0,9 s), puis « On continue – série suivante » en blanc sur rouge avec l'animation de « C'est parti » (arrêtée au bout de 3 s), et la gélule se rétracte dans le bouton « GO ! » habituel. Toucher la gélule arrête la pause. Anglais, animations réduites et pause finie hors de l'app gérés. Maquettes validées par elle (v14). Nouveau test `test_pause_bandeau.py`.
