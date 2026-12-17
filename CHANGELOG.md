@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.271] - 2026-12-17
+### Séance (co-auteur : Claude)
+- En sombre, « C'est parti » (Programmes, aussi quand il affiche la durée de la séance) et « Valider & Enregistrer » de fin de séance prennent le vert du clair (#0B7A43, texte blanc) avec les mêmes nuées et liseré (sa demande).
+
+---
+
 ## [1.8.270] - 2026-12-17
 ### Accessibilité (co-auteur : Claude)
 - Bouton « Dézoomer » en haut de la partie visible de l’écran (sa demande ; il était en bas), sous la caméra (marge de sécurité du haut + 13 px), toujours centré et à sa taille réelle.

@@ -26,11 +26,14 @@ with Srv() as base, sync_playwright() as p:
              and pg.evaluate("getComputedStyle(document.getElementById('submit-workout-btn'),'::after').animationName") == 'cp-ang')
         b.ok(f'[{scheme}] bouton ramené à l\'écran', pg.evaluate("(()=>{const r=document.getElementById('submit-workout-btn').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})()"))
         couleur = pg.evaluate("getComputedStyle(document.getElementById('submit-workout-btn')).backgroundColor")
-        vert = pg.evaluate("(()=>{const d=document.createElement('div');d.style.background='var(--success)';document.body.append(d);const c=getComputedStyle(d).backgroundColor;d.remove();return c})()")
-        b.ok(f'[{scheme}] bouton vert comme « C\'est parti » (1.8.268)', couleur == vert, couleur)
+        b.ok(f'[{scheme}] bouton vert comme « C\'est parti » (1.8.268)', couleur == 'rgb(11, 122, 67)', couleur)  # 1.8.271 : vert du clair aussi en sombre
         # décocher une série : le bouton redevient sage
         pg.evaluate("toggleSetDone(document.querySelector('#exercises-list .set-row.done .btn-check-set'))"); pg.wait_for_timeout(100)
         b.ok(f'[{scheme}] une série décochée : plus d\'animation', not pg.evaluate(PRET))
+        # 1.8.271 : « C'est parti » de Programmes : vert du clair, texte blanc, en clair comme en sombre
+        pg.evaluate("checkDeloadStatus=()=>false; switchTab('programme'); setProgramView('home'); renderProgramOverview()"); pg.wait_for_timeout(300)
+        cp = pg.evaluate("(()=>{const c=getComputedStyle(document.querySelector('.prog-tile .btn-start'));return [c.backgroundColor,c.color]})()")
+        b.ok(f'[{scheme}] « C\'est parti » : vert du clair, texte blanc', cp == ['rgb(11, 122, 67)', 'rgb(255, 255, 255)'], cp)
         b.ok(f'[{scheme}] aucune erreur', not errs, errs[:3])
         ctx.close()
 

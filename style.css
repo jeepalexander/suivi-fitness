@@ -1443,6 +1443,9 @@ body.onboarding #app-title, body.onboarding nav, body.onboarding #settings-btn {
              cp-bx 5.9s ease-in-out infinite alternate, cp-by 3.7s ease-in-out infinite alternate,
              cp-cx 4.9s ease-in-out infinite alternate, cp-cy 6.1s ease-in-out infinite alternate;
 }
+/* 1.8.271 (co-auteur : Claude) : en sombre, « C'est parti » prend le vert du clair (sa demande) : fond #0B7A43, texte blanc,
+   nuées et liseré calculés sur #0B7A43 (aussi pendant la séance, quand le bouton affiche la durée) */
+:root[data-theme="dark"] .prog-tile .btn-start { --success: #0B7A43; --on-success: #FFFFFF; }
 @keyframes cp-ax { 0% { --ax: 10%; } 40% { --ax: 55%; } 100% { --ax: 30%; } }
 @keyframes cp-ay { 0% { --ay: 20%; } 60% { --ay: 85%; } 100% { --ay: 40%; } }
 @keyframes cp-bx { 0% { --bx: 90%; } 50% { --bx: 35%; } 100% { --bx: 70%; } }
@@ -1465,6 +1468,10 @@ body.onboarding #app-title, body.onboarding nav, body.onboarding #settings-btn {
   background: var(--success); color: var(--on-success); box-shadow: 0 2px 2px rgba(11, 122, 67, 0.45), 0 7px 10px -3px rgba(11, 122, 67, 0.5);
   --fin-n1: color-mix(in srgb, var(--success), #E8FF6A 55%); --fin-n2: color-mix(in srgb, var(--success), #6FF7D8 60%); --fin-n3: color-mix(in srgb, var(--success), #003D22 45%);
   --fin-l1: color-mix(in srgb, var(--success), #E8FF6A 70%); --fin-l2: color-mix(in srgb, var(--success), #6FF7D8 70%); }
+/* 1.8.271 (co-auteur : Claude) : en sombre, le vert du clair (sa demande) : fond #0B7A43, texte blanc, nuées et liseré calculés sur #0B7A43 */
+:root[data-theme="dark"] #submit-workout-btn.pret { --fin-vert: #0B7A43; background: var(--fin-vert); color: #FFFFFF;
+  --fin-n1: color-mix(in srgb, var(--fin-vert), #E8FF6A 55%); --fin-n2: color-mix(in srgb, var(--fin-vert), #6FF7D8 60%); --fin-n3: color-mix(in srgb, var(--fin-vert), #003D22 45%);
+  --fin-l1: color-mix(in srgb, var(--fin-vert), #E8FF6A 70%); --fin-l2: color-mix(in srgb, var(--fin-vert), #6FF7D8 70%); }
 #submit-workout-btn.pret::before {
   content: ""; position: absolute; inset: -20%; z-index: -1; pointer-events: none;
   background:
