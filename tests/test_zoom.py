@@ -44,9 +44,9 @@ with Srv() as base, sync_playwright() as p:
                 r, vv, s = e['r'], e['vv'], e['scale']
                 # getBoundingClientRect est en px de mise en page ; à l'écran : × scale. Hauteur réelle ≈ 56 × 1,1.
                 ok(f'{tag} bouton à sa taille réelle', abs(r['h'] * s - 56 * 1.1) < 3, r)
-                ok(f'{tag} bouton dans la partie visible, en bas, centré',
+                ok(f'{tag} bouton dans la partie visible, en haut, centré',
                    r['x'] >= vv['x'] - 1 and r['x'] + r['w'] <= vv['x'] + vv['w'] + 1 and r['y'] + r['h'] <= vv['y'] + vv['h'] + 1
-                   and r['y'] + r['h'] > vv['y'] + vv['h'] - 60 / s and abs((r['x'] + r['w'] / 2) - (vv['x'] + vv['w'] / 2)) < 2, e)
+                   and r['y'] >= vv['y'] - 1 and r['y'] < vv['y'] + 60 / s and abs((r['x'] + r['w'] / 2) - (vv['x'] + vv['w'] / 2)) < 2, e)
                 pg.screenshot(path=f'/tmp/zoom/{scheme}_{ecran}_zoome.png')
                 # Toucher le bouton : en émulation zoomée, le toucher arrive au point (x + offsetLeft, y + offsetTop)
                 pg.touchscreen.tap(r['x'] + r['w'] / 2 - vv['x'], r['y'] + r['h'] / 2 - vv['y']); pg.wait_for_timeout(900)
@@ -61,9 +61,9 @@ with Srv() as base, sync_playwright() as p:
                 ok(f'{tag} écran qui bouge : bouton caché tout de suite', cache)
                 pg.wait_for_timeout(600)
                 e = pg.evaluate(ETAT); r, vv, s = e['r'], e['vv'], e['scale']
-                ok(f'{tag} écran immobile : bouton revenu, en bas de la partie visible',
+                ok(f'{tag} écran immobile : bouton revenu, en haut de la partie visible',
                    e['vis'] and pg.evaluate("getComputedStyle(document.getElementById('zoom-reset')).opacity") == '1'
-                   and r['y'] + r['h'] <= vv['y'] + vv['h'] + 1 and r['y'] + r['h'] > vv['y'] + vv['h'] - 60 / s, e)
+                   and r['y'] >= vv['y'] - 1 and r['y'] < vv['y'] + 60 / s, e)
             ok(f'{tag} aucune erreur', not errs, errs)
             ctx.close()
     br.close()

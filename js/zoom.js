@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Jean-Philippe Alexander. Mon Carnet de Salle.
 // SPDX-License-Identifier: PolyForm-Strict-1.0.0 (voir LICENSE et NOTICE)
 // Bouton « Dézoomer » (1.8.262, co-auteur : Claude, sa demande) : depuis la 1.8.249, le zoom à deux doigts est permis
-// partout (accessibilité). Dès que la page est agrandie, un bouton anthracite apparaît en bas de la partie visible de
+// partout (accessibilité). Dès que la page est agrandie, un bouton anthracite apparaît en haut (1.8.270 ; en bas en 1.8.262) de la partie visible de
 // l'écran ; un toucher ramène l'écran à sa taille normale. Il suit le zoom et le défilement (visualViewport) et garde
 // sa taille réelle quel que soit l'agrandissement. Pour revenir à 100 %, la page change un instant « initial-scale »
 // dans la balise viewport (le navigateur réapplique alors l'échelle de départ), puis remet la balise d'origine.
@@ -21,6 +21,17 @@ function zoomCreerBouton() {
   return zoomBtn;
 }
 
+// Hauteur de la marge de sécurité du haut (encoche, caméra), en px de l'interface : mesurée une fois
+let zoomSafeTop = null;
+function zoomHautSur() {
+  if (zoomSafeTop === null) {
+    const m = document.createElement('div');
+    m.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;height:var(--safe-top)';
+    document.body.appendChild(m); zoomSafeTop = m.offsetHeight || 0; m.remove();
+  }
+  return zoomSafeTop;
+}
+
 function zoomPlacer() {
   const vv = window.visualViewport;
   if (!vv || !document.body) return;
@@ -33,7 +44,8 @@ function zoomPlacer() {
   const s = 1 / vv.scale; // le bouton garde sa taille réelle à l'écran
   const w = b.offsetWidth, h = b.offsetHeight; // en px de l'interface (avant le zoom de l'interface)
   const x = vv.offsetLeft / z + vv.width / z / 2 - (w * s) / 2;
-  const y = vv.offsetTop / z + vv.height / z - (h + 24) * s; // 24 px au-dessus du bas de la partie visible
+  // 1.8.270 (sa demande) : en haut de la partie visible, sous la caméra (marge de sécurité du haut + 13 px)
+  const y = vv.offsetTop / z + (zoomHautSur() + 13) * s;
   b.style.transform = 'translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px) scale(' + s.toFixed(4) + ')';
 }
 
