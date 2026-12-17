@@ -1459,6 +1459,30 @@ body.onboarding #app-title, body.onboarding nav, body.onboarding #settings-btn {
 }
 @keyframes cp-ang { to { --ang: 360deg; } }
 @media (prefers-reduced-motion: reduce) { .prog-tile .btn-start::before, .prog-tile .btn-start::after { animation: none; } }
+/* 1.8.267 (co-auteur : Claude) : fin de séance (toutes les séries cochées) : « Valider & Enregistrer » s'anime comme « C'est parti »
+   (mêmes nuées, liseré et durées), en gris : nuées grises et liseré clair dans l'anthracite en clair, nuées grises dans le blanc en sombre. */
+#submit-workout-btn.pret { position: relative; overflow: hidden; isolation: isolate;
+  --fin-n1: #A8A8B2; --fin-n2: #6E6E78; --fin-n3: #1C1C21; --fin-l1: #FFFFFF; --fin-l2: #A8A8B0; }
+:root[data-theme="dark"] #submit-workout-btn.pret { --fin-n1: #FFFFFF; --fin-n2: #9A9AA3; --fin-n3: #C4C4CC; --fin-l1: #FFFFFF; --fin-l2: #6E6E78; }
+#submit-workout-btn.pret::before {
+  content: ""; position: absolute; inset: -20%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(38% 70% at var(--ax) var(--ay), var(--fin-n1), transparent 70%),
+    radial-gradient(34% 80% at var(--bx) var(--by), var(--fin-n2), transparent 70%),
+    radial-gradient(45% 60% at var(--cx) var(--cy), var(--fin-n3), transparent 70%);
+  opacity: 0.8; filter: blur(4px);
+  animation: cp-ax 3.1s ease-in-out infinite alternate, cp-ay 4.3s ease-in-out infinite alternate,
+             cp-bx 5.9s ease-in-out infinite alternate, cp-by 3.7s ease-in-out infinite alternate,
+             cp-cx 4.9s ease-in-out infinite alternate, cp-cy 6.1s ease-in-out infinite alternate;
+}
+#submit-workout-btn.pret::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; padding: 2px;
+  background: conic-gradient(from var(--ang), transparent 0deg, var(--fin-l1) 60deg, transparent 120deg, var(--fin-l2) 220deg, transparent 290deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  filter: blur(1.5px); animation: cp-ang 4.7s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) { #submit-workout-btn.pret::before, #submit-workout-btn.pret::after { animation: none; } }
 .recv-pen + .btn { margin-top: 0; } /* 1.8.62 : une seule marge sous le champ du lien */
 .sheet .recv-pen { margin-bottom: 8px; } /* 1.8.120 : « Télécharger le programme » collé au champ du lien */
 .sheet .recv-scan { margin: 0; } /* 1.8.120 : « Scanner un QR code » en premier, bouton principal */

@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.267] - 2026-12-17
+### Séance (co-auteur : Claude)
+- Fin de séance : la dernière série validée ne lance plus la pause (celle en cours s'arrête) ; l'exercice terminé se referme et l'écran descend jusqu'à « Valider & Enregistrer la séance », qui s'anime comme « C'est parti » en gris (nuées grises dans l'anthracite en clair, dans le blanc en sombre) tant que toutes les séries sont cochées. Pas en modification d'une ancienne séance ; immobile si le téléphone demande moins d'animations. Test `test_derniere_serie.py`.
+
+---
+
 ## [1.8.266] - 2026-12-17
 ### Réglages (co-auteur : Claude)
 - « Reconnecter maintenant » (Google Drive) : au retour de Google, Réglages s'ouvre à la même hauteur au lieu de tout en haut (hauteur retenue avant de partir, 10 minutes au plus). Test ajouté dans `test_drive_installee.py`.
