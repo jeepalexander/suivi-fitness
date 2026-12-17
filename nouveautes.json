@@ -147,6 +147,7 @@
   "1.8.260": [],
   "1.8.261": [],
   "1.8.262": ["Quand tu zoomes à deux doigts, un bouton « Dézoomer » te ramène à l'affichage normal."],
+  "1.8.263": ["Nouvelle gélule de pause."],
   "en": {
     "1.8.138": ["New: the app is now available in English. Choose your language in Settings.", "Every exercise has a French and an English name, and search works in both.", "Exercise guides have been reviewed: corrected instructions, sources at the bottom, key info on one line under the name, and four new pictures.", "Small wording fixes in French."],
     "1.8.140": ["Main buttons all share the same colour, and every window has a button to close it.", "Input fields have the same shade on every screen.", "Actions that erase something are in red.", "The back arrow is always at the top left.", "Numbers use a decimal point: 57.5 kg, 84.1 T."],
@@ -167,6 +168,7 @@
     "1.8.233": ["Progress: each weekly point on a chart now shows the whole week (e.g. 23–29/11), not just its Monday."],
     "1.8.236": ["6 new wallpapers: Pure, Jump, Desert, Bricks, Golden gym and Turquoise. Hanging and WOD notebook are gone: if you had one, you now have Welcome."],
     "1.8.239": ["Progress: axis numbers now line up with their grid lines, and the Month view shows each week number."],
-    "1.8.262": ["When you pinch to zoom, a « Zoom out » button brings the screen back to normal."]
+    "1.8.262": ["When you pinch to zoom, a « Zoom out » button brings the screen back to normal."],
+    "1.8.263": ["New rest pill."]
   }
 }

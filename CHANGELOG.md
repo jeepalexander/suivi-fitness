@@ -8,6 +8,14 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.263] - 2026-12-17
+### Séance (co-auteur : Claude)
+- Nouveautés : phrase pour la pause dans le bandeau (1.8.261), « Nouvelle gélule de pause. », choisie par elle.
+- Maquette `prototype/` (autre session) effacée à sa demande, avant la production.
+- Test des contrastes : bouton actif bombé du menu écarté (fond en dégradé, non mesurable).
+
+---
+
 ## [1.8.262] - 2026-12-17
 ### Accessibilité (co-auteur : Claude)
 - Bouton « Dézoomer » (sa demande) : dès que l’écran est agrandi à deux doigts (zoom permis depuis la 1.8.249), un bouton anthracite apparaît en bas de la partie visible, centré, à sa taille réelle quel que soit le zoom ; un toucher ramène l’écran à 100 % (la balise viewport change un instant `initial-scale`, puis reprend son contenu : le zoom reste permis). Code dans `js/zoom.js` ; test `test_zoom.py` (32 contrôles).
