@@ -93,6 +93,13 @@
         </button>
       </div>
       <div class="progress-track"><div id="sets-progress-bar" class="progress-fill"></div></div>
+      <!-- 1.8.261 : pause dans le bandeau (gélule en verre givré, puis rouge), par-dessus les séries et la progression -->
+      <button type="button" id="rest-pill" class="rest-pill" hidden data-onclick="toggleRestTimer()" aria-label="Arrêter la pause">
+        <span class="rp-waves" aria-hidden="true"><i></i><i></i></span>
+        <svg class="rp-ring" aria-hidden="true"><rect class="rp-bar" pathLength="100"/></svg>
+        <span class="rp-lab">On se relaxe… reprise dans</span><span class="rp-num" id="rest-pill-num"></span>
+        <span class="rp-go">On continue – série suivante</span>
+      </button>
     </div>
     </div>
 

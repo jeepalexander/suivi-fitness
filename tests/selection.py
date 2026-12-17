@@ -45,7 +45,7 @@ FICHIERS = [
     ('js/drive.js', ['drive']),
     ('js/theme.js', ['style', 'test_fond_ecran.py', 'test_fond_defaut.py', 'test_credits.py', 'test_theme_defaut.py']),
     ('js/chrono_tenu.js', ['test_chrono_cardio.py', 'test_saisie_rapide.py', 'test_brouillon.py']),
-    ('js/chronos.js', ['test_ecran_allume.py', 'test_chrono.py', 'test_titre_seance.py', 'test_pause_actif.py', 'test_brouillon.py', 'test_poids_brouillon.py']),
+    ('js/chronos.js', ['test_ecran_allume.py', 'test_chrono.py', 'test_pause_bandeau.py', 'test_titre_seance.py', 'test_pause_actif.py', 'test_brouillon.py', 'test_poids_brouillon.py']),
     ('js/mises-a-jour.js', ['test_mise_a_jour.py', 'test_reglages.py']),
     ('js/seance.js', ['seance', 'test_fin_seance.py', 'test_sauvegarde_historique.py']),
     ('js/quick_logic.js', ['test_saisie_logique.py', 'test_saisie_rapide.py']),

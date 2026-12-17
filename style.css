@@ -303,6 +303,62 @@ header h1 { font-family: var(--font-display); font-size: 44px; font-weight: 700;
 .timer-btn:not(.running):not(.finished) #timer-display { font-size: 13px; line-height: 1.05; letter-spacing: 0.02em; }
 .timer-btn.finished { background: var(--accent-c); border-color: var(--accent-c); color: var(--on-color); box-shadow: none; animation: pulse 0.8s infinite alternate; }
 
+/* 1.8.261 (co-auteur : Claude) : pause dans le bandeau. Au lancement du décompte, une gélule en verre givré s'ouvre depuis
+   le bouton de pause sur toute la largeur (séries, volume et barre de progression s'effacent) : « On se relaxe… reprise
+   dans 1:12 », deux vagues vertes lentes en bas, trait vert de 6 px qui fait le tour et se vide depuis le haut au milieu,
+   dans le sens des aiguilles d'une montre. À la fin, les vagues montent et remplissent la gélule en passant du vert au
+   rouge (0,9 s), puis « On continue – série suivante » en blanc sur rouge avec les nuées et le liseré de « C'est parti »
+   (en rouges), arrêtés au bout de 3 s ; la gélule se rétracte alors dans le bouton « GO ! » (inchangé). Maquettes et
+   réglages validés par elle les 16 et 17 déc. (dossier du projet pause-ligne/, v14). */
+.workout-progress { position: relative; }
+.workout-progress > .workout-progress-row .workout-counts, .workout-progress > .progress-track, .workout-progress .timer-btn { transition: opacity var(--t-normal) ease; }
+.workout-progress.rest-open > .workout-progress-row .workout-counts, .workout-progress.rest-open > .progress-track, .workout-progress.rest-open .timer-btn { opacity: 0; }
+.workout-progress.rest-open .timer-btn { visibility: hidden; transition: opacity var(--t-normal) ease, visibility 0s linear var(--t-normal); } /* « GO ! » pulse (opacité animée) : caché aussi */
+.rest-pill { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; padding: 0 21px; border: none; border-radius: 999px; overflow: hidden; isolation: isolate; cursor: pointer; color: var(--text); font: inherit;
+  background: linear-gradient(180deg, color-mix(in srgb, #fff 38%, transparent), color-mix(in srgb, #fff 12%, transparent) 70%, color-mix(in srgb, #fff 22%, transparent));
+  -webkit-backdrop-filter: blur(22px) saturate(1.15) brightness(.97); backdrop-filter: blur(22px) saturate(1.15) brightness(.97);
+  box-shadow: inset 0 2px 6px color-mix(in srgb, #fff 35%, transparent), inset 0 -8px 16px color-mix(in srgb, #000 6%, transparent), 0 8px 24px -8px rgba(0, 0, 0, .25); }
+:root[data-theme="dark"] .rest-pill { background: linear-gradient(180deg, color-mix(in srgb, #fff 18%, transparent), color-mix(in srgb, #fff 5%, transparent) 70%, color-mix(in srgb, #fff 10%, transparent)); box-shadow: inset 0 2px 6px color-mix(in srgb, #fff 14%, transparent), 0 8px 24px -8px rgba(0, 0, 0, .6); }
+.rest-pill[hidden] { display: none; }
+.rest-pill .rp-waves { position: absolute; left: 0; right: 0; top: 0; height: 128px; z-index: -1; pointer-events: none; }
+.rest-pill .rp-waves i { position: absolute; inset: 0; background: color-mix(in srgb, var(--success) 30%, transparent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 128' preserveAspectRatio='none'%3E%3Cpath d='M0 47 Q40 39 80 47 T160 47 V128 H0Z'/%3E%3C/svg%3E") 0 0 / 160px 128px repeat-x;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 128' preserveAspectRatio='none'%3E%3Cpath d='M0 47 Q40 39 80 47 T160 47 V128 H0Z'/%3E%3C/svg%3E") 0 0 / 160px 128px repeat-x;
+  animation: rp-vague 7s linear infinite; }
+.rest-pill .rp-waves i + i { top: -5px; background: color-mix(in srgb, var(--success) 18%, transparent); animation-duration: 11s; animation-direction: reverse; }
+@keyframes rp-vague { from { -webkit-mask-position: 0 0; mask-position: 0 0; } to { -webkit-mask-position: 160px 0; mask-position: 160px 0; } }
+.rest-pill .rp-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.rest-pill .rp-bar { fill: none; stroke: var(--success); stroke-linecap: round; }
+.rest-pill .rp-lab { position: relative; font-size: 15px; color: var(--text-muted); white-space: nowrap; }
+.rest-pill .rp-num { position: relative; font-family: var(--font-display); font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
+.rest-pill .rp-go { display: none; position: relative; font-family: var(--font-display); font-size: 21px; font-weight: 700; letter-spacing: .01em; color: #fff; white-space: nowrap; animation: rp-in .4s ease-out both; }
+@keyframes rp-in { from { opacity: 0; } to { opacity: 1; } }
+/* État rouge : mêmes nuées et liseré que « C'est parti » (mêmes durées), en rouges ; .calme les arrête (au bout de 3 s) */
+.rest-pill.go, :root[data-theme="dark"] .rest-pill.go { background: var(--accent-c); box-shadow: 0 2px 2px rgba(198, 43, 53, .45), 0 7px 10px -3px rgba(198, 43, 53, .5); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.rest-pill.go .rp-waves, .rest-pill.go .rp-ring, .rest-pill.go .rp-lab, .rest-pill.go .rp-num { display: none; }
+.rest-pill.go .rp-go { display: inline; }
+.rest-pill.go::before {
+  content: ""; position: absolute; inset: -20%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(38% 70% at var(--ax) var(--ay), color-mix(in srgb, var(--accent-c), #FFB36A 55%), transparent 70%),
+    radial-gradient(34% 80% at var(--bx) var(--by), color-mix(in srgb, var(--accent-c), #FF7FB0 60%), transparent 70%),
+    radial-gradient(45% 60% at var(--cx) var(--cy), color-mix(in srgb, var(--accent-c), #4A0008 45%), transparent 70%);
+  opacity: .8; filter: blur(4px); transition: opacity .6s ease;
+  animation: cp-ax 3.1s ease-in-out infinite alternate, cp-ay 4.3s ease-in-out infinite alternate,
+             cp-bx 5.9s ease-in-out infinite alternate, cp-by 3.7s ease-in-out infinite alternate,
+             cp-cx 4.9s ease-in-out infinite alternate, cp-cy 6.1s ease-in-out infinite alternate;
+}
+.rest-pill.go::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; padding: 2px;
+  background: conic-gradient(from var(--ang), transparent 0deg, color-mix(in srgb, var(--accent-c), #FFB36A 70%) 60deg, transparent 120deg, color-mix(in srgb, var(--accent-c), #FF7FB0 70%) 220deg, transparent 290deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  filter: blur(1.5px); transition: opacity .6s ease; animation: cp-ang 4.7s linear infinite;
+}
+.rest-pill.go.entre::before, .rest-pill.go.entre::after { opacity: 0; }
+.rest-pill.go.calme::before, .rest-pill.go.calme::after { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .rest-pill .rp-waves i, .rest-pill.go::before, .rest-pill.go::after, .rest-pill .rp-go { animation: none; } }
+
 @keyframes pulse {
   from { opacity: 1; transform: scale(1); }
   to { opacity: 0.7; transform: scale(1.05); }

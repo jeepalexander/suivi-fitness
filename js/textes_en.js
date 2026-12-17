@@ -577,6 +577,7 @@ const TEXTES_EN = {
  "série": "set",
  "PAUSE": "ADAPTIVE",
  "ADAPTATIVE": "REST",
+ "On se relaxe… reprise dans": "Taking a breather… back in", "On continue – série suivante": "Let's go – next set", "Arrêter la pause": "Stop the rest",
  "Durée :": "Time:", "Volume cumulé :": "Total volume:",
  "Durée": "Time",
  "Réps": "Reps",

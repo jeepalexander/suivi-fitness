@@ -38,6 +38,7 @@ Un test seul : `python3 tests/test_validation.py` ou `python3 tests/run_tests.py
 | `test_brouillon.py` | 17 | La saisie en cours survit au rechargement (valeurs, coches, chrono, exercice ouvert) ; brouillon périmé ou piégé ignoré ; « tirer pour rafraîchir » désactivé |
 | `test_poids_brouillon.py` | 18 | Le poids corporel saisi (onglet Progression) survit au rechargement ; vidé à l'ajout, à la réinitialisation ; brouillon périmé, négatif, absurde ou piégé ignoré |
 | `test_chrono.py` | 15 | Le chrono de repos suit l'exercice ouvert (repos du catalogue : 3:00 / 2:00 / 1:30), reste stable pendant le décompte et sur « GO ! », se lance sur l'exercice suivant |
+| `test_pause_bandeau.py` | 38 | Pause dans le bandeau (1.8.261) : gélule ouverte pendant le décompte, trait qui se vide, rouge « On continue – série suivante », retour à « GO ! » au bout de 3 s, toucher pour arrêter, anglais, animations réduites, pause finie hors de l'app |
 | `test_mise_a_jour.py` | 17 | Avec un vrai service worker et une version simulée : avis « version prête » sans rechargement automatique, bouton « Relancer » (saisie conservée), réseau coupé |
 | `test_telechargements.py` | 11 | Téléchargements plus courts (1.8.102), serveur qui note chaque fichier demandé : 1re installation prête avant les icônes (arrière-plan) puis hors ligne complet ; mise à jour = seuls les fichiers modifiés ; empreintes de `sw.js` à jour |
 | `test_reglages.py` | 20 | Bouton en haut à droite de l'Historique, page Réglages (Apparence + Application), retour, pastille de mise à jour |
