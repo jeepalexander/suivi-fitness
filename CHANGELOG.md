@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.268] - 2026-12-17
+### Séance (co-auteur : Claude)
+- Fin de séance : « Valider & Enregistrer la séance » s'anime en vert, à l'identique de « C'est parti » (fond, nuées, liseré), en clair et en sombre (son choix, à la place du gris de la 1.8.267).
+
+---
+
 ## [1.8.267] - 2026-12-17
 ### Séance (co-auteur : Claude)
 - Fin de séance : la dernière série validée ne lance plus la pause (celle en cours s'arrête) ; l'exercice terminé se referme et l'écran descend jusqu'à « Valider & Enregistrer la séance », qui s'anime comme « C'est parti » en gris (nuées grises dans l'anthracite en clair, dans le blanc en sombre) tant que toutes les séries sont cochées. Pas en modification d'une ancienne séance ; immobile si le téléphone demande moins d'animations. Test `test_derniere_serie.py`.

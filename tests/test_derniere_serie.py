@@ -26,7 +26,8 @@ with Srv() as base, sync_playwright() as p:
              and pg.evaluate("getComputedStyle(document.getElementById('submit-workout-btn'),'::after').animationName") == 'cp-ang')
         b.ok(f'[{scheme}] bouton ramené à l\'écran', pg.evaluate("(()=>{const r=document.getElementById('submit-workout-btn').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})()"))
         couleur = pg.evaluate("getComputedStyle(document.getElementById('submit-workout-btn')).backgroundColor")
-        b.ok(f'[{scheme}] fond du bouton inchangé (anthracite en clair, clair en sombre)', couleur == ('rgb(46, 46, 53)' if scheme == 'light' else 'rgb(228, 228, 233)'), couleur)
+        vert = pg.evaluate("(()=>{const d=document.createElement('div');d.style.background='var(--success)';document.body.append(d);const c=getComputedStyle(d).backgroundColor;d.remove();return c})()")
+        b.ok(f'[{scheme}] bouton vert comme « C\'est parti » (1.8.268)', couleur == vert, couleur)
         # décocher une série : le bouton redevient sage
         pg.evaluate("toggleSetDone(document.querySelector('#exercises-list .set-row.done .btn-check-set'))"); pg.wait_for_timeout(100)
         b.ok(f'[{scheme}] une série décochée : plus d\'animation', not pg.evaluate(PRET))

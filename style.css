@@ -1459,11 +1459,12 @@ body.onboarding #app-title, body.onboarding nav, body.onboarding #settings-btn {
 }
 @keyframes cp-ang { to { --ang: 360deg; } }
 @media (prefers-reduced-motion: reduce) { .prog-tile .btn-start::before, .prog-tile .btn-start::after { animation: none; } }
-/* 1.8.267 (co-auteur : Claude) : fin de séance (toutes les séries cochées) : « Valider & Enregistrer » s'anime comme « C'est parti »
-   (mêmes nuées, liseré et durées), en gris : nuées grises et liseré clair dans l'anthracite en clair, nuées grises dans le blanc en sombre. */
+/* 1.8.267 (co-auteur : Claude) : fin de séance (toutes les séries cochées) : « Valider & Enregistrer » s'anime comme « C'est parti ».
+   1.8.268 : en vert, à l'identique de « C'est parti » (fond, ombre, nuées citron / menthe / vert profond, liseré), clair et sombre (son choix). */
 #submit-workout-btn.pret { position: relative; overflow: hidden; isolation: isolate;
-  --fin-n1: #A8A8B2; --fin-n2: #6E6E78; --fin-n3: #1C1C21; --fin-l1: #FFFFFF; --fin-l2: #A8A8B0; }
-:root[data-theme="dark"] #submit-workout-btn.pret { --fin-n1: #FFFFFF; --fin-n2: #9A9AA3; --fin-n3: #C4C4CC; --fin-l1: #FFFFFF; --fin-l2: #6E6E78; }
+  background: var(--success); color: var(--on-success); box-shadow: 0 2px 2px rgba(11, 122, 67, 0.45), 0 7px 10px -3px rgba(11, 122, 67, 0.5);
+  --fin-n1: color-mix(in srgb, var(--success), #E8FF6A 55%); --fin-n2: color-mix(in srgb, var(--success), #6FF7D8 60%); --fin-n3: color-mix(in srgb, var(--success), #003D22 45%);
+  --fin-l1: color-mix(in srgb, var(--success), #E8FF6A 70%); --fin-l2: color-mix(in srgb, var(--success), #6FF7D8 70%); }
 #submit-workout-btn.pret::before {
   content: ""; position: absolute; inset: -20%; z-index: -1; pointer-events: none;
   background:
