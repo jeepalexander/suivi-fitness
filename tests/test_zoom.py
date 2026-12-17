@@ -1,4 +1,4 @@
-"""1.8.262 (co-auteur : Claude) : bouton « Dézoomer ». Téléphone simulé (is_mobile : la balise viewport compte), zoom à
+"""1.8.262, 1.8.265 : caché pendant que l'écran bouge (co-auteur : Claude) : bouton « Dézoomer ». Téléphone simulé (is_mobile : la balise viewport compte), zoom à
 deux doigts simulé (CDP Input.synthesizePinchGesture ; source « mouse » : la source « touch » ne zoome pas en headless) : le bouton apparaît en bas de la partie visible, à sa taille
 réelle ; un toucher ramène l'écran à 100 % et le bouton disparaît ; la balise viewport retrouve son contenu (zoom
 toujours permis). Sans zoom, aucun bouton."""
@@ -56,6 +56,14 @@ with Srv() as base, sync_playwright() as p:
                 pincer(pg, cdp, 1.8)
                 e = pg.evaluate(ETAT)
                 ok(f'{tag} on peut zoomer de nouveau', e['scale'] > 1.3 and e['vis'], e)
+                # 1.8.265 : pendant que l'écran défile, le bouton est caché ; à l'arrêt, il revient à sa place
+                cache = pg.evaluate("(()=>{window.scrollBy(0,0);visualViewport.dispatchEvent(new Event('scroll'));const b=document.getElementById('zoom-reset');return getComputedStyle(b).opacity==='0'&&getComputedStyle(b).pointerEvents==='none'})()")
+                ok(f'{tag} écran qui bouge : bouton caché tout de suite', cache)
+                pg.wait_for_timeout(600)
+                e = pg.evaluate(ETAT); r, vv, s = e['r'], e['vv'], e['scale']
+                ok(f'{tag} écran immobile : bouton revenu, en bas de la partie visible',
+                   e['vis'] and pg.evaluate("getComputedStyle(document.getElementById('zoom-reset')).opacity") == '1'
+                   and r['y'] + r['h'] <= vv['y'] + vv['h'] + 1 and r['y'] + r['h'] > vv['y'] + vv['h'] - 60 / s, e)
             ok(f'{tag} aucune erreur', not errs, errs)
             ctx.close()
     br.close()

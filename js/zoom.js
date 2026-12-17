@@ -48,7 +48,20 @@ function zoomRevenir() {
   requestAnimationFrame(function () { requestAnimationFrame(function () { meta.setAttribute('content', origine); }); });
 }
 
+// 1.8.265 (sa remarque « le bouton bouge ») : sur Android, le navigateur déplace l'écran avant de prévenir la page,
+// le bouton suivait donc avec un temps de retard et semblait glisser. Il disparaît d'un coup dès que l'écran bouge
+// (zoom ou défilement) et réapparaît, déjà à sa place, quand l'écran est immobile depuis 250 ms.
+let zoomAttente = null;
+function zoomBouge() {
+  if (zoomBtn) zoomBtn.classList.add('zr-cache');
+  clearTimeout(zoomAttente);
+  zoomAttente = setTimeout(function () {
+    zoomPlacer();
+    if (zoomBtn) requestAnimationFrame(function () { zoomBtn.classList.remove('zr-cache'); });
+  }, 250);
+}
+
 if (window.visualViewport) {
-  window.visualViewport.addEventListener('resize', zoomPlacer);
-  window.visualViewport.addEventListener('scroll', zoomPlacer);
+  window.visualViewport.addEventListener('resize', zoomBouge);
+  window.visualViewport.addEventListener('scroll', zoomBouge);
 }
