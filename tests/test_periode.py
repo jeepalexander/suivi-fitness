@@ -44,8 +44,13 @@ with Srv() as base, sync_playwright() as p:
     ok('Jour : la semaine en cours, 7 jours lun. à dim., 02/12 = 2000, 04/12 = 1000', data() == [0, 0, 2000, 0, 1000, 0, 0] and len(labels()) == 7, (data(), labels()))
     ok('Jour : pas de défilement', fixed())
     pg.click('[data-period=month]'); pg.wait_for_timeout(500)
-    ok('Semaine : le mois en cours par semaines (1–6, 7–13, 14–20, 21–27, 28–31), semaines à venir vides',
-       labels() == [['1–6', 'S49'], ['7–13', 'S50'], ['14–20', 'S51'], ['21–27', 'S52'], ['28–31', 'S53']] and data() == [3000, None, None, None, None], (labels(), data()))
+    # 1.8.267 (à sa demande) : le mois en cours jour par jour ; dates sous les lundis (+ le 1er) ; jours sans séance = trou relié
+    lb = labels(); dd = data()
+    ok('Mois : décembre jour par jour (31 points), « 1 » puis lundis 7 / S50, 14 / S51, 21 / S52, 28 / S53, autres jours sans date',
+       len(lb) == 31 and lb[0] == '1' and lb[6] == ['7', 'S50'] and lb[13] == ['14', 'S51'] and lb[20] == ['21', 'S52'] and lb[27] == ['28', 'S53']
+       and all(lb[i] == '' for i in range(31) if i not in (0, 6, 13, 20, 27)), lb)
+    ok('Mois : 02/12 = 2000, 04/12 = 1000, jours sans séance et jours à venir vides (courbe reliée)',
+       dd[1] == 2000 and dd[3] == 1000 and all(dd[i] is None for i in range(31) if i not in (1, 3)) and pg.evaluate("tonnageChart.data.datasets[0].spanGaps === true"), dd)
     ok('Semaine : pas de défilement', fixed())
     pg.click('[data-period=semester]'); pg.wait_for_timeout(500)
     ok('Semestre : les 6 derniers mois (juil. à déc.) : 0, 0, 5000, 0, 7000, 3000', data() == [0, 0, 5000, 0, 7000, 3000] and len(labels()) == 6, data())
@@ -126,7 +131,8 @@ with Srv() as base, sync_playwright() as p:
     pg.click('[data-period=week]'); pg.wait_for_timeout(400)
     ok('Jour : 02/12 à 06/12 → assez de jours terminés (3) pour une droite, le chiffre existe', pg.evaluate("tonnageChart.trendPct") is not None and pg.inner_text('#hero-index') != 'données insuffisantes', pg.inner_text('#hero-index'))
     pg.click('[data-period=month]'); pg.wait_for_timeout(400)
-    ok('Semaine : une seule semaine (en cours) → pas de droite, « Tendance : données insuffisantes »', pg.evaluate("tonnageChart.trendData") is None and pg.inner_text('#hero-index') == 'données insuffisantes' and pg.inner_text('#hero-trend-label') == 'Tendance :', pg.inner_text('#hero-index'))
+    # 1.8.267 : Mois jour par jour : 02/12 (2000) et 04/12 (1000) sont des jours terminés → une droite, ↘ -50 %
+    ok('Mois (jour par jour) : 02/12 et 04/12 terminés → droite de tendance, « ↘ -50 % »', pg.evaluate("tonnageChart.trendPct") == -50 and pg.inner_text('#hero-index') == '↘ -50 %' and pg.inner_text('#hero-trend-label') == 'Tendance :', pg.inner_text('#hero-index'))
     cal = "[0,1,2,3,4].map(i=>({future:false,current:i===4}))"
     r = pg.evaluate(f"heroTrend({cal}, [11400,0,0,0,0])")
     ok('repos ignorés : une seule séance terminée puis du repos → pas de droite (plus de « -100 % »)', r == {'values': None, 'pct': None}, r)
@@ -206,9 +212,9 @@ with Srv() as base, sync_playwright() as p:
     pg.click('[data-hero=cardio]'); pg.wait_for_timeout(500)
     ok('Cardio : « Distance parcourue : 5 km » puis « Durée totale : 20 min » (1.8.172), plus de boutons Kilomètres / Durée', pg.inner_text('.hero-label') == 'Distance parcourue : 5 km' and pg.inner_text('#hero-trend-label') == 'Durée totale :' and pg.inner_text('#hero-index') == '20 min' and pg.evaluate("!document.querySelector('[data-hero-filter]')"), (pg.inner_text('.hero-label'), pg.inner_text('#hero-index')))
     d = pg.evaluate("tonnageChart.data.datasets[0].data")
-    ok('Cardio, Semaine : graphique en kilomètres, semaine du 1–6 = 5, semaines à venir vides', d == [5, None, None, None, None], d)
+    ok('Cardio, Mois : graphique en kilomètres jour par jour, 01/12 = 2, 03/12 = 3, autres jours vides', len(d) == 31 and d[0] == 2 and d[2] == 3 and all(v is None for k, v in enumerate(d) if k not in (0, 2)), d)
     dm = pg.evaluate("tonnageChart.data.datasets[1].data")
-    ok('Cardio : double échelle, 2e courbe = durée en minutes (axe de droite), 20 min en décembre', pg.evaluate("tonnageChart.data.datasets.length") == 2 and pg.evaluate("tonnageChart.data.datasets[1].yAxisID") == 'y2' and dm[0] == 20, dm)
+    ok('Cardio : double échelle, 2e courbe = durée en minutes (axe de droite), 20 min en décembre (10 + 10)', pg.evaluate("tonnageChart.data.datasets.length") == 2 and pg.evaluate("tonnageChart.data.datasets[1].yAxisID") == 'y2' and dm[0] == 10 and dm[2] == 10, dm)
     ok('Temps d\'entraînement sous le nom du programme, aussi en Cardio (3 rameurs de 30 min + les séances de la période)', "d'entraînement" in pg.inner_text('#stats-scope-btn .scope-sub'), pg.inner_text('#stats-scope-btn .scope-sub'))
     pg.click('[data-hero=weight]'); pg.wait_for_timeout(500)
     ok('retour à Poids : titre avec le total et tendance', pg.inner_text('.hero-label').startswith('Volume cumulé : ') and pg.inner_text('#hero-trend-label') == 'Tendance :' and (pg.inner_text('#hero-index').endswith('%') or pg.inner_text('#hero-index') == 'données insuffisantes'), (pg.inner_text('.hero-label'), pg.inner_text('#hero-index')))

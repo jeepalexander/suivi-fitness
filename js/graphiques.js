@@ -350,7 +350,10 @@ function renderTonnageChart() {
     else data[idx] += parseFloat(e.tonnage) || 0;
     if (e.isDeload) deloadFlags[idx] = true;
   });
-  const hide = arr => arr.map((v, i) => (cal[i].future ? null : v));
+  // 1.8.267 : en Mois (jour par jour), les jours sans séance ne font pas plonger la courbe à zéro : elle relie les séances entre elles
+  const byDay = statsPeriod === 'month';
+  const linkDays = byDay;
+  const hide = arr => arr.map((v, i) => (cal[i].future || (linkDays && !(v > 0)) ? null : v));
   const TREND_COLOR = '#fbbf24', AMBER = '#fbbf24', WHITE = '#fff';
   const th = cardioMode ? { values: null, pct: null } : heroTrend(cal, data);
   const trend = th.values;
@@ -408,7 +411,8 @@ function renderTonnageChart() {
     // la courbe s'arrête à la dernière période terminée ; le point de la période en cours reste isolé (non relié)
     segment: { borderColor: c => (c.p1DataIndex === curIdx ? 'transparent' : undefined), backgroundColor: c => (c.p1DataIndex === curIdx ? 'transparent' : undefined) },
     pointRadius: s.vals.map(v => (v > 0 ? (manyLabels ? 3.5 : 4.5) : 0)), // pas de point sans séance, la courbe passe par zéro
-    pointHoverRadius: s.vals.map(v => (v > 0 ? 5.5 : 0))
+    pointHoverRadius: s.vals.map(v => (v > 0 ? 5.5 : 0)),
+    spanGaps: linkDays
   };
   // en Poids, le point de la période en cours est cerclé de blanc ; en Cardio, du ton de sa série (déjà le cas)
   const datasets = series.map(mk).concat(trend ? [{
@@ -417,7 +421,10 @@ function renderTonnageChart() {
   }] : []);
   const scales = {
     x: { offset: true, ticks: { color: onHero, font: { size: manyLabels ? 9 : 10 }, maxRotation: 0, minRotation: 0, autoSkip: false, padding: 4.5 },
-         grid: { display: true, color: 'rgba(255, 255, 255, 0.1)', offset: false, drawTicks: true, tickLength: 5, tickColor: 'rgba(255, 255, 255, 0.35)' }, border: { display: false } },
+         grid: { display: true, offset: false, drawTicks: true, tickLength: 5,
+           // 1.8.267 : en Mois (jour par jour), un trait seulement sous les jours qui portent une date (les lundis)
+           color: c => (byDay && !labels[c.index] ? 'transparent' : 'rgba(255, 255, 255, 0.1)'),
+           tickColor: c => (byDay && !labels[c.index] ? 'transparent' : 'rgba(255, 255, 255, 0.35)') }, border: { display: false } },
     y: { beginAtZero: true, ticks: { color: onHero, maxTicksLimit: 5, display: false }, grid: { color: 'rgba(255, 255, 255, 0.15)' }, border: { display: false } }
   };
   if (cardioMode) {

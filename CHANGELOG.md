@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.269] - 2026-12-17
+### Progression (co-auteur : Claude)
+- Graphique violet (Volume cumulé) en vue **Mois** : le mois en cours jour par jour (28 à 31 points, une seule courbe) au lieu des semaines (sa demande). Les jours sans séance ne font pas plonger la courbe à zéro : elle relie les séances entre elles (variante B, choisie par elle). Sous l'axe, seuls les lundis portent leur date et leur numéro de semaine (« 7 » puis « S50 »), plus le 1er s'il n'est pas collé à un lundi ; traits verticaux seulement sous ces jours. Le mode Cardio suit la même vue. Les autres filtres (Semaine, Semestre, Année) et les courbes par exercice ne changent pas.
+
+---
+
 ## [1.8.268] - 2026-12-17
 ### Séance (co-auteur : Claude)
 - Fin de séance : « Valider & Enregistrer la séance » s'anime en vert, à l'identique de « C'est parti » (fond, nuées, liseré), en clair et en sombre (son choix, à la place du gris de la 1.8.267).

@@ -40,7 +40,7 @@ function periodWindow(period = statsPeriod, back = 0) {
 }
 
 // 1.8.164 : périodes fixes du graphique violet (sans défilement) : Jour = la semaine en cours (lun. à dim.), Semaine = le mois en cours
-// par semaines, Semestre = les 6 derniers mois (mois en cours compris), Année = l'année en cours (janv. à déc.).
+// par semaines (par jours depuis la 1.8.267), Semestre = les 6 derniers mois (mois en cours compris), Année = l'année en cours (janv. à déc.).
 // future : pas encore arrivée ; current : en cours (pas finie, donc écartée de la tendance).
 function heroCalendar(period = statsPeriod) {
   const today = periodTodayNum(), td = dayDate(today), out = [];
@@ -53,13 +53,13 @@ function heroCalendar(period = statsPeriod) {
       add(b.start, b.endEx, 'day', wd, bucketTitle(b, 'day'));
     }
   } else if (period === 'month') {
+    // 1.8.267 (à sa demande) : le mois en cours jour par jour (28 à 31 points, une seule courbe) ; sous l'axe, seuls les lundis
+    // portent leur date et leur numéro de semaine (« 7 » puis « S50 »), plus le 1er s'il n'est pas collé à un lundi
     const m0 = monthShift(today, 0), m1 = monthShift(today, 1);
-    const mois = dayDate(m0).toLocaleDateString(uiLocale(), { month: 'long', timeZone: 'UTC' });
-    for (let s = m0; s < m1;) {
-      const e = Math.min(mondayNum(s) + 7, m1), a = dayDate(s).getUTCDate(), z = dayDate(e - 1).getUTCDate();
-      // 1.8.239 (à sa demande) : numéro de semaine ISO sous les dates (« 1–6 » puis « S49 »)
-      add(s, e, 'week', [a === z ? String(a) : `${a}–${z}`, isoWeekLabel(s)], a === z ? `${a} ${mois}` : `${a} – ${z} ${mois}`);
-      s = e;
+    for (let s = m0; s < m1; s++) {
+      const b = { start: s, endEx: s + 1 }, d = dayDate(s).getUTCDate(), monday = mondayNum(s) === s;
+      const nextMon = mondayNum(s) + 7, firstShown = s === m0 && !monday && nextMon - s >= 3;
+      add(b.start, b.endEx, 'day', monday ? [String(d), isoWeekLabel(s)] : firstShown ? String(d) : '', bucketTitle(b, 'day'));
     }
   } else {
     const first = period === 'year' ? Date.UTC(td.getUTCFullYear(), 0, 1) / DAY_MS : monthShift(today, -5), n = period === 'year' ? 12 : 6;
