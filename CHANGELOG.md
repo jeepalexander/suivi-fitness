@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.272] - 2026-12-17
+### Menu (co-auteur : Claude)
+- Thème clair : galbe et ombres de l'onglet actif recentrés (plus décalés vers la gauche), réglage d'elle dans l'outil.
+
+---
+
 ## [1.8.271] - 2026-12-17
 ### Séance (co-auteur : Claude)
 - En sombre, « C'est parti » (Programmes, aussi quand il affiche la durée de la séance) et « Valider & Enregistrer » de fin de séance prennent le vert du clair (#0B7A43, texte blanc) avec les mêmes nuées et liseré (sa demande).
