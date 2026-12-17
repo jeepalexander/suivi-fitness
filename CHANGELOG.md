@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.273] - 2026-12-17
+### Progression (co-auteur : Claude)
+- Vue **Mois** de Progression (sa demande) : 31 graduations sous le graphique violet, un numéro sur deux (1, 3… 31), numéro de semaine sous les lundis (son choix parmi trois). Les courbes par exercice, cardio et poids passent aussi au jour par jour en Mois : le mois en cours entier à l'écran, ouvertes sur le 1er, on glisse vers les mois précédents.
+
+---
+
 ## [1.8.272] - 2026-12-17
 ### Menu (co-auteur : Claude)
 - Thème clair : galbe et ombres de l'onglet actif recentrés (plus décalés vers la gauche), réglage d'elle dans l'outil.

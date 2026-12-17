@@ -44,11 +44,10 @@ with Srv() as base, sync_playwright() as p:
     ok('Jour : la semaine en cours, 7 jours lun. à dim., 02/12 = 2000, 04/12 = 1000', data() == [0, 0, 2000, 0, 1000, 0, 0] and len(labels()) == 7, (data(), labels()))
     ok('Jour : pas de défilement', fixed())
     pg.click('[data-period=month]'); pg.wait_for_timeout(500)
-    # 1.8.267 (à sa demande) : le mois en cours jour par jour ; dates sous les lundis (+ le 1er) ; jours sans séance = trou relié
+    # 1.8.269 (à sa demande) : le mois en cours jour par jour ; jours sans séance = trou relié
     lb = labels(); dd = data()
-    ok('Mois : décembre jour par jour (31 points), « 1 » puis lundis 7 / S50, 14 / S51, 21 / S52, 28 / S53, autres jours sans date',
-       len(lb) == 31 and lb[0] == '1' and lb[6] == ['7', 'S50'] and lb[13] == ['14', 'S51'] and lb[20] == ['21', 'S52'] and lb[27] == ['28', 'S53']
-       and all(lb[i] == '' for i in range(31) if i not in (0, 6, 13, 20, 27)), lb)
+    exp = [['7', 'S50'] if d == 7 else ['', 'S51'] if d == 14 else ['21', 'S52'] if d == 21 else ['', 'S53'] if d == 28 else (str(d) if d % 2 else '') for d in range(1, 32)]
+    ok('Mois : décembre jour par jour (31 points), un numéro sur deux (1, 3… 31), numéro de semaine sous les lundis (1.8.270, son choix)', lb == exp, lb)
     ok('Mois : 02/12 = 2000, 04/12 = 1000, jours sans séance et jours à venir vides (courbe reliée)',
        dd[1] == 2000 and dd[3] == 1000 and all(dd[i] is None for i in range(31) if i not in (1, 3)) and pg.evaluate("tonnageChart.data.datasets[0].spanGaps === true"), dd)
     ok('Semaine : pas de défilement', fixed())
@@ -148,12 +147,16 @@ with Srv() as base, sync_playwright() as p:
     ctx, pg, errs = page(br, seed3, periode='month')
     pg.evaluate("state.weights=[{date:'2026-12-01',weight:80},{date:'2026-12-05',weight:79},{date:'2026-09-20',weight:84}]; renderCharts()"); pg.wait_for_timeout(300)
     pg.select_option('#exercise-filter', 'Presse à cuisses'); pg.wait_for_timeout(300)
-    for per, n_vis in (('week', 7), ('month', 4), ('semester', 6), ('year', 12)):
+    for per, n_vis in (('week', 7), ('month', 31), ('semester', 6), ('year', 12)):
         pg.click(f'[data-period={per}]'); pg.wait_for_timeout(500)
         nb = pg.evaluate("tonnageChart.data.labels.length")
-        r = pg.evaluate("""()=>['exercise','cardio','weight'].map(k=>{const w=document.getElementById(k+'-scroll');
+        # 1.8.270 : en Mois, un point par jour, le mois en cours entier (31 jours) à l'écran, le 1er au bord gauche, le 31 visible
+        r = pg.evaluate("""(m)=>['exercise','cardio','weight'].map(k=>{const w=document.getElementById(k+'-scroll');
           const c={exercise:exerciseChart,cardio:cardioChart,weight:weightChart}[k];
-          return {n:c.data.labels.length,ratio:w.scrollWidth/w.clientWidth,end:Math.abs(w.scrollLeft+w.clientWidth-w.scrollWidth)<=2,axis:document.getElementById(k+'-yaxis').classList.contains('on')}})""")
+          let end=Math.abs(w.scrollLeft+w.clientWidth-w.scrollWidth)<=2;
+          if(m){const n=c.data.labels.length,x=c.scales.x,half=(x.getPixelForValue(1)-x.getPixelForValue(0))/2;
+            end=Math.abs(w.scrollLeft-(x.getPixelForValue(n-31)-half))<=2 && x.getPixelForValue(n-1)+half<=w.scrollLeft+w.clientWidth+1;}
+          return {n:c.data.labels.length,ratio:w.scrollWidth/w.clientWidth,end,axis:document.getElementById(k+'-yaxis').classList.contains('on')}})""", per == 'month')
         ok(f'{per} : {n_vis} tranches visibles d\'un coup, ouverts sur le plus récent, axe vertical fixe', all(abs(x['ratio'] - x['n'] / n_vis) < 0.06 and x['end'] and x['axis'] and x['n'] >= n_vis for x in r), r)
     pg.click('[data-period=semester]'); pg.wait_for_timeout(400)
     ok('Semestre, exercice : charge max de novembre = 400 kg (meilleure séance), décembre = 200 kg',

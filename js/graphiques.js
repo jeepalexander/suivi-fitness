@@ -350,7 +350,7 @@ function renderTonnageChart() {
     else data[idx] += parseFloat(e.tonnage) || 0;
     if (e.isDeload) deloadFlags[idx] = true;
   });
-  // 1.8.267 : en Mois (jour par jour), les jours sans séance ne font pas plonger la courbe à zéro : elle relie les séances entre elles
+  // 1.8.269 : en Mois (jour par jour), les jours sans séance ne font pas plonger la courbe à zéro : elle relie les séances entre elles
   const byDay = statsPeriod === 'month';
   const linkDays = byDay;
   const hide = arr => arr.map((v, i) => (cal[i].future || (linkDays && !(v > 0)) ? null : v));
@@ -422,9 +422,9 @@ function renderTonnageChart() {
   const scales = {
     x: { offset: true, ticks: { color: onHero, font: { size: manyLabels ? 9 : 10 }, maxRotation: 0, minRotation: 0, autoSkip: false, padding: 4.5 },
          grid: { display: true, offset: false, drawTicks: true, tickLength: 5,
-           // 1.8.267 : en Mois (jour par jour), un trait seulement sous les jours qui portent une date (les lundis)
-           color: c => (byDay && !labels[c.index] ? 'transparent' : 'rgba(255, 255, 255, 0.1)'),
-           tickColor: c => (byDay && !labels[c.index] ? 'transparent' : 'rgba(255, 255, 255, 0.35)') }, border: { display: false } },
+           // 1.8.269 : en Mois (jour par jour), un trait vertical seulement sur les lundis ; 1.8.270 : une graduation sous chaque jour
+           color: c => (byDay && !Array.isArray(labels[c.index]) ? 'transparent' : 'rgba(255, 255, 255, 0.1)'),
+           tickColor: 'rgba(255, 255, 255, 0.35)' }, border: { display: false } },
     y: { beginAtZero: true, ticks: { color: onHero, maxTicksLimit: 5, display: false }, grid: { color: 'rgba(255, 255, 255, 0.15)' }, border: { display: false } }
   };
   if (cardioMode) {
@@ -721,7 +721,7 @@ function renderExerciseChart() {
   renderFixedYAxis(exerciseChart, 'exercise-yaxis', volTonnes
     ? v => fmtNum(v / 1000, { maximumFractionDigits: 2 }) + (v === exerciseChart.scales.y.min ? ' T' : '')
     : undefined);
-  if (sbox.wrap) sbox.wrap.scrollLeft = sbox.wrap.scrollWidth; // on arrive sur la période la plus récente
+  periodScrollEnd(sbox, exerciseChart, bx.buckets); // on arrive sur la période la plus récente
   const en = getLang() === 'en';
   chartA11y(exerciseChart, `${exLabel(selectedEx)}, ${currentExMetricMode === 'volume' ? (en ? 'total volume' : 'volume cumulé') : repsMode ? (en ? 'best set' : 'meilleure série') : (en ? 'max load' : 'charge max')}`,
     v => (repsMode ? repsText(v) : currentExMetricMode === 'volume' ? `${fmtNum(Math.round(v))} kg` : formatKgHalf(v)), i => bucketTitle(bx.buckets[i], sbox.spec.unit));
@@ -845,7 +845,7 @@ function renderCardioChart() {
   cardioChart.recordIdx = recIdx >= 0 ? bx.idxOf[recIdx] : -1; // 1.8.112 : pour les tests
   cardioChart.sessionData = points.map(p => Math.round(p.v * 10) / 10); // 1.8.148 : un point par séance, pour les tests
   renderFixedYAxis(cardioChart, 'cardio-yaxis', v => unit.fmt(v));
-  if (sbox.wrap) sbox.wrap.scrollLeft = sbox.wrap.scrollWidth;
+  periodScrollEnd(sbox, cardioChart, bx.buckets);
   chartA11y(cardioChart, `${exLabel(name)}, ${(getLang() === 'en' && typeof translateText === 'function' ? translateText(unit.label) : unit.label).toLowerCase()}`, v => `${unit.fmt(v)} ${unit.suffix}`, i => bucketTitle(bx.buckets[i], sbox.spec.unit));
 }
 
@@ -905,6 +905,6 @@ function renderCharts() {
     }
   });
   renderFixedYAxis(weightChart, 'weight-yaxis');
-  if (sbox.wrap) sbox.wrap.scrollLeft = sbox.wrap.scrollWidth;
+  periodScrollEnd(sbox, weightChart, wx.buckets);
   chartA11y(weightChart, getLang() === 'en' ? 'Body weight' : 'Poids corporel', v => `${fmtNum(v, { maximumFractionDigits: 1 })} kg`, i => bucketTitle(wx.buckets[i], sbox.spec.unit));
 }
