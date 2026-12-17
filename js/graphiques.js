@@ -3,6 +3,19 @@
 // Onglet Progression : filtres et courbes (ancienne section 12 de app.js) — sorti de app.js tel quel en 1.8.90 (co-auteur : Claude), aucun changement de fonctionnement.
 // Chargé juste après app.js (index.html) ; fonctions et variables globales, comme dans app.js.
 
+// 1.8.234 : toucher un point des courbes (exercice, cardio, poids) sans viser au pixel près.
+// La colonne la plus proche du doigt est choisie (n'importe où dans la hauteur), puis, s'il y a deux courbes
+// (charge et 1RM), le point le plus proche en hauteur : la bulle montre toujours une seule valeur, comme avant.
+if (typeof Chart !== 'undefined' && Chart.Interaction && !Chart.Interaction.modes.colonne) {
+  Chart.Interaction.modes.colonne = function (chart, e, options, useFinalPosition) {
+    const items = Chart.Interaction.modes.index(chart, e, { intersect: false, axis: 'x' }, useFinalPosition);
+    if (items.length < 2) return items;
+    const pos = Chart.helpers.getRelativePosition(e, chart);
+    return [items.reduce((a, b) => (Math.abs(b.element.y - pos.y) < Math.abs(a.element.y - pos.y) ? b : a))];
+  };
+}
+const TOUCHER_POINT = { mode: 'colonne', intersect: false };
+
 // ============================================================
 // 12. ÉCRAN GRAPHIQUES : FILTRES ET COURBES
 // ============================================================
@@ -112,7 +125,7 @@ function openStatsScopeSheet() {
         <span class="restore-box round">${on ? CHECK_SVG : ''}</span>
       </button>`;
   };
-  openSheet(`<h3 class="sheet-title">Voir les statistiques de</h3><div class="restore-list list-end">${items.map(row).join('')}${row({ id: 'all', name: 'Tous les programmes', has: true })}${document.body.dataset.tab === 'progression' && typeof metaScopeRowHtml === 'function' ? metaScopeRowHtml(meta) : ''}</div><button type="button" class="btn" data-onclick="closeSheet()">Fermer</button>`, { tall: true });
+  openSheet(`<h2 class="sheet-title">Voir les statistiques de</h2><div class="restore-list list-end">${items.map(row).join('')}${row({ id: 'all', name: 'Tous les programmes', has: true })}${document.body.dataset.tab === 'progression' && typeof metaScopeRowHtml === 'function' ? metaScopeRowHtml(meta) : ''}</div><button type="button" class="btn" data-onclick="closeSheet()">Fermer</button>`, { tall: true });
 }
 
 function setStatsScope(id) {
@@ -231,7 +244,7 @@ function updateHeroTitle() {
   const label = document.querySelector('#tab-progression .hero-label');
   // 1.8.172 : Poids : « Volume cumulé : 12,4 t » (« Poids total soulevé » jusqu'à la 1.8.213) ; Cardio : « Distance parcourue : 42 km » (et « Durée totale : … » dessous)
   if (label) label.textContent = heroMode === 'cardio' ? 'Distance parcourue' + (heroTotalText ? ' : ' + heroTotalText : '') : 'Volume cumulé' + (heroTotalText ? ' : ' + heroTotalText : ' (kg)');
-  document.querySelectorAll('#hero-modes [data-hero]').forEach(b => b.classList.toggle('active', b.dataset.hero === heroMode));
+  document.querySelectorAll('#hero-modes [data-hero]').forEach(b => { b.classList.toggle('active', b.dataset.hero === heroMode); b.setAttribute('aria-pressed', b.dataset.hero === heroMode); }); // 1.8.247 : bouton enfoncé lu par les lecteurs d'écran
 }
 
 function setHeroMode(m) {
@@ -275,6 +288,9 @@ function renderFixedYAxis(chart, boxId = 'hero-yaxis', fmt = v => fmtNum(v, { ma
   box.innerHTML = '';
   box.classList.toggle('on', !!chart);
   if (!chart) return;
+  // 1.8.239 : graduations reposées après chaque mise en page du graphique (Chart.js le redimensionne juste après sa création
+  // avec le zoom de l'interface : les chiffres posés avant gardaient l'ancienne échelle et glissaient sous les lignes)
+  chart.$fixedYAxis = { boxId, fmt };
   const y = chart.scales.y;
   y.ticks.forEach(t => {
     const span = document.createElement('span');
@@ -282,6 +298,31 @@ function renderFixedYAxis(chart, boxId = 'hero-yaxis', fmt = v => fmtNum(v, { ma
     span.style.top = y.getPixelForValue(t.value) + 'px';
     box.appendChild(span);
   });
+}
+
+// 1.8.247 (co-auteur : Claude, accessibilité) : le dessin d'un graphique ne se lit pas ; on donne au canvas un court
+// résumé lu par les lecteurs d'écran : nombre de valeurs, première, dernière et plus haute, avec leur période.
+// Rien ne change à l'écran. fmt : valeur -> texte (« 52.5 kg ») ; when : index -> période (« Semaine du 01/12/2026 »).
+function chartA11y(chart, title, fmt, when) {
+  const cv = chart && chart.canvas;
+  if (!cv) return;
+  const en = typeof getLang === 'function' && getLang() === 'en';
+  const ds = chart.data.datasets[0];
+  const pts = ((ds && ds.data) || []).map((v, i) => ({ v: v && typeof v === 'object' ? v.y : v, i }))
+    .filter(p => p.v !== null && p.v !== undefined && Number.isFinite(Number(p.v)));
+  const c = en ? ': ' : ' : ';
+  let text;
+  if (!pts.length || pts.every(p => Number(p.v) === 0)) text = `${title}${c}${en ? 'no data for this period' : 'aucune donnée sur la période'}.`;
+  else {
+    const at = p => `${fmt(p.v)} (${en && typeof translateText === 'function' ? translateText(String(when(p.i))) : when(p.i)})`;
+    const first = pts[0], last = pts[pts.length - 1];
+    const top = pts.reduce((a, p) => (Number(p.v) > Number(a.v) ? p : a));
+    text = pts.length === 1
+      ? `${title}${c}${en ? '1 value' : '1 valeur'}, ${at(first)}.`
+      : `${title}${c}${pts.length} ${en ? 'values' : 'valeurs'}. ${en ? 'First' : 'Début'}${c}${at(first)}. ${en ? 'Latest' : 'Fin'}${c}${at(last)}. ${en ? 'Highest' : 'Plus haut'}${c}${at(top)}.`;
+  }
+  cv.setAttribute('role', 'img');
+  cv.setAttribute('aria-label', text);
 }
 
 function renderTonnageChart() {
@@ -430,6 +471,8 @@ function renderTonnageChart() {
   const inTonnes = !cardioMode && tonnageChart.scales.y.max > 1000;
   const yUnit = cardioMode ? 'km' : inTonnes ? 'T' : 'kg';
   renderFixedYAxis(tonnageChart, 'hero-yaxis', v => (v === 0 ? `0 ${yUnit}` : fmtNum(inTonnes ? v / 1000 : v, { maximumFractionDigits: 2 })));
+  chartA11y(tonnageChart, cardioMode ? (getLang() === 'en' ? 'Distance covered' : 'Distance parcourue') : (getLang() === 'en' ? 'Total volume' : 'Volume cumulé'),
+    v => cardioMode ? `${fmtNum(v, { maximumFractionDigits: 1 })} km` : `${fmtNum(Math.round(v))} kg`, i => cal[i].title);
 }
 
 // 1RM estimé d'une séance (formule d'Epley) : meilleure série de la séance ; null si aucune série valide.
@@ -509,6 +552,8 @@ function renderExerciseChart() {
   const exDeload = []; // 1.8.0 : séances de déload (plume sous le point)
   const maxBtn = document.getElementById('btn-mode-max');
   if (maxBtn) maxBtn.textContent = isBw ? 'Répétitions' : 'Charge max';
+  // 1.8.247 (accessibilité) : bouton enfoncé lu par les lecteurs d'écran
+  [['btn-mode-max', 'max'], ['btn-mode-vol', 'volume']].forEach(([id, m]) => { const b = document.getElementById(id); if (b) b.setAttribute('aria-pressed', currentExMetricMode === m); });
 
   const exSeries = (list, full) => {
     const out = { labels: [], dates: [], ids: [], data: [], rm: [] };
@@ -648,6 +693,7 @@ function renderExerciseChart() {
       responsive: true,
       maintainAspectRatio: false, // hauteur fixe (--pc-h, voir .pc-scroll-inner)
       layout: { padding: { top: hasRm ? 24 : 6 } }, // 1.8.11 : place pour le trophée et l'étoile
+      interaction: TOUCHER_POINT, // 1.8.234
       plugins: {
         legend: { display: false },
         // Poids du corps : « 12 rép. », et le lest quand il y en a un (« 12 rép. · PDC +5 kg »)
@@ -669,6 +715,9 @@ function renderExerciseChart() {
     ? v => fmtNum(v / 1000, { maximumFractionDigits: 2 }) + (v === exerciseChart.scales.y.min ? ' T' : '')
     : undefined);
   if (sbox.wrap) sbox.wrap.scrollLeft = sbox.wrap.scrollWidth; // on arrive sur la période la plus récente
+  const en = getLang() === 'en';
+  chartA11y(exerciseChart, `${exLabel(selectedEx)}, ${currentExMetricMode === 'volume' ? (en ? 'total volume' : 'volume cumulé') : repsMode ? (en ? 'best set' : 'meilleure série') : (en ? 'max load' : 'charge max')}`,
+    v => (repsMode ? repsText(v) : currentExMetricMode === 'volume' ? `${fmtNum(Math.round(v))} kg` : formatKgHalf(v)), i => bucketTitle(bx.buckets[i], sbox.spec.unit));
 }
 
 function addWeight() {
@@ -777,6 +826,7 @@ function renderCardioChart() {
       responsive: true,
       maintainAspectRatio: false,
       layout: { padding: { top: 24 } }, // 1.8.112 : place pour la coupe du record
+      interaction: TOUCHER_POINT, // 1.8.234
       plugins: { legend: { display: false }, tooltip: { callbacks: { title: items => bucketTitle(bx.buckets[items[0].dataIndex], sbox.spec.unit), label: c => `${unit.fmt(c.parsed.y)} ${unit.suffix}` } } },
       scales: {
         x: periodXScale(sbox, CHART_COLORS.tick),
@@ -789,6 +839,7 @@ function renderCardioChart() {
   cardioChart.sessionData = points.map(p => Math.round(p.v * 10) / 10); // 1.8.148 : un point par séance, pour les tests
   renderFixedYAxis(cardioChart, 'cardio-yaxis', v => unit.fmt(v));
   if (sbox.wrap) sbox.wrap.scrollLeft = sbox.wrap.scrollWidth;
+  chartA11y(cardioChart, `${exLabel(name)}, ${(getLang() === 'en' && typeof translateText === 'function' ? translateText(unit.label) : unit.label).toLowerCase()}`, v => `${unit.fmt(v)} ${unit.suffix}`, i => bucketTitle(bx.buckets[i], sbox.spec.unit));
 }
 
 function renderCharts() {
@@ -838,6 +889,7 @@ function renderCharts() {
       responsive: true,
       maintainAspectRatio: false,
       layout: { padding: { top: 6 } },
+      interaction: TOUCHER_POINT, // 1.8.234
       plugins: { legend: { display: false }, tooltip: { callbacks: { title: items => bucketTitle(wx.buckets[items[0].dataIndex], sbox.spec.unit) } } },
       scales: {
         x: periodXScale(sbox, CHART_COLORS.tick),
@@ -847,4 +899,5 @@ function renderCharts() {
   });
   renderFixedYAxis(weightChart, 'weight-yaxis');
   if (sbox.wrap) sbox.wrap.scrollLeft = sbox.wrap.scrollWidth;
+  chartA11y(weightChart, getLang() === 'en' ? 'Body weight' : 'Poids corporel', v => `${fmtNum(v, { maximumFractionDigits: 1 })} kg`, i => bucketTitle(wx.buckets[i], sbox.spec.unit));
 }

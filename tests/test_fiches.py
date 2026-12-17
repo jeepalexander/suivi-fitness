@@ -102,14 +102,14 @@ with Srv() as url, sync_playwright() as p:
     for y in range(690, 350, -20): touch('touchMove', y); pg.wait_for_timeout(16)
     touch('touchEnd', 0); pg.wait_for_timeout(400)
     ok('téléphone : la fiche défile au doigt', pg.evaluate("document.querySelector('.fiche-sheet').scrollTop") > 50, pg.evaluate("document.querySelector('.fiche-sheet').scrollTop"))
-    # 1.8.118 : pas de zoom sur la fiche (touch-action pan-y, pincer à deux doigts bloqué), défilement gardé (ci-dessus)
+    # 1.8.249 (son choix) : la fiche se zoome à deux doigts ; le double toucher ne zoome pas (manipulation) ; défilement gardé (ci-dessus)
     ta = pg.evaluate("[...document.querySelectorAll('.fiche-sheet, .fiche-sheet .ex-icon-badge img, .fiche-sheet .exf-list li')].map(e=>getComputedStyle(e).touchAction)")
-    ok('fiche : touch-action pan-y partout (pas de zoom au pincer ni au double toucher)', ta and all(t == 'pan-y' for t in ta), ta)
+    ok('fiche : touch-action manipulation partout (pincer permis, pas de zoom au double toucher)', ta and all(t == 'manipulation' for t in ta), ta)
     pinch = pg.evaluate("""(()=>{const el=document.querySelector('.fiche-sheet');const mk=(id,x)=>new Touch({identifier:id,target:el,clientX:x,clientY:400});
       const two=new TouchEvent('touchmove',{bubbles:true,cancelable:true,touches:[mk(1,100),mk(2,250)]});el.dispatchEvent(two);
       const one=new TouchEvent('touchmove',{bubbles:true,cancelable:true,touches:[mk(1,100)]});el.dispatchEvent(one);
       return [two.defaultPrevented, one.defaultPrevented]})()""")
-    ok('fiche : pincer à deux doigts bloqué, un doigt libre', pinch == [True, False], pinch)
+    ok('fiche : pincer à deux doigts permis (1.8.249), un doigt libre', pinch == [False, False], pinch)
     ctx.close()
     # 1.8.22 : sur téléphone, le relâché d'un appui long ne produit pas toujours de clic ; « Fermer » doit marcher au 1er appui
     ctx, pg, errs = newpage(br, w=390)

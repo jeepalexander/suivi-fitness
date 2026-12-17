@@ -34,7 +34,7 @@ function renderBackupSaveSheet() {
   const connect = (token || wanted) ? '' : `<p class="sheet-text small">Pour sauvegarder aussi sur ton Drive : <button type="button" class="link-btn" data-onclick="connectDriveFromSave()">Se connecter à Google Drive</button></p>`;
   const go = backupSave.sel === 'drive' ? 'Sauvegarder sur le Drive' : 'Sauvegarder le fichier';
   openSheet(`
-    <h3 class="sheet-title">Sauvegarder</h3>
+    <h2 class="sheet-title">Sauvegarder</h2>
     <p class="sheet-text">Choisis où enregistrer toutes tes données : séances, programmes et pesées.</p>
     <div class="backup-scroll"><div class="restore-list" role="radiogroup" aria-label="Où sauvegarder">${rows.join('')}</div>${connect}</div>
     <div class="sheet-actions"><button type="button" class="btn" id="backup-save-go" data-onclick="confirmBackupSave()">${go}</button><button type="button" class="btn btn-secondary" data-onclick="closeSheet()">Annuler</button></div>`,

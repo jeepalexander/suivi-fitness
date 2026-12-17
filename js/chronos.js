@@ -37,6 +37,126 @@ function updateTimerDisplay(seconds) {
   if (btn) btn.removeAttribute('aria-label'); // le décompte affiché suffit
 }
 
+// ------------------------------------------------------------
+// 1.8.261 (co-auteur : Claude) : pause dans le bandeau. Le chrono (#timer-btn) garde son fonctionnement ; la gélule
+// #rest-pill s'ouvre par-dessus le bandeau pendant le décompte, passe au rouge à la fin, puis se rétracte au bout de 3 s
+// dans le bouton « GO ! » (inchangé). Toucher la gélule = toucher le bouton (arrêter la pause, ou effacer « GO ! »).
+// ------------------------------------------------------------
+const restPill = { state: 'closed', timers: [], anims: [] };
+
+function restPillReduced() {
+  return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+
+function restPillEls() {
+  const pill = document.getElementById('rest-pill');
+  return { pill, wp: pill ? pill.closest('.workout-progress') : null, btn: document.getElementById('timer-btn') };
+}
+
+function restPillClear() {
+  restPill.timers.forEach(clearTimeout); restPill.timers = [];
+  restPill.anims.forEach(a => { try { a.cancel(); } catch (e) { /* ignoré */ } }); restPill.anims = [];
+}
+
+// Gélule ouverte : rognure ronde à la place du bouton de pause (à droite), pour l'ouverture et le retour
+function restPillButtonClip(wp, btn) {
+  const top = btn.offsetTop, left = btn.offsetLeft, bottom = Math.max(0, wp.offsetHeight - top - btn.offsetHeight);
+  const right = Math.max(0, wp.offsetWidth - left - btn.offsetWidth);
+  return `inset(${top}px ${right}px ${bottom}px ${left}px round 999px)`;
+}
+
+// Trait vert : rectangle arrondi de la taille de la gélule ; la part restante finit en haut au milieu
+function restPillRing(fraction) {
+  const { pill } = restPillEls();
+  if (!pill) return;
+  const bar = pill.querySelector('.rp-bar');
+  const sw = 6, W = pill.offsetWidth - sw, H = pill.offsetHeight - sw;
+  if (W <= 0 || H <= 0) return;
+  const r = H / 2;
+  bar.setAttribute('x', sw / 2); bar.setAttribute('y', sw / 2); bar.setAttribute('width', W); bar.setAttribute('height', H);
+  bar.setAttribute('rx', r); bar.setAttribute('stroke-width', sw);
+  const per = 2 * (W - 2 * r) + 2 * Math.PI * r;
+  const s0 = (W / 2 - r) / per * 100;                // haut, au milieu (le tracé commence après l'arrondi de gauche)
+  const rem = Math.max(0, Math.min(1, fraction)) * 100;
+  bar.setAttribute('stroke-dasharray', `${rem} ${100 - rem}`);
+  bar.setAttribute('stroke-dashoffset', String(-(s0 + 100 - rem)));
+}
+
+function restPillTick(fraction, seconds) {
+  if (restPill.state !== 'open') return;
+  const num = document.getElementById('rest-pill-num');
+  if (num) num.textContent = formatRestDuration(seconds);
+  restPillRing(fraction);
+}
+
+function restPillOpen(fraction, seconds) {
+  const { pill, wp, btn } = restPillEls();
+  if (!pill || !wp) return;
+  const wasClosed = restPill.state === 'closed';
+  restPillClear();
+  pill.className = 'rest-pill';
+  pill.hidden = false;
+  wp.classList.add('rest-open');
+  if (btn) btn.inert = true;
+  restPill.state = 'open';
+  restPillTick(fraction, seconds);
+  if (wasClosed && !restPillReduced() && pill.animate && btn && btn.offsetWidth) {
+    restPill.anims.push(pill.animate([{ clipPath: restPillButtonClip(wp, btn), opacity: 0 }, { opacity: 1, offset: 0.3 }, { clipPath: 'inset(0px 0px 0px 0px round 999px)', opacity: 1 }],
+      { duration: 500, easing: 'cubic-bezier(.2,.8,.2,1)' }));
+    pill.querySelectorAll('.rp-ring, .rp-lab, .rp-num').forEach(x => restPill.anims.push(x.animate([{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1 }], { duration: 500 })));
+  }
+}
+
+function restPillClose() {
+  const { pill, wp, btn } = restPillEls();
+  restPillClear();
+  restPill.state = 'closed';
+  if (pill) { pill.hidden = true; pill.className = 'rest-pill'; }
+  if (wp) wp.classList.remove('rest-open');
+  if (btn) btn.inert = false;
+}
+
+// Fin du décompte : les vagues montent et remplissent la gélule en passant du vert au rouge, puis « On continue –
+// série suivante » (nuées rouges arrêtées au bout de 3 s), puis la gélule se rétracte dans le bouton « GO ! ».
+function restPillFinish() {
+  const { pill, wp, btn } = restPillEls();
+  if (!pill || restPill.state !== 'open') { restPillClose(); return; }
+  restPillClear();
+  restPill.state = 'red';
+  const reduced = restPillReduced() || !pill.animate;
+  const later = (fn, ms) => restPill.timers.push(setTimeout(fn, ms));
+  const showGo = () => {
+    restPill.anims.forEach(a => { try { a.cancel(); } catch (e) { /* ignoré */ } }); restPill.anims = [];
+    pill.className = 'rest-pill go entre';
+    void pill.offsetWidth;
+    pill.classList.remove('entre');
+    later(() => pill.classList.add('calme'), 3000);
+    later(retract, 3000);
+  };
+  const retract = () => {
+    if (restPill.state !== 'red') return;
+    if (reduced || !btn || !btn.offsetWidth) { restPillClose(); return; }
+    restPill.state = 'closing';
+    if (btn) btn.inert = false;
+    wp.classList.remove('rest-open');
+    const a = pill.animate([{ clipPath: 'inset(0px 0px 0px 0px round 999px)', opacity: 1 }, { opacity: 1, offset: 0.6 }, { clipPath: restPillButtonClip(wp, btn), opacity: 0 }],
+      { duration: 500, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+    restPill.anims.push(a);
+    restPill.anims.push(pill.querySelector('.rp-go').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }));
+    a.onfinish = () => { if (restPill.state === 'closing') restPillClose(); };
+  };
+  if (reduced) { showGo(); return; }
+  const red = getComputedStyle(pill).getPropertyValue('--accent-c').trim() || '#C62B35';
+  const D = 900, waves = pill.querySelector('.rp-waves');
+  restPill.anims.push(waves.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-58px)' }], { duration: D, easing: 'ease-in-out', fill: 'forwards' }));
+  waves.querySelectorAll('i').forEach(w => restPill.anims.push(w.animate([{}, { backgroundColor: 'rgba(31, 157, 92, .6)', offset: 0.35 }, { backgroundColor: 'rgba(240, 140, 60, .85)', offset: 0.7 }, { backgroundColor: red }], { duration: D, fill: 'forwards' })));
+  restPill.anims.push(pill.animate([{ backgroundColor: 'transparent' }, { backgroundColor: 'transparent', offset: 0.75 }, { backgroundColor: red }], { duration: D, fill: 'forwards' }));
+  pill.querySelectorAll('.rp-ring, .rp-lab, .rp-num').forEach(x => restPill.anims.push(x.animate([{ opacity: 1 }, { opacity: 0 }], { duration: D / 2, fill: 'forwards' })));
+  later(showGo, D);
+}
+
+window.addEventListener('resize', () => { if (restPill.state === 'open') restPillRing(restPill.lastFraction || 0); });
+
 function runRestTimer(endTime) {
   const btn = document.getElementById('timer-btn');
   if (restTimerInterval) clearInterval(restTimerInterval);
@@ -48,6 +168,11 @@ function runRestTimer(endTime) {
 
   const startTime = Date.now();
   const totalDuration = endTime - startTime;
+  // 1.8.261 : durée totale gardée pour un retour sur l'app pendant la pause (le trait reprend où il en est)
+  const total = parseInt(localStorage.getItem('rest_total_ms'), 10) || totalDuration;
+  const fractionAt = now => total > 0 ? Math.max(0, (endTime - now) / total) : 0;
+  restPill.lastFraction = fractionAt(startTime);
+  restPillOpen(restPill.lastFraction, Math.max(0, Math.ceil((endTime - startTime) / 1000)));
 
   restTimerInterval = setInterval(() => {
     const now = Date.now();
@@ -57,11 +182,15 @@ function runRestTimer(endTime) {
 
     updateTimerDisplay(secondsRemaining);
     if (btn) btn.style.setProperty('--progress', `${Math.max(0, progressPercent)}%`);
+    restPill.lastFraction = fractionAt(now);
+    restPillTick(restPill.lastFraction, Math.max(0, Math.ceil((endTime - now) / 1000)));
 
     if (secondsRemaining <= 0) {
       clearInterval(restTimerInterval);
       restTimerInterval = null;
       localStorage.removeItem('rest_end_time');
+      localStorage.removeItem('rest_total_ms');
+      restPillFinish();
       if (btn) {
         btn.className = 'timer-btn finished';
         btn.style.setProperty('--progress', '0%');
@@ -114,6 +243,7 @@ function refreshRestTimerIdle() {
 
 // Retour à l'état initial du timer de repos (affichage « PAUSE / ADAPTATIVE »)
 function resetRestTimerUi() {
+  restPillClose();
   const btn = document.getElementById('timer-btn');
   const display = document.getElementById('timer-display');
   if (btn) {
@@ -135,12 +265,18 @@ function toggleRestTimer() {
     // Terminé (« GO ! ») : retour à l'état initial SANS relancer le chrono
     resetRestTimerUi();
   } else {
-    const duration = currentRestDuration();
-    const endTime = Date.now() + (duration * 1000);
-    localStorage.setItem('rest_end_time', endTime);
-    updateTimerDisplay(duration);
-    runRestTimer(endTime);
+    startRestTimer();
   }
+}
+
+// Lance la pause adaptative (bouton de pause ou série validée)
+function startRestTimer() {
+  const duration = currentRestDuration();
+  const endTime = Date.now() + (duration * 1000);
+  localStorage.setItem('rest_end_time', endTime);
+  localStorage.setItem('rest_total_ms', duration * 1000);
+  updateTimerDisplay(duration);
+  runRestTimer(endTime);
 }
 
 document.addEventListener('visibilitychange', () => {
@@ -152,6 +288,8 @@ document.addEventListener('visibilitychange', () => {
       
       if (now >= endTime) {
         localStorage.removeItem('rest_end_time');
+        localStorage.removeItem('rest_total_ms');
+        restPillClose(); // 1.8.261 : pause finie hors de l'app : directement « GO ! », sans la gélule rouge
         updateTimerDisplay(0);
         const btn = document.getElementById('timer-btn');
         if(btn) btn.className = 'timer-btn finished';
@@ -186,7 +324,8 @@ function startWorkoutTimer() {
       const m = Math.floor(workoutSeconds / 60);
       const s = workoutSeconds % 60;
       const el = document.getElementById('workout-duration-display');
-      if(el) {
+      // 1.8.251 : pendant une séance lancée, l'horloge commune du menu (refreshNavSeance) écrit cette durée
+      if (el && !(typeof seanceInProgress === 'function' && seanceInProgress())) {
         el.innerText = `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
       }
     };
@@ -343,7 +482,10 @@ function saveDraft() {
   try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch (e) {}
 }
 
-function restoreDraft(type) {
+// freshWeights (1.8.245, report ou annulation de la décharge en cours de séance) : une série ni cochée ni
+// retouchée prend la charge que le formulaire vient de proposer (charge normale, ou −20 % en décharge), au lieu
+// de garder celle du brouillon ; les séries faites et les valeurs saisies à la main restent telles quelles.
+function restoreDraft(type, freshWeights = false) {
   const d = readDraft();
   if (!d || d.type !== type) return false;
   const clean = v => String(v == null ? '' : v).replace(/[^0-9.,\-+]/g, '');
@@ -356,7 +498,13 @@ function restoreDraft(type) {
       const grid = item.querySelector('.sets-grid');
       const mode = exMode(item.dataset.ex);
       const durFirst = mode === 'dist' || mode === 'floors' || mode === 'time';
-      grid.innerHTML = saved.sets.map((s, i) => setRowHtml(item.dataset.ex, i + 1, durFirst ? cleanDuration(s.w) : clean(s.w), clean(s.r))).join('');
+      const fresh = freshWeights && !durFirst && mode !== 'reps'
+        ? [...grid.querySelectorAll('.set-row .weight-input')].map(w => w.value) : null;
+      const weightOf = (s, i) => {
+        if (!fresh || !fresh.length || s.done || s.aw) return s.w;
+        return fresh[Math.min(i, fresh.length - 1)]; // série ajoutée : comme la dernière proposée
+      };
+      grid.innerHTML = saved.sets.map((s, i) => setRowHtml(item.dataset.ex, i + 1, durFirst ? cleanDuration(s.w) : clean(weightOf(s, i)), clean(s.r))).join('');
       grid.querySelectorAll('.set-row').forEach((row, i) => {
         const s = saved.sets[i];
         const w = row.querySelector('.weight-input'), r = row.querySelector('.reps-input');

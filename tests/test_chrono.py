@@ -13,7 +13,8 @@ def check(name, ok, extra=''):
 def chrono(pg):
     """Texte du chrono ; au repos (1.7.18 : « PAUSE / ADAPTATIVE » sans durée), « PAUSE m:ss » d'après l'aria-label
     (la durée qui sera lancée)."""
-    txt = pg.inner_text('#timer-display')
+    # 1.8.261 : pendant le décompte, le bouton est caché sous la gélule du bandeau : texte lu sans tenir compte de l'affichage
+    txt = pg.evaluate("document.getElementById('timer-display').textContent.trim()") if pg.evaluate("restPill.state !== 'closed'") else pg.inner_text('#timer-display')
     if txt.split() == ['PAUSE', 'ADAPTATIVE']:
         lab = pg.get_attribute('#timer-btn', 'aria-label') or ''
         return 'PAUSE ' + lab.split('(')[-1].rstrip(')') if '(' in lab else 'PAUSE ?'
@@ -74,8 +75,8 @@ with Srv() as base, sync_playwright() as p:
     fin2 = int(pg.evaluate("localStorage.getItem('rest_end_time')"))
     check('exercice changé pendant le décompte : le décompte continue, fin inchangée', txt2.startswith('1:2') and fin2 == fin, f'{txt2} fin identique={fin2 == fin}')
 
-    # arrêt : retour à « PAUSE » avec la durée de l'exercice ouvert (Presse = 2:00)
-    pg.click('#timer-btn'); pg.wait_for_timeout(100)
+    # arrêt : retour à « PAUSE » avec la durée de l'exercice ouvert (Presse = 2:00) ; 1.8.261 : on touche la gélule du bandeau
+    pg.click('#rest-pill'); pg.wait_for_timeout(100)
     check('arrêt : retour à PAUSE avec la durée de l\'exercice ouvert', chrono(pg) == 'PAUSE 2:00', chrono(pg))
     check('arrêt : plus d\'heure de fin mémorisée', pg.evaluate("localStorage.getItem('rest_end_time')") is None)
 

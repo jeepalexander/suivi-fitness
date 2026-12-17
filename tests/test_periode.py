@@ -45,7 +45,7 @@ with Srv() as base, sync_playwright() as p:
     ok('Jour : pas de défilement', fixed())
     pg.click('[data-period=month]'); pg.wait_for_timeout(500)
     ok('Semaine : le mois en cours par semaines (1–6, 7–13, 14–20, 21–27, 28–31), semaines à venir vides',
-       labels() == ['1–6', '7–13', '14–20', '21–27', '28–31'] and data() == [3000, None, None, None, None], (labels(), data()))
+       labels() == [['1–6', 'S49'], ['7–13', 'S50'], ['14–20', 'S51'], ['21–27', 'S52'], ['28–31', 'S53']] and data() == [3000, None, None, None, None], (labels(), data()))
     ok('Semaine : pas de défilement', fixed())
     pg.click('[data-period=semester]'); pg.wait_for_timeout(500)
     ok('Semestre : les 6 derniers mois (juil. à déc.) : 0, 0, 5000, 0, 7000, 3000', data() == [0, 0, 5000, 0, 7000, 3000] and len(labels()) == 6, data())

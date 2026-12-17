@@ -57,7 +57,8 @@ function heroCalendar(period = statsPeriod) {
     const mois = dayDate(m0).toLocaleDateString(uiLocale(), { month: 'long', timeZone: 'UTC' });
     for (let s = m0; s < m1;) {
       const e = Math.min(mondayNum(s) + 7, m1), a = dayDate(s).getUTCDate(), z = dayDate(e - 1).getUTCDate();
-      add(s, e, 'week', a === z ? String(a) : `${a}–${z}`, a === z ? `${a} ${mois}` : `${a} – ${z} ${mois}`);
+      // 1.8.239 (à sa demande) : numéro de semaine ISO sous les dates (« 1–6 » puis « S49 »)
+      add(s, e, 'week', [a === z ? String(a) : `${a}–${z}`, isoWeekLabel(s)], a === z ? `${a} ${mois}` : `${a} – ${z} ${mois}`);
       s = e;
     }
   } else {
@@ -77,7 +78,11 @@ function heroWatermark(period = statsPeriod) {
   if (period === 'year') return String(td.getUTCFullYear());
   if (period === 'semester') return getLang() === 'en' ? '6 mo.' : '6 mois';
   if (period === 'month') { const m = td.toLocaleDateString(uiLocale(), { month: 'short', timeZone: 'UTC' }); return m.charAt(0).toUpperCase() + m.slice(1); }
-  const t = new Date(Date.UTC(td.getUTCFullYear(), td.getUTCMonth(), td.getUTCDate())), k = t.getUTCDay() || 7;
+  return isoWeekLabel(periodTodayNum());
+}
+// Numéro de semaine ISO du jour donné (numéro de jour UTC) : « S50 » (« W50 » en anglais)
+function isoWeekLabel(num) {
+  const t = dayDate(num), k = t.getUTCDay() || 7;
   t.setUTCDate(t.getUTCDate() + 4 - k);
   const wk = Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / DAY_MS + 1) / 7);
   return (getLang() === 'en' ? 'W' : 'S') + wk;
@@ -111,9 +116,16 @@ function periodBuckets(firstNum, period = statsPeriod) {
 }
 
 function two(n) { return String(n).padStart(2, '0'); }
-// Légende sous le point : jour et semaine = « 07/12 » ; mois = « déc. » (l'année s'ajoute en janvier et au 1er point)
+// Légende sous le point : jour = « 07/12 » ; semaine = « 23–29/11 » ou « 30/11–06/12 » (1.8.233, à sa demande : le lundi seul
+// se lisait comme la date d'une séance) ; mois = « déc. » (l'année s'ajoute en janvier et au 1er point)
 function bucketTick(b, unit, first) {
   const d = dayDate(b.start);
+  if (unit === 'week') {
+    const e = dayDate(b.start + 6);
+    return d.getUTCMonth() === e.getUTCMonth()
+      ? `${two(d.getUTCDate())}–${two(e.getUTCDate())}/${two(e.getUTCMonth() + 1)}`
+      : `${two(d.getUTCDate())}/${two(d.getUTCMonth() + 1)}–${two(e.getUTCDate())}/${two(e.getUTCMonth() + 1)}`;
+  }
   if (unit !== 'month') return `${two(d.getUTCDate())}/${two(d.getUTCMonth() + 1)}`;
   const short = d.toLocaleDateString(uiLocale(), { month: 'short', timeZone: 'UTC' }).replace('.', '');
   const FR3 = { janv: 'jan', févr: 'fév', mars: 'mar', avr: 'avr', mai: 'mai', juin: 'jun', juil: 'jul', août: 'aoû', sept: 'sep', oct: 'oct', nov: 'nov', déc: 'déc' };
@@ -301,7 +313,7 @@ function regularityCardHtml() {
   // la phrase de fréquence se range dans les colonnes des autres lignes : le nombre à gauche, le reste à droite
   const [freqN, ...freqRest] = r.frequency.split(' '), freqLabel = freqRest.join(' ');
   const freqRow = r.frequency ? `<div class="reg-row reg-freq">${regIcon('freq')}<span class="reg-value">${freqN}</span><span class="reg-label">${freqLabel.charAt(0).toUpperCase() + freqLabel.slice(1)}</span></div>` : '';
-  return `<div class="card regularity-card"><h3 class="analysis-section-title">Régularité</h3>
+  return `<div class="card regularity-card"><h2 class="analysis-section-title">Régularité</h2>
     <p class="reg-period">${periodPhrase()}</p>
     <div class="reg-list">
       <div class="reg-row">${regIcon('count')}<span class="reg-value">${r.count}</span><span class="reg-label">${r.count > 1 ? 'Séances' : 'Séance'}</span></div>

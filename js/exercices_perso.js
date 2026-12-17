@@ -269,7 +269,7 @@ function customFormHtml() {
   // Saisie figée : on ne passe plus de la musculation au cardio ni l'inverse
   const groups = f.locked ? CUSTOM_GROUPS.filter(g => (g === 'Cardio') === cardio) : CUSTOM_GROUPS;
   return `
-    <div class="sheet-head"><h3 class="sheet-title">${editing ? 'Modifier l’exercice' : 'Nouvel exercice'}</h3></div>
+    <div class="sheet-head"><h2 class="sheet-title">${editing ? 'Modifier l’exercice' : 'Nouvel exercice'}</h2></div>
     <div class="add-list perso-form" id="perso-form">
       <p class="perso-label">Nom</p>
       <label class="add-search perso-name"><input id="perso-name" type="text" maxlength="${CUSTOM_NAME_MAX}" autocomplete="off" aria-label="Nom de l’exercice" value="${escapeHtml(f.name)}" data-oninput="setCustomName(this.value)"></label>
@@ -315,7 +315,7 @@ function backToAddSheet() {
   bindAddSheet();
   const search = document.getElementById('add-search');
   if (search) search.value = addSheet.query;
-  document.querySelectorAll('.add-chips .filter-btn').forEach(x => x.classList.toggle('active', x.dataset.f === addSheet.filter));
+  document.querySelectorAll('.add-chips .filter-btn').forEach(x => { x.classList.toggle('active', x.dataset.f === addSheet.filter); x.setAttribute('aria-pressed', x.dataset.f === addSheet.filter); });
   refreshAddSheet();
 }
 
@@ -431,9 +431,9 @@ function reassignListHtml() {
 
 function openReassignPicker(id, scope) {
   reassignState = { id, query: '', filter: 'Tous', scope: scope || null };
-  const chips = CATALOGUE_BY_ID[id].cardio ? '' : `<div class="add-chips" role="tablist">${EXERCISE_FILTERS.filter(f => f !== 'Cardio')
-    .map(f => `<button type="button" class="filter-btn${f === 'Tous' ? ' active' : ''}" data-f="${f}" data-onclick="setReassignFilter(this)">${f}</button>`).join('')}</div>`;
-  openSheet(`<div class="sheet-head"><h3 class="sheet-title">Réattribuer à…</h3></div>
+  const chips = CATALOGUE_BY_ID[id].cardio ? '' : `<div class="add-chips" role="group" aria-label="Filtrer les exercices">${EXERCISE_FILTERS.filter(f => f !== 'Cardio')
+    .map(f => `<button type="button" class="filter-btn${f === 'Tous' ? ' active' : ''}" data-f="${f}" aria-pressed="${f === 'Tous'}" data-onclick="setReassignFilter(this)">${f}</button>`).join('')}</div>`;
+  openSheet(`<div class="sheet-head"><h2 class="sheet-title">Réattribuer à…</h2></div>
     <label class="add-search">${SEARCH_SVG}<input id="reassign-search" type="search" placeholder="Rechercher un exercice" autocomplete="off" aria-label="Rechercher un exercice"></label>
     ${chips}
     <div class="add-list" id="reassign-list">${reassignListHtml()}</div>
@@ -444,7 +444,7 @@ function openReassignPicker(id, scope) {
 
 function setReassignFilter(btn) {
   reassignState.filter = btn.dataset.f;
-  btn.parentElement.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+  btn.parentElement.querySelectorAll('.filter-btn').forEach(b => { b.classList.toggle('active', b === btn); b.setAttribute('aria-pressed', b === btn); });
   const list = document.getElementById('reassign-list');
   list.innerHTML = reassignListHtml();
   list.scrollTop = 0;

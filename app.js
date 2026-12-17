@@ -168,6 +168,8 @@ function deloadMarksPlugin(flags, color) {
 if (typeof Chart !== 'undefined') {
   Chart.defaults.font.family = "'Figtree', system-ui, sans-serif";
   Chart.defaults.font.size = 13; // 12 par défaut, +1 comme le reste de l'interface
+  // 1.8.247 (accessibilité) : téléphone réglé sur « Supprimer les animations » : graphiques dessinés d'un coup
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) Chart.defaults.animation = false;
   // 1.8.140 : graduations et bulles des graphiques avec le point décimal, comme le reste de l'app
   Chart.defaults.scales.linear.ticks.callback = v => fmtNum(v, { maximumFractionDigits: 2 });
   Chart.defaults.plugins.tooltip.callbacks.label = c => `${c.dataset.label ? c.dataset.label + ' : ' : ''}${fmtNum(c.parsed.y, { maximumFractionDigits: 2 })}`;
@@ -189,6 +191,23 @@ if (typeof Chart !== 'undefined') {
       e.x /= k; e.y /= k;
       const a = chart.chartArea;
       if (a) args.inChartArea = e.x >= a.left && e.x <= a.right && e.y >= a.top && e.y <= a.bottom;
+    }
+  });
+  // 1.8.239 : l'axe vertical fixe (renderFixedYAxis) suit chaque redimensionnement du graphique
+  // 1.8.241 : à sa création, Chart.js mesure son cadre en pixels agrandis par le zoom de l'interface (231 px au lieu de 210),
+  // puis se corrige une image plus tard : courbe et chiffres sautaient au changement de période. On lui donne tout de suite
+  // la taille de mise en page de son cadre (clientWidth / clientHeight, sans le zoom).
+  Chart.register({
+    id: 'fixedYAxisSync',
+    afterInit(chart) {
+      const box = chart.canvas && chart.canvas.parentNode;
+      if (!box || !chart.options.responsive) return;
+      const w = box.clientWidth, h = box.clientHeight;
+      if (w > 0 && h > 0 && (Math.abs(chart.width - w) > 0.5 || Math.abs(chart.height - h) > 0.5)) chart.resize(w, h);
+    },
+    afterLayout(chart) {
+      const f = chart.$fixedYAxis;
+      if (f && chart.scales && chart.scales.y && typeof renderFixedYAxis === 'function') renderFixedYAxis(chart, f.boxId, f.fmt);
     }
   });
   Chart.defaults.color = CHART_COLORS.tick;
@@ -313,7 +332,7 @@ let lastUpdateCheck = 0;
 // 1.8.211 (co-auteur : Claude) : chaque écriture note la version qui l'a faite (`writtenBy`). Test et production partagent
 // le même stockage : une version plus ancienne qui trouve des données d'une version plus récente les affiche sans les
 // réécrire (ni sur l'appareil ni sur Drive), pour ne rien perdre de ce que la plus récente y a mis.
-const DATA_WRITER_VERSION = '1.8.232'; // mis à jour par tools/release.py, comme APP_VERSION de sw.js
+const DATA_WRITER_VERSION = '1.8.263'; // mis à jour par tools/release.py, comme APP_VERSION de sw.js
 let dataLockedBy = null; // version plus récente qui a écrit les données (null = écriture permise)
 function isNewerDataVersion(v) {
   if (typeof v !== 'string' || !/^\d+\.\d+\.\d+$/.test(v)) return false;
@@ -931,10 +950,11 @@ function cancelDeloadPostpone() {
   saveState();
   refreshDeloadUi();
 }
-// Les charges proposées dépendent du déload : on recrée le formulaire (le brouillon garde la saisie déjà faite)
+// Les charges proposées dépendent du déload : on recrée le formulaire (le brouillon garde la saisie déjà faite ;
+// 1.8.245 : les séries pas encore faites reprennent la charge proposée, normale après un report)
 function refreshDeloadUi() {
   saveDraft();
-  initWorkoutForm();
+  initWorkoutForm(null, true);
   if (document.body.dataset.tab === 'programme') renderProgramOverview();
 }
 

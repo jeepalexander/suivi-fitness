@@ -130,13 +130,7 @@ function toggleSetDone(btn) {
   // Si on a validé une série, relancer le timer de repos automatiquement
   if (done) {
     const timerBtn = document.getElementById('timer-btn');
-    if (timerBtn) {
-      const duration = currentRestDuration();
-      const endTime = Date.now() + (duration * 1000);
-      localStorage.setItem('rest_end_time', endTime);
-      updateTimerDisplay(duration);
-      runRestTimer(endTime);
-    }
+    if (timerBtn) startRestTimer(); // 1.8.261 : même lancement que le bouton (durée totale gardée pour la gélule)
   }
 
   saveDraft();
@@ -562,7 +556,7 @@ function renderSeanceHead(def, customSession) {
   }
 }
 
-function initWorkoutForm(customSession = null) {
+function initWorkoutForm(customSession = null, freshWeights = false) {
   resetWorkoutTimer();
   if(!state) return;
 
@@ -692,7 +686,7 @@ function initWorkoutForm(customSession = null) {
   }
 
   // Saisie en cours retrouvée après un rechargement (jamais en modification d'une ancienne séance)
-  if (!customSession && editingOriginalId === null) restoreDraft(def.draftKey);
+  if (!customSession && editingOriginalId === null) restoreDraft(def.draftKey, freshWeights);
 
   updateSetsProgress();
   updateStickyOffsets();

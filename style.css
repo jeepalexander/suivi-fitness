@@ -303,6 +303,62 @@ header h1 { font-family: var(--font-display); font-size: 44px; font-weight: 700;
 .timer-btn:not(.running):not(.finished) #timer-display { font-size: 13px; line-height: 1.05; letter-spacing: 0.02em; }
 .timer-btn.finished { background: var(--accent-c); border-color: var(--accent-c); color: var(--on-color); box-shadow: none; animation: pulse 0.8s infinite alternate; }
 
+/* 1.8.261 (co-auteur : Claude) : pause dans le bandeau. Au lancement du décompte, une gélule en verre givré s'ouvre depuis
+   le bouton de pause sur toute la largeur (séries, volume et barre de progression s'effacent) : « On se relaxe… reprise
+   dans 1:12 », deux vagues vertes lentes en bas, trait vert de 6 px qui fait le tour et se vide depuis le haut au milieu,
+   dans le sens des aiguilles d'une montre. À la fin, les vagues montent et remplissent la gélule en passant du vert au
+   rouge (0,9 s), puis « On continue – série suivante » en blanc sur rouge avec les nuées et le liseré de « C'est parti »
+   (en rouges), arrêtés au bout de 3 s ; la gélule se rétracte alors dans le bouton « GO ! » (inchangé). Maquettes et
+   réglages validés par elle les 16 et 17 déc. (dossier du projet pause-ligne/, v14). */
+.workout-progress { position: relative; }
+.workout-progress > .workout-progress-row .workout-counts, .workout-progress > .progress-track, .workout-progress .timer-btn { transition: opacity var(--t-normal) ease; }
+.workout-progress.rest-open > .workout-progress-row .workout-counts, .workout-progress.rest-open > .progress-track, .workout-progress.rest-open .timer-btn { opacity: 0; }
+.workout-progress.rest-open .timer-btn { visibility: hidden; transition: opacity var(--t-normal) ease, visibility 0s linear var(--t-normal); } /* « GO ! » pulse (opacité animée) : caché aussi */
+.rest-pill { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; padding: 0 21px; border: none; border-radius: 999px; overflow: hidden; isolation: isolate; cursor: pointer; color: var(--text); font: inherit;
+  background: linear-gradient(180deg, color-mix(in srgb, #fff 38%, transparent), color-mix(in srgb, #fff 12%, transparent) 70%, color-mix(in srgb, #fff 22%, transparent));
+  -webkit-backdrop-filter: blur(22px) saturate(1.15) brightness(.97); backdrop-filter: blur(22px) saturate(1.15) brightness(.97);
+  box-shadow: inset 0 2px 6px color-mix(in srgb, #fff 35%, transparent), inset 0 -8px 16px color-mix(in srgb, #000 6%, transparent), 0 8px 24px -8px rgba(0, 0, 0, .25); }
+:root[data-theme="dark"] .rest-pill { background: linear-gradient(180deg, color-mix(in srgb, #fff 18%, transparent), color-mix(in srgb, #fff 5%, transparent) 70%, color-mix(in srgb, #fff 10%, transparent)); box-shadow: inset 0 2px 6px color-mix(in srgb, #fff 14%, transparent), 0 8px 24px -8px rgba(0, 0, 0, .6); }
+.rest-pill[hidden] { display: none; }
+.rest-pill .rp-waves { position: absolute; left: 0; right: 0; top: 0; height: 128px; z-index: -1; pointer-events: none; }
+.rest-pill .rp-waves i { position: absolute; inset: 0; background: color-mix(in srgb, var(--success) 30%, transparent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 128' preserveAspectRatio='none'%3E%3Cpath d='M0 47 Q40 39 80 47 T160 47 V128 H0Z'/%3E%3C/svg%3E") 0 0 / 160px 128px repeat-x;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 128' preserveAspectRatio='none'%3E%3Cpath d='M0 47 Q40 39 80 47 T160 47 V128 H0Z'/%3E%3C/svg%3E") 0 0 / 160px 128px repeat-x;
+  animation: rp-vague 7s linear infinite; }
+.rest-pill .rp-waves i + i { top: -5px; background: color-mix(in srgb, var(--success) 18%, transparent); animation-duration: 11s; animation-direction: reverse; }
+@keyframes rp-vague { from { -webkit-mask-position: 0 0; mask-position: 0 0; } to { -webkit-mask-position: 160px 0; mask-position: 160px 0; } }
+.rest-pill .rp-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.rest-pill .rp-bar { fill: none; stroke: var(--success); stroke-linecap: round; }
+.rest-pill .rp-lab { position: relative; font-size: 15px; color: var(--text-muted); white-space: nowrap; }
+.rest-pill .rp-num { position: relative; font-family: var(--font-display); font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
+.rest-pill .rp-go { display: none; position: relative; font-family: var(--font-display); font-size: 21px; font-weight: 700; letter-spacing: .01em; color: #fff; white-space: nowrap; animation: rp-in .4s ease-out both; }
+@keyframes rp-in { from { opacity: 0; } to { opacity: 1; } }
+/* État rouge : mêmes nuées et liseré que « C'est parti » (mêmes durées), en rouges ; .calme les arrête (au bout de 3 s) */
+.rest-pill.go, :root[data-theme="dark"] .rest-pill.go { background: var(--accent-c); box-shadow: 0 2px 2px rgba(198, 43, 53, .45), 0 7px 10px -3px rgba(198, 43, 53, .5); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.rest-pill.go .rp-waves, .rest-pill.go .rp-ring, .rest-pill.go .rp-lab, .rest-pill.go .rp-num { display: none; }
+.rest-pill.go .rp-go { display: inline; }
+.rest-pill.go::before {
+  content: ""; position: absolute; inset: -20%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(38% 70% at var(--ax) var(--ay), color-mix(in srgb, var(--accent-c), #FFB36A 55%), transparent 70%),
+    radial-gradient(34% 80% at var(--bx) var(--by), color-mix(in srgb, var(--accent-c), #FF7FB0 60%), transparent 70%),
+    radial-gradient(45% 60% at var(--cx) var(--cy), color-mix(in srgb, var(--accent-c), #4A0008 45%), transparent 70%);
+  opacity: .8; filter: blur(4px); transition: opacity .6s ease;
+  animation: cp-ax 3.1s ease-in-out infinite alternate, cp-ay 4.3s ease-in-out infinite alternate,
+             cp-bx 5.9s ease-in-out infinite alternate, cp-by 3.7s ease-in-out infinite alternate,
+             cp-cx 4.9s ease-in-out infinite alternate, cp-cy 6.1s ease-in-out infinite alternate;
+}
+.rest-pill.go::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; padding: 2px;
+  background: conic-gradient(from var(--ang), transparent 0deg, color-mix(in srgb, var(--accent-c), #FFB36A 70%) 60deg, transparent 120deg, color-mix(in srgb, var(--accent-c), #FF7FB0 70%) 220deg, transparent 290deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  filter: blur(1.5px); transition: opacity .6s ease; animation: cp-ang 4.7s linear infinite;
+}
+.rest-pill.go.entre::before, .rest-pill.go.entre::after { opacity: 0; }
+.rest-pill.go.calme::before, .rest-pill.go.calme::after { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .rest-pill .rp-waves i, .rest-pill.go::before, .rest-pill.go::after, .rest-pill .rp-go { animation: none; } }
+
 @keyframes pulse {
   from { opacity: 1; transform: scale(1); }
   to { opacity: 0.7; transform: scale(1.05); }
@@ -330,6 +386,19 @@ nav button.active svg { stroke-width: 1.95; }
 /* Pastille quand une nouvelle version est prête (sur l'icône Historique) */
 nav button.has-update::after { content: ''; position: absolute; top: 7px; right: 7px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--card-bg); }
 nav button.active.has-update::after { right: 5px; top: 6px; }
+/* 1.8.256–1.8.260 : bouton actif « bombé » (neumorphisme), choisi par elle le 16 déc. : la surface du menu remonte jusqu'au bouton
+   (pseudo-élément flouté derrière lui, rogné par le menu), raccord par un trait fin. Sombre : menu gris, lumière blanche en haut à gauche ;
+   clair (1.8.260, réglé par elle dans l'outil « Réglage du menu bombé ») : menu anthracite #34343B → #26262C, gélule embossée
+   (ombre intérieure en haut, reflet blanc en bas, bord 2 px foncé → clair), galbe gris décalé vers la gauche, ombre en bas. */
+nav { overflow: hidden; background-image: linear-gradient(180deg, #34343B, #26262C); } /* la couleur de fond reste --surface (gris inversé) sous le dégradé */
+nav button.active::before { content: ''; position: absolute; inset: 0; border-radius: 999px; z-index: -1; pointer-events: none; filter: blur(4px); box-shadow: -5px -7px 0 3px #74747E, -5px -2px 0 6px rgba(82, 82, 91, 0.69), -5px 8px 0 4px #141418, -5px 3px 0 7px #202025; } /* galbe en ombres : elles ne font pas déborder le bouton */
+nav button.active { border: 2px solid transparent; background: linear-gradient(180deg, #FFFFFF 0%, #D4D4D4 51%, #F2F2F4 100%) padding-box, linear-gradient(180deg, rgba(43, 43, 43, 0.33), rgba(194, 194, 194, 0.33)) border-box;
+  box-shadow: inset 0 3px 5.5px rgba(0, 0, 0, 0.23), inset 0 -3px 4px rgba(255, 255, 255, 0.72), -5px -3px 6px rgba(110, 110, 122, 0.55), -5px 8px 12px rgba(0, 0, 0, 0.8); }
+:root[data-theme="dark"] nav { background-image: linear-gradient(180deg, #D6D8DF, #C4C7D0); }
+:root[data-theme="dark"] nav button.active { border: none; background: radial-gradient(120% 140% at 30% 20%, #3A3A42 0%, #1A1A1F 55%, #0B0B0D 100%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2), inset 0 -2px 3px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.35),
+    -6px -6px 16px #FFFFFF, -3px -3px 6px #FFFFFF, 0 0 5px 2px rgba(255, 255, 255, 0.85), 8px 9px 16px rgba(45, 35, 75, 0.5); }
+:root[data-theme="dark"] nav button.active::before { filter: blur(6px); box-shadow: -4px -5px 0 7px #FFFFFF, -2px -2px 0 9px #F6F7F9, 6px 7px 0 7px rgba(80, 70, 110, 0.45); }
 
 /* ============================================
    5. COMPOSANTS COMMUNS
@@ -501,7 +570,7 @@ select.filter-select { -webkit-appearance: none; appearance: none; padding-right
 .set-row.current .set-label { color: var(--text); }
 .set-row.done .set-label { color: var(--text-muted); }
 
-.set-input { -webkit-appearance: none; appearance: none; width: 100%; height: 56px; padding: 0 5px; background: var(--set-field); border: none; box-shadow: var(--set-field-ring); border-radius: var(--radius-field); color: var(--set-todo); font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; text-align: center; transition: border-color var(--t-normal) ease, background var(--t-normal) ease; -moz-appearance: textfield; }
+.set-input { -webkit-appearance: none; appearance: none; width: 100%; height: 56px; padding: 0 5px; background: var(--set-field); border: none; box-shadow: var(--set-field-ring); border-radius: var(--radius-field); color: var(--set-todo); font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; text-align: center; -moz-appearance: textfield; } /* 1.8.259 : plus de transition du fond : le texte changeait d'un coup et disparaissait un instant (clignotement à la validation) */
 .set-input::-webkit-outer-spin-button, .set-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .set-input:focus { outline: none; color: var(--text); box-shadow: inset 0 0 0 2px var(--primary); }
 .set-input.active-input { color: var(--text); }
@@ -1074,16 +1143,24 @@ body[data-pview="aide"] #app-wallpaper::after, body[data-pview="detail"] #app-wa
 :root[data-wallpaper="rack"] #app-wallpaper { background-image: url('wallpapers/rack.jpg'); background-position: center 50%; }
 :root[data-wallpaper="slamball"] #app-wallpaper { background-image: url('wallpapers/slamball.jpg'); background-position: center 45%; } /* 1.8.38 */
 :root[data-wallpaper="frontsquat"] #app-wallpaper { background-image: url('wallpapers/frontsquat.jpg'); background-position: 75% center; }   /* 1.7.94 */
-:root[data-wallpaper="suspension"] #app-wallpaper { background-image: url('wallpapers/suspension.jpg'); background-position: right center; }
-:root[data-wallpaper="wod"] #app-wallpaper { background-image: url('wallpapers/wod.jpg'); background-position: center 62%; }
+/* 1.8.236 : 6 nouveaux fonds ; Suspension et Carnet WOD retirés */
+:root[data-wallpaper="minimal"] #app-wallpaper { background-image: url('wallpapers/minimal.jpg'); background-position: center center; }
+:root[data-wallpaper="saut"] #app-wallpaper { background-image: url('wallpapers/saut.jpg'); background-position: center center; }
+:root[data-wallpaper="desert"] #app-wallpaper { background-image: url('wallpapers/desert.jpg'); background-position: 60% center; }
+:root[data-wallpaper="kbrouge"] #app-wallpaper { background-image: url('wallpapers/kbrouge.jpg'); background-position: 30% center; }
+:root[data-wallpaper="doree"] #app-wallpaper { background-image: url('wallpapers/doree.jpg'); background-position: center center; }
+:root[data-wallpaper="turquoise"] #app-wallpaper { background-image: url('wallpapers/turquoise.jpg'); background-position: 45% center; }
 /* Page Fond d'écran (1.7.19) : voile de l'accueil Programmes, pour voir le fond choisi */
 body[data-tab="fond"] #app-wallpaper::after { background: var(--veil-home); }
 :root[data-wallpaper] header, :root[data-wallpaper] .ed-row { background: transparent; }
 /* Séance (1.7.18, planche 22a) : en-tête fixe sur fond uni, l'image ne se voit que sous les exercices */
 :root[data-wallpaper] body[data-tab="seance"] header { background: var(--bg); }
 /* Tuile du programme (ou de la séance libre) active : légèrement transparente, l'image floutée dessous (1.7.8) */
-:root[data-wallpaper] .prog-tile { background: color-mix(in srgb, var(--pill-bg) 84%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-:root[data-wallpaper] .prog-tile.libre { background: color-mix(in srgb, var(--sand) 84%, transparent); }
+:root[data-wallpaper] .prog-tile { background: color-mix(in srgb, var(--pill-bg) 60%, transparent); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); } /* 1.8.246 : 60 % et 4 px (1.8.235 : 72 % ; avant : 84 % et 8 px), réglé par elle avec l'outil « Transparence des tuiles » */
+:root[data-wallpaper] .prog-tile.libre { background: color-mix(in srgb, var(--sand) 60%, transparent); }
+/* 1.8.235 (60 % depuis la 1.8.246) : tuiles en mémoire aussi transparentes (avant opaques), mêmes valeurs que la tuile active, en clair et en sombre */
+:root[data-wallpaper] .mem-tile { background: color-mix(in srgb, var(--pill-bg) 60%, transparent); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+:root[data-wallpaper] .mem-tile.libre { background: color-mix(in srgb, var(--sand) 60%, transparent); }
 
 /* En-tête : bouton retour à gauche du titre, sur la page Fond d'écran seulement */
 .page-title-row { display: flex; align-items: center; gap: 13px; min-width: 0; } /* 1.7.74 : 12 px entre l'icône (ou la flèche retour) et le titre, comme la ligne de la séance et l'éditeur */
@@ -1224,6 +1301,28 @@ body[data-tab="seance"] #page-title { overflow-wrap: anywhere; }
   100% { transform: translate(-2px, -30px) scale(1.05); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .bmc-steam { display: none; } }
+/* 1.8.254 (co-auteur : Claude) : « Offrir un café » s'anime comme « C'est parti » (nuées qui dérivent au hasard, liseré qui tourne),
+   blanc et café #8B5A2B (1.8.255 : couleurs validées par elle dans l'outil « Couleurs du bouton café » : nuées 54 %, liseré 65 %) ; mêmes @property et @keyframes cp-* (après « .prog-tile .btn-start »). La fumée garde son débordement :
+   pas d'overflow: hidden, les nuées restent dans la gélule (inset: 0, sans flou). */
+.support-btn { position: relative; isolation: isolate; }
+.support-btn::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+  background:
+    radial-gradient(30% 90% at var(--ax) var(--ay), rgba(255, 255, 255, 0.54), transparent 70%),
+    radial-gradient(26% 100% at var(--bx) var(--by), rgba(139, 90, 43, 0.43), transparent 70%),
+    radial-gradient(36% 80% at var(--cx) var(--cy), rgba(255, 255, 255, 0.3), transparent 70%);
+  animation: cp-ax 3.1s ease-in-out infinite alternate, cp-ay 4.3s ease-in-out infinite alternate,
+             cp-bx 5.9s ease-in-out infinite alternate, cp-by 3.7s ease-in-out infinite alternate,
+             cp-cx 4.9s ease-in-out infinite alternate, cp-cy 6.1s ease-in-out infinite alternate;
+}
+.support-btn::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; padding: 2px;
+  background: conic-gradient(from var(--ang), transparent 0deg, #FFFFFF 60deg, transparent 120deg, #8B5A2B 220deg, transparent 290deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  filter: blur(1px); opacity: 0.65; animation: cp-ang 4.7s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) { .support-btn::before, .support-btn::after { animation: none; } }
 
 /* ============================================
    VOLETS DE CONFIRMATION ET MESSAGES (1.7.29, remplacent confirm / alert)
@@ -1272,7 +1371,7 @@ body[data-tab="seance"] #page-title { overflow-wrap: anywhere; }
 /* 1.7.84 : fiche d'un exercice (appui long sur son image) — au-dessus des volets, mêmes styles de volet */
 .fiche-overlay { z-index: var(--z-ask); }
 .sheet.tall.fiche-sheet { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; } /* 1.7.86 : la fiche défile au doigt (.sheet.tall la bloquait) */
-.fiche-overlay, .fiche-overlay * { touch-action: pan-y; } /* 1.8.118 : pas de zoom à deux doigts ni de double toucher sur la fiche, seul le défilement vertical reste */
+/* 1.8.249 : la fiche se zoome à deux doigts (règle pan-y de la 1.8.118 retirée, son choix) */
 .fiche-sheet > * { flex-shrink: 0; }
 .sheet.tall.fiche-sheet { position: relative; }
 .fiche-close { position: absolute; top: 16px; right: var(--gutter); z-index: var(--z-raised); } /* 1.7.87 : croix en haut à droite, défile avec la fiche */
@@ -1323,6 +1422,43 @@ body.onboarding #app-title, body.onboarding nav, body.onboarding #settings-btn {
 .prog-greet-hello { overflow-wrap: anywhere; }
 .prog-sep { display: block; width: 50%; height: 0; margin: 13px auto 0; border: none; border-top: 1px solid var(--text-muted); opacity: 0.5; } /* 1.8.62 : demi-ligne entre « Tes autres programmes… » et l'astuce */
 .prog-tile .btn-start { width: auto; height: 56px; padding: 0 21px; border-radius: 999px; background: var(--success); color: var(--on-success); box-shadow: 0 2px 2px rgba(11, 122, 67, 0.45), 0 7px 10px -3px rgba(11, 122, 67, 0.5); font-family: var(--font-body); font-size: 17px; font-weight: 700; }
+/* 1.8.250 (co-auteur : Claude) : « C'est parti » s'anime façon IA : trois nuées de verts (citron, menthe, vert profond)
+   dérivent au hasard sous le texte (six mouvements de durées différentes) et un liseré lumineux tourne sur le bord.
+   Pas pendant une séance en cours (durée affichée) ; immobile si le téléphone demande moins d'animations. */
+@property --ax { syntax: '<percentage>'; inherits: false; initial-value: 15%; }
+@property --ay { syntax: '<percentage>'; inherits: false; initial-value: 30%; }
+@property --bx { syntax: '<percentage>'; inherits: false; initial-value: 80%; }
+@property --by { syntax: '<percentage>'; inherits: false; initial-value: 70%; }
+@property --cx { syntax: '<percentage>'; inherits: false; initial-value: 50%; }
+@property --cy { syntax: '<percentage>'; inherits: false; initial-value: 100%; }
+.prog-tile .btn-start:not(.running) { position: relative; overflow: hidden; isolation: isolate; }
+.prog-tile .btn-start:not(.running)::before {
+  content: ""; position: absolute; inset: -20%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(38% 70% at var(--ax) var(--ay), color-mix(in srgb, var(--success), #E8FF6A 55%), transparent 70%),
+    radial-gradient(34% 80% at var(--bx) var(--by), color-mix(in srgb, var(--success), #6FF7D8 60%), transparent 70%),
+    radial-gradient(45% 60% at var(--cx) var(--cy), color-mix(in srgb, var(--success), #003D22 45%), transparent 70%);
+  opacity: 0.8; filter: blur(4px);
+  animation: cp-ax 3.1s ease-in-out infinite alternate, cp-ay 4.3s ease-in-out infinite alternate,
+             cp-bx 5.9s ease-in-out infinite alternate, cp-by 3.7s ease-in-out infinite alternate,
+             cp-cx 4.9s ease-in-out infinite alternate, cp-cy 6.1s ease-in-out infinite alternate;
+}
+@keyframes cp-ax { 0% { --ax: 10%; } 40% { --ax: 55%; } 100% { --ax: 30%; } }
+@keyframes cp-ay { 0% { --ay: 20%; } 60% { --ay: 85%; } 100% { --ay: 40%; } }
+@keyframes cp-bx { 0% { --bx: 90%; } 50% { --bx: 35%; } 100% { --bx: 70%; } }
+@keyframes cp-by { 0% { --by: 80%; } 35% { --by: 15%; } 100% { --by: 60%; } }
+@keyframes cp-cx { 0% { --cx: 40%; } 55% { --cx: 85%; } 100% { --cx: 15%; } }
+@keyframes cp-cy { 0% { --cy: 95%; } 45% { --cy: 30%; } 100% { --cy: 75%; } }
+@property --ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.prog-tile .btn-start:not(.running)::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; padding: 2px;
+  background: conic-gradient(from var(--ang), transparent 0deg, color-mix(in srgb, var(--success), #E8FF6A 70%) 60deg, transparent 120deg, color-mix(in srgb, var(--success), #6FF7D8 70%) 220deg, transparent 290deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  filter: blur(1.5px); animation: cp-ang 4.7s linear infinite;
+}
+@keyframes cp-ang { to { --ang: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .prog-tile .btn-start::before, .prog-tile .btn-start::after { animation: none; } }
 .recv-pen + .btn { margin-top: 0; } /* 1.8.62 : une seule marge sous le champ du lien */
 .sheet .recv-pen { margin-bottom: 8px; } /* 1.8.120 : « Télécharger le programme » collé au champ du lien */
 .sheet .recv-scan { margin: 0; } /* 1.8.120 : « Scanner un QR code » en premier, bouton principal */
@@ -1572,7 +1708,7 @@ body[data-pview="detail"] .aide-sessions.libre .aide-line { top: -16px; bottom: 
 /* 1.8.97 (co-auteur : Claude) : « En mémoire » repliable, flèche vers le bas en bout de ligne (vers le haut quand la liste est ouverte) */
 .mem-toggle { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0; border: none; background: none; color: inherit; font: inherit; font-family: var(--font-display); font-size: 22px; font-weight: 700; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .mem-toggle-label { flex: 1; font-family: var(--font-display); }
-.mem-chevron { display: flex; color: var(--text-muted); transform: rotate(90deg); transition: transform var(--t-fast) ease; }
+.mem-chevron { display: flex; color: var(--text); transform: rotate(90deg); transition: transform var(--t-fast) ease; }
 .mem-chevron svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .mem-toggle[aria-expanded="true"] .mem-chevron { transform: rotate(-90deg); }
 .mem-list[hidden] { display: none; }
@@ -1583,9 +1719,9 @@ body[data-pview="detail"] .aide-sessions.libre .aide-line { top: -16px; bottom: 
    vert sur un cercle vert pâle quand un programme est actif, gris sinon */
 .prog-weight { flex: none; position: relative; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; color: var(--neutral); }
 .prog-weight svg { position: relative; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.prog-weight.on { color: var(--live); }
-.prog-weight.on::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: color-mix(in srgb, var(--live) 28%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--live) 28%, transparent); } /* halo de 28 px sans déborder de la case */
-.prog-weight.on svg { filter: drop-shadow(0 0 1.5px var(--live-glow)); }
+/* 1.8.252 (co-auteur : Claude) : haltère et flèche de « En mémoire » en noir (--text) comme la boîte d'archive : le vert se voyait mal ;
+   1.8.253 : sans le rond vert pâle derrière l'haltère */
+.prog-weight.on { color: var(--text); }
 /* 1.8.114 : pendant une séance, point vert clignotant et durée à la place de « Programmes » dans le menu */
 .nav-live[hidden] { display: none; }
 .nav-live { flex: none; width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--live) 28%, transparent); }
@@ -1883,3 +2019,12 @@ body.meta-on[data-tab="progression"] #period-bar .seg-group { display: none; }  
 /* 1.8.229 (co-auteur : Claude) : Méta-analyse, « À ce rythme… » : blocs Vitesse / Régularité et alerte de bond */
 .meta-vitesse { margin: 4px 0 8px; }
 .meta-bond { font-size: 15px; line-height: 1.35; color: var(--warn); margin: 0 0 8px; }
+/* 1.8.247 (co-auteur : Claude, accessibilité) : téléphone réglé sur « Supprimer les animations » : plus de mouvement
+   (ouverture des volets, clignotements, fondus) ; tout arrive directement dans son état final. Rien ne change sinon. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
+}
+#app-scroll:focus-visible, .pc-scroll:focus-visible, .hero-scroll:focus-visible { outline-offset: -2px; } /* 1.8.247 : anneau du clavier dans la zone qui défile (au clavier seulement) */
+/* 1.8.249 (co-auteur : Claude, accessibilité, son choix du 15 déc.) : le zoom à deux doigts est permis (viewport sans
+   user-scalable=no), fiches comprises ; le double toucher ne zoome jamais (boutons + / − ou coches touchés vite). */
+* { touch-action: manipulation; }

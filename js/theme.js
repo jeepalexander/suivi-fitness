@@ -71,28 +71,32 @@ function initTheme() {
 const WALLPAPER_KEY = 'h49_wallpaper';
 // 1.7.94 : rangés par style ; Traction retiré (un fond retiré ramène à « Aucun ») ; Squat avant, Suspension, Carnet WOD ajoutés
 const WALLPAPERS = [
-  // Illustrations
-  { id: 'frontsquat', name: 'Squat avant', pos: '75% center' },
-  // Clairs
-  { id: 'salle', name: 'Salle blanche', pos: 'right center' },
-  { id: 'halteres', name: 'Haltères', pos: 'center 45%' },
-  { id: 'barre', name: 'Barre', pos: 'center 55%' },
-  { id: 'kettlebell', name: 'Kettlebell', pos: 'center 45%' },
-  // Ambiance de salle
+  // 1.8.236 : 6 fonds ajoutés (Épure, Saut, Désert, Briques, Salle dorée, Turquoise),
+  // Suspension et Carnet WOD retirés (texte « CROSSFIT ») : qui les avait passe à « Bienvenue » (js/demarrage.js)
+  // Avec personnage (1.8.236, ordre choisi par elle : personnages, salles seules, gros plans)
   { id: 'bienvenue', name: 'Bienvenue', pos: 'center center' }, // 1.8.72 : dernière image du film d'accueil
-  { id: 'ratelier', name: 'Râtelier', pos: 'center 60%' },
-  { id: 'suspension', name: 'Suspension', pos: 'right center' },
-  { id: 'wod', name: 'Carnet WOD', pos: 'center 62%' },
-  { id: 'cordes', name: 'Cordes', pos: 'center 50%' },
   { id: 'fente', name: 'Fente', pos: '45% center' },
-  // Gros plans sombres
+  { id: 'saut', name: 'Saut', pos: 'center center' },
+  { id: 'desert', name: 'Désert', pos: '60% center' },
+  { id: 'frontsquat', name: 'Squat avant', pos: '75% center' },
+  { id: 'salle', name: 'Salle blanche', pos: 'right center' },
+  { id: 'cordes', name: 'Cordes', pos: 'center 50%' },
+  { id: 'turquoise', name: 'Turquoise', pos: '45% center' },
+  // Salles seules
+  { id: 'kbrouge', name: 'Briques', pos: '30% center' },
+  { id: 'doree', name: 'Salle dorée', pos: 'center center' },
+  { id: 'minimal', name: 'Épure', pos: 'center center' },
+  { id: 'ratelier', name: 'Râtelier', pos: 'center 60%' },
+  { id: 'barre', name: 'Barre', pos: 'center 55%' },
+  { id: 'geometrie', name: 'Géométrie', pos: 'center 50%' },
+  // Gros plans
+  { id: 'kettlebell', name: 'Kettlebell', pos: 'center 45%' },
+  { id: 'halteres', name: 'Haltères', pos: 'center 45%' },
   { id: 'squat', name: 'Squat', pos: 'center 40%' },
   { id: 'poigne', name: 'Poigne', pos: 'center 40%' },
   { id: 'disques', name: 'Disques', pos: 'center 50%' },
   { id: 'rack', name: 'Rack', pos: 'center 50%' },
   { id: 'slamball', name: 'Slam ball', pos: 'center 45%' }, // 1.8.38 : Eduardo Cano (Unsplash)
-  // Graphiques et couleurs vives
-  { id: 'geometrie', name: 'Géométrie', pos: 'center 50%' },
   { id: 'none', name: 'Aucun' }
 ];
 
@@ -123,8 +127,6 @@ function applyWallpaper() {
   const cur = WALLPAPERS.find(w => w.id === id);
   const name = document.getElementById('wallpaper-row-name');
   if (name) name.textContent = cur.name;
-  const row = document.getElementById('wallpaper-row');
-  if (row) row.setAttribute('aria-label', 'Fond d\'écran : ' + cur.name + '. Changer');
   const img = document.getElementById('wallpaper-row-img');
   if (img) {
     if (id === 'none') { img.hidden = true; img.removeAttribute('src'); }
@@ -149,7 +151,7 @@ function renderWallpaperGrid() {
   if (!grid) return;
   const cur = getWallpaper();
   grid.innerHTML = WALLPAPERS.map(w => `
-    <li><button type="button" class="wallpaper-opt" role="radio" data-wallpaper="${w.id}" aria-checked="${w.id === cur}" data-onclick="setWallpaper('${w.id}')">
+    <li role="none"><button type="button" class="wallpaper-opt" role="radio" data-wallpaper="${w.id}" aria-checked="${w.id === cur}" data-onclick="setWallpaper('${w.id}')">
       <span class="wallpaper-thumb">${w.id === 'none' ? '' : `<img src="${wallpaperThumb(w.id)}" alt="" loading="lazy" style="object-position:${w.pos}">`}<span class="wallpaper-check">${CHECK_SVG}</span></span>
       <span class="wallpaper-name">${w.name}</span>
     </button></li>`).join('');
@@ -192,7 +194,7 @@ function openInviteSheet() {
   // un partage abandonné restait en attente et bloquait ensuite les menus de choix et le choix de fichier.
   const url = appShareUrl();
   openSheet(`
-    <h3 class="sheet-title small">Inviter quelqu'un</h3>
+    <h2 class="sheet-title small">Inviter quelqu'un</h2>
     <p class="sheet-text center">Scanne ce QR code avec l'appareil photo de son téléphone pour ouvrir l'application.</p>
     <div class="invite-qr">${inviteQrSvg(url)}</div>
     <p class="invite-link">${escapeHtml(url)}</p>

@@ -150,8 +150,12 @@ const TEXTES_EN = {
  "Barre": "Barbell",
  "Bienvenue": "Welcome",
  "Râtelier": "Rack of weights",
- "Suspension": "Hanging",
- "Carnet WOD": "WOD notebook",
+ "Épure": "Pure",
+ "Saut": "Jump",
+ "Désert": "Desert",
+ "Briques": "Bricks",
+ "Salle dorée": "Golden gym",
+ "Turquoise": "Turquoise",
  "Cordes": "Ropes",
  "Fente": "Lunge",
  "Poigne": "Grip",
@@ -573,6 +577,7 @@ const TEXTES_EN = {
  "série": "set",
  "PAUSE": "ADAPTIVE",
  "ADAPTATIVE": "REST",
+ "On se relaxe… reprise dans": "Taking a breather… back in", "On continue – série suivante": "Let's go – next set", "Arrêter la pause": "Stop the rest",
  "Durée :": "Time:", "Volume cumulé :": "Total volume:",
  "Durée": "Time",
  "Réps": "Reps",
@@ -654,6 +659,15 @@ const TEXTES_EN = {
  "Restaurer une sauvegarde ?": "Restore a backup?",
  "Restaurer quand même": "Restore anyway",
  "Copie de la semaine": "Weekly copy",
+ // 1.8.247 : accessibilité (noms lus par les lecteurs d'écran)
+ "Saisie rapide": "Quick entry",
+ "Filtrer les exercices": "Filter exercises",
+ "Type de graphique": "Chart type",
+ "Mesure affichée": "Displayed measure",
+ "Graphique du volume, défile de côté": "Volume chart, scrolls sideways",
+ "Graphique par exercice, défile de côté": "Exercise chart, scrolls sideways",
+ "Graphique cardio, défile de côté": "Cardio chart, scrolls sideways",
+ "Graphique du poids, défile de côté": "Weight chart, scrolls sideways",
 };
 
 const pl = (n, w) => `${n} ${w}${+n > 1 ? 's' : ''}`;
@@ -769,7 +783,8 @@ const MOTIFS_EN = [
   [/^Demander « (.+) »$/, m => `Request “${m[1]}”`],
   [/^Objectif : (.+)$/, (m, t) => `Goal: ${t(m[1])}`],
   [/^Aller à (.+)$/, (m, t) => `Go to ${t(m[1])}`],
-  [/^Séance en cours, (.+)$/, m => `Workout in progress, ${m[1]}`]
+  [/^Séance en cours, (.+)$/, m => `Workout in progress, ${m[1]}`],
+  [/^Reprendre la séance en cours, (.+)$/, m => `Resume the workout in progress, ${m[1]}`]
 ];
 
 const JOURS_EN = { Lun: 'Mon', Mar: 'Tue', Mer: 'Wed', Jeu: 'Thu', Ven: 'Fri', Sam: 'Sat', Dim: 'Sun' };
@@ -988,17 +1003,23 @@ Object.assign(TEXTES_EN, {
 // 1.8.204 : page de présentation et écran du prénom
 Object.assign(TEXTES_EN, {
   "Gratuite et sans compte": "Free, no account needed",
-  "Pas de publicité, pas de traceur, pas de version payante.": "No ads, no trackers, no paid version.",
   "Tes données restent à toi": "Your data stays yours",
-  "Sur ton téléphone et, si tu le veux, dans ton Google Drive. Tu peux toutes les récupérer.": "On your phone and, if you like, in your Google Drive. You can get all of it back.",
   "L’essentiel, pensé pour un usage facile": "The essentials, made easy to use",
-  "De gros boutons, faciles à toucher, même en plein effort. Et tout marche sans réseau. Pas 5000 exercices dans lesquels te perdre : s’il en manque, les plus pertinents arriveront au fur et à mesure.": "Big buttons that are easy to tap, even mid-effort. And everything works offline. No 5,000 exercises to get lost in: if some are missing, the most relevant ones will be added over time.",
+  "Des fiches sourcées": "Exercise guides with sources",
   "Une pause adaptative": "An adaptive rest timer",
-  "Le temps de repos suit ton exercice et ton objectif, d’après des études scientifiques.": "Rest time follows your exercise and your goal, based on scientific studies.",
+  "Une décharge au bon moment": "A deload at the right time",
+  "Une méta-analyse de ta progression": "A meta-analysis of your progress",
   "Pour tous les goûts": "For every taste",
-  "Jolie et personnalisable : thème clair ou sombre, fond d’écran, silhouette homme ou femme au choix.": "Good-looking and customisable: light or dark theme, wallpaper, male or female figure, your choice.",
   "Entre amis, sans comparaison": "Friends, not rankings",
-  "Pas de classement, pas de malaise, mais tu peux partager tes programmes avec tes amis.": "No leaderboard, no awkwardness, but you can share your programs with friends.",
+  "Ni publicité, ni traceur, ni version payante.": "No ads, no trackers, no paid version.",
+  "Sur ton téléphone, ou dans ton Google Drive.": "On your phone, or in your Google Drive.",
+  "Gros boutons, et tout marche sans réseau.": "Big buttons, and it all works offline.",
+  "Le bon geste, les erreurs à ne pas commettre.": "The right technique, the mistakes to avoid.",
+  "Rien à faire, la durée s’adapte à l’exercice, basée sur les études.": "Nothing to do: the time adapts to the exercise, based on the studies.",
+  "Après 8, 12 ou 16 séances, 3 séances à −20 % pour récupérer.": "After 8, 12 or 16 workouts, 3 workouts at −20% to recover.",
+  "Une analyse fine de tes progrès basée sur ton âge.": "A close analysis of your progress based on your age.",
+  "Thème, fond d’écran, silhouette au choix.": "Theme, wallpaper and figure, your choice.",
+  "Pas de classement, des programmes à partager.": "No leaderboard, programs to share.",
   "Bienvenue dans": "Welcome to",
   "Faisons connaissance": "Let's get acquainted",
   "Commencer": "Get started"

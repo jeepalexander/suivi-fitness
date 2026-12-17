@@ -157,15 +157,21 @@
     const P = profil(), bw = latestBodyWeight();
     const age = P.naissance ? new Date().getFullYear() - P.naissance : null, coef = ageCoef(age);
     const TABLE = REPERES[P.sexe || 'h'];
-    const niveaux = !bw ? [] : Object.keys(TABLE).filter(n => ser[n]).map(n => {
+    // 1.8.247 (son choix, 15 déc.) : si le soulevé de terre roumain est celui de la routine actuelle (fait plus récemment
+    // que le classique), il prend sa place, avec les repères du classique abaissés de 25 % (écart moyen de charge entre les deux)
+    const RDL = 'Soulevé de terre roumain', SDT_CORR = 0.75;
+    const niveaux = !bw ? [] : Object.keys(TABLE).map(cle => {
+      const roumain = cle === 'Soulevé de terre' && ser[RDL] && (!ser[cle] || ser[RDL][ser[RDL].length - 1].n > ser[cle][ser[cle].length - 1].n);
+      return { cle, n: roumain ? RDL : cle, k: roumain ? SDT_CORR : 1 };
+    }).filter(x => ser[x.n]).map(({ cle, n, k }) => {
       const s = ser[n], best = Math.max(...s.slice(-6).map(p => p.v)), tractions = n === 'Tractions';
-      const rep = TABLE[n].map(t => (tractions ? Math.round(t / coef) : t / coef));
+      const rep = TABLE[cle].map(t => (tractions ? Math.round(t / coef) : t * k / coef));
       const ratio = tractions ? best : best / bw;
       let lv = 0; rep.forEach((t, i) => { if (ratio >= t) lv = i; });
       const pos = lv >= 4 ? 1 : (ratio - rep[lv]) / ((rep[lv + 1] - rep[lv]) || 1);
       const l6 = s.slice(-6).map(p => p.v), stable = Math.max(...l6.slice(-3)) <= Math.max(...l6.slice(0, 3)) * 1.02;
       const moy = tractions ? rep[2] : Math.round(rep[2] * bw / 2.5) * 2.5;
-      return { n, best, ratio, lv, pos: Math.max(0, Math.min(1, pos)), stable, moy, seances: s.length, reel: reel[n], longues: !!(reel[n] && reel[n].r > 12) };
+      return { n, best, ratio, lv, pos: Math.max(0, Math.min(1, pos)), stable, moy, seances: s.length, reel: reel[n], longues: !!(reel[n] && reel[n].r > 12), transpose: k !== 1 };
     });
     let pop = null;
     if (P.sexe && age && bw) {
@@ -313,7 +319,7 @@
         </div>`;
     }
     if (m.niveaux.length) {
-      html += `<h4 class="meta-h4">${L('Face aux pratiquants qui s’entraînent', 'Compared with people who train')}</h4><div class="meta-lvls">` + m.niveaux.map(x => {
+      html += `<h3 class="meta-h4">${L('Face aux pratiquants qui s’entraînent', 'Compared with people who train')}</h3><div class="meta-lvls">` + m.niveaux.map(x => {
         const tractions = x.n === 'Tractions', ok = x.lv >= 2;
         const val = tractions ? `${x.best} ${L('rép.', 'reps')}` : `${fmtNum(x.best)} kg<small> ${L('estimés', 'est.')}</small>`;
         const ratio = tractions ? L('au poids du corps', 'bodyweight') : `× ${fmtNum(Math.round(x.ratio * 100) / 100)} ${L('ton poids', 'your weight')}`;
@@ -331,7 +337,7 @@
     }
     if (m.pop) html += `<p class="analysis-note">${L('Âge de forme : la plus jeune tranche d’âge dont tu dépasses la moyenne, au développé couché et à la presse (normes de la population générale du Cooper Institute, mesurées sur machine guidée).', 'Fitness age: the youngest age group whose average you beat, on bench press and leg press (general-population norms from the Cooper Institute, measured on a guided machine).')}</p>`;
     const ajust = m.coef !== 1 ? L(`, ajustés à ${m.age} ans (${m.coef > 1 ? '−' : '+'}${fmtNum(Math.round(Math.abs(1 - 1 / m.coef) * 100))} %)`, `, adjusted to age ${m.age} (${m.coef > 1 ? '−' : '+'}${fmtNum(Math.round(Math.abs(1 - 1 / m.coef) * 100))} %)`) : '';
-    if (m.niveaux.length) html += `<p class="analysis-note">${L(`Barres : repères moyens de pratiquants ${sexe === 'f' ? 'femmes' : 'hommes'} de ton poids${ajust}, comparés à ta charge maximale estimée (1RM) ; le trait bleu marque leur moyenne. « Satisfaisant » : intermédiaire ou plus. Ces deux réponses restent sur ton téléphone.`, `Bars: average benchmarks of ${sexe === 'f' ? 'women' : 'men'} who train, at your weight${ajust}, compared with your estimated one-rep max (1RM); the blue line marks their average. “Good”: intermediate or better. These two answers stay on your phone.`)}</p>`;
+    if (m.niveaux.length) html += `<p class="analysis-note">${L(`Barres : repères moyens de pratiquants ${sexe === 'f' ? 'femmes' : 'hommes'} de ton poids${ajust}, comparés à ta charge maximale estimée (1RM) ; le trait bleu marque leur moyenne.${m.niveaux.some(x => x.transpose) ? ' Soulevé de terre roumain : repères du soulevé classique abaissés de 25 %, car c’est celui de ta routine actuelle.' : ''} « Satisfaisant » : intermédiaire ou plus. Ces deux réponses restent sur ton téléphone.`, `Bars: average benchmarks of ${sexe === 'f' ? 'women' : 'men'} who train, at your weight${ajust}, compared with your estimated one-rep max (1RM); the blue line marks their average.${m.niveaux.some(x => x.transpose) ? ' Romanian deadlift: conventional deadlift benchmarks lowered by 25 %, as it is the one in your current routine.' : ''} “Good”: intermediate or better. These two answers stay on your phone.`)}</p>`;
     return html;
   }
 
@@ -395,26 +401,26 @@
     const W = Math.max(240, Math.round((tab.clientWidth || document.documentElement.clientWidth) - 2 * 26));
     v.innerHTML = `
       <div class="card meta-hero">
-        <h3 class="analysis-section-title">${L('Force globale', 'Overall strength')} : ${pct(m.total)}</h3>
+        <h2 class="analysis-section-title">${L('Force globale', 'Overall strength')} : ${pct(m.total)}</h2>
         <p class="meta-hero-sub">${L(`depuis ta 1re séance, le ${court(m.first)}`, `since your first workout on ${court(m.first)}`)}</p>
         ${m.weeks.length >= 2 ? chartSvg(m, W) : ''}
         <div class="meta-legend"><span><i class="up"></i>${L('progression', 'progress')}</span><span><i class="flat"></i>${L('palier', 'plateau')}</span></div>
       </div>
       <div class="card">
-        <h3 class="analysis-section-title">${L('Ton parcours', 'Your journey')}</h3>
+        <h2 class="analysis-section-title">${L('Ton parcours', 'Your journey')}</h2>
         <div class="meta-phases">${phasesHtml(m)}</div>
         <p class="analysis-note">${L('Un palier, c’est au moins 2 semaines sans gagner 3 % ; un redécollage, la reprise qui suit. C’est normal : le corps progresse par marches.', 'A plateau is at least 2 weeks without gaining 3 %; a take-off is the climb that follows. That is normal: the body progresses in steps.')}</p>
       </div>
       <div class="card meta-niveau">
-        <h3 class="analysis-section-title">${m.bw ? L(`Ton niveau pour ${fmtNum(m.bw)} kg`, `Your level at ${fmtNum(m.bw)} kg`) : L('Ton niveau', 'Your level')}</h3>
+        <h2 class="analysis-section-title">${m.bw ? L(`Ton niveau pour ${fmtNum(m.bw)} kg`, `Your level at ${fmtNum(m.bw)} kg`) : L('Ton niveau', 'Your level')}</h2>
         ${niveauHtml(m)}
       </div>
       <div class="card meta-cardio-card">
-        <h3 class="analysis-section-title">${L('Ton cardio', 'Your cardio')}</h3>
+        <h2 class="analysis-section-title">${L('Ton cardio', 'Your cardio')}</h2>
         ${cardioHtml(m)}
       </div>
       <div class="card">
-        <h3 class="analysis-section-title">${L('À ce rythme…', 'At this rate…')}</h3>
+        <h2 class="analysis-section-title">${L('À ce rythme…', 'At this rate…')}</h2>
         ${rythmeHtml(m)}
       </div>`;
   }
@@ -464,7 +470,7 @@
     renderMeta();
   }
   function openCardioTestSheet() {
-    openSheet(`<h3 class="sheet-title">${L('Test de 12 minutes', '12-minute test')}</h3>
+    openSheet(`<h2 class="sheet-title">${L('Test de 12 minutes', '12-minute test')}</h2>
       <p class="sheet-text">${L('Après un bon échauffement, cours (ou marche vite) le plus loin possible en 12 minutes sur le tapis, sans pente. Note la distance affichée à la fin.', 'After a good warm-up, run (or walk fast) as far as you can in 12 minutes on the treadmill, with no incline. Enter the distance shown at the end.')}</p>
       <label class="ed-field meta-test-field"><input id="meta-test-m" type="number" inputmode="numeric" min="300" max="6000" placeholder="${L('Distance en mètres', 'Distance in metres')}" aria-label="${L('Distance en mètres', 'Distance in metres')}"><span class="meta-age-txt">m</span></label>
       <p id="meta-test-err" class="sheet-text small meta-test-err" hidden>${L('Entre une distance entre 300 et 6 000 m.', 'Enter a distance between 300 and 6,000 m.')}</p>

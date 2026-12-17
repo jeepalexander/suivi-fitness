@@ -8,6 +8,203 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.263] - 2026-12-17
+### Séance (co-auteur : Claude)
+- Nouveautés : phrase pour la pause dans le bandeau (1.8.261), « Nouvelle gélule de pause. », choisie par elle.
+- Maquette `prototype/` (autre session) effacée à sa demande, avant la production.
+- Test des contrastes : bouton actif bombé du menu écarté (fond en dégradé, non mesurable).
+
+---
+
+## [1.8.261] - 2026-12-17
+### Séance (co-auteur : Claude)
+- Pause dans le bandeau : quand le décompte démarre, une gélule en verre givré s'ouvre depuis le bouton de pause sur toute la largeur du bandeau (séries, volume et progression s'effacent le temps de la pause) : « On se relaxe… reprise dans 1:12 », deux vagues vertes lentes, trait vert de 6 px qui fait le tour et se vide depuis le haut. À la fin, les vagues montent et remplissent la gélule en passant au rouge (0,9 s), puis « On continue – série suivante » en blanc sur rouge avec l'animation de « C'est parti » (arrêtée au bout de 3 s), et la gélule se rétracte dans le bouton « GO ! » habituel. Toucher la gélule arrête la pause. Anglais, animations réduites et pause finie hors de l'app gérés. Maquettes validées par elle (v14). Nouveau test `test_pause_bandeau.py`.
+
+---
+
+## [1.8.260] - 2026-12-16
+### Menu (co-auteur : Claude)
+- Thème clair : onglet actif réglé à nouveau par elle dans l'outil : menu anthracite, gélule embossée (ombre intérieure en haut, reflet blanc en bas, bord 2 px), galbe gris décalé vers la gauche.
+
+---
+
+## [1.8.259] - 2026-12-16
+### Séance (co-auteur : Claude)
+- Validation d'une série : plus de clignotement des champs de poids et de répétitions de la série validée et de la suivante. Le fond des champs passait en fondu (0,25 s) alors que le texte changeait de couleur d'un coup : le chiffre disparaissait un instant (blanc sur blanc en clair, noir sur noir en sombre). Les champs changent maintenant d'un seul coup, comme la gélule de la série.
+
+---
+
+## [1.8.258] - 2026-12-16
+### Menu (co-auteur : Claude)
+- Thème clair : galbe de l'onglet actif retouché par elle dans l'outil (gris foncé en haut à gauche, reflet blanc léger en bas à droite, flou 8 px).
+
+---
+
+## [1.8.257] - 2026-12-16
+### Menu (co-auteur : Claude)
+- Thème clair : onglet actif du menu réglé par elle dans l'outil « Réglage du menu bombé » : menu noir → #454545, gélule gris clair embossée (ombre intérieure en haut, reflet blanc en bas), galbe flou avec reflet blanc en bas à droite. Sombre inchangé.
+
+---
+
+## [1.8.256] - 2026-12-16
+### Menu (co-auteur : Claude)
+- Bouton actif du menu « bombé » : la surface du menu remonte jusqu'au bouton (galbe), raccord par un trait fin ; sombre : menu gris dégradé et lumière blanche en haut à gauche ; clair : menu anthracite dégradé, relief gris, gélule blanche unie. Choisi par elle (essais A à F, 16 déc.).
+
+---
+
+## [1.8.255] - 2026-12-15
+### Réglages (co-auteur : Claude)
+- « Offrir un café » : couleurs de l'animation réglées par elle dans l'outil « Couleurs du bouton café » : nuées blanches (54 %, 30 %) et café #8B5A2B (43 %), liseré blanc et café à 65 %.
+
+---
+
+## [1.8.254] - 2026-12-15
+### Réglages (co-auteur : Claude)
+- « Offrir un café » s'anime comme « C'est parti » : nuées blanches qui dérivent au hasard sur le jaune et liseré blanc qui tourne (mêmes `@property` et `@keyframes cp-*`) ; la fumée de la tasse garde son débordement ; immobile si le téléphone demande moins d'animations. Demandé par elle (« plutôt des nuées blanches »).
+
+---
+
+## [1.8.253] - 2026-12-15
+### Programmes (co-auteur : Claude)
+- Haltère devant « Programme actif » sans le rond vert pâle (noir seul, comme la boîte d'archive). Demandé par elle.
+
+---
+
+## [1.8.252] - 2026-12-15
+### Programmes (co-auteur : Claude)
+- Haltère devant « Programme actif » et flèche de « En mémoire » en noir (`--text`, blanc cassé en sombre), comme la boîte d'archive : le vert de l'haltère et le gris de la flèche se voyaient mal selon le fond. Le rond vert pâle derrière l'haltère reste. Demandé par elle.
+
+---
+
+## [1.8.251] - 2026-12-15
+### Programmes (co-auteur : Claude)
+- Durée de la séance en cours : le menu et le bouton de la tuile changent de seconde ensemble. Une seule horloge (`refreshNavSeance`, `setTimeout` calé sur la seconde de départ de la séance) écrit les deux durées ; la tuile n'a plus sa propre minuterie (avant : deux `setInterval` lancés à des moments différents, jusqu'à près d'une seconde d'écart). Signalé par elle.
+
+---
+
+## [1.8.250] - 2026-12-15
+### Programmes (co-auteur : Claude)
+- Bouton « C'est parti » de la tuile du programme actif animé façon IA : trois nuées de verts (citron, menthe, vert profond) dérivent au hasard sous le texte (six mouvements de durées différentes, `@property`) et un liseré lumineux tourne sur le bord (4,7 s). Rien pendant une séance en cours (bouton avec la durée) ; immobile si le téléphone demande moins d'animations. Choisi par elle parmi six essais (vague, flux d'énergie, lueur façon IA).
+
+---
+
+## [1.8.249] - 2026-12-15
+### Accessibilité (co-auteur : Claude)
+- Zoom à deux doigts permis partout, fiches comprises (son choix, point 7 de la liste du 15 déc.) : viewport sans `maximum-scale=1` ni `user-scalable=no` ; blocage du pincer sur la fiche (1.8.118 : `touch-action: pan-y`, `touchmove` à deux doigts et `gesturestart` annulés) retiré.
+- Le double toucher ne zoome jamais (`* { touch-action: manipulation; }`) : + / −, coches et pavé de saisie touchés vite restent sans zoom. Rien ne change à l'écran sans zoom (32 écrans comparés). axe-core ne relève plus aucun défaut.
+
+---
+
+## [1.8.248] - 2026-12-15
+### Progression (co-auteur : Claude)
+- Méta-analyse, « Ton niveau » : si le soulevé de terre roumain est fait plus récemment que le classique (routine actuelle), il prend sa ligne, avec les repères du soulevé classique abaissés de 25 % ; une phrase de la note l'indique.
+
+---
+
+## [1.8.247] - 2026-12-15
+### Accessibilité (co-auteur : Claude)
+- Sans aucun changement à l'écran (32 écrans comparés au pixel près avant / après, clair et sombre). Demandé par elle (points 1 à 6 de la liste du 15 déc.) ; axe-core ne relève plus rien sur les 16 écrans, sauf le zoom interdit (point 7, pas fait).
+- Volets : chaque volet porte le nom de son titre (`nameDialog`, appelée par `openSheet`) ; saisie rapide nommée « Saisie rapide ».
+- Groupes de boutons : filtres de « Ajouter un exercice » et de « Réattribuer à… », séances A, B, C… de l'éditeur, Poids / Cardio du bloc violet, Charge max / Volume cumulé : rôle `group` et `aria-pressed` (plus de faux `tablist`).
+- Titres : nom de l'app en titre de niveau 1 (`role="heading"`), titres des cartes, des volets et des mois de l'historique en niveau 2 (au lieu de 3), « Face aux pratiquants… » de la méta-analyse en niveau 3 ; liste des fonds d'écran corrigée (`li role="none"`).
+- Noms lus = texte écrit : « C'est parti », lignes de l'historique, choix du programme des statistiques, ligne « Fond d'écran » des Réglages (commande vocale).
+- Zones qui défilent (graphiques de Progression, écran Trophées) atteignables au clavier (`tabindex="0"`), anneau du clavier dans la zone.
+- Graphiques (volume, exercice, cardio, poids) : résumé lu par les lecteurs d'écran (nombre de valeurs, début, fin, plus haut, avec la période), en français et en anglais (`chartA11y`).
+- Téléphone réglé sur « Supprimer les animations » : animations et transitions CSS coupées, graphiques sans animation.
+- Nouveau test `test_accessibilite.py` (45 contrôles).
+
+---
+
+## [1.8.246] - 2026-12-15
+### Programmes (co-auteur : Claude)
+- Tuiles de l'écran Programmes encore plus transparentes : tuile active et tuiles « En mémoire » à 60 % (avant 72 %), flou de 4 px inchangé, en clair comme en sombre. Nouveau réglage fait par elle avec l'outil « Transparence des tuiles ».
+
+---
+
+## [1.8.245] - 2026-12-15
+### Séance (co-auteur : Claude)
+- Décharge reportée en cours de séance : les séries pas encore faites reprennent les charges normales (avant, elles gardaient les −20 %) ; les séries déjà cochées et les charges retouchées à la main ne changent pas. Annuler le report remet les −20 % de la même façon.
+- Test ajouté : la séance reportée est enregistrée normale, puis viennent les 3 séances de décharge, puis le compteur repart.
+
+---
+
+## [1.8.244] - 2026-12-15
+### Fiches (co-auteur : Claude)
+- Fiches, deuxième relecture : presse à cuisses (sécurités « s'il y en a »), soulevé de terre jambes tendues et rowing barre (barre prise au sol comme pour un soulevé de terre).
+
+---
+
+## [1.8.243] - 2026-12-15
+### Fiches (co-auteur : Claude)
+- Fiche du soulevé de terre roumain : la barre descend sous les genoux (jusqu'au milieu des tibias si on est souple), tant que le dos reste plat ; départ depuis un rack (plus « ou au sol »). Sources NSCA et NASM ajoutées à celle de l'ACE.
+
+---
+
+## [1.8.242] - 2026-12-15
+### Fiches (co-auteur : Claude)
+- Fiches d'exercice : les étapes « Bien faire » partent maintenant de la position de départ (installation, prise de la barre ou des haltères, sécurités de la machine), puis suivent le geste dans l'ordre. Demandé pour le soulevé de terre roumain ; 29 fiches revues (presse, squat, squat bulgare, hack squat, fentes marchées, montées sur banc, soulevé de terre roumain et jambes tendues, hip thrust barre et haltères, tirage vertical, tractions assistées, rowing barre et haltères, développés couché, haltères, incliné, incliné haltères et décliné, écartés plat et incliné, développé haltères assis, développé machine, élévations latérales et frontales, oiseau, relevé de buste, crunch poulie, rotation russe), en français et en anglais. Rien d'autre ne change à l'écran.
+
+---
+
+## [1.8.241] - 2026-12-14
+### Progression (co-auteur : Claude)
+- Plus de saut des graphiques au changement de période : avec le zoom de l'interface, Chart.js se créait à la taille agrandie (231 px au lieu de 210) puis se corrigeait une image plus tard (courbe et chiffres de l'axe sautaient). Il reçoit maintenant dès sa création la taille de mise en page de son cadre (`afterInit` du plugin `fixedYAxisSync`, `app.js`).
+
+---
+
+## [1.8.240] - 2026-12-14
+### Premier lancement et page de présentation (co-auteur : Claude)
+- Accueil du premier lancement : 9 arguments au lieu de 6, sous-titres courts pour tenir sur un seul écran ; nouveaux : « Des fiches sourcées », « Une décharge au bon moment », « Une méta-analyse de ta progression » (textes dictés par elle pour les fiches, la pause et la méta-analyse) ; traduits en anglais.
+- `presentation.html` : partie « En images » (6 captures d'un carnet de démonstration, clair et sombre, défilantes sur téléphone, en grille sur ordinateur, dossier `presentation/`) ; partie « Ce qui la distingue » avec les 9 textes de l'accueil (mêmes textes) ; « Ce que fait l'application » mis à jour (fiches sourcées, décharge, méta-analyse, trophées) ; description de la page mise à jour.
+- `test_premier_lancement.py` : 9 arguments.
+
+---
+
+## [1.8.239] - 2026-12-14
+### Progression (co-auteur : Claude)
+- Axe vertical fixe des graphiques (violet, exercice, cardio, poids) : les chiffres sont reposés après chaque mise en page de Chart.js (plugin `fixedYAxisSync`, `app.js`). Avec le zoom de l'interface (110 % sur son téléphone), le graphique était redimensionné juste après sa création et les chiffres gardaient l'ancienne échelle, de plus en plus décalés vers le bas.
+- Graphique violet, vue Mois : numéro de semaine ISO sous les dates (« 1–6 » / « S49 »), `isoWeekLabel` dans `js/periode.js`.
+
+---
+
+## [1.8.238] - 2026-12-14
+### Crédits (co-auteur : Claude)
+- Résumé anglais de la page Crédits : « Manus, Meta AI or Artlist » (ChatGPT ne sert plus à aucun fond depuis le retrait de Suspension et Carnet WOD).
+
+---
+
+## [1.8.237] - 2026-12-14
+### Crédits (co-auteur : Claude)
+- Crédits des 6 nouveaux fonds corrigés selon elle : Épure et Briques générées avec Manus, Saut, Désert, Salle dorée et Turquoise avec Meta AI (pas ChatGPT) ; page Crédits et NOTICE.
+
+---
+
+## [1.8.236] - 2026-12-14
+### Fond d'écran (co-auteur : Claude)
+- 6 nouveaux fonds d'écran (créations générées avec ChatGPT, choisies par elle le 14 déc.) : Épure, Saut, Désert, Briques, Salle dorée, Turquoise (`wallpapers/minimal`, `saut`, `desert`, `kbrouge`, `doree`, `turquoise`, avec miniatures, cache du service worker, crédits, NOTICE, noms anglais).
+- Suspension et Carnet WOD retirés (texte « CROSSFIT », marque déposée) : qui les avait passe à « Bienvenue » (`js/demarrage.js`).
+- Nouvel ordre du choix, décidé par elle : vues avec personnage, puis salles seules, puis gros plans ; « Aucun » à la fin.
+
+---
+
+## [1.8.235] - 2026-12-14
+### Programmes (co-auteur : Claude)
+- Tuiles de l'écran Programmes plus transparentes sur le fond d'écran : tuile active à 72 % avec un flou de 4 px (avant 84 % et 8 px), et tuiles « En mémoire » à 72 % et 4 px aussi (avant opaques), en clair comme en sombre. Valeurs réglées par elle avec l'outil « Transparence des tuiles ».
+
+---
+
+## [1.8.234] - 2026-12-14
+### Progression (co-auteur : Claude)
+- Points des courbes d'exercice, de cardio et de poids plus faciles à toucher : la bulle s'ouvre pour la colonne la plus proche du doigt, sans viser le point au pixel près (avant : 4 px autour du point). Sur la courbe à deux traits (charge max et 1RM estimé), la bulle montre toujours une seule valeur, celle du trait le plus proche du doigt. Nouveau test `test_toucher_points.py`.
+
+---
+
+## [1.8.233] - 2026-12-14
+### Progression (co-auteur : Claude)
+- Courbes par semaine (période Mois) : sous chaque point, la semaine entière (« 23–29/11 », « 30/11–06/12 ») au lieu du seul lundi, qui se lisait comme la date d'une séance (« séance fantôme » du 23 nov. sur la presse à cuisses). Courbes de l'exercice, du cardio et du poids (`bucketTick`, `js/periode.js`).
+
+---
+
 ## [1.8.232] - 2026-12-14
 ### Progression (co-auteur : Claude)
 - Méta-analyse disponible seulement après 6 semaines depuis la 1re séance ET un exercice suivi sur 6 séances (hors décharge) (son choix). Avant, la ligne du volet « Voir les statistiques de » est grisée avec ce qui manque : « Encore 3 semaines », puis « Encore 2 séances » ; un ancien choix « Méta-analyse » revient aux statistiques habituelles tant que les seuils ne sont pas atteints (`metaPret` dans `js/meta.js`).

@@ -980,7 +980,7 @@ function renderBackupRestoreSheet() {
   const connect = getDriveToken() ? '' : `<p class="sheet-text small">Tes sauvegardes Google Drive apparaîtront ici. <button type="button" class="link-btn" data-onclick="connectDriveFromRestore()">${isDriveWanted() ? 'Reconnecter Google Drive' : 'Se connecter à Google Drive'}</button></p>`;
   const action = st.sel === -1 ? '' : `<button type="button" class="btn" id="backup-restore-go" data-onclick="confirmBackupRestore()">${st.sel === -2 ? 'Choisir le fichier' : 'Restaurer cette sauvegarde'}</button>`;
   openSheet(`
-    <h3 class="sheet-title">Restaurer une sauvegarde</h3>
+    <h2 class="sheet-title">Restaurer une sauvegarde</h2>
     <p class="sheet-text">Choisis la sauvegarde à reprendre. Elle remplacera toutes les données de cet appareil : <b>séances, programmes et pesées</b>.</p>
     <div class="backup-scroll">${drive}${file}${connect}</div>
     <div class="sheet-actions">${action}<button type="button" class="btn btn-secondary" data-onclick="hideDriveBackupList()">Annuler</button></div>`,

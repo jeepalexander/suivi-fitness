@@ -89,7 +89,7 @@ function sharedProgram() { return programDetailOpen ? detailProgram() : null; }
 function openShareProgram() {
   const p = sharedProgram();
   if (!p) return;
-  openSheet(`<h3 class="sheet-title">Partager le programme</h3>
+  openSheet(`<h2 class="sheet-title">Partager le programme</h2>
     <p class="sheet-text">${escapeHtml(p.name)} : ses séances et ses exercices, sans ton historique ni tes charges.</p>
     <div class="restore-list">${shareItemHtml(LINK_SVG, 'Envoyer le lien', 'WhatsApp, SMS, mail…', 'shareProgramLink()')}${shareItemHtml(QR_SVG, 'Afficher le QR code', 'À scanner face à face', 'showProgramQr()')}</div>
     <button type="button" class="btn" data-onclick="closeSheet()">Fermer</button>`);
@@ -110,7 +110,7 @@ async function showProgramQr() {
   const p = sharedProgram();
   if (!p) return;
   const url = await programShareUrl(p);
-  openSheet(`<h3 class="sheet-title small">${escapeHtml(p.name)}</h3>
+  openSheet(`<h2 class="sheet-title small">${escapeHtml(p.name)}</h2>
     <p class="sheet-text center">Scanne ce QR code avec l'autre téléphone pour ajouter le programme.</p>
     <div class="invite-qr" data-url="${escapeHtml(url)}">${inviteQrSvg(url)}</div>
     <button type="button" class="btn" data-onclick="closeSheet()">Fermer</button>`, { update: true });
@@ -130,7 +130,7 @@ async function receiveProgramCode(code) {
     return `<li class="miss-row">${pill}<span class="miss-text"><span class="miss-name">${escapeHtml(s.name || p.name)}</span><span class="miss-sub">${ne} exercice${ne > 1 ? 's' : ''} · ${ns} série${ns > 1 ? 's' : ''}</span></span></li>`;
   }).join('');
   const where = getActiveProgram() ? 'rejoindra tes programmes en mémoire, sans changer ton programme actif.' : 'deviendra ton programme actif.';
-  openSheet(`<h3 class="sheet-title center">${libre ? 'Séance libre reçue' : 'Programme reçu'}</h3>
+  openSheet(`<h2 class="sheet-title center">${libre ? 'Séance libre reçue' : 'Programme reçu'}</h2>
     <p class="sheet-text center">« ${escapeHtml(p.name)} » ${where}</p>
     <ul class="miss-list">${rows}</ul>
     <button type="button" class="btn" id="recv-add" data-onclick="addReceivedProgram()">Ajouter à mes programmes</button>
@@ -190,7 +190,7 @@ function openReceiveProgram() {
   // lien et « Télécharger le programme » (avant « Voir le programme », gris quand le scanner existe) collé dessous
   const field = `<label class="ed-field recv-pen"><input id="recv-url" type="url" inputmode="url" placeholder="Colle le lien ici" autocomplete="off" aria-label="Lien du programme"><span class="ed-pen">${typeof PEN_SVG === 'string' ? PEN_SVG : ''}</span></label>
     <button type="button" class="btn" data-onclick="receiveFromField()">Télécharger le programme</button>`;   // 1.8.140 : anthracite dans les deux cas
-  openSheet(`<h3 class="sheet-title">Recevoir un programme</h3>
+  openSheet(`<h2 class="sheet-title">Recevoir un programme</h2>
     <p class="sheet-text">${scan ? "Scanne le QR code qu'on t'a envoyé, ou colle son lien et clique pour télécharger." : "Colle le lien qu'on t'a envoyé et clique pour télécharger."}</p>
     ${scan ? `<button type="button" class="btn recv-scan" data-onclick="openQrScanner()">Scanner un QR code</button><div class="recv-or" aria-hidden="true">ou</div>${field}<button type="button" class="btn btn-secondary recv-close" data-onclick="closeSheet()">Fermer</button>`
       : `${field}<button type="button" class="btn btn-secondary recv-close" data-onclick="closeSheet()">Fermer</button>`}`);
@@ -250,7 +250,7 @@ function stopQrScanner() {
 }
 
 async function openQrScanner() {
-  openSheet(`<h3 class="sheet-title center">Scanner un QR code</h3>
+  openSheet(`<h2 class="sheet-title center">Scanner un QR code</h2>
     <div class="qr-cam"><video id="qr-video" playsinline muted></video><span class="qr-frame" aria-hidden="true"></span></div>
     <p class="sheet-text center" id="qr-msg">Vise le QR code du programme.</p>
     <button type="button" class="btn" data-onclick="closeSheet()">Annuler</button>`, { onClose: stopQrScanner });

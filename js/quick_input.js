@@ -279,7 +279,7 @@ const QuickInput = (() => {
     if ($('quick-overlay')) return;
     const ov = document.createElement('div');
     ov.id = 'quick-overlay'; ov.className = 'sheet-overlay';
-    ov.innerHTML = '<div id="quick-sheet" class="sheet qs" role="dialog" aria-modal="true"></div>';
+    ov.innerHTML = '<div id="quick-sheet" class="sheet qs" role="dialog" aria-modal="true" aria-label="Saisie rapide"></div>';
     document.body.appendChild(ov);
     ov.addEventListener('click', e => { if (e.target === ov) close(); });
     ov.querySelector('#quick-sheet').addEventListener('click', onClick);

@@ -324,6 +324,32 @@ with Srv() as base, sync_playwright() as p:
     check('reporté : plus de déload sur cette séance, « Décharge reportée à la prochaine séance · Annuler »', not pg.is_visible('#deload-subtitle') and 'Décharge reportée à la prochaine séance' in pg.inner_text('#deload-actions'))
     pg.click('#deload-actions .link-btn'); pg.wait_for_timeout(200)
     check('report annulé : déload de retour', pg.is_visible('#deload-subtitle'))
+    # 1.8.245 : reporter en cours de séance remet les charges normales sur les séries pas encore faites
+    # (avant, le brouillon gardait les −20 % de toutes les séries) ; la série cochée et une charge retouchée restent
+    W = "()=>[...document.querySelectorAll('#exercises-list .exercise-item')].filter(i=>exMode(i.dataset.ex)==='weight'||exMode(i.dataset.ex)==='bw').slice(0,2).map(i=>[...i.querySelectorAll('.weight-input')].map(x=>x.value))"
+    pg.evaluate("window.__askHook=o=>'cancel'; checkDeloadStatus()")
+    deload_w = pg.evaluate(W)
+    normal_w = pg.evaluate("()=>{const save=JSON.stringify(state.deload); state.deload.shift++; initWorkoutForm(); const w=(%s)(); state.deload=JSON.parse(save); initWorkoutForm(); return w}" % W)
+    pg.evaluate("()=>{const it=[...document.querySelectorAll('#exercises-list .exercise-item')].filter(i=>exMode(i.dataset.ex)==='weight'||exMode(i.dataset.ex)==='bw');"
+                "it[0].querySelector('.btn-check-set').click(); const w=it[1].querySelectorAll('.weight-input')[1]; w.value='33'; markInputActive(w)}")
+    pg.click('#deload-subtitle'); pg.wait_for_timeout(250)
+    after = pg.evaluate(W)
+    exp = [[deload_w[0][0]] + normal_w[0][1:], [normal_w[1][0], '33'] + normal_w[1][2:]]
+    check('report en cours de séance : séries pas faites aux charges normales, série cochée et charge retouchée gardées', deload_w != normal_w and after == exp, f'{deload_w} / {normal_w} -> {after}')
+    pg.click('#deload-actions .link-btn'); pg.wait_for_timeout(250)
+    back = pg.evaluate(W)
+    exp = [[deload_w[0][0]] + deload_w[0][1:], [deload_w[1][0], '33'] + deload_w[1][2:]]
+    check('report annulé en cours de séance : les séries pas faites reprennent les −20 %', back == exp, f'{back}')
+    # Le report décale les 3 séances de décharge : séance reportée enregistrée normale, puis 3 décharges, puis normal
+    pg.evaluate("window.__askHook=o=>'cancel'"); pg.click('#deload-subtitle'); pg.wait_for_timeout(200)
+    flags = []
+    for k in range(5):
+        pg.evaluate("window.__askHook=o=>true; document.getElementById('submit-workout-btn').click()"); pg.wait_for_timeout(500)
+        flags.append(pg.evaluate("state.history[state.history.length-1].isDeload"))
+        pg.evaluate("document.querySelectorAll('.modal-overlay').forEach(m=>m.style.display='none'); if(typeof finishDialogOk==='function'&&document.getElementById('finish-overlay'))finishDialogOk(); if(typeof closeSheet==='function')closeSheet(); switchTab('seance')"); pg.wait_for_timeout(300)
+        if k < 4:
+            pg.evaluate("()=>{const b=document.querySelector('#exercises-list .btn-check-set'); b.closest('.exercise-item').querySelector('.ex-toggle').click(); b.click()}")
+    check('séance reportée enregistrée sans décharge, puis les 3 séances de décharge, puis une séance normale', flags == [False, True, True, True, False], flags)
 
     # ---------- 11. Rien d'actif : écran Séance vide ----------
     pg.evaluate("state.programs.forEach(p=>{if(p.status==='active'){p.status='paused'}}); saveState(); initWorkoutForm(); switchTab('seance')"); pg.wait_for_timeout(300)

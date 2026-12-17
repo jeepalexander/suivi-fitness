@@ -125,6 +125,21 @@ with Srv() as url, sync_playwright() as p:
         ok(f'[pas prête] ligne grisée « {attendu} »', r == [True, attendu], r)
     ok('[vide] aucune erreur JavaScript', not errs, errs)
     ctx.close()
+    # 1.8.247 : soulevé roumain plus récent que le classique : la ligne passe au roumain, repères à 75 %
+    ctx, pg, errs = newpage(br, seed=False)
+    st = json.loads(json.dumps(STATE))
+    for h in st['history']:
+        for e in h['exercises']:
+            if e['name'] == 'Soulevé de terre' and h['id'] >= 1026: e['name'] = 'Soulevé de terre roumain'
+    pg.add_init_script("localStorage.setItem('h49_state', %s);localStorage.setItem('h49_user_name','Test')" % json.dumps(json.dumps(st)))
+    pg.goto(url + 'index.html'); pg.wait_for_timeout(600)
+    r = pg.evaluate("""(() => { const m = metaAnalysis(); const x = m.niveaux.find(v => /Soulevé/.test(v.n)); return x && [x.n, x.transpose, m.niveaux.filter(v => /Soulevé/.test(v.n)).length]; })()""")
+    ok('[roumain] la ligne passe au soulevé roumain, transposé', r == ['Soulevé de terre roumain', True, 1], r)
+    pg.evaluate("switchTab('progression'); setStatsScope('meta'); setMetaSexe('h')"); pg.wait_for_timeout(400)
+    txt = pg.evaluate("document.getElementById('meta-view').textContent")
+    ok('[roumain] note du correctif de 25 %', 'abaissés de 25 %' in txt, txt[-400:])
+    ok('[roumain] aucune erreur JavaScript', not errs, errs)
+    ctx.close()
     # Anglais
     ctx, pg, errs = newpage(br, seed=False)
     pg.add_init_script("localStorage.setItem('h49_state', %s);localStorage.setItem('h49_user_name','Test');localStorage.setItem('h49_lang','en')" % json.dumps(json.dumps(STATE)))
