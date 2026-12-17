@@ -31,7 +31,7 @@ GROUPES = {
     'reglages': ['test_langue.py', 'test_credits.py', 'test_soutien.py', 'test_fond_defaut.py', 'test_reglages.py', 'test_stockage_persistant.py', 'test_prod_test.py', 'test_fond_ecran.py', 'test_invitation.py', 'test_mise_a_jour.py', 'test_telechargements.py', 'test_presentation.py', 'test_ecran_allume.py', 'test_installation.py', 'test_retours.py', 'test_theme_defaut.py'],
     'drive': ['test_donnees_sures.py', 'test_drive_reset.py', 'test_drive_compte.py', 'test_drive_sauvegarde.py', 'test_drive_versions.py',
               'test_drive_installee.py', 'test_drive_android.py', 'test_drive_reconnexion.py', 'test_sauvegarde_historique.py'],
-    'style': ['test_csp.py', 'test_ecrans.py', 'test_fenetres.py', 'test_mise_en_page.py', 'test_choix_espace.py', 'test_pastille_1x.py', 'test_titre_seance.py', 'test_contraste.py', 'test_plein_ecran.py', 'test_agrandissement.py', 'test_couleurs_inversees.py', 'test_decoupage.py', 'test_accessibilite.py'],
+    'style': ['test_csp.py', 'test_zoom.py', 'test_ecrans.py', 'test_fenetres.py', 'test_mise_en_page.py', 'test_choix_espace.py', 'test_pastille_1x.py', 'test_titre_seance.py', 'test_contraste.py', 'test_plein_ecran.py', 'test_agrandissement.py', 'test_couleurs_inversees.py', 'test_decoupage.py', 'test_accessibilite.py'],
 }
 
 
