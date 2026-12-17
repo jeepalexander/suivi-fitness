@@ -7,6 +7,7 @@
 // Lot 2 : historique et progression ; datesEn() traduit les jours et les mois, y compris dans les graphiques.
 // Lot 4 (fin de fichier) : « Avec notre aide », bilan du mois, partage, et messages oubliés par les lots précédents.
 const TEXTES_EN = {
+ "Dézoomer": "Zoom out",
  "Intensité par muscle": "Intensity per muscle",
  "léger": "light",
  "moyen": "medium",

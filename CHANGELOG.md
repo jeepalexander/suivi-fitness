@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.262] - 2026-12-17
+### Accessibilité (co-auteur : Claude)
+- Bouton « Dézoomer » (sa demande) : dès que l’écran est agrandi à deux doigts (zoom permis depuis la 1.8.249), un bouton anthracite apparaît en bas de la partie visible, centré, à sa taille réelle quel que soit le zoom ; un toucher ramène l’écran à 100 % (la balise viewport change un instant `initial-scale`, puis reprend son contenu : le zoom reste permis). Code dans `js/zoom.js` ; test `test_zoom.py` (32 contrôles).
+
+---
+
 ## [1.8.261] - 2026-12-17
 ### Séance (co-auteur : Claude)
 - Pause dans le bandeau : quand le décompte démarre, une gélule en verre givré s'ouvre depuis le bouton de pause sur toute la largeur du bandeau (séries, volume et progression s'effacent le temps de la pause) : « On se relaxe… reprise dans 1:12 », deux vagues vertes lentes, trait vert de 6 px qui fait le tour et se vide depuis le haut. À la fin, les vagues montent et remplissent la gélule en passant au rouge (0,9 s), puis « On continue – série suivante » en blanc sur rouge avec l'animation de « C'est parti » (arrêtée au bout de 3 s), et la gélule se rétracte dans le bouton « GO ! » habituel. Toucher la gélule arrête la pause. Anglais, animations réduites et pause finie hors de l'app gérés. Maquettes validées par elle (v14). Nouveau test `test_pause_bandeau.py`.

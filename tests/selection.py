@@ -78,6 +78,7 @@ FICHIERS = [
     ('js/security.js', ['test_contenu_externe.py', 'test_programmes.py', 'test_sauvegarde_fichier.py', 'test_drive_sauvegarde.py']),
     ('js/demarrage.js', ['test_ouverture.py', 'test_theme_defaut.py', 'test_langue.py', 'test_agrandissement.py', 'test_fond_ecran.py', 'test_csp.py']),
     ('js/evenements.js', ['test_csp.py', 'test_contenu_externe.py', 'test_fenetres.py', 'test_mise_a_jour.py', 'test_telechargements.py']),
+    ('js/zoom.js', ['test_zoom.py', 'test_csp.py', 'test_decoupage.py']),
     ('js/chart.umd.min.js', ['progression']),
     ('style.css', ['style']), ('css/', ['style']), ('fonts/', ['style']),
     ('index.html', ['style', 'test_reglages.py', 'test_ecran_allume.py', 'test_theme_defaut.py']),
