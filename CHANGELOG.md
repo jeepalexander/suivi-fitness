@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.264] - 2026-12-17
+### Navigation (co-auteur : Claude)
+- Changer d'onglet en glissant le doigt de côté, dans l'ordre du menu (Programmes · Progression · Trophées · Réglages) : vers la gauche = onglet suivant, vers la droite = précédent ; la page suit le doigt et résiste aux deux bouts. Pas dans la séance, l'historique, le choix du fond, les sous-pages de Programmes ni une fenêtre ouverte ; possible depuis les graphiques ; pendant une séance, revenir sur Programmes ramène dans la séance (comme le menu). Animations coupées si le téléphone le demande. Nouveau fichier `js/glisser.js`, test `test_glisser.py`.
+
+---
+
 ## [1.8.263] - 2026-12-17
 ### Séance (co-auteur : Claude)
 - Nouveautés : phrase pour la pause dans le bandeau (1.8.261), « Nouvelle gélule de pause. », choisie par elle.
