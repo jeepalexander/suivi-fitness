@@ -41,6 +41,7 @@ for(const svg of document.querySelectorAll('svg')){
   const hit=document.elementFromPoint(Math.min(Math.max(r.left+r.width/2,0),innerWidth-1),Math.min(Math.max(r.top+r.height/2,0),innerHeight-1));
   if(!hit||!(hit===svg||svg.contains(hit)||hit.contains(svg)||(hit.closest&&hit.closest('button,a,span,div')&&hit.closest('button,a,span,div').contains(svg))))continue;
   if(svg.closest('#hero, .hero, .progress-hero, [class*=hero]'))continue; // dégradé : non mesurable ici
+  if(svg.closest('nav button.active'))continue; // 1.8.256–1.8.260 : bouton actif bombé, fond en dégradé (non mesurable ici) : icône #111114 sur #FFFFFF → #D4D4D4 en clair, blanche sur #3A3A42 → #0B0B0D en sombre, contraste > 10
   if(svg.classList.contains('flag'))continue; // drapeaux du réglage de langue : couleurs nationales, le nom de la langue est écrit à côté
   if(svg.closest('.prog-weight'))continue; // 1.8.114 : témoin vert de « Programme actif », couleur du point demandée par elle ; le texte à côté porte le sens
   const shape=svg.querySelector('path,circle,rect,line,polyline,polygon')||svg; const cs=getComputedStyle(shape);
