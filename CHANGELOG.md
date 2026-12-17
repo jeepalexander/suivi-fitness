@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.266] - 2026-12-17
+### Réglages (co-auteur : Claude)
+- « Reconnecter maintenant » (Google Drive) : au retour de Google, Réglages s'ouvre à la même hauteur au lieu de tout en haut (hauteur retenue avant de partir, 10 minutes au plus). Test ajouté dans `test_drive_installee.py`.
+
+---
+
 ## [1.8.265] - 2026-12-17
 ### Accessibilité (co-auteur : Claude)
 - Bouton « Dézoomer » (sa remarque : « le bouton bouge ») : sur Android, le navigateur déplace l’écran avant de prévenir la page, le bouton suivait avec un temps de retard. Il est maintenant caché dès que l’écran bouge (zoom ou défilement) et réapparaît, déjà à sa place, quand l’écran est immobile depuis 250 ms (fondu `--t-fast`).

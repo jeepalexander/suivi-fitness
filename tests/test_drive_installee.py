@@ -188,6 +188,18 @@ with Srv() as base, sync_playwright() as p:
     check("retour de « Reconnecter » : Réglages directement, sans passer par Programme", seen == ['tab-reglages'], seen)
     ctx.close()
 
+    # 1.8.266 : « Reconnecter maintenant » touché plus bas dans Réglages : au retour, la page reste à la même hauteur
+    ctx, pg, log = run(br, base, seeds=[EXPIRED, FOLDER, NOAUTO], installed=True)
+    pg.wait_for_timeout(1200)
+    pg.evaluate("switchTab('reglages'); updateDriveUI()"); pg.wait_for_timeout(300)
+    pg.evaluate("document.getElementById('drive-connect-btn').scrollIntoView({block:'center'})"); pg.wait_for_timeout(200)
+    y0 = pg.evaluate("document.getElementById('app-scroll').scrollTop")
+    pg.evaluate("document.getElementById('drive-connect-btn').click()"); pg.wait_for_timeout(4500)
+    y1 = pg.evaluate("document.getElementById('app-scroll').scrollTop")
+    check("« Reconnecter maintenant » plus bas dans Réglages : au retour, Réglages à la même hauteur (pas en haut)",
+          len(log['auth']) == 1 and y0 > 100 and abs(y1 - y0) <= 2 and pg.evaluate("document.body.dataset.tab") == 'reglages' and ls(pg, 'h49_drive_retour_hauteur') is None, f"avant={y0} après={y1}")
+    ctx.close()
+
     # jamais connecté à Drive : aucune redirection, aucune mention
     ctx, pg, log = run(br, base, installed=True)
     pg.wait_for_timeout(1200)
