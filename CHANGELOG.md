@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.274] - 2026-12-20
+### Documentation (co-auteur : Claude)
+- Dates du CHANGELOG corrigées : la 0.9.0 était datée du 2024-09-15 et la 1.0.0 du 2025-10-31, avant la création du dépôt (2026-09-22) ; rétablies au 2026-09-22 et au 2026-10-10 d'après l'historique git (commits initiaux du 22/09 et commit c03930c du 10/10).
+
+---
+
 ## [1.8.273] - 2026-12-17
 ### Progression (co-auteur : Claude)
 - Vue **Mois** de Progression (sa demande) : 31 graduations sous le graphique violet, un numéro sur deux (1, 3… 31), numéro de semaine sous les lundis (son choix parmi trois). Les courbes par exercice, cardio et poids passent aussi au jour par jour en Mois : le mois en cours entier à l'écran, ouvertes sur le 1er, on glisse vers les mois précédents.
@@ -3861,7 +3867,7 @@ Spécification « Programmes sur mesure » et maquette « Programme nouvel usage
 
 ---
 
-## [1.0.0] - 2025-10-31
+## [1.0.0] - 2026-10-10
 ### 🪶 Ajouts
 - Version initiale complète de l'application.
 - Programme d'entraînement A/B/C avec 17 exercices personnalisés.
@@ -3882,7 +3888,7 @@ Spécification « Programmes sur mesure » et maquette « Programme nouvel usage
 
 ---
 
-## [0.9.0] - 2024-09-15 *(Version de développement)*
+## [0.9.0] - 2026-09-22 *(Version de développement)*
 ### 🪶 Ajouts
 - Structure de base HTML/CSS/JS.
 - Affichage du programme global (A/B/C).
