@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.276] - 2026-12-21
+### Tests (co-auteur : Vibe Code (Mistral))
+- test_pause_bandeau : « GO ! » lu trop tôt après la rétraction de la gélule (course de rendu, 37/38 en CI) ; attente de stabilisation de 300 ms, comme dans les autres sections du test.
+
+---
+
 ## [1.8.275] - 2026-12-21
 ### Tests (co-auteur : Vibe Code (Mistral))
 - test_premier_lancement : depuis la 1.8.271, « C'est parti » garde en sombre le vert du clair ; le test attendait encore l'ancien vert sombre.
