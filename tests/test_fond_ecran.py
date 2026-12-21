@@ -61,7 +61,9 @@ def main():
         bg = pg.evaluate("getComputedStyle(document.getElementById('app-wallpaper')).backgroundImage")
         check("image de fond posée derrière l'app, en-tête transparent", 'wallpapers/barre.jpg' in bg
               and pg.evaluate("getComputedStyle(document.querySelector('header')).backgroundColor") == 'rgba(0, 0, 0, 0)', bg)
-        pg.wait_for_function("(()=>{const i=new Image();i.src='wallpapers/barre.jpg';return i.complete})()", timeout=5000)
+        for _ in range(60):
+            if pg.evaluate("(()=>{const i=new Image();i.src='wallpapers/barre.jpg';return i.complete})()"): break
+            pg.wait_for_timeout(250)
         pg.wait_for_timeout(300)
         if shots: pg.screenshot(path=str(SHOTS / 'fond_grille_barre.png'))
         ov = pg.evaluate(OVERFLOW_JS)

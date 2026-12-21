@@ -8,6 +8,13 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.275] - 2026-12-21
+### Tests (co-auteur : Vibe Code (Mistral))
+- test_premier_lancement : depuis la 1.8.271, « C'est parti » garde en sombre le vert du clair ; le test attendait encore l'ancien vert sombre.
+- test_fond_ecran : l'attente de chargement de l'image passait par `wait_for_function`, bloqué par la CSP de l'application depuis la 1.8.211 ; remplacé par un sondage `evaluate` (comme dans test_mise_a_jour).
+
+---
+
 ## [1.8.274] - 2026-12-20
 ### Documentation (co-auteur : Claude)
 - Dates du CHANGELOG corrigées : la 0.9.0 était datée du 2024-09-15 et la 1.0.0 du 2025-10-31, avant la création du dépôt (2026-09-22) ; rétablies au 2026-09-22 et au 2026-10-10 d'après l'historique git (commits initiaux du 22/09 et commit c03930c du 10/10).
