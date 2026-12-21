@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.277] - 2026-12-21
+### Outils (co-auteur : Vibe Code (Mistral))
+- release.py : « --production » passe désormais par une pull request dev -> main (main est protégée : plus de push direct), attend le check « tests », fusionne, puis crée la GitHub Release v<version> avec l'entrée du CHANGELOG.
+
+---
+
 ## [1.8.276] - 2026-12-21
 ### Tests (co-auteur : Vibe Code (Mistral))
 - test_pause_bandeau : « GO ! » lu trop tôt après la rétraction de la gélule (course de rendu, 37/38 en CI) ; attente de stabilisation de 300 ms, comme dans les autres sections du test.
