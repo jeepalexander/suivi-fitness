@@ -403,6 +403,7 @@ function connectDriveByRedirect() {
   });
   const account = getDriveAccount();
   if (account) p.set('login_hint', account.email);
+  rememberDriveReturnScroll();
   openGoogleAuth('https://accounts.google.com/o/oauth2/v2/auth?' + p.toString());
 }
 
@@ -439,6 +440,33 @@ function openBrowserTab(url) {
     try { w.opener = null; } catch (e) { /* ignoré */ }
     return true;
   } catch (e) { return false; }
+}
+
+// 1.8.266 (co-auteur : Claude) : « Reconnecter maintenant » recharge l'application au retour de Google ;
+// on retient la hauteur de défilement de Réglages pour y revenir au même endroit (avant : tout en haut).
+const DRIVE_RETURN_SCROLL_KEY = 'h49_drive_retour_hauteur';
+function rememberDriveReturnScroll() {
+  try {
+    const tab = document.getElementById('tab-reglages');
+    const sc = document.getElementById('app-scroll');
+    if (!tab || !sc || !tab.classList.contains('active')) { localStorage.removeItem(DRIVE_RETURN_SCROLL_KEY); return; }
+    localStorage.setItem(DRIVE_RETURN_SCROLL_KEY, JSON.stringify({ y: Math.round(sc.scrollTop), t: Date.now() }));
+  } catch (e) { /* on reviendra simplement en haut de Réglages */ }
+}
+// Hauteur à retrouver (lue une fois), ou null : rien de retenu, ou retenu il y a plus de 10 minutes
+function takeDriveReturnScroll() {
+  try {
+    const m = JSON.parse(localStorage.getItem(DRIVE_RETURN_SCROLL_KEY) || 'null');
+    localStorage.removeItem(DRIVE_RETURN_SCROLL_KEY);
+    if (!m || !(Date.now() - m.t < 600000)) return null;
+    return Math.max(0, Number(m.y) || 0);
+  } catch (e) { return null; }
+}
+function applyDriveReturnScroll(y) {
+  if (y === null) return;
+  const tab = document.getElementById('tab-reglages');
+  const sc = document.getElementById('app-scroll');
+  if (tab && sc && tab.classList.contains('active')) sc.scrollTop = y;
 }
 
 // Au démarrage : récupère le jeton renvoyé par Google dans l'adresse. Renvoie 'ok', 'error' ou null

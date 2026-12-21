@@ -386,14 +386,14 @@ nav button.active svg { stroke-width: 1.95; }
 /* Pastille quand une nouvelle version est prête (sur l'icône Historique) */
 nav button.has-update::after { content: ''; position: absolute; top: 7px; right: 7px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--card-bg); }
 nav button.active.has-update::after { right: 5px; top: 6px; }
-/* 1.8.256–1.8.260 : bouton actif « bombé » (neumorphisme), choisi par elle le 16 déc. : la surface du menu remonte jusqu'au bouton
+/* 1.8.256–1.8.271 : bouton actif « bombé » (neumorphisme), choisi par elle le 16 déc. : la surface du menu remonte jusqu'au bouton
    (pseudo-élément flouté derrière lui, rogné par le menu), raccord par un trait fin. Sombre : menu gris, lumière blanche en haut à gauche ;
    clair (1.8.260, réglé par elle dans l'outil « Réglage du menu bombé ») : menu anthracite #34343B → #26262C, gélule embossée
-   (ombre intérieure en haut, reflet blanc en bas, bord 2 px foncé → clair), galbe gris décalé vers la gauche, ombre en bas. */
+   (ombre intérieure en haut, reflet blanc en bas, bord 2 px foncé → clair), galbe gris centré (1.8.271 : plus décalé à gauche), ombre en bas. */
 nav { overflow: hidden; background-image: linear-gradient(180deg, #34343B, #26262C); } /* la couleur de fond reste --surface (gris inversé) sous le dégradé */
-nav button.active::before { content: ''; position: absolute; inset: 0; border-radius: 999px; z-index: -1; pointer-events: none; filter: blur(4px); box-shadow: -5px -7px 0 3px #74747E, -5px -2px 0 6px rgba(82, 82, 91, 0.69), -5px 8px 0 4px #141418, -5px 3px 0 7px #202025; } /* galbe en ombres : elles ne font pas déborder le bouton */
+nav button.active::before { content: ''; position: absolute; inset: 0; border-radius: 999px; z-index: -1; pointer-events: none; filter: blur(4px); box-shadow: 0 -7px 0 3px #74747E, 0 -2px 0 6px rgba(82, 82, 91, 0.69), 0 8px 0 4px #141418, 0 3px 0 7px #202025; } /* galbe en ombres : elles ne font pas déborder le bouton */
 nav button.active { border: 2px solid transparent; background: linear-gradient(180deg, #FFFFFF 0%, #D4D4D4 51%, #F2F2F4 100%) padding-box, linear-gradient(180deg, rgba(43, 43, 43, 0.33), rgba(194, 194, 194, 0.33)) border-box;
-  box-shadow: inset 0 3px 5.5px rgba(0, 0, 0, 0.23), inset 0 -3px 4px rgba(255, 255, 255, 0.72), -5px -3px 6px rgba(110, 110, 122, 0.55), -5px 8px 12px rgba(0, 0, 0, 0.8); }
+  box-shadow: inset 0 3px 5.5px rgba(0, 0, 0, 0.23), inset 0 -3px 4px rgba(255, 255, 255, 0.72), 0 -3px 6px rgba(110, 110, 122, 0.55), 0 8px 12px rgba(0, 0, 0, 0.8); }
 :root[data-theme="dark"] nav { background-image: linear-gradient(180deg, #D6D8DF, #C4C7D0); }
 :root[data-theme="dark"] nav button.active { border: none; background: radial-gradient(120% 140% at 30% 20%, #3A3A42 0%, #1A1A1F 55%, #0B0B0D 100%);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2), inset 0 -2px 3px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.35),
@@ -1443,6 +1443,9 @@ body.onboarding #app-title, body.onboarding nav, body.onboarding #settings-btn {
              cp-bx 5.9s ease-in-out infinite alternate, cp-by 3.7s ease-in-out infinite alternate,
              cp-cx 4.9s ease-in-out infinite alternate, cp-cy 6.1s ease-in-out infinite alternate;
 }
+/* 1.8.271 (co-auteur : Claude) : en sombre, « C'est parti » prend le vert du clair (sa demande) : fond #0B7A43, texte blanc,
+   nuées et liseré calculés sur #0B7A43 (aussi pendant la séance, quand le bouton affiche la durée) */
+:root[data-theme="dark"] .prog-tile .btn-start { --success: #0B7A43; --on-success: #FFFFFF; }
 @keyframes cp-ax { 0% { --ax: 10%; } 40% { --ax: 55%; } 100% { --ax: 30%; } }
 @keyframes cp-ay { 0% { --ay: 20%; } 60% { --ay: 85%; } 100% { --ay: 40%; } }
 @keyframes cp-bx { 0% { --bx: 90%; } 50% { --bx: 35%; } 100% { --bx: 70%; } }
@@ -1459,6 +1462,35 @@ body.onboarding #app-title, body.onboarding nav, body.onboarding #settings-btn {
 }
 @keyframes cp-ang { to { --ang: 360deg; } }
 @media (prefers-reduced-motion: reduce) { .prog-tile .btn-start::before, .prog-tile .btn-start::after { animation: none; } }
+/* 1.8.267 (co-auteur : Claude) : fin de séance (toutes les séries cochées) : « Valider & Enregistrer » s'anime comme « C'est parti ».
+   1.8.268 : en vert, à l'identique de « C'est parti » (fond, ombre, nuées citron / menthe / vert profond, liseré), clair et sombre (son choix). */
+#submit-workout-btn.pret { position: relative; overflow: hidden; isolation: isolate;
+  background: var(--success); color: var(--on-success); box-shadow: 0 2px 2px rgba(11, 122, 67, 0.45), 0 7px 10px -3px rgba(11, 122, 67, 0.5);
+  --fin-n1: color-mix(in srgb, var(--success), #E8FF6A 55%); --fin-n2: color-mix(in srgb, var(--success), #6FF7D8 60%); --fin-n3: color-mix(in srgb, var(--success), #003D22 45%);
+  --fin-l1: color-mix(in srgb, var(--success), #E8FF6A 70%); --fin-l2: color-mix(in srgb, var(--success), #6FF7D8 70%); }
+/* 1.8.271 (co-auteur : Claude) : en sombre, le vert du clair (sa demande) : fond #0B7A43, texte blanc, nuées et liseré calculés sur #0B7A43 */
+:root[data-theme="dark"] #submit-workout-btn.pret { --fin-vert: #0B7A43; background: var(--fin-vert); color: #FFFFFF;
+  --fin-n1: color-mix(in srgb, var(--fin-vert), #E8FF6A 55%); --fin-n2: color-mix(in srgb, var(--fin-vert), #6FF7D8 60%); --fin-n3: color-mix(in srgb, var(--fin-vert), #003D22 45%);
+  --fin-l1: color-mix(in srgb, var(--fin-vert), #E8FF6A 70%); --fin-l2: color-mix(in srgb, var(--fin-vert), #6FF7D8 70%); }
+#submit-workout-btn.pret::before {
+  content: ""; position: absolute; inset: -20%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(38% 70% at var(--ax) var(--ay), var(--fin-n1), transparent 70%),
+    radial-gradient(34% 80% at var(--bx) var(--by), var(--fin-n2), transparent 70%),
+    radial-gradient(45% 60% at var(--cx) var(--cy), var(--fin-n3), transparent 70%);
+  opacity: 0.8; filter: blur(4px);
+  animation: cp-ax 3.1s ease-in-out infinite alternate, cp-ay 4.3s ease-in-out infinite alternate,
+             cp-bx 5.9s ease-in-out infinite alternate, cp-by 3.7s ease-in-out infinite alternate,
+             cp-cx 4.9s ease-in-out infinite alternate, cp-cy 6.1s ease-in-out infinite alternate;
+}
+#submit-workout-btn.pret::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; padding: 2px;
+  background: conic-gradient(from var(--ang), transparent 0deg, var(--fin-l1) 60deg, transparent 120deg, var(--fin-l2) 220deg, transparent 290deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  filter: blur(1.5px); animation: cp-ang 4.7s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) { #submit-workout-btn.pret::before, #submit-workout-btn.pret::after { animation: none; } }
 .recv-pen + .btn { margin-top: 0; } /* 1.8.62 : une seule marge sous le champ du lien */
 .sheet .recv-pen { margin-bottom: 8px; } /* 1.8.120 : « Télécharger le programme » collé au champ du lien */
 .sheet .recv-scan { margin: 0; } /* 1.8.120 : « Scanner un QR code » en premier, bouton principal */
@@ -2028,3 +2060,10 @@ body.meta-on[data-tab="progression"] #period-bar .seg-group { display: none; }  
 /* 1.8.249 (co-auteur : Claude, accessibilité, son choix du 15 déc.) : le zoom à deux doigts est permis (viewport sans
    user-scalable=no), fiches comprises ; le double toucher ne zoome jamais (boutons + / − ou coches touchés vite). */
 * { touch-action: manipulation; }
+
+/* 1.8.262 : bouton « Dézoomer » (js/zoom.js), visible seulement quand l'écran est agrandi à deux doigts.
+   Bouton majeur anthracite (--inv-surface), texte blanc, ombre des boutons ; placé et mis à l'échelle par le script. */
+#zoom-reset { position: fixed; left: 0; top: 0; z-index: calc(var(--z-toast) + 1); transform-origin: 0 0; display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 22px 0 17px; border: none; border-radius: 999px; background: var(--inv-surface); color: var(--inv-text); box-shadow: var(--sh-btn); font-size: 17px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+#zoom-reset[hidden] { display: none; }
+#zoom-reset { transition: opacity var(--t-fast) ease; }
+#zoom-reset.zr-cache { opacity: 0; transition: none; pointer-events: none; } /* 1.8.265 : caché pendant que l'écran bouge */

@@ -40,7 +40,7 @@ function periodWindow(period = statsPeriod, back = 0) {
 }
 
 // 1.8.164 : périodes fixes du graphique violet (sans défilement) : Jour = la semaine en cours (lun. à dim.), Semaine = le mois en cours
-// par semaines, Semestre = les 6 derniers mois (mois en cours compris), Année = l'année en cours (janv. à déc.).
+// par semaines (par jours depuis la 1.8.269), Semestre = les 6 derniers mois (mois en cours compris), Année = l'année en cours (janv. à déc.).
 // future : pas encore arrivée ; current : en cours (pas finie, donc écartée de la tendance).
 function heroCalendar(period = statsPeriod) {
   const today = periodTodayNum(), td = dayDate(today), out = [];
@@ -53,13 +53,12 @@ function heroCalendar(period = statsPeriod) {
       add(b.start, b.endEx, 'day', wd, bucketTitle(b, 'day'));
     }
   } else if (period === 'month') {
+    // 1.8.269 (à sa demande) : le mois en cours jour par jour (28 à 31 points, une seule courbe) ; 1.8.270 : une graduation et
+    // un numéro sous chaque jour, les lundis ajoutent leur numéro de semaine (« 7 » puis « S50 »)
     const m0 = monthShift(today, 0), m1 = monthShift(today, 1);
-    const mois = dayDate(m0).toLocaleDateString(uiLocale(), { month: 'long', timeZone: 'UTC' });
-    for (let s = m0; s < m1;) {
-      const e = Math.min(mondayNum(s) + 7, m1), a = dayDate(s).getUTCDate(), z = dayDate(e - 1).getUTCDate();
-      // 1.8.239 (à sa demande) : numéro de semaine ISO sous les dates (« 1–6 » puis « S49 »)
-      add(s, e, 'week', [a === z ? String(a) : `${a}–${z}`, isoWeekLabel(s)], a === z ? `${a} ${mois}` : `${a} – ${z} ${mois}`);
-      s = e;
+    for (let s = m0; s < m1; s++) {
+      const b = { start: s, endEx: s + 1 };
+      add(b.start, b.endEx, 'day', monthDayLabel(s), bucketTitle(b, 'day'));
     }
   } else {
     const first = period === 'year' ? Date.UTC(td.getUTCFullYear(), 0, 1) / DAY_MS : monthShift(today, -5), n = period === 'year' ? 12 : 6;
@@ -70,6 +69,19 @@ function heroCalendar(period = statsPeriod) {
     }
   }
   return out;
+}
+// 1.8.270 : vue Mois jour par jour (graphique violet et courbes claires) : légende d'un jour ; les lundis ajoutent « S50 »
+function monthDayLabel(num) {
+  // un numéro sur deux (1, 3, 5… 31 : son choix parmi tous / un sur deux / lundis seulement), une graduation sous chaque jour
+  const d = dayDate(num).getUTCDate(), monday = mondayNum(num) === num;
+  const txt = d % 2 ? String(d) : '';
+  return monday ? [txt, isoWeekLabel(num)] : txt;
+}
+// Courbes claires (exercice, cardio, poids) : en Mois, un point par jour et le mois en cours entier à l'écran (1.8.270, à sa demande)
+function chartSpec() {
+  if (statsPeriod !== 'month') return PERIODS[statsPeriod];
+  const m0 = monthShift(periodTodayNum(), 0);
+  return { unit: 'day', n: monthShift(m0, 1) - m0, monthDays: true };
 }
 // 1.8.164 : indicateur en filigrane qui nomme la période en cours : Semaine = « S50 » (n° de semaine ISO), Mois = « Déc. »,
 // Semestre = « 6 mois », Année = « 2026 »
@@ -119,6 +131,7 @@ function two(n) { return String(n).padStart(2, '0'); }
 // Légende sous le point : jour = « 07/12 » ; semaine = « 23–29/11 » ou « 30/11–06/12 » (1.8.233, à sa demande : le lundi seul
 // se lisait comme la date d'une séance) ; mois = « déc. » (l'année s'ajoute en janvier et au 1er point)
 function bucketTick(b, unit, first) {
+  if (unit === 'day' && statsPeriod === 'month') return monthDayLabel(b.start); // 1.8.270
   const d = dayDate(b.start);
   if (unit === 'week') {
     const e = dayDate(b.start + 6);
@@ -158,7 +171,12 @@ function periodVolumeDiff(hist) {
 // pick(liste des points d'une tranche) donne le point retenu ; idxOf[i] = tranche du point i (-1 si hors tranches).
 function bucketPoints(points, pick) {
   const nums = points.map(p => dayNumOf(p.date));
-  const buckets = periodBuckets(nums.length ? Math.min(...nums) : null);
+  let buckets;
+  if (statsPeriod === 'month') { // 1.8.270 : jour par jour, de la 1re séance (ou du 1er du mois) au dernier jour du mois en cours
+    const m0 = monthShift(periodTodayNum(), 0), m1 = monthShift(m0, 1);
+    buckets = [];
+    for (let s = nums.length ? Math.min(m0, ...nums) : m0; s < m1; s++) buckets.push({ start: s, endEx: s + 1 });
+  } else buckets = periodBuckets(nums.length ? Math.min(...nums) : null);
   const groups = buckets.map(() => []);
   const idxOf = points.map((p, i) => { const k = buckets.findIndex(b => nums[i] >= b.start && nums[i] < b.endEx); if (k >= 0) groups[k].push(p); return k; });
   return { buckets, idxOf, picked: groups.map(g => g.length ? pick(g) : null) };
@@ -166,15 +184,34 @@ function bucketPoints(points, pick) {
 // Boîte défilante d'un graphique (ids prefix-scroll, prefix-scroll-inner) : largeur = tranches × largeur visible / tranches par période
 function periodScrollBox(prefix, count) {
   const wrap = document.getElementById(prefix + '-scroll'), inner = document.getElementById(prefix + '-scroll-inner');
-  const spec = PERIODS[statsPeriod];
+  const spec = chartSpec();
   if (wrap && inner) {
     wrap.classList.add('scrollable');
     inner.style.width = Math.max(count * ((wrap.clientWidth || 300) / spec.n), wrap.clientWidth || 0) + 'px';
   }
   return { wrap, spec, many: spec.n > 7 };
 }
+// On arrive sur la période la plus récente ; 1.8.270 : en Mois jour par jour, le 1er du mois en cours au bord gauche
+function periodScrollEnd(box, chart, buckets) {
+  if (!box.wrap) return;
+  box.wrap.scrollLeft = box.wrap.scrollWidth;
+  if (!box.spec.monthDays || !chart || !buckets) return;
+  const k = buckets.findIndex(b => b.start === monthShift(periodTodayNum(), 0));
+  if (k < 0) return;
+  const inner = box.wrap.firstElementChild;
+  for (let t = 0; t < 3; t++) { // les marges internes du graphique prennent quelques pixels : on élargit d'autant
+    const x = chart.scales.x, half = buckets.length > 1 ? (x.getPixelForValue(1) - x.getPixelForValue(0)) / 2 : 0;
+    const want = x.getPixelForValue(k) - half, room = box.wrap.scrollWidth - box.wrap.clientWidth;
+    if (want <= room + 0.5 || !inner) { box.wrap.scrollLeft = Math.max(0, want); return; }
+    inner.style.width = (parseFloat(inner.style.width) + want - room) + 'px';
+    chart.resize();
+  }
+  box.wrap.scrollLeft = box.wrap.scrollWidth;
+}
 function periodXScale(box, color) {
-  return { offset: true, ticks: { color, font: { size: box.many ? 9 : 10 }, maxRotation: 0, minRotation: 0, autoSkip: false, padding: 4.5 }, grid: { display: false }, border: { display: false } };
+  // 1.8.270 : en Mois (jour par jour), une graduation sous chaque jour
+  const grid = box.spec.monthDays ? { display: true, drawOnChartArea: false, drawTicks: true, tickLength: 5, tickColor: color, offset: false } : { display: false };
+  return { offset: true, ticks: { color, font: { size: box.many ? 9 : 10 }, maxRotation: 0, minRotation: 0, autoSkip: false, padding: 4.5 }, grid, border: { display: false } };
 }
 
 // 1.8.152 : temps d'entraînement de la période (durées des séances du périmètre choisi), affiché sous le nom du programme

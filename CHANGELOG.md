@@ -8,11 +8,96 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.276] - 2026-12-21
+### Tests (co-auteur : Vibe Code (Mistral))
+- test_pause_bandeau : « GO ! » lu trop tôt après la rétraction de la gélule (course de rendu, 37/38 en CI) ; attente de stabilisation de 300 ms, comme dans les autres sections du test.
+
+---
+
+## [1.8.275] - 2026-12-21
+### Tests (co-auteur : Vibe Code (Mistral))
+- test_premier_lancement : depuis la 1.8.271, « C'est parti » garde en sombre le vert du clair ; le test attendait encore l'ancien vert sombre.
+- test_fond_ecran : l'attente de chargement de l'image passait par `wait_for_function`, bloqué par la CSP de l'application depuis la 1.8.211 ; remplacé par un sondage `evaluate` (comme dans test_mise_a_jour).
+
+---
+
+## [1.8.274] - 2026-12-20
+### Documentation (co-auteur : Claude)
+- Dates du CHANGELOG corrigées : la 0.9.0 était datée du 2024-09-15 et la 1.0.0 du 2025-10-31, avant la création du dépôt (2026-09-22) ; rétablies au 2026-09-22 et au 2026-10-10 d'après l'historique git (commits initiaux du 22/09 et commit c03930c du 10/10).
+
+---
+
+## [1.8.273] - 2026-12-17
+### Progression (co-auteur : Claude)
+- Vue **Mois** de Progression (sa demande) : 31 graduations sous le graphique violet, un numéro sur deux (1, 3… 31), numéro de semaine sous les lundis (son choix parmi trois). Les courbes par exercice, cardio et poids passent aussi au jour par jour en Mois : le mois en cours entier à l'écran, ouvertes sur le 1er, on glisse vers les mois précédents.
+
+---
+
+## [1.8.272] - 2026-12-17
+### Menu (co-auteur : Claude)
+- Thème clair : galbe et ombres de l'onglet actif recentrés (plus décalés vers la gauche), réglage d'elle dans l'outil.
+
+---
+
+## [1.8.271] - 2026-12-17
+### Séance (co-auteur : Claude)
+- En sombre, « C'est parti » (Programmes, aussi quand il affiche la durée de la séance) et « Valider & Enregistrer » de fin de séance prennent le vert du clair (#0B7A43, texte blanc) avec les mêmes nuées et liseré (sa demande).
+
+---
+
+## [1.8.270] - 2026-12-17
+### Accessibilité (co-auteur : Claude)
+- Bouton « Dézoomer » en haut de la partie visible de l’écran (sa demande ; il était en bas), sous la caméra (marge de sécurité du haut + 13 px), toujours centré et à sa taille réelle.
+
+---
+
+## [1.8.269] - 2026-12-17
+### Progression (co-auteur : Claude)
+- Graphique violet (Volume cumulé) en vue **Mois** : le mois en cours jour par jour (28 à 31 points, une seule courbe) au lieu des semaines (sa demande). Les jours sans séance ne font pas plonger la courbe à zéro : elle relie les séances entre elles (variante B, choisie par elle). Sous l'axe, seuls les lundis portent leur date et leur numéro de semaine (« 7 » puis « S50 »), plus le 1er s'il n'est pas collé à un lundi ; traits verticaux seulement sous ces jours. Le mode Cardio suit la même vue. Les autres filtres (Semaine, Semestre, Année) et les courbes par exercice ne changent pas.
+
+---
+
+## [1.8.268] - 2026-12-17
+### Séance (co-auteur : Claude)
+- Fin de séance : « Valider & Enregistrer la séance » s'anime en vert, à l'identique de « C'est parti » (fond, nuées, liseré), en clair et en sombre (son choix, à la place du gris de la 1.8.267).
+
+---
+
+## [1.8.267] - 2026-12-17
+### Séance (co-auteur : Claude)
+- Fin de séance : la dernière série validée ne lance plus la pause (celle en cours s'arrête) ; l'exercice terminé se referme et l'écran descend jusqu'à « Valider & Enregistrer la séance », qui s'anime comme « C'est parti » en gris (nuées grises dans l'anthracite en clair, dans le blanc en sombre) tant que toutes les séries sont cochées. Pas en modification d'une ancienne séance ; immobile si le téléphone demande moins d'animations. Test `test_derniere_serie.py`.
+
+---
+
+## [1.8.266] - 2026-12-17
+### Réglages (co-auteur : Claude)
+- « Reconnecter maintenant » (Google Drive) : au retour de Google, Réglages s'ouvre à la même hauteur au lieu de tout en haut (hauteur retenue avant de partir, 10 minutes au plus). Test ajouté dans `test_drive_installee.py`.
+
+---
+
+## [1.8.265] - 2026-12-17
+### Accessibilité (co-auteur : Claude)
+- Bouton « Dézoomer » (sa remarque : « le bouton bouge ») : sur Android, le navigateur déplace l’écran avant de prévenir la page, le bouton suivait avec un temps de retard. Il est maintenant caché dès que l’écran bouge (zoom ou défilement) et réapparaît, déjà à sa place, quand l’écran est immobile depuis 250 ms (fondu `--t-fast`).
+
+---
+
+## [1.8.264] - 2026-12-17
+### Navigation (co-auteur : Claude)
+- Changer d'onglet en glissant le doigt de côté, dans l'ordre du menu (Programmes · Progression · Trophées · Réglages) : vers la gauche = onglet suivant, vers la droite = précédent ; la page suit le doigt et résiste aux deux bouts. Pas dans la séance, l'historique, le choix du fond, les sous-pages de Programmes ni une fenêtre ouverte ; possible depuis les graphiques ; pendant une séance, revenir sur Programmes ramène dans la séance (comme le menu). Animations coupées si le téléphone le demande. Nouveau fichier `js/glisser.js`, test `test_glisser.py`.
+
+---
+
 ## [1.8.263] - 2026-12-17
 ### Séance (co-auteur : Claude)
 - Nouveautés : phrase pour la pause dans le bandeau (1.8.261), « Nouvelle gélule de pause. », choisie par elle.
 - Maquette `prototype/` (autre session) effacée à sa demande, avant la production.
 - Test des contrastes : bouton actif bombé du menu écarté (fond en dégradé, non mesurable).
+
+---
+
+## [1.8.262] - 2026-12-17
+### Accessibilité (co-auteur : Claude)
+- Bouton « Dézoomer » (sa demande) : dès que l’écran est agrandi à deux doigts (zoom permis depuis la 1.8.249), un bouton anthracite apparaît en bas de la partie visible, centré, à sa taille réelle quel que soit le zoom ; un toucher ramène l’écran à 100 % (la balise viewport change un instant `initial-scale`, puis reprend son contenu : le zoom reste permis). Code dans `js/zoom.js` ; test `test_zoom.py` (32 contrôles).
 
 ---
 
@@ -3795,7 +3880,7 @@ Spécification « Programmes sur mesure » et maquette « Programme nouvel usage
 
 ---
 
-## [1.0.0] - 2025-10-31
+## [1.0.0] - 2026-10-10
 ### 🪶 Ajouts
 - Version initiale complète de l'application.
 - Programme d'entraînement A/B/C avec 17 exercices personnalisés.
@@ -3816,7 +3901,7 @@ Spécification « Programmes sur mesure » et maquette « Programme nouvel usage
 
 ---
 
-## [0.9.0] - 2024-09-15 *(Version de développement)*
+## [0.9.0] - 2026-09-22 *(Version de développement)*
 ### 🪶 Ajouts
 - Structure de base HTML/CSS/JS.
 - Affichage du programme global (A/B/C).

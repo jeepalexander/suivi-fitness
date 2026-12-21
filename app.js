@@ -332,7 +332,7 @@ let lastUpdateCheck = 0;
 // 1.8.211 (co-auteur : Claude) : chaque écriture note la version qui l'a faite (`writtenBy`). Test et production partagent
 // le même stockage : une version plus ancienne qui trouve des données d'une version plus récente les affiche sans les
 // réécrire (ni sur l'appareil ni sur Drive), pour ne rien perdre de ce que la plus récente y a mis.
-const DATA_WRITER_VERSION = '1.8.263'; // mis à jour par tools/release.py, comme APP_VERSION de sw.js
+const DATA_WRITER_VERSION = '1.8.276'; // mis à jour par tools/release.py, comme APP_VERSION de sw.js
 let dataLockedBy = null; // version plus récente qui a écrit les données (null = écriture permise)
 function isNewerDataVersion(v) {
   if (typeof v !== 'string' || !/^\d+\.\d+\.\d+$/.test(v)) return false;
@@ -1153,7 +1153,8 @@ async function initApp() {
   cleanupLegacyDriveKeys();
   const driveReturn = handleDriveRedirectReturn();
   // 1.8.23 (co-auteur : Claude) : l'onglet de destination s'affiche tout de suite, sans passer par Programme
-  if (driveReturn) switchTab(driveReturnTab(driveReturn));
+  const driveScroll = driveReturn ? takeDriveReturnScroll() : null; // 1.8.266 : même hauteur dans Réglages
+  if (driveReturn) { switchTab(driveReturnTab(driveReturn)); applyDriveReturnScroll(driveScroll); }
   document.documentElement.removeAttribute('data-drive-return');
   setTimeout(() => {
     if (isDriveWanted() && !isInstalledApp()) loadGoogleIdentity(); // 1.7.65 : seulement si le Drive sert
@@ -1163,7 +1164,7 @@ async function initApp() {
     // on revient sur Réglages pour voir le résultat de la connexion (ou on reprend la restauration de programmes demandée ;
     // ou sur l'Historique quand la reconnexion venait de « Sauvegarder »)
     if (driveReturn && forcedSave) switchTab('historique');
-    else if (driveReturn && !(driveReturn === 'ok' && resumeProgramRestoreIfPending())) switchTab('reglages');
+    else if (driveReturn && !(driveReturn === 'ok' && resumeProgramRestoreIfPending())) { switchTab('reglages'); applyDriveReturnScroll(driveScroll); }
   }, 800);
   // Jeton écrit par un autre onglet (connexion faite dans Chrome pendant que l'application plein écran attend)
   window.addEventListener('storage', (e) => {
@@ -1234,6 +1235,7 @@ async function initApp() {
   requestAnimationFrame(() => {
     const sc = document.getElementById('app-scroll');
     if (langReturn !== null && sc) sc.scrollTop = langReturn;
+    if (driveReturn) applyDriveReturnScroll(driveScroll); // 1.8.266 : Réglages rempli entre-temps
     document.documentElement.removeAttribute('data-lang-return');
   });
   if (!driveReturn) playOpeningAnimation(); else document.documentElement.classList.remove('ouverture'); // 1.8.212

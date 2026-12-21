@@ -109,6 +109,12 @@ function isExerciseComplete(item) {
   return rows.length > 0 && Array.from(rows).every(r => r.classList.contains('done'));
 }
 
+// 1.8.267 (co-auteur : Claude) : toutes les séries de la séance sont cochées
+function allSetsDone() {
+  const rows = document.querySelectorAll('#exercises-list .set-row');
+  return rows.length > 0 && Array.from(rows).every(r => r.classList.contains('done'));
+}
+
 function toggleSetDone(btn) {
   startWorkoutTimer();
   const row = btn.closest('.set-row');
@@ -128,7 +134,15 @@ function toggleSetDone(btn) {
   updateSetsProgress();
 
   // Si on a validé une série, relancer le timer de repos automatiquement
-  if (done) {
+  // 1.8.267 (co-auteur : Claude) : sauf la dernière de la séance : pas de pause (celle en cours s'arrête),
+  // l'exercice terminé se referme et l'écran descend jusqu'à « Valider & Enregistrer », qui s'anime
+  if (done && allSetsDone()) {
+    if (restTimerInterval) { clearInterval(restTimerInterval); restTimerInterval = null; }
+    localStorage.removeItem('rest_end_time'); localStorage.removeItem('rest_total_ms');
+    resetRestTimerUi();
+    const submitBtn = document.getElementById('submit-workout-btn');
+    if (submitBtn) setTimeout(() => submitBtn.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+  } else if (done) {
     const timerBtn = document.getElementById('timer-btn');
     if (timerBtn) startRestTimer(); // 1.8.261 : même lancement que le bouton (durée totale gardée pour la gélule)
   }
@@ -282,6 +296,9 @@ function updateSetsProgress() {
   if(textEl) textEl.innerText = `${doneRows} / ${totalRows}`;
   const barEl = document.getElementById('sets-progress-bar');
   if (barEl) barEl.style.width = totalRows ? `${Math.round((doneRows / totalRows) * 100)}%` : '0%';
+  // 1.8.267 (co-auteur : Claude) : séance finie (pas en modification d'une ancienne) : « Valider & Enregistrer » s'anime
+  const submitBtn = document.getElementById('submit-workout-btn');
+  if (submitBtn) submitBtn.classList.toggle('pret', totalRows > 0 && doneRows === totalRows && editingOriginalId === null);
   refreshLiveVolume();
   refreshExerciseStates();
   refreshCardioCadence(); // 1.8.105 : cadence des séries cardio validées

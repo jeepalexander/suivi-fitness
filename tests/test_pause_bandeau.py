@@ -80,7 +80,7 @@ with Srv() as base, sync_playwright() as p:
     b.ok('animations réduites : vagues immobiles', pg.evaluate(f"getComputedStyle({PILL}.querySelector('.rp-waves i')).animationName") == 'none')
     pg.wait_for_function("() => restPill.state === 'red'", timeout=8000)
     b.ok('animations réduites : rouge directement', EST(pg) == 'red' and pg.evaluate(f"{PILL}.classList.contains('go')"))
-    pg.wait_for_function("() => restPill.state === 'closed'", timeout=10000)
+    pg.wait_for_function("() => restPill.state === 'closed'", timeout=10000); pg.wait_for_timeout(300)
     b.ok('animations réduites : retour à « GO ! »', EST(pg) == 'closed' and pg.inner_text('#timer-display') == 'GO !')
     # pause finie hors de l'app : directement « GO ! »
     demarre(pg, 30); pg.wait_for_timeout(200)

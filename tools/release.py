@@ -98,17 +98,22 @@ def lancer_tests(choix, jobs, essai):
         sys.exit('ÉCHEC : des tests échouent, rien n\'est publié.')
 
 
-def entree_changelog(version, notes, rubrique):
+def nom_coauteur(coauteur):
+    return coauteur.split('<')[0].strip() or 'Claude'
+
+
+def entree_changelog(version, notes, rubrique, coauteur='Claude <noreply@anthropic.com>'):
     lignes = notes.strip().splitlines()
     if not any(l.startswith('### ') for l in lignes):
         if not rubrique:
             sys.exit('ÉCHEC : les notes n\'ont pas de rubrique « ### … » : ajouter --rubrique "Séance" (par exemple).')
         lignes = [f'### {rubrique}'] + lignes
-    lignes = [l + ' (co-auteur : Claude)' if l.startswith('### ') and 'co-auteur' not in l else l for l in lignes]
+    nom = nom_coauteur(coauteur)
+    lignes = [l + f' (co-auteur : {nom})' if l.startswith('### ') and 'co-auteur' not in l else l for l in lignes]
     return f'## [{version}] - {datetime.date.today().isoformat()}\n' + '\n'.join(lignes) + '\n\n---\n\n'
 
 
-def ecrire_versions(nouvelle, ancienne, notes_md, rubrique):
+def ecrire_versions(nouvelle, ancienne, notes_md, rubrique, coauteur='Claude <noreply@anthropic.com>'):
     v, a = vstr(nouvelle), vstr(ancienne)
     man = REPO / 'manifest.json'
     t = man.read_text(encoding='utf-8')
@@ -133,7 +138,7 @@ def ecrire_versions(nouvelle, ancienne, notes_md, rubrique):
     if f'## [{v}]' in c:
         sys.exit(f'ÉCHEC : le CHANGELOG a déjà une entrée {v}')
     i = c.index('## [')
-    cl.write_text(c[:i] + entree_changelog(v, notes_md, rubrique) + c[i:], encoding='utf-8')
+    cl.write_text(c[:i] + entree_changelog(v, notes_md, rubrique, coauteur) + c[i:], encoding='utf-8')
     print(f'  {a} -> {v} : manifest.json, sw.js, badge du README, CHANGELOG')
     print('  ' + empreintes_sw())  # manifest.json vient de changer
 
@@ -276,16 +281,16 @@ def main():
 
     etape('Versions et CHANGELOG')
     if args.essai:
-        print(entree_changelog(vstr(nouvelle), notes, args.rubrique))
+        print(entree_changelog(vstr(nouvelle), notes, args.rubrique, args.coauteur))
         print('Nouveautés en anglais :', anglais); print('Nouveautés pour l\'usager :', phrases or '(aucune : « Petites corrections et améliorations. »)')
         print('Essai seulement : rien n\'a été écrit ni envoyé.'); return 0
     ecrire_nouveautes(vstr(nouvelle), phrases, anglais)
-    ecrire_versions(nouvelle, ancienne, notes, args.rubrique)
+    ecrire_versions(nouvelle, ancienne, notes, args.rubrique, args.coauteur)
 
     etape('Commit')
     auteur = git('log', '-1', '--format=%an <%ae>', 'origin/dev')
     git('add', '-A')
-    msg = f'Claude {vstr(nouvelle)} : {args.titre}\n\n' + trailers(args)
+    msg = f'{nom_coauteur(args.coauteur)} {vstr(nouvelle)} : {args.titre}\n\n' + trailers(args)
     git('commit', '-q', '--author', auteur, '-m', msg)
     sha = git('rev-parse', 'HEAD')
     print('  ' + git('log', '-1', '--format=%h %s'))
