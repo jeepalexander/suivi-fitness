@@ -10,7 +10,9 @@
       7. suit la publication GitHub (site de test) et donne l'état des tests GitHub
 
   python3 tools/release.py --etat                   versions de dev et de main, dernières publications
-  python3 tools/release.py --production --confirme  dev -> main (seulement avec son accord explicite)
+  python3 tools/release.py --production --confirme  dev -> main (seulement avec son accord explicite) ;
+      ouvre (ou réutilise) la pull request dev -> main, attend le check « tests », fusionne, puis crée
+      la GitHub Release v<version> avec l'entrée du CHANGELOG (1.8.277 : `main` est protégé, plus de push direct)
 
 Options : --essai (montre sans rien écrire ni envoyer), --sans-envoi (commit local seulement), --version 1.9.0,
 --rubrique "Séance" (si les notes n'ont pas de ligne « ### »), --session <URL de la conversation>,
@@ -23,7 +25,7 @@ Nouveautés (1.8.125) : --nouveautes fichier.txt = phrases simples montrées à 
 visible (la fenêtre dira « Petites corrections et améliorations. »). L'une des deux est obligatoire ; elles vont dans
 nouveautes.json sous le numéro de la nouvelle version.
 """
-import argparse, datetime, json, os, re, subprocess, sys, time
+import argparse, datetime, json, os, re, subprocess, sys, tempfile, time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -201,6 +203,82 @@ def etat():
     print(sh('gh', 'run', 'list', '--repo', GH_REPO, '--limit', '4', check=False))
 
 
+def section_changelog(v, texte=None):
+    c = texte if texte is not None else (REPO / 'CHANGELOG.md').read_text(encoding='utf-8')
+    debut = c.index(f'## [{v}]')
+    fin = c.index('\n---', debut)
+    return c[debut:fin].strip()
+
+
+def sections_changelog(vm, v):
+    """Entrées du CHANGELOG pour les versions de vm (exclu) à v (inclus)."""
+    c = (REPO / 'CHANGELOG.md').read_text(encoding='utf-8')
+    lim = (tuple(map(int, vm.split('.'))), tuple(map(int, v.split('.'))))
+    parts = []
+    for m in re.finditer(r'^## \[(\d+\.\d+\.\d+)\]', c, re.M):
+        w = tuple(map(int, m.group(1).split('.')))
+        if lim[0] < w <= lim[1]:
+            parts.append(section_changelog(m.group(1), c))
+    return parts
+
+
+def pr_production(vm, v):
+    etape('Pull request dev -> main')
+    liste = sh('gh', 'pr', 'list', '--repo', GH_REPO, '--head', 'dev', '--base', 'main', '--state', 'open',
+               '--json', 'number', check=False) or '[]'
+    try:
+        ouverte = json.loads(liste)
+    except ValueError:
+        ouverte = []
+    if ouverte:
+        print(f'  PR déjà ouverte : #{ouverte[0]["number"]}')
+        return ouverte[0]['number']
+    corps = Path(tempfile.mkdtemp(prefix='sf_prod_')) / 'pr.md'
+    corps.write_text(f'## Summary\n- Passage de la production de {vm} à {v}\n\n'
+                     + '\n\n'.join(sections_changelog(vm, v)) + '\n', encoding='utf-8')
+    sh('gh', 'pr', 'create', '--repo', GH_REPO, '--base', 'main', '--head', 'dev',
+       '--title', f'Production {v}', '--body-file', str(corps), check=True)
+    n = sh('gh', 'pr', 'list', '--repo', GH_REPO, '--head', 'dev', '--base', 'main', '--state', 'open',
+           '--json', 'number', '--jq', '.[0].number')
+    print(f'  PR #{n} ouverte')
+    return int(n)
+
+
+def fusionner_pr(num, v):
+    etape('Attente des tests de la PR, puis fusion')
+    fin = time.time() + 40 * 60
+    maj_faite = False
+    while time.time() < fin:
+        etat = sh('gh', 'pr', 'view', str(num), '--repo', GH_REPO, '--json', 'mergeStateStatus',
+                  '--jq', '.mergeStateStatus', check=False) or 'UNKNOWN'
+        if etat == 'CLEAN':
+            break
+        if etat == 'BEHIND' and not maj_faite:
+            sh('gh', 'pr', 'update-branch', str(num), '--repo', GH_REPO, check=False)
+            maj_faite = True
+        elif etat not in ('BLOCKED', 'UNSTABLE', 'HAS_HOOKS', 'PENDING', 'BEHIND'):
+            sys.exit(f'ÉCHEC : la PR #{num} ne peut pas être fusionnée (état {etat}) ; '
+                     f'voir https://github.com/{GH_REPO}/pull/{num}')
+        print(f'  en attente ({etat})…', flush=True)
+        time.sleep(60)
+    else:
+        sys.exit(f'ÉCHEC : les tests de la PR #{num} n\'ont pas abouti en 40 min.')
+    sh('gh', 'pr', 'merge', str(num), '--repo', GH_REPO, '--merge', '--subject', f'Production {v}', check=True)
+    print(f'  PR #{num} fusionnée')
+
+
+def github_release(v, sha):
+    etape('GitHub Release')
+    if sh('gh', 'release', 'view', f'v{v}', '--repo', GH_REPO, '--json', 'tagName', check=False):
+        print(f'  v{v} existe déjà')
+        return
+    notes = Path(tempfile.mkdtemp(prefix='sf_rel_')) / 'notes.md'
+    notes.write_text(section_changelog(v) + '\n', encoding='utf-8')
+    sh('gh', 'release', 'create', f'v{v}', '--repo', GH_REPO, '--target', sha,
+       '--title', f'Version {v}', '--notes-file', str(notes), check=True)
+    print(f'  https://github.com/{GH_REPO}/releases/tag/v{v}')
+
+
 def production(args):
     if not args.confirme:
         sys.exit('La production demande son accord explicite : relancer avec --confirme une fois qu\'elle a dit oui.')
@@ -212,18 +290,17 @@ def production(args):
     print(f'production : {vm} -> {v}')
     if args.essai:
         return
-    avant = git('rev-parse', '--abbrev-ref', 'HEAD')
-    git('checkout', '-B', 'main', 'origin/main')
-    msg = f'Production {v}\n\n' + trailers(args)
-    r = subprocess.run(['git', 'merge', '--no-ff', 'origin/dev', '-m', msg], cwd=REPO, text=True, capture_output=True)
-    if r.returncode:
-        git('merge', '--abort', check=False); git('checkout', avant, check=False)
-        sys.exit('ÉCHEC de la fusion dev -> main :\n' + r.stdout + r.stderr)
+    if vm == v:
+        print('main est déjà en', v)
+    else:
+        num = pr_production(vm, v)
+        fusionner_pr(num, v)
+        git('fetch', 'origin', 'main')
+    sha = git('rev-parse', 'origin/main')
     depart = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
-    sh('git', '-c', 'push.negotiate=true', 'push', 'origin', 'main', check=True)
-    git('checkout', avant)
     print(f'main est en {v}')
-    suivre_publication(git('rev-parse', 'origin/main'), depart)
+    github_release(v, sha)
+    suivre_publication(sha, depart)
 
 
 def trailers(args):
