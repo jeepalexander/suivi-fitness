@@ -2051,6 +2051,34 @@ body.meta-on[data-tab="progression"] #period-bar .seg-group { display: none; }  
 /* 1.8.229 (co-auteur : Claude) : Méta-analyse, « À ce rythme… » : blocs Vitesse / Régularité et alerte de bond */
 .meta-vitesse { margin: 4px 0 8px; }
 .meta-bond { font-size: 15px; line-height: 1.35; color: var(--warn); margin: 0 0 8px; }
+/* 1.8.280 (co-auteur : Claude) : message de déménagement (js/demenagement.js), plein écran, haut ambre puis vert */
+#dem-ecran { position: fixed; inset: 0; z-index: var(--z-ask); display: flex; flex-direction: column; overflow-y: auto; background: var(--bg); color: var(--text); }
+.dem-haut { flex: none; padding: max(34px, calc(var(--safe-top) + 13px)) var(--gutter) 21px; text-align: center; background: var(--warn-tint); color: var(--warn); border-bottom: 1px solid var(--warn-border); }
+.dem-haut.vert { background: var(--success-tint); color: var(--success); border-color: transparent; }
+.dem-haut h2 { margin: 0; font-family: var(--font-display); font-size: 28px; font-weight: 700; line-height: 1.05; color: var(--text); outline: none; }
+.dem-sur { margin: 0 0 5px; font-size: 13px; font-weight: 700; letter-spacing: 0.12em; }
+.dem-icones { display: flex; align-items: center; justify-content: center; gap: 13px; margin-bottom: 13px; }
+.dem-icones > svg { width: 48px; height: 24px; margin-bottom: 21px; }
+.dem-icones svg { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.dem-icones figure { width: 80px; margin: 0; }
+.dem-icones figcaption { margin-top: 5px; font-size: 13px; color: var(--text); }
+.dem-icones span { position: relative; display: block; width: 72px; height: 72px; margin: 0 auto; }
+.dem-icones img { display: block; width: 72px; height: 72px; border-radius: 50%; box-shadow: var(--sh-card); }
+.dem-icones.iphone img { border-radius: 16px; }
+.dem-icones.arrive figure:first-child { opacity: 0.5; }
+.dem-icones i { position: absolute; right: -6px; bottom: -4px; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--success); color: var(--on-success); }
+.dem-icones i svg { width: 16px; height: 16px; }
+.dem-corps { flex: 1 0 auto; width: 100%; max-width: 600px; margin: 0 auto; padding: 21px var(--gutter) max(21px, var(--safe-bottom)); display: flex; flex-direction: column; }
+.dem-corps p { margin: 0 0 13px; font-size: 15px; line-height: 1.6; }
+.dem-adresse { display: block; margin-bottom: 13px; padding: 13px; border-radius: var(--radius-field); background: var(--fill); color: var(--text); font-size: 17px; font-weight: 700; text-align: center; text-decoration: none; }
+.dem-corps ol { margin: 0 0 13px; padding: 0; display: flex; flex-direction: column; gap: 13px; list-style: none; counter-reset: dem; }
+.dem-corps li { display: flex; align-items: flex-start; gap: 13px; font-size: 15px; line-height: 1.35; counter-increment: dem; }
+.dem-corps li::before { content: counter(dem); flex: none; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--inv-surface); color: var(--inv-text); font-size: 13px; font-weight: 700; }
+.dem-corps li span { padding-top: 3px; }
+.dem-nombres { display: flex; gap: 8px; margin-bottom: 13px; }
+.dem-nombres div { flex: 1; padding: 13px 5px; border-radius: 21px; background: var(--fill); font-size: 13px; color: var(--text-muted); text-align: center; }
+.dem-nombres b { display: block; font-family: var(--font-display); font-size: 28px; line-height: 1.05; color: var(--text); }
+.dem-corps .dem-note { margin: auto 0 0; padding-top: 8px; font-size: 13px; color: var(--text-muted); text-align: center; }
 /* 1.8.247 (co-auteur : Claude, accessibilité) : téléphone réglé sur « Supprimer les animations » : plus de mouvement
    (ouverture des volets, clignotements, fondus) ; tout arrive directement dans son état final. Rien ne change sinon. */
 @media (prefers-reduced-motion: reduce) {

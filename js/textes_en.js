@@ -1025,3 +1025,14 @@ Object.assign(TEXTES_EN, {
   "Faisons connaissance": "Let's get acquainted",
   "Commencer": "Get started"
 });
+
+// 1.8.280 : déménagement vers app.moncarnetdesalle.fr, cas où le carnet n'est pas repris (écrans : js/demenagement.js)
+Object.assign(TEXTES_EN, {
+  "Mets d'abord l'app à jour": "Update the app first",
+  "Ce carnet vient d'une version plus récente de l'app. Ferme cette page, rouvre-la, puis recommence depuis l'ancienne app. Rien n'a été modifié.": "This logbook comes from a newer version of the app. Close this page, open it again, then start over from the old app. Nothing was changed.",
+  "Un carnet existe déjà ici": "There is already a logbook here",
+  "Il contient des données absentes de celui qui arrive : rien n'a été remplacé.": "It contains data missing from the one arriving: nothing was replaced.",
+  "Si tu veux quand même le remplacer, fais une sauvegarde dans l'ancienne app, puis restaure-la ici depuis l'Historique.": "If you still want to replace it, make a backup in the old app, then restore it here from History.",
+  "Le carnet n'est pas arrivé": "The logbook didn't arrive",
+  "Rien n'a été modifié, et ton carnet est toujours dans l'ancienne app. Recommence depuis l'ancienne app, ou passe par le fichier de sauvegarde.": "Nothing was changed, and your logbook is still in the old app. Start over from the old app, or use the backup file."
+});

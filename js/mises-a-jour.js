@@ -97,7 +97,7 @@ function newsBetween(all, de, a) {
 }
 function updateNewsBlocked() {
   const b = document.body;
-  return updateNewsOpen || (typeof seanceInProgress === 'function' && seanceInProgress())
+  return updateNewsOpen || demOuvert() || (typeof seanceInProgress === 'function' && seanceInProgress())
     || b.classList.contains('onboarding') || b.classList.contains('intro')
     || !!document.querySelector('.sheet-overlay.open, .fiche-overlay.open');
 }

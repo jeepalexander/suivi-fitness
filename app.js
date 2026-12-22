@@ -332,7 +332,7 @@ let lastUpdateCheck = 0;
 // 1.8.211 (co-auteur : Claude) : chaque écriture note la version qui l'a faite (`writtenBy`). Test et production partagent
 // le même stockage : une version plus ancienne qui trouve des données d'une version plus récente les affiche sans les
 // réécrire (ni sur l'appareil ni sur Drive), pour ne rien perdre de ce que la plus récente y a mis.
-const DATA_WRITER_VERSION = '1.8.279'; // mis à jour par tools/release.py, comme APP_VERSION de sw.js
+const DATA_WRITER_VERSION = '1.8.280'; // mis à jour par tools/release.py, comme APP_VERSION de sw.js
 let dataLockedBy = null; // version plus récente qui a écrit les données (null = écriture permise)
 function isNewerDataVersion(v) {
   if (typeof v !== 'string' || !/^\d+\.\d+\.\d+$/.test(v)) return false;
@@ -1142,6 +1142,7 @@ async function maybeExplainPersist() {
 }
 
 async function initApp() {
+  if (await demenagementArrivee()) return; // 1.8.280 : carnet venu de l'ancienne adresse, la page se recharge
   if (!document.body.dataset.tab) document.body.dataset.tab = 'programme';
   requestPersistentStorage();
   initDefaultWallpaper();
@@ -1246,6 +1247,7 @@ async function initApp() {
 
   // Ajout de la vérification du déload au chargement
   displayDeloadNotificationIfNeeded();
+  if (!driveReturn) demenagementMontrer(); // 1.8.280 : message de déménagement, ou carnet arrivé
   receiveProgramFromLocation(); // 1.7.52 : app ouverte par le lien d'un programme partagé
   setTimeout(() => { if (typeof offerStateRecovery === 'function') offerStateRecovery(); }, 2500); // 1.8.193 : données mises de côté
   if (dataLockedBy) setTimeout(showDataLocked, 800); // 1.8.211

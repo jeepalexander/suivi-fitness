@@ -8,6 +8,15 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.280] - 2026-12-22
+### Déménagement (co-auteur : Claude Opus 5.6)
+- Message de déménagement vers app.moncarnetdesalle.fr, d'après la maquette validée : cinq écrans avec l'ancienne icône qui pointe vers la nouvelle, à chaque ouverture de l'ancienne app jusqu'à « Oui, tout y est », jamais pendant une séance. **Masqué pour l'instant** (`DEMENAGEMENT = 'non'` dans `js/demenagement.js`).
+- « Déménager mon carnet » ouvre la nouvelle adresse avec le carnet et les réglages, sans passer par un serveur ; sur iPhone, par le fichier de sauvegarde. Un carnet différent déjà présent n'est jamais remplacé.
+- L'ancienne adresse gardera l'ancienne icône ; `tools/assembler_site.py --nouvelle` prépare le site de la nouvelle.
+- Test `test_demenagement.py`.
+
+---
+
 ## [1.8.279] - 2026-12-22
 ### Adresse de l'app (co-auteur : Claude Opus 5.6)
 - Préparation du passage à app.moncarnetdesalle.fr : l'adresse des affiches de record, le lien joint au partage et le message de Firefox sur le stockage viennent de la page ouverte, au lieu d'être écrits en dur. Rien ne change à l'adresse actuelle.
