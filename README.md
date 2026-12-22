@@ -27,19 +27,6 @@
 
 ---
 
-## 🆕 Depuis la 1.7.0
-
-- **1.7.0** : programmes sur mesure (2 à 6 séances A à F) et séances libres ; migration automatique de l’historique vers le programme « Hypertrophie » (nombre de séances, tonnage et records vérifiés identiques, copie des données d’origine conservée).
-- **1.7.2 à 1.7.26** : nom « Mon Carnet de Salle », onglet « Programmes », fenêtre « Restaurer une sauvegarde », dossier Drive « MON CARNET DE SALLE », fonds d’écran et voiles, accueil manuscrit, tuile active compacte, « Inviter quelqu’un » (QR code), pages de confidentialité et de conditions d’utilisation.
-- **1.7.27 à 1.7.30** : fenêtre de fin de séance, enregistrement d’un programme dès le premier exercice (résumé « Presque prêt » si des séances sont vides), fenêtres de l’app dans un seul style, tuile de progression en dégradé, bouton pause sur la tuile active.
-- **1.7.31 à 1.7.33** : rationalisation de la feuille de style (tailles, rayons, espacements, variables) ; listes de Progression plus lisibles.
-- **1.7.34 à 1.7.37** : filtre « Polyarticulaires », 1RM estimé, progression en répétitions pour le poids du corps, restauration locale limitée aux fichiers `.json`, « Inviter quelqu’un » sans partage (QR code et adresse seulement).
-- **1.7.38 à 1.7.67** : « Reconnecter maintenant » silencieux ; onglet Séance titré au nom du programme avec l’icône de son type, phrase d’échauffement reformulée et placée avant le premier exercice de force, allure cardio sous la saisie, bouton de pause à côté du compteur de séries ; bilan du mois (post-it le 1er du mois, pop-up, archives dans Progression) ; partage d’un programme par lien ou QR code ; nouvelle icône (disque de 10 kg), agrandie en 1.7.54 ; nouveaux fonds d’écran (17 au total) ; écran du bouton + resserré en haut ; le même exercice peut revenir plusieurs fois dans une séance.
-
-Le détail est dans [CHANGELOG.md](CHANGELOG.md).
-
----
-
 ## 🚀 Installation
 
 1. **En ligne** : ouvrir [l’application](https://jeepalexander.github.io/suivi-fitness) dans un navigateur mobile (production, branche `main`). La version de test (branche `dev`) est à [/suivi-fitness/dev/](https://jeepalexander.github.io/suivi-fitness/dev/).
@@ -91,7 +78,7 @@ Le détail est dans [CHANGELOG.md](CHANGELOG.md).
 
 - Accès par la roue crantée de l’Historique.
 - Choix du thème : clair, sombre ou automatique.
-- Fond d’écran : 16 images (Squat avant, Salle blanche, Haltères, Barre, Kettlebell, Râtelier, Suspension, Carnet WOD, Cordes, Fente, Squat, Poigne, Disques, Rack, Slam ball, Géométrie) ou aucun, propre à l’appareil ; sources sur la page `credits.html`.
+- Fond d’écran : 21 images (Bienvenue, Fente, Saut, Désert, Squat avant, Salle blanche, Cordes, Turquoise, Briques, Salle dorée, Épure, Râtelier, Barre, Géométrie, Kettlebell, Haltères, Squat, Poigne, Disques, Rack, Slam ball) ou aucun, propre à l’appareil ; sources sur la page `credits.html`.
 - Sauvegarde Google Drive (connexion, état, déconnexion).
 - Inviter quelqu’un : QR code vers l’application et son adresse.
 - Soutenir l’app : lien « Offrir un café » vers Buy Me a Coffee (simple lien, aucun script tiers).
@@ -115,8 +102,8 @@ suivi-fitness/
 ├── CHANGELOG.md        # Historique des versions
 ├── LICENSE, NOTICE     # Licence (PolyForm Strict 1.0.0) et composants tiers
 ├── tests/              # Tests automatiques (voir tests/README.md)
-├── tools/              # release.py (publier une version), captures.py (captures et prototypes), assembler_site.py (site publié)
-├── js/                 # catalogue.js (exercices), programmes.js (onglet Programmes), aide.js (« Avec notre aide »), theme.js (thème et fonds), chronos.js (chronos et brouillon), seance.js (onglet Séance), historique.js (Historique), graphiques.js et analyse.js (Progression), drive.js (Google Drive), sauvegarde.js (sauvegarde et import), mises-a-jour.js, Chart.js, qrcode.js et security.js
+├── tools/              # release.py (publier une version), empreintes.py (empreintes du cache), captures.py (captures et prototypes), assembler_site.py (site publié), design_tokens.py, nombre_or.py, planches.py
+├── js/                 # 36 modules : catalogue.js, programmes.js, seance.js, historique.js, graphiques.js, analyse.js, theme.js, chronos.js, drive.js, sauvegarde.js, quick_input.js, quick_logic.js, glisser.js, zoom.js, records.js, trophees.js, langue.js, fiches.js, fiches_en.js, textes_en.js, aide.js, partage.js, retours.js, installation.js, mises-a-jour.js, demarrage.js, security.js, evenements.js, meta.js, periode.js, muscles.js, carte.js, bonhomme.js, chrono_tenu.js, exercices_perso.js, qrcode.js, Chart.js
 ├── css/                # Styles complémentaires (polices)
 ├── fonts/              # Polices embarquées
 └── icons/              # Icônes de l’application et des exercices
@@ -129,7 +116,8 @@ suivi-fitness/
 À chaque release, incrémenter simultanément :
 
 - `version` dans `manifest.json` ;
-- `APP_VERSION` dans `sw.js`.
+- `APP_VERSION` dans `sw.js` ;
+- `DATA_WRITER_VERSION` dans `app.js` (protection contre les régressions de données).
 
 Le changement du Service Worker permet au navigateur de mettre à jour le cache et donc l’application sur les appareils déjà installés. Tenir aussi `CHANGELOG.md` et ce fichier à jour, et lancer les tests concernés (`python3 tests/run_tests.py --auto`, voir `tests/README.md`) avant chaque déploiement sur `dev`.
 
@@ -145,7 +133,7 @@ Copyright (c) 2026 Jean-Philippe Alexander. Code publié sous la licence **[Poly
 - ❌ **Interdit** : redistribuer le code, le modifier, en publier une version dérivée ou l'utiliser à des fins commerciales sans accord écrit.
 - Le nom « Mon Carnet de Salle », l'icône et les illustrations des exercices ne sont concédés sous aucune licence.
 - Les composants tiers (Chart.js, qrcode-generator, jsQR, polices, icône Lucide) restent sous leur propre licence : voir [NOTICE](NOTICE).
-- Les fonds d'écran (`wallpapers/`) viennent de Pexels (Kettlebell, Rack, Disques, Fente, Haltères), d'Unsplash (Barre et Slam ball : Eduardo Cano ; Poigne : Farkas Mario ; Râtelier : Ambitious Studio, Rick Barrett ; Squat : Tyler Raye) ou sont des créations de l'auteur générées par IA (Manus : Squat avant, Salle blanche, Géométrie, Cordes ; ChatGPT : Suspension, Carnet WOD). Ils restent sous la licence de leur source et ne sont pas couverts par celle de l'application. Les illustrations des exercices sont des créations de l'auteur générées avec Meta AI. Détail : [`NOTICE`](NOTICE) et page [Crédits des images](credits.html).
+- Les fonds d'écran (`wallpapers/`) viennent de Pexels (Kettlebell, Rack, Disques, Fente, Haltères), d'Unsplash (Barre et Slam ball : Eduardo Cano ; Poigne : Farkas Mario ; Râtelier : Ambitious Studio, Rick Barrett ; Squat : Tyler Raye) ou sont des créations de l'auteur générées par IA (Manus : Squat avant, Salle blanche, Cordes, Briques, Épure, Géométrie ; Meta AI : Saut, Désert, Turquoise, Salle dorée ; Artlist d'après Manus : Bienvenue). Ils restent sous la licence de leur source et ne sont pas couverts par celle de l'application. Les illustrations des exercices sont des créations de l'auteur générées avec Meta AI. Détail : [`NOTICE`](NOTICE) et page [Crédits des images](credits.html).
 
 Seul le texte du fichier [LICENSE](LICENSE) fait foi. Pour toute autre utilisation, contacter l'auteur via le dépôt.
 
