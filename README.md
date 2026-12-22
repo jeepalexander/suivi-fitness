@@ -2,7 +2,7 @@
 
 **Application PWA de suivi d'entraînement en salle de sport** (dépôt `suivi-fitness`)
 
-[![Version](https://img.shields.io/badge/version-1.8.281-blue)](https://github.com/jeepalexander/suivi-fitness)
+[![Version](https://img.shields.io/badge/version-1.8.282-blue)](https://github.com/jeepalexander/suivi-fitness)
 [![Licence](https://img.shields.io/badge/licence-PolyForm%20Strict%201.0.0-lightgrey)](LICENSE)
 
 ---
@@ -140,7 +140,7 @@ suivi-fitness/
 ├── LICENSE, NOTICE     # Licence (PolyForm Strict 1.0.0) et composants tiers
 ├── tests/              # Tests automatiques (voir tests/README.md)
 ├── tools/              # release.py (publier une version), empreintes.py (empreintes du cache), captures.py (captures et prototypes), assembler_site.py (site publié), design_tokens.py, nombre_or.py, planches.py
-├── js/                 # 36 modules : catalogue.js, programmes.js, seance.js, historique.js, graphiques.js, analyse.js, theme.js, chronos.js, drive.js, sauvegarde.js, quick_input.js, quick_logic.js, glisser.js, zoom.js, records.js, trophees.js, langue.js, fiches.js, fiches_en.js, textes_en.js, aide.js, partage.js, retours.js, installation.js, mises-a-jour.js, demarrage.js, security.js, evenements.js, meta.js, periode.js, muscles.js, carte.js, bonhomme.js, chrono_tenu.js, exercices_perso.js, qrcode.js, Chart.js
+├── js/                 # 37 modules : catalogue.js, programmes.js, seance.js, historique.js, graphiques.js, analyse.js, theme.js, chronos.js, drive.js, sauvegarde.js, quick_input.js, quick_logic.js, glisser.js, compteur.js, zoom.js, records.js, trophees.js, langue.js, fiches.js, fiches_en.js, textes_en.js, aide.js, partage.js, retours.js, installation.js, mises-a-jour.js, demarrage.js, security.js, evenements.js, meta.js, periode.js, muscles.js, carte.js, bonhomme.js, chrono_tenu.js, exercices_perso.js, qrcode.js, Chart.js
 ├── css/                # Styles complémentaires (polices)
 ├── fonts/              # Polices embarquées
 └── icons/              # Icônes de l’application et des exercices

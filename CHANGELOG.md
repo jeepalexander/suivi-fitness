@@ -8,6 +8,19 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.282] - 2026-12-22
+### Compteur d'usagers (co-auteur : Claude Opus 5.6)
+- Compteur anonyme : à la 1re séance validée du mois, l'app enverra un « +1 » vide, sans identifiant ni contenu du carnet. Le téléphone retient seulement le mois déjà compté. **Pas encore relié** (`COMPTEUR_URL` vide dans `js/compteur.js`) : rien n'est envoyé pour l'instant.
+- Réglages : carte « Compteur d'usagers » (Participer / Refuser).
+- Sans réseau ou compteur en panne, rien ne change dans l'app ; nouvel essai aux ouvertures suivantes du même mois. La version de test n'envoie jamais rien, et un téléphone qui l'a ouverte n'est pas compté.
+- Mini-programme du compteur et mise en place : `tools/compteur/`.
+### Textes (co-auteur : Claude Opus 5.6)
+- Règles de confidentialité, présentation, accueil et carte de soutien mis à jour, en français et en anglais, d'après les textes validés.
+### Tests (co-auteur : Claude Opus 5.6)
+- `test_compteur.py`.
+
+---
+
 ## [1.8.281] - 2026-12-22
 ### Icône (co-auteur : Claude Opus 5.6)
 - L'app garde son icône d'origine jusqu'à la migration : retour de l'ancienne sur la version de test. La nouvelle icône et ses versions maskable sont rangées dans `icons/nouvelle/`, réservées à app.moncarnetdesalle.fr (`tools/assembler_site.py --nouvelle`).

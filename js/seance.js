@@ -911,6 +911,7 @@ async function submitWorkout(e) {
     return;
   }
   state = nextState;
+  if (!isEditing) compteurSeanceValidee(); // 1.8.282 : « +1 » anonyme, une fois par mois
 
   clearEditState();
   localStorage.removeItem('workout_start_time');

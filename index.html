@@ -325,9 +325,17 @@
       <p class="theme-hint">Un bug, une amélioration, une nouvelle fonction ou un exercice qui manque : écris-moi, je lis tout.</p>
       <button type="button" id="feedback-btn" class="btn btn-secondary" data-onclick="openFeedback()">Écrire un message</button>
     </div>
+    <div class="card compteur-card">
+      <div class="card-title">Compteur d'usagers</div>
+      <div class="filter-group seg-group" id="compteur-choice" role="radiogroup" aria-label="Compteur d'usagers">
+        <button type="button" class="filter-btn" role="radio" data-cpt-choice="on" data-onclick="setCompteurPreference('on')">Participer</button>
+        <button type="button" class="filter-btn" role="radio" data-cpt-choice="off" data-onclick="setCompteurPreference('off')">Refuser</button>
+      </div>
+      <p class="theme-hint">Une fois par mois, l'application compte, sans envoyer de noms ni de contenus de carnets, le nombre d'usagers actifs, rien de plus. Si tu refuses, l'app marche exactement pareil.</p>
+    </div>
     <div class="card support-card">
       <div class="card-title">Soutenir l'app</div>
-      <p class="theme-hint">Mon Carnet de Salle est gratuit, sans publicité, et ne collecte aucune donnée. Si elle t'aide à progresser, tu peux m'offrir un café : c'est ce qui la fait vivre.</p>
+      <p class="theme-hint">Mon Carnet de Salle est gratuit, sans publicité, et ne collecte aucune donnée sur toi. Si elle t'aide à progresser, tu peux m'offrir un café : c'est ce qui la fait vivre.</p>
       <a id="support-btn" class="btn btn-secondary support-btn" href="https://buymeacoffee.com/jeepalexander" target="_blank" rel="noopener"><span class="bmc-cup"><img src="icons/bmc-tasse.png" alt="" width="18" height="26"><span class="bmc-steam" aria-hidden="true"><svg viewBox="0 0 12 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 2C4 2 3 5 6 7.5S9 13 4 16"/></svg><svg viewBox="0 0 12 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 2C4 2 3 5 6 7.5S9 13 4 16"/></svg><svg viewBox="0 0 12 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 2C4 2 3 5 6 7.5S9 13 4 16"/></svg></span></span>Offrir un café</a>
     </div>
     <div class="card update-card" id="update-card">
@@ -406,6 +414,7 @@
   <script src="js/security.js"></script>
   <script src="js/glisser.js"></script>
   <script src="js/demenagement.js"></script>
+  <script src="js/compteur.js"></script>
   <script src="js/evenements.js"></script>
   <script src="js/zoom.js"></script>
 </body>

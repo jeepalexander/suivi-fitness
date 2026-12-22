@@ -71,6 +71,7 @@ FICHIERS = [
     ('js/retours.js', ['test_retours.py']),
     ('js/muscles.js', ['test_muscles.py', 'test_reglages.py']),
     ('js/demenagement.js', ['test_demenagement.py', 'test_nouvelle_adresse.py']),
+    ('js/compteur.js', ['test_compteur.py', 'test_reglages.py']),
     ('js/glisser.js', ['test_glisser.py', 'test_navigation.py']),
     ('js/carte.js', ['test_nouvelle_adresse.py', 'test_fin_seance.py', 'test_trophees.py']),
     ('carte/', ['test_fin_seance.py', 'test_telechargements.py']),

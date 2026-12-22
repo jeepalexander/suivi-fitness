@@ -70,7 +70,7 @@ function isOnboarding() {
 // sous-titres raccourcis pour tenir sur un seul écran (sa demande).
 let welcomeDone = false;
 const WELCOME_ITEMS = [
-  ['Gratuite et sans compte', 'Ni publicité, ni traceur, ni version payante.'],
+  ['Gratuite et sans compte', 'Ni publicité, ni compte.'],
   ['Tes données restent à toi', 'Sur ton téléphone, ou dans ton Google Drive.'],
   ['L’essentiel, pensé pour un usage facile', 'Gros boutons, et tout marche sans réseau.'],
   ['Des fiches sourcées', 'Le bon geste, les erreurs à ne pas commettre.'],
