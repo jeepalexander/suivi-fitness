@@ -39,6 +39,8 @@
 - ✅ **Fenêtre « Nouvelle version »** avec phrases de nouveautés relues (`js/mises-a-jour.js`)
 - ✅ **Zoom / dézoomer** gérés dans l'app (`js/zoom.js`)
 - ✅ **Saisie rapide illustrée** : volet avec dessin de la barre/machine/haltères, pavé numérique, mémoire par exercice (`js/quick_input.js`)
+- ✅ **Visualisation des muscles travaillés** : carte de Progression avec silhouettes face/dos colorées selon l'intensité (`js/muscles.js`)
+- ✅ **Exercices personnalisés** : création depuis la recherche, modifiables, réattribuables ou supprimables (`js/exercices_perso.js`)
 
 ---
 
@@ -60,6 +62,7 @@
 - « En mémoire » : programmes en pause ou nouveaux, séances libres ; « Activer » / « Réactiver » met l’actif en pause.
 - Appui long sur une tuile : modifier ou supprimer (l’historique est toujours conservé).
 - Éditeur : « Enregistrer le programme » dès le premier exercice ; si des séances sont vides, un résumé propose de les compléter. Ajout d’exercices avec recherche et filtres (Tous, Polyarticulaires, Cardio, Pectoraux, Dos, Épaules, Jambes, Bras, Abdos).
+- Exercices personnalisés : créer un exercice absent du catalogue depuis la recherche, le modifier, le réattribuer ou le supprimer (`js/exercices_perso.js`).
 - Restauration des programmes depuis la dernière sauvegarde Google Drive (nouvel appareil).
 - Partage d'un programme par lien ou QR code (`js/partage.js`).
 
@@ -88,6 +91,7 @@
 - Méta-analyse de ta progression avec seuils anti-bruit et repères scientifiques (`js/meta.js`).
 - Vue Mois jour par jour dans les graphiques (`1.8.269`, `1.8.273`).
 - Trophées : records, régularité, volume, avec affiches partageables (`js/trophees.js`).
+- Carte « Muscles travaillés » : silhouettes face/dos colorées selon les séries faites sur la période (`js/muscles.js`).
 
 ### Historique
 
