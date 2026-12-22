@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.281] - 2026-12-22
+### Icône (co-auteur : Claude Opus 5.6)
+- L'app garde son icône d'origine jusqu'à la migration : retour de l'ancienne sur la version de test. La nouvelle icône et ses versions maskable sont rangées dans `icons/nouvelle/`, réservées à app.moncarnetdesalle.fr (`tools/assembler_site.py --nouvelle`).
+
+---
+
 ## [1.8.280] - 2026-12-22
 ### Déménagement (co-auteur : Claude Opus 5.6)
 - Message de déménagement vers app.moncarnetdesalle.fr, d'après la maquette validée : cinq écrans avec l'ancienne icône qui pointe vers la nouvelle, à chaque ouverture de l'ancienne app jusqu'à « Oui, tout y est », jamais pendant une séance. **Masqué pour l'instant** (`DEMENAGEMENT = 'non'` dans `js/demenagement.js`).

@@ -2,8 +2,8 @@
 test (dev) dans dev/. Les tests et fichiers de travail ne sont pas publiés. Dans dev/, le manifeste prend
 le nom « Mon Carnet TEST » pour distinguer les deux icônes sur l'écran d'accueil.
 
-1.8.280 (co-auteur : Claude) : l'ancienne adresse (github.io) garde l'ancienne icône (icons/ancienne/), pour que les
-usagers distinguent les deux apps pendant le déménagement ; avec --nouvelle (app.moncarnetdesalle.fr), la nouvelle.
+1.8.281 (co-auteur : Claude) : l'app garde son icône d'origine (icons/) jusqu'à la migration ; la nouvelle (icons/nouvelle/,
+avec ses versions maskable) est réservée à app.moncarnetdesalle.fr, dont le site s'assemble avec --nouvelle.
 
 Usage : python3 tools/assembler_site.py <dossier main> <dossier dev> <dossier site> [--nouvelle]
 """
@@ -16,16 +16,17 @@ def copy(src, dst):
     shutil.copytree(src, dst, ignore=IGNORE, dirs_exist_ok=True)
 
 
-def ancienne_icone(dossier):
-    anciennes = os.path.join(dossier, 'icons', 'ancienne')
-    if not os.path.isdir(anciennes):
+def nouvelle_icone(dossier):
+    nouvelles = os.path.join(dossier, 'icons', 'nouvelle')
+    if not os.path.isdir(nouvelles):
         return
-    for nom in os.listdir(anciennes):
-        shutil.copyfile(os.path.join(anciennes, nom), os.path.join(dossier, 'icons', nom))
+    for nom in os.listdir(nouvelles):
+        shutil.copyfile(os.path.join(nouvelles, nom), os.path.join(dossier, 'icons', nom))
     man = os.path.join(dossier, 'manifest.json')
     with open(man, encoding='utf-8') as f:
         m = json.load(f)
-    m['icons'] = [i for i in m['icons'] if i.get('purpose') != 'maskable']   # n'existe qu'avec la nouvelle icône
+    m['icons'] = [i for i in m['icons'] if i.get('purpose') != 'maskable'] + [
+        {'src': f'icons/icon-maskable-{t}.png', 'sizes': f'{t}x{t}', 'type': 'image/png', 'purpose': 'maskable'} for t in (192, 512)]
     with open(man, 'w', encoding='utf-8') as f:
         json.dump(m, f, ensure_ascii=False, indent=2)
         f.write('\n')
@@ -37,11 +38,11 @@ def main(prod, test, site, option=''):
     copy(prod, site)
     shutil.rmtree(os.path.join(site, 'dev'), ignore_errors=True)
     copy(test, os.path.join(site, 'dev'))
-    if option != '--nouvelle':
-        ancienne_icone(site)
-        ancienne_icone(os.path.join(site, 'dev'))
+    if option == '--nouvelle':
+        nouvelle_icone(site)
+        nouvelle_icone(os.path.join(site, 'dev'))
     for d in (site, os.path.join(site, 'dev')):
-        shutil.rmtree(os.path.join(d, 'icons', 'ancienne'), ignore_errors=True)
+        shutil.rmtree(os.path.join(d, 'icons', 'nouvelle'), ignore_errors=True)
     man = os.path.join(site, 'dev', 'manifest.json')
     with open(man, encoding='utf-8') as f:
         m = json.load(f)

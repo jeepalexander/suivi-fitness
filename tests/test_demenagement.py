@@ -133,7 +133,7 @@ h = lambda f: hashlib.md5(open(f, 'rb').read()).hexdigest()
 for option in ([], ['--nouvelle']):
     site = os.path.join(tempfile.mkdtemp(), 'site')
     subprocess.run([sys.executable, str(REPO / 'tools' / 'assembler_site.py'), str(REPO), str(REPO), site, *option], check=True, capture_output=True)
-    source = REPO / 'icons' if option else REPO / 'icons' / 'ancienne'
+    source = REPO / 'icons' / 'nouvelle' if option else REPO / 'icons'
     with open(os.path.join(site, 'manifest.json'), encoding='utf-8') as f:
         masques = sum(i.get('purpose') == 'maskable' for i in json.load(f)['icons'])
     ok(f"site {'nouveau' if option else 'ancien'} : {'nouvelle' if option else 'ancienne'} icône", all(h(os.path.join(site, d, 'icons', n)) == h(source / n)
