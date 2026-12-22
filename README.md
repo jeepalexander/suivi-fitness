@@ -24,6 +24,27 @@
 - ✅ **Mode hors-ligne complet** (PWA avec Service Worker)
 - ✅ **Sauvegarde Google Drive automatique** avec versions : un fichier `fitness-backup-AAAA-MM-JJ-HH-MM-SS.json` par sauvegarde dans le dossier « MON CARNET DE SALLE », les 5 plus récentes conservées et restaurables au choix depuis l’Historique
 - ✅ **Export / Import** des données au format JSON, avec assainissement des fichiers importés et Content-Security-Policy
+- ✅ **Méta-analyse** de ta progression avec seuils anti-bruit et repères scientifiques (`js/meta.js`)
+- ✅ **Trophées** : records, régularité, volume, affiches partageables (`js/trophees.js`)
+- ✅ **Fiches d'exercices sourcées** : « Bien faire » / « À éviter » / muscles, avec références ACE, NASM, NSCA (`js/fiches.js`, FR/EN)
+- ✅ **Partage de programme** par lien ou QR code (`js/partage.js`)
+- ✅ **Navigation par glissement** entre onglets (`js/glisser.js`, 1.8.264)
+- ✅ **Pause « gélule »** dans le bandeau de séance avec décompte (`1.8.261`)
+- ✅ **Vue Mois jour par jour** dans les graphiques de Progression (`1.8.269`, `1.8.273`)
+- ✅ **Petit bonhomme** masqué par défaut, qui dort après la séance (`js/bonhomme.js`)
+- ✅ **Langue FR/EN** native, avec noms d'exercices traduits (`js/langue.js`, `js/textes_en.js`)
+- ✅ **Écran allumé pendant la séance** (wake lock, `js/chronos.js`)
+- ✅ **Installation PWA guidée** selon le navigateur et l'appareil (`js/installation.js`)
+- ✅ **« Une idée ? Un souci ? »** : message direct à l'autrice sans transmettre tes données (`js/retours.js`)
+- ✅ **Fenêtre « Nouvelle version »** avec phrases de nouveautés relues (`js/mises-a-jour.js`)
+- ✅ **Zoom / dézoomer** gérés dans l'app (`js/zoom.js`)
+- ✅ **Saisie rapide illustrée** : volet avec dessin de la barre/machine/haltères, pavé numérique, mémoire par exercice (`js/quick_input.js`)
+- ✅ **Visualisation des muscles travaillés** : carte de Progression avec silhouettes face/dos colorées selon l'intensité (`js/muscles.js`)
+- ✅ **Exercices personnalisés** : création depuis la recherche, modifiables, réattribuables ou supprimables (`js/exercices_perso.js`)
+- ✅ **Cartes de partage de records** : affiches 1080×1920 dessinées (charge, cardio, volume, régularité), partageables en fin de séance ou depuis Progression (`js/carte.js`)
+- ✅ **Filtre de période** dans Progression : Semaine, Mois, Semestre, Année, avec regroupement des graphiques (`js/periode.js`)
+- ✅ **Chrono des exercices tenus** : planche, gainage, corde à sauter, exercices en Durée, avec plein écran et décompte (`js/chrono_tenu.js`)
+- ✅ **Records du mois** : exercices dont la meilleure valeur bat tout l'historique (`js/records.js`)
 
 ---
 
@@ -45,7 +66,9 @@
 - « En mémoire » : programmes en pause ou nouveaux, séances libres ; « Activer » / « Réactiver » met l’actif en pause.
 - Appui long sur une tuile : modifier ou supprimer (l’historique est toujours conservé).
 - Éditeur : « Enregistrer le programme » dès le premier exercice ; si des séances sont vides, un résumé propose de les compléter. Ajout d’exercices avec recherche et filtres (Tous, Polyarticulaires, Cardio, Pectoraux, Dos, Épaules, Jambes, Bras, Abdos).
+- Exercices personnalisés : créer un exercice absent du catalogue depuis la recherche, le modifier, le réattribuer ou le supprimer (`js/exercices_perso.js`).
 - Restauration des programmes depuis la dernière sauvegarde Google Drive (nouvel appareil).
+- Partage d'un programme par lien ou QR code (`js/partage.js`).
 
 ### Séance
 
@@ -54,18 +77,29 @@
 - Ajout ou suppression de séries par exercice.
 - Suggestions basées sur les dernières charges réellement effectuées.
 - Chronomètre de séance et timer de repos.
+- Chrono des exercices tenus : planche, gainage, corde à sauter, durée — plein écran avec décompte (`js/chrono_tenu.js`).
 - Sauvegarde automatique du brouillon pendant la séance.
+- Saisie rapide illustrée : volet avec dessin de la barre/machine/haltères, calcul des disques, pavé numérique, mémoire par exercice (`js/quick_input.js`).
+- Pause « gélule » dans le bandeau avec décompte (`1.8.261`).
+- Écran allumé pendant la séance (wake lock, `js/chronos.js`).
 - Seules les séries cochées sont enregistrées ; une confirmation s’affiche si la séance est partielle.
 - Après l’enregistrement, fenêtre de fin de séance : « Bravo ! », tonnage, écart avec la séance précédente, nouveaux records.
 
 ### Progression
 
+- Filtre de période : Semaine, Mois, Semestre, Année, avec regroupement des graphiques (`js/periode.js`).
 - Statistiques du programme actif par défaut, ou d’un autre programme, d’une séance libre, ou de tous.
 - Volume total par séance, avec filtre par lettre de séance.
 - Suivi cardio par appareil : allure /500 m, allure /km, vitesse km/h ou étages/min.
 - Progression par exercice : charge maximale avec le 1RM estimé (formule d’Epley, séries de 10 répétitions ou moins) ou volume cumulé ; pour un exercice au poids du corps, répétitions de la meilleure série.
 - Suivi du poids corporel.
 - Analyse mensuelle : records (charge, lest ou répétitions), paliers et évolution du tonnage.
+- Records du mois : exercices dont la meilleure valeur bat tout l’historique (`js/records.js`).
+- Méta-analyse de ta progression avec seuils anti-bruit et repères scientifiques (`js/meta.js`).
+- Vue Mois jour par jour dans les graphiques (`1.8.269`, `1.8.273`).
+- Trophées : records, régularité, volume, avec affiches partageables (`js/trophees.js`).
+- Carte « Muscles travaillés » : silhouettes face/dos colorées selon les séries faites sur la période (`js/muscles.js`).
+- Cartes de partage de records : affiches dessinées partageables depuis Progression ou en fin de séance (`js/carte.js`).
 
 ### Historique
 
@@ -83,6 +117,9 @@
 - Inviter quelqu’un : QR code vers l’application et son adresse.
 - Soutenir l’app : lien « Offrir un café » vers Buy Me a Coffee (simple lien, aucun script tiers).
 - Application : version, mises à jour, liens vers les règles de confidentialité et les conditions d’utilisation.
+- Langue : français / anglais (`js/langue.js`).
+- Petit bonhomme masqué par défaut, configurable (`js/bonhomme.js`).
+- « Une idée ? Un souci ? » : envoyer un message à l’autrice sans transmettre tes données (`js/retours.js`).
 
 ---
 
