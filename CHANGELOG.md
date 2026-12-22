@@ -8,6 +8,14 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.278] - 2026-12-22
+### Icônes (co-auteur : Vibe Code (Mistral))
+- Nouvelle icône : disque de 10 kg courbé avec câble orange, sur fond clair (remplace le disque rouillé).
+- Icônes **maskable** 192 et 512 ajoutées : contenu dans la zone de sécurité 80 %, fond étendu aux bords (exigence PWABuilder/Play Store).
+- `manifest.json` : entrées `purpose: maskable` ; `apple-touch-icon.png` mis à jour (iOS). Sources dans `icons/source/`.
+
+---
+
 ## [1.8.277] - 2026-12-21
 ### Outils (co-auteur : Vibe Code (Mistral))
 - release.py : « --production » passe désormais par une pull request dev -> main (main est protégée : plus de push direct), attend le check « tests », fusionne, puis crée la GitHub Release v<version> avec l'entrée du CHANGELOG.
