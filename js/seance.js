@@ -45,10 +45,10 @@ function getSuggestedSetValues(exName, setIndex, fallbackWeight, fallbackReps, o
   let foundSet = null;
 
   // On parcourt l'historique du plus récent au plus ancien, en ignorant les séances de déload
-  // (on va chercher la dernière vraie charge normale)
+  // (on va chercher la dernière vraie charge normale), sauf si l'exercice y a battu son record (1.8.284)
   for (let i = state.history.length - 1; i >= 0; i--) {
     const h = state.history[i];
-    if (h.isDeload || !h.exercises) continue;
+    if (!h.exercises || (h.isDeload && !beatsRecordIn(h, exName))) continue;
     const foundEx = findExerciseOcc(h.exercises, exName, occ);
     // On ne reprend qu'une série réellement faite : les séries non faites sont ignorées
     // et on remonte à la dernière séance où cette série a vraiment été réalisée.

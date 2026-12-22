@@ -8,6 +8,16 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.284] - 2026-12-22
+### Méta-analyse (co-auteur : Claude Opus 5.6)
+- Séance de décharge : un exercice qui bat son record (charge, ou répétitions à cette charge) compte désormais, dans la méta-analyse comme dans les charges proposées à la séance suivante ; les exercices allégés restent ignorés
+- Palier : une semaine pas encore finie, ou qui contient une séance de décharge, n'est plus jugée ; elle prolonge la phase en cours
+- « Ton parcours » : une reprise s'appelle « Redécollage » pendant 3 semaines, puis « Ascension »
+- Nouvelle section « Ta force », avant « À ce rythme… » : jusqu'à 3 exercices dont la force estimée a gagné au moins 10 % en 2 semaines ; rien ne s'affiche sans gain notable
+- L'encart « Vitesse » s'appelle « Progression »
+
+---
+
 ## [1.8.283] - 2026-12-22
 ### Réglages (co-auteur : Claude Opus 5.6)
 - Carte « Compteur d'usagers » : « , mais c'est utile pour me motiver ! » ajouté à la fin du texte, en français et en anglais.

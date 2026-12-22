@@ -332,7 +332,7 @@ let lastUpdateCheck = 0;
 // 1.8.211 (co-auteur : Claude) : chaque écriture note la version qui l'a faite (`writtenBy`). Test et production partagent
 // le même stockage : une version plus ancienne qui trouve des données d'une version plus récente les affiche sans les
 // réécrire (ni sur l'appareil ni sur Drive), pour ne rien perdre de ce que la plus récente y a mis.
-const DATA_WRITER_VERSION = '1.8.283'; // mis à jour par tools/release.py, comme APP_VERSION de sw.js
+const DATA_WRITER_VERSION = '1.8.284'; // mis à jour par tools/release.py, comme APP_VERSION de sw.js
 let dataLockedBy = null; // version plus récente qui a écrit les données (null = écriture permise)
 function isNewerDataVersion(v) {
   if (typeof v !== 'string' || !/^\d+\.\d+\.\d+$/.test(v)) return false;
@@ -810,6 +810,31 @@ function isPerformedSet(set) {
   if (set.hold) return (parseFloat(set.seconds) || 0) > 0;
   if (set.free || set.lest !== undefined) return r > 0;
   return w > 0 && r > 0;
+}
+
+// 1.8.284 (co-auteur : Claude) : un exercice qui bat son record pendant une séance de décharge compte comme en séance
+// normale (méta-analyse, charges proposées) ; le reste de la séance, allégé, reste ignoré.
+// Série la plus lourde d'un exercice (puis le plus de répétitions) ; au poids du corps : plus fort lest, puis répétitions
+function topSetOf(h, name) {
+  const mode = exMode(name);
+  if (mode !== 'weight' && mode !== 'bw') return null;
+  const sets = [];
+  ((h && h.exercises) || []).forEach(x => { if (!x.cardio && canonicalExerciseName(x.name || '') === name) (x.sets || []).forEach(t => { if (isPerformedSet(t)) sets.push(t); }); });
+  if (mode === 'bw') { const b = bestBodyweightSet(sets); return b ? { w: b.lest, r: b.reps } : null; }
+  return sets.reduce((b, t) => {
+    const c = { w: parseFloat(t.weight) || 0, r: Math.round(parseFloat(t.reps) || 0) };
+    return c.w > 0 && c.r > 0 && beatsTopSet(c, b) ? c : b;
+  }, null);
+}
+function beatsTopSet(a, b) { return !!a && (!b || a.w > b.w || (a.w === b.w && a.r > b.r)); }
+function compareSessions(a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.id || 0) - (b.id || 0); }
+// Record battu dans la séance h (il faut avoir déjà fait l'exercice avant)
+function beatsRecordIn(h, exName) {
+  const name = canonicalExerciseName(exName || ''), top = topSetOf(h, name);
+  if (!top) return false;
+  let best = null;
+  state.history.forEach(x => { if (x !== h && x.date && compareSessions(x, h) < 0) { const t = topSetOf(x, name); if (beatsTopSet(t, best)) best = t; } });
+  return !!best && beatsTopSet(top, best);
 }
 
 // Poids corporel le plus récent (onglet Progression), ou null

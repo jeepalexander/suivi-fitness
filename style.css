@@ -1992,6 +1992,10 @@ body.meta-on[data-tab="progression"] #period-bar .seg-group { display: none; }  
 .meta-ph-text span { font-size: 13px; color: var(--text-muted); }
 .meta-phase.up b { color: var(--success); } .meta-phase.flat b { color: var(--warn); }
 .meta-ph-val { font-family: var(--font-display); font-weight: 700; font-size: 17px; white-space: nowrap; }
+.meta-force .meta-phases { margin-top: 8px; }   /* 1.8.284 : « Ta force » */
+.meta-force .meta-phase { grid-template-columns: 1fr auto; }
+.meta-force .meta-ph-val { text-align: right; line-height: 1.25; }
+.meta-force .meta-ph-val .ok { display: block; color: var(--success); font-family: var(--font-body, inherit); font-weight: 600; }
 .meta-sexe { margin-bottom: 10px; }
 .meta-age { position: relative; margin-bottom: 20px; flex: none; }
 .meta-age-txt { font-size: 15px; color: var(--text-muted); white-space: nowrap; }
