@@ -42,6 +42,9 @@
 - ✅ **Visualisation des muscles travaillés** : carte de Progression avec silhouettes face/dos colorées selon l'intensité (`js/muscles.js`)
 - ✅ **Exercices personnalisés** : création depuis la recherche, modifiables, réattribuables ou supprimables (`js/exercices_perso.js`)
 - ✅ **Cartes de partage de records** : affiches 1080×1920 dessinées (charge, cardio, volume, régularité), partageables en fin de séance ou depuis Progression (`js/carte.js`)
+- ✅ **Filtre de période** dans Progression : Semaine, Mois, Semestre, Année, avec regroupement des graphiques (`js/periode.js`)
+- ✅ **Chrono des exercices tenus** : planche, gainage, corde à sauter, exercices en Durée, avec plein écran et décompte (`js/chrono_tenu.js`)
+- ✅ **Records du mois** : exercices dont la meilleure valeur bat tout l'historique (`js/records.js`)
 
 ---
 
@@ -74,6 +77,7 @@
 - Ajout ou suppression de séries par exercice.
 - Suggestions basées sur les dernières charges réellement effectuées.
 - Chronomètre de séance et timer de repos.
+- Chrono des exercices tenus : planche, gainage, corde à sauter, durée — plein écran avec décompte (`js/chrono_tenu.js`).
 - Sauvegarde automatique du brouillon pendant la séance.
 - Saisie rapide illustrée : volet avec dessin de la barre/machine/haltères, calcul des disques, pavé numérique, mémoire par exercice (`js/quick_input.js`).
 - Pause « gélule » dans le bandeau avec décompte (`1.8.261`).
@@ -83,12 +87,14 @@
 
 ### Progression
 
+- Filtre de période : Semaine, Mois, Semestre, Année, avec regroupement des graphiques (`js/periode.js`).
 - Statistiques du programme actif par défaut, ou d’un autre programme, d’une séance libre, ou de tous.
 - Volume total par séance, avec filtre par lettre de séance.
 - Suivi cardio par appareil : allure /500 m, allure /km, vitesse km/h ou étages/min.
 - Progression par exercice : charge maximale avec le 1RM estimé (formule d’Epley, séries de 10 répétitions ou moins) ou volume cumulé ; pour un exercice au poids du corps, répétitions de la meilleure série.
 - Suivi du poids corporel.
 - Analyse mensuelle : records (charge, lest ou répétitions), paliers et évolution du tonnage.
+- Records du mois : exercices dont la meilleure valeur bat tout l’historique (`js/records.js`).
 - Méta-analyse de ta progression avec seuils anti-bruit et repères scientifiques (`js/meta.js`).
 - Vue Mois jour par jour dans les graphiques (`1.8.269`, `1.8.273`).
 - Trophées : records, régularité, volume, avec affiches partageables (`js/trophees.js`).
