@@ -41,6 +41,7 @@
 - ✅ **Saisie rapide illustrée** : volet avec dessin de la barre/machine/haltères, pavé numérique, mémoire par exercice (`js/quick_input.js`)
 - ✅ **Visualisation des muscles travaillés** : carte de Progression avec silhouettes face/dos colorées selon l'intensité (`js/muscles.js`)
 - ✅ **Exercices personnalisés** : création depuis la recherche, modifiables, réattribuables ou supprimables (`js/exercices_perso.js`)
+- ✅ **Cartes de partage de records** : affiches 1080×1920 dessinées (charge, cardio, volume, régularité), partageables en fin de séance ou depuis Progression (`js/carte.js`)
 
 ---
 
@@ -92,6 +93,7 @@
 - Vue Mois jour par jour dans les graphiques (`1.8.269`, `1.8.273`).
 - Trophées : records, régularité, volume, avec affiches partageables (`js/trophees.js`).
 - Carte « Muscles travaillés » : silhouettes face/dos colorées selon les séries faites sur la période (`js/muscles.js`).
+- Cartes de partage de records : affiches dessinées partageables depuis Progression ou en fin de séance (`js/carte.js`).
 
 ### Historique
 
