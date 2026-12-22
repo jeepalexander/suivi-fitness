@@ -8,6 +8,13 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.279] - 2026-12-22
+### Adresse de l'app (co-auteur : Claude Opus 5.6)
+- Préparation du passage à app.moncarnetdesalle.fr : l'adresse des affiches de record, le lien joint au partage et le message de Firefox sur le stockage viennent de la page ouverte, au lieu d'être écrits en dur. Rien ne change à l'adresse actuelle.
+- Test `test_nouvelle_adresse.py` : les deux adresses, et un carnet sauvegardé à l'ancienne puis restauré à la nouvelle.
+
+---
+
 ## [1.8.278] - 2026-12-22
 ### Icônes (co-auteur : Vibe Code (Mistral))
 - Nouvelle icône : disque de 10 kg courbé avec câble orange, sur fond clair (remplace le disque rouillé).

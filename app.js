@@ -332,7 +332,7 @@ let lastUpdateCheck = 0;
 // 1.8.211 (co-auteur : Claude) : chaque écriture note la version qui l'a faite (`writtenBy`). Test et production partagent
 // le même stockage : une version plus ancienne qui trouve des données d'une version plus récente les affiche sans les
 // réécrire (ni sur l'appareil ni sur Drive), pour ne rien perdre de ce que la plus récente y a mis.
-const DATA_WRITER_VERSION = '1.8.278'; // mis à jour par tools/release.py, comme APP_VERSION de sw.js
+const DATA_WRITER_VERSION = '1.8.279'; // mis à jour par tools/release.py, comme APP_VERSION de sw.js
 let dataLockedBy = null; // version plus récente qui a écrit les données (null = écriture permise)
 function isNewerDataVersion(v) {
   if (typeof v !== 'string' || !/^\d+\.\d+\.\d+$/.test(v)) return false;
@@ -1136,7 +1136,7 @@ async function maybeExplainPersist() {
   persistExplainPending = false;
   try { localStorage.setItem(PERSIST_SEEN_KEY, '1'); } catch (e) {}
   await askSheet({ tone: 'info', title: 'Garder tes séances sur ce téléphone',
-    text: "Firefox va te demander d'« autoriser jeepalexander.github.io à conserver des données dans le stockage persistant ».\n\nCette formulation hasardeuse ne signifie pas que le site va enregistrer quelque chose. Elle signifie que cette application sera autorisée à mémoriser dans TON téléphone les données que tu saisis au cours de tes séances, pour éviter qu'elles ne se perdent si ton navigateur est saturé et décide de les purger. Elles sont ainsi protégées : n'hésite donc pas à autoriser !\n\nPar ailleurs, il est fortement recommandé de lier ton compte Google Drive dans les Réglages pour des sauvegardes automatiques.",
+    text: "Firefox va te demander d'« autoriser " + location.hostname + " à conserver des données dans le stockage persistant ».\n\nCette formulation hasardeuse ne signifie pas que le site va enregistrer quelque chose. Elle signifie que cette application sera autorisée à mémoriser dans TON téléphone les données que tu saisis au cours de tes séances, pour éviter qu'elles ne se perdent si ton navigateur est saturé et décide de les purger. Elles sont ainsi protégées : n'hésite donc pas à autoriser !\n\nPar ailleurs, il est fortement recommandé de lier ton compte Google Drive dans les Réglages pour des sauvegardes automatiques.",
     ok: "J'ai compris" });
   try { await navigator.storage.persist(); } catch (e) {}
 }
