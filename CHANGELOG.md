@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.283] - 2026-12-22
+### Réglages (co-auteur : Claude Opus 5.6)
+- Carte « Compteur d'usagers » : « , mais c'est utile pour me motiver ! » ajouté à la fin du texte, en français et en anglais.
+
+---
+
 ## [1.8.282] - 2026-12-22
 ### Compteur d'usagers (co-auteur : Claude Opus 5.6)
 - Compteur anonyme : à la 1re séance validée du mois, l'app enverra un « +1 » vide, sans identifiant ni contenu du carnet. Le téléphone retient seulement le mois déjà compté. **Pas encore relié** (`COMPTEUR_URL` vide dans `js/compteur.js`) : rien n'est envoyé pour l'instant.

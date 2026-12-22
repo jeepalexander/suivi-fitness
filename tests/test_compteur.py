@@ -131,6 +131,6 @@ with sync_playwright() as p:
     ctx, pg, errs, *_ = contexte(br, langue='en')
     ouvrir_app(pg); pg.evaluate("switchTab('reglages')"); pg.wait_for_timeout(300)
     t = pg.inner_text('.compteur-card') + pg.inner_text('.support-card')
-    b.ok('anglais : carte et soutien traduits', all(x in t for x in ('User count', 'Take part', 'Opt out', 'number of active users', 'collects no data about you')), t)
+    b.ok('anglais : carte et soutien traduits', all(x in t for x in ('User count', 'Take part', 'Opt out', 'number of active users', 'helps keep me motivated', 'collects no data about you')), t)
     ctx.close(); br.close()
 sys.exit(b.fin())
