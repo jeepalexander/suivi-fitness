@@ -10,4 +10,4 @@
 5. Total de chaque mois : `https://<adresse du Worker>/?cle=<CLE>`.
 
 ## Relier l'app
-Mettre l'adresse du Worker dans `COMPTEUR_URL` (`js/compteur.js`) **et** dans `connect-src` (`index.html`).
+En ligne à `https://compteur.jeepalex.workers.dev/` (23 décembre 2026). Si l'adresse change : `COMPTEUR_URL` (`js/compteur.js`) **et** `connect-src` (`index.html`). Seules les adresses de `COMPTEUR_HOTES` envoient quelque chose.

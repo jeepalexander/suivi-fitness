@@ -1,6 +1,6 @@
 """Compteur anonyme d'usagers (1.8.282, js/compteur.js) : un « +1 » vide à la 1re séance validée du mois, rien de plus ;
 hors ligne et compteur en panne, refus dans Réglages, version de test jamais comptée, textes et anglais.
-Le compteur est simulé (son adresse est vide tant qu'il n'est pas en ligne). Page à l'adresse publique, simulée elle aussi."""
+Le compteur est toujours simulé (adresse remplacée), jamais le vrai. Page à l'adresse publique, simulée elle aussi."""
 import json, mimetypes, re, sys
 from urllib.parse import unquote, urlparse
 from harness import *
@@ -112,6 +112,15 @@ with sync_playwright() as p:
     ouvrir_app(pg)
     b.ok('même téléphone en production : pas compté', seance(pg) and envois == [], envois)
     ctx.close()
+
+    # Hors de l'adresse publique (tests, essai en local, copie) : rien n'est envoyé au vrai compteur
+    with Srv() as local:
+        ctx, pg, errs = newpage(br)
+        vrais = []
+        ctx.route('**/*.workers.dev/**', lambda r: (vrais.append(r.request.url), r.abort()))
+        pg.goto(local); pg.wait_for_timeout(700)
+        b.ok('en local : séance validée, rien n\'est envoyé ni retenu', seance(pg) and vrais == [] and mois(pg) is None, (vrais, mois(pg)))
+        ctx.close()
 
     # 5. Code publié : adresse et connect-src vont ensemble
     url = re.search(r"const COMPTEUR_URL = '([^']*)'", (REPO / 'js/compteur.js').read_text(encoding='utf-8')).group(1)

@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.286] - 2026-12-23
+### Compteur d'usagers (co-auteur : Claude Sonnet 5.6)
+- Compteur relié (`https://compteur.jeepalex.workers.dev/`) : le « +1 » mensuel part désormais, seulement depuis la vraie adresse de l'app ; la version de test et les essais en local n'envoient rien.
+
+---
+
 ## [1.8.285] - 2026-12-23
 ### Séance (co-auteur : Claude Opus 5.6)
 - Remplacer un exercice pour la séance du jour : en séance, l'appui sur la vignette propose « Voir la fiche » ou « Remplacer l'exercice » ; « Remettre « … » » pour revenir à l'exercice prévu. Les séries déjà validées restent sur l'exercice prévu. Le programme enregistré ne change pas (`js/seance_jour.js`)

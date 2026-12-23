@@ -9,8 +9,10 @@
 // - la version de test n'envoie jamais rien, et un téléphone qui l'a ouverte n'est pas compté non plus en production
 //   (même adresse, donc même mémoire).
 
-// Adresse du compteur ; vide = rien n'est envoyé. À remplir avec connect-src (index.html) quand il est en ligne.
-const COMPTEUR_URL = '';
+// Adresse du compteur ; vide = rien n'est envoyé. À changer avec connect-src (index.html).
+const COMPTEUR_URL = 'https://compteur.jeepalex.workers.dev/';
+// Seules les vraies adresses de l'app comptent : ni les tests, ni un essai en local, ni une copie publiée ailleurs.
+const COMPTEUR_HOTES = ['jeepalexander.github.io', 'app.moncarnetdesalle.fr'];
 const COMPTEUR_KEY = 'h49_compteur';              // 'off' : refusé ; sinon participe
 const COMPTEUR_MOIS_KEY = 'h49_compteur_mois';    // '2026-12' : compté ; '2026-12?' : à envoyer
 const COMPTEUR_TEST_KEY = 'h49_compteur_test';    // '1' : ce téléphone a ouvert la version de test
@@ -21,7 +23,7 @@ function compteurEcrire(k, v) { try { localStorage.setItem(k, v); return true; }
 function compteurAccepte() { return compteurLire(COMPTEUR_KEY) !== 'off'; }
 function compteurMois() { return localDateKey(new Date()).slice(0, 7); }
 function compteurActif() {
-  return !!COMPTEUR_URL && compteurAccepte() && !isTestVersion() && compteurLire(COMPTEUR_TEST_KEY) !== '1';
+  return !!COMPTEUR_URL && COMPTEUR_HOTES.includes(location.hostname) && compteurAccepte() && !isTestVersion() && compteurLire(COMPTEUR_TEST_KEY) !== '1';
 }
 
 // Une nouvelle séance vient d'être validée (js/seance.js)
