@@ -8,6 +8,31 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.285] - 2026-12-23
+### Séance (co-auteur : Claude Opus 5.6)
+- Remplacer un exercice pour la séance du jour : en séance, l'appui sur la vignette propose « Voir la fiche » ou « Remplacer l'exercice » ; « Remettre « … » » pour revenir à l'exercice prévu. Les séries déjà validées restent sur l'exercice prévu. Le programme enregistré ne change pas (`js/seance_jour.js`)
+- Ajouter un exercice pour la séance du jour : bouton « Ajouter un exercice » en bas de la séance, « Retirer de la séance » sur la vignette d'un exercice ajouté
+- Saisie rapide : la charge modifiée n'est recopiée que sur les séries suivantes, non cochées, qui avaient la même (60, 60, 60 → 65, 65, 65 ; 60, 80, 90 → 65, 80, 90) ; la charge recopiée reste grise tant qu'elle n'est ni modifiée ni validée
+- Bouton de pause caché jusqu'à la première série validée
+- « Série » et les numéros de série centrés sous l'image de l'exercice
+- Ombre sous l'encart du haut raccourcie (21 px au lieu de 44, comme Progression)
+### Rappels pour la montre (co-auteur : Claude Opus 5.6)
+- Un volet au début de la séance (démarrer le suivi) et un à la fin (l'arrêter), à la place de la phrase fixe en bas de la séance
+- Réglages : carte « Rappels pour la montre » (Affichés / Masqués), masqués par défaut
+### Avec notre aide (co-auteur : Claude Opus 5.6)
+- « Autre chose » : une autre proposition, en commençant par les exercices les moins vus, avec une flèche pour revenir à la précédente
+- Remplacer un exercice de la proposition (« Même mouvement » ou « Même zone »)
+- À 6 séances par semaine, les séances D, E, F ont d'autres exercices que A, B, C (sauf en force) ; les 85 exercices du catalogue peuvent maintenant être proposés en salle complète
+### Progression (co-auteur : Claude Opus 5.6)
+- Semaine et Mois : pastilles A à F (« 1× » pour une séance libre) à la place des points, sur le graphique violet, les courbes par exercice et le Suivi cardio ; empilées quand il y a deux séances le même jour
+- Repère de décharge visible aussi en Semaine
+- Graphique violet en Cardio : « km » et « min » sous le 0 des deux axes
+### Présentation (co-auteur : Claude Opus 5.6)
+- Nom de l'app plus petit en haut des pages (9 px au lieu de 13) ; titres, flèches de retour et phrase d'accueil remontés, à la même hauteur sur toutes les pages
+- Programmes : espace réduit avant « En mémoire » (21 px au lieu de 34)
+
+---
+
 ## [1.8.284] - 2026-12-22
 ### Méta-analyse (co-auteur : Claude Opus 5.6)
 - Séance de décharge : un exercice qui bat son record (charge, ou répétitions à cette charge) compte désormais, dans la méta-analyse comme dans les charges proposées à la séance suivante ; les exercices allégés restent ignorés

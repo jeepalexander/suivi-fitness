@@ -2,7 +2,7 @@
 
 **Application PWA de suivi d'entraînement en salle de sport** (dépôt `suivi-fitness`)
 
-[![Version](https://img.shields.io/badge/version-1.8.284-blue)](https://github.com/jeepalexander/suivi-fitness)
+[![Version](https://img.shields.io/badge/version-1.8.285-blue)](https://github.com/jeepalexander/suivi-fitness)
 [![Licence](https://img.shields.io/badge/licence-PolyForm%20Strict%201.0.0-lightgrey)](LICENSE)
 
 ---
@@ -34,6 +34,8 @@
 - ✅ **Petit bonhomme** masqué par défaut, qui dort après la séance (`js/bonhomme.js`)
 - ✅ **Langue FR/EN** native, avec noms d'exercices traduits (`js/langue.js`, `js/textes_en.js`)
 - ✅ **Écran allumé pendant la séance** (wake lock, `js/chronos.js`)
+- ✅ **Remplacer ou ajouter un exercice pour la séance du jour**, sans changer le programme (`js/seance_jour.js`, `1.8.285`)
+- ✅ **Rappels pour la montre** au début et à la fin de la séance, à activer dans Réglages (`1.8.285`)
 - ✅ **Installation PWA guidée** selon le navigateur et l'appareil (`js/installation.js`)
 - ✅ **« Une idée ? Un souci ? »** : message direct à l'autrice sans transmettre tes données (`js/retours.js`)
 - ✅ **Fenêtre « Nouvelle version »** avec phrases de nouveautés relues (`js/mises-a-jour.js`)
@@ -82,6 +84,7 @@
 - Saisie rapide illustrée : volet avec dessin de la barre/machine/haltères, calcul des disques, pavé numérique, mémoire par exercice (`js/quick_input.js`).
 - Pause « gélule » dans le bandeau avec décompte (`1.8.261`).
 - Écran allumé pendant la séance (wake lock, `js/chronos.js`).
+- Appui sur la vignette d'un exercice : sa fiche, ou le remplacer pour aujourd'hui ; « Ajouter un exercice » en bas de la séance (`1.8.285`).
 - Seules les séries cochées sont enregistrées ; une confirmation s’affiche si la séance est partielle.
 - Après l’enregistrement, fenêtre de fin de séance : « Bravo ! », tonnage, écart avec la séance précédente, nouveaux records.
 
@@ -140,7 +143,7 @@ suivi-fitness/
 ├── LICENSE, NOTICE     # Licence (PolyForm Strict 1.0.0) et composants tiers
 ├── tests/              # Tests automatiques (voir tests/README.md)
 ├── tools/              # release.py (publier une version), empreintes.py (empreintes du cache), captures.py (captures et prototypes), assembler_site.py (site publié), design_tokens.py, nombre_or.py, planches.py
-├── js/                 # 37 modules : catalogue.js, programmes.js, seance.js, historique.js, graphiques.js, analyse.js, theme.js, chronos.js, drive.js, sauvegarde.js, quick_input.js, quick_logic.js, glisser.js, compteur.js, zoom.js, records.js, trophees.js, langue.js, fiches.js, fiches_en.js, textes_en.js, aide.js, partage.js, retours.js, installation.js, mises-a-jour.js, demarrage.js, security.js, evenements.js, meta.js, periode.js, muscles.js, carte.js, bonhomme.js, chrono_tenu.js, exercices_perso.js, qrcode.js, Chart.js
+├── js/                 # 38 modules : catalogue.js, programmes.js, seance.js, seance_jour.js, historique.js, graphiques.js, analyse.js, theme.js, chronos.js, drive.js, sauvegarde.js, quick_input.js, quick_logic.js, glisser.js, compteur.js, zoom.js, records.js, trophees.js, langue.js, fiches.js, fiches_en.js, textes_en.js, aide.js, partage.js, retours.js, installation.js, mises-a-jour.js, demarrage.js, security.js, evenements.js, meta.js, periode.js, muscles.js, carte.js, bonhomme.js, chrono_tenu.js, exercices_perso.js, qrcode.js, Chart.js
 ├── css/                # Styles complémentaires (polices)
 ├── fonts/              # Polices embarquées
 └── icons/              # Icônes de l’application et des exercices
