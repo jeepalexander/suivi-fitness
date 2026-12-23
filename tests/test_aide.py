@@ -151,12 +151,109 @@ def rules(br, base):
     check(same == 'force', same)
     ctx.close()
 
+def names(pg):
+    return pg.evaluate("[...document.querySelectorAll('#program-overview .aide-ex .ed-row-name')].map(e => e.innerText)")
+
+def other(br, base, scheme, w):
+    """« Autre chose », flèche de retour et remplacement d'un seul exercice, avec de vrais appuis."""
+    ctx, pg, errs = newpage(br, w, 844, pref=scheme, zoom=None)
+    pg.goto(base + 'index.html'); pg.wait_for_timeout(800)
+    def show(**a):
+        ans = dict(goal='masse', level='mois', time=45, freq=3, gear='salle', items=[]); ans.update(a)
+        pg.evaluate("a => { switchTab('programme'); openAide(); Object.assign(aide, a, { accepted: true, step: 5 }); aideNext(); }", ans); pg.wait_for_timeout(200)
+    show(level='debut', time=60)
+    first = names(pg)
+    check(len(first) >= 5 and pg.locator('.aide-swap').count() == len(first), 'un bouton « Remplacer » par exercice')
+    check(pg.locator('.aide-undo').count() == 0, 'flèche de retour avant tout changement')
+    pg.click('.aide-other'); pg.wait_for_timeout(200)
+    second = names(pg)
+    check(not set(first) & set(second), ('exercices répétés', first, second))
+    check(not pg.evaluate(OVERFLOW_JS)['out'], pg.evaluate(OVERFLOW_JS)['out'])
+    pg.click('.aide-undo'); pg.wait_for_timeout(150)
+    check(names(pg) == first and pg.locator('.aide-undo').count() == 0, 'retour à la première proposition')
+    # Remplacer un seul exercice
+    pg.locator('.aide-swap').nth(1).click(); pg.wait_for_timeout(400)
+    check(first[1] in pg.inner_text('#sheet-overlay .sheet-title'), 'titre du volet')
+    check(pg.evaluate("[...document.querySelectorAll('.aide-eq-h')].map(e => e.innerText)") == ['Même mouvement', 'Même zone'], 'deux groupes')
+    eq = pg.evaluate("[...document.querySelectorAll('.aide-eq .ed-row-name')].map(e => e.innerText)")
+    check(len(eq) == len(set(eq)) and not set(eq) & set(first), ('équivalents déjà dans la séance', eq))
+    check(not pg.evaluate(OVERFLOW_JS)['out'], pg.evaluate(OVERFLOW_JS)['out'])
+    if w == 390: pg.screenshot(path=f'/tmp/aide/remplacer-{scheme}.png')
+    pg.click('#sheet-overlay .sheet-close'); pg.wait_for_timeout(150)
+    check(names(pg) == first, 'fermer ne change rien')
+    pg.locator('.aide-swap').nth(1).click(); pg.wait_for_timeout(300)
+    pg.locator('.aide-eq .aide-ex').last.click(); pg.wait_for_timeout(200)
+    third = names(pg)
+    check(third[1] == eq[-1] and third[:1] + third[2:] == first[:1] + first[2:], ('un seul exercice changé', third))
+    check(not pg.evaluate("document.getElementById('sheet-overlay').classList.contains('open')"), 'volet refermé')
+    pg.locator('.aide-nav .btn', has_text="Ouvrir dans l'éditeur").click(); pg.wait_for_timeout(300)
+    check(pg.locator('.ed-row-name').nth(1).inner_text() == eq[-1], "l'éditeur reçoit l'exercice choisi")
+    # Programme replié : « Autre chose » le déplie
+    show()
+    check(names(pg) == [], 'programme replié')
+    pg.click('.aide-other'); pg.wait_for_timeout(200)
+    check(len(names(pg)) >= 12, 'détail ouvert')
+    fit = pg.evaluate("(() => { const b = [...document.querySelectorAll('.aide-acts button')], r = b.map(e => e.getBoundingClientRect()), box = document.querySelector('.aide-acts').getBoundingClientRect(); return b.length === 3 && b.every(e => e.scrollWidth <= e.clientWidth + 1) && r[2].right <= box.right + 1 && getComputedStyle(b[1]).whiteSpace === 'nowrap'; })()")
+    check(fit, 'boutons sur une ligne')
+    check(not pg.evaluate(OVERFLOW_JS)['out'], pg.evaluate(OVERFLOW_JS)['out'])
+    if w == 390: pg.locator('.aide-acts').scroll_into_view_if_needed(); pg.screenshot(path=f'/tmp/aide/autre-{scheme}.png')
+    # Retour aux questions puis nouvelle proposition : on repart de la première
+    pg.evaluate("aideBack()"); pg.click('#aide-next'); pg.wait_for_timeout(150)
+    check(pg.locator('.aide-undo').count() == 0 and pg.evaluate("aide.seen") is None, 'suite oubliée')
+    # Sans matériel : pas de bouton « Remplacer » sans équivalent
+    show(gear='none', time=20)
+    pg.click('.aide-detail-btn'); pg.wait_for_timeout(150)
+    check(pg.evaluate("aide.result.sessions.every((s, i) => s.exercises.every((e, j) => { const q = aideEquivalents(e.exId, s); return !!document.querySelector(`[data-onclick=\"openAideSwap(${i}, ${j})\"]`) === q.same.length + q.zone.length > 0; }))"), 'bouton sans équivalent')
+    check(not errs, errs)
+    ctx.close()
+
+def variety(br, base):
+    """Règles sur toutes les réponses : matériel respecté, pas de doublon, même suite à chaque fois, tout le catalogue accessible."""
+    ctx, pg, errs = newpage(br, 390, 844, pref='light')
+    pg.goto(base + 'index.html'); pg.wait_for_timeout(800)
+    r = pg.evaluate("""() => {
+      const bad = []; const reach = new Set(); const gears = [['salle', []], ['none', []], ['some', ['halteres']], ['some', ['halteres', 'banc', 'barre_traction', 'elastique']]];
+      const ids = x => x.sessions.flatMap(s => s.exercises.map(e => e.exId));
+      for (const [gear, items] of gears) for (const [goal] of AIDE_GOALS) for (const [level] of AIDE_LEVELS) for (const [time] of AIDE_TIMES) for (let freq = 1; freq <= 6; freq++) {
+        aide = { goal, level, time, freq, gear, items, seen: null, past: [] }; aide.result = aideBuild(aide);
+        const tag = [gear, goal, level, time, freq].join(' ');
+        const first = Object.fromEntries(aide.result.sessions.map(s => [s.key, s.exercises.length]));
+        for (let k = 0; k < 4; k++) {
+          for (const s of aide.result.sessions) {
+            const l = s.exercises.map(e => e.exId);
+            if (new Set(l).size !== l.length) bad.push('doublon ' + tag);
+            if (!l.every(id => aideGearOk(id, aide))) bad.push('matériel ' + tag);
+            if (l.length < 2 && first[s.key] >= 2) bad.push('trop court ' + tag);
+            if (gear === 'salle' && level === 'debut' && goal !== 'force' && k > 0 && l.some(id => AIDE_BARBELL.has(id))) bad.push('barre pour un débutant ' + tag);
+            l.forEach(id => { if (gear === 'salle') reach.add(id); if (k === 0) { const q = aideEquivalents(id, s); const all = q.same.concat(q.zone);
+              if (new Set(all).size !== all.length || all.includes(id) || !all.every(x => aideGearOk(x, aide))) bad.push('équivalents ' + tag);
+              if (gear === 'salle') all.forEach(x => reach.add(x)); } });
+          }
+          if (freq === 6 && goal !== 'force' && gear === 'salle' && [0, 1, 2].some(i => String(aide.result.sessions[i].exercises.map(e => e.exId)) === String(aide.result.sessions[i + 3].exercises.map(e => e.exId)))) bad.push('D, E, F ' + tag);
+          const n = aideNextProposal(), again = aideNextProposal();
+          if (String(ids(n.result)) !== String(ids(again.result))) bad.push('hasard ' + tag);
+          Object.assign(aide, n);
+        }
+      }
+      return { bad: bad.slice(0, 8), n: bad.length, missing: CATALOGUE.filter(e => !reach.has(e.id)).map(e => e.name) };
+    }""")
+    check(r['n'] == 0, r)
+    check(r['missing'] == [], r['missing'])
+    f = build(pg, goal='force', freq=6)['sessions']
+    check([e['exId'] for e in f[0]['exercises']] == [e['exId'] for e in f[3]['exercises']], 'force : mêmes mouvements en D')
+    # Anglais
+    t = pg.evaluate("""() => { return ['Autre chose', 'Revenir à la proposition précédente', 'Même mouvement', 'Même zone'].filter(x => !TEXTES_EN[x]); }""")
+    check(t == [], t)
+    ctx.close()
+
 os.makedirs('/tmp/aide', exist_ok=True)
 with Srv() as base, sync_playwright() as p:
     br = p.chromium.launch()
     rules(br, base)
+    variety(br, base)
     for scheme in ['light', 'dark']:
         for w in [390, 360]:
             run(br, base, scheme, w)
+            other(br, base, scheme, w)
     br.close()
 print(f'test_aide : {ok} vérifications OK')
