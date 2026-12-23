@@ -430,7 +430,8 @@ function renderTonnageChart() {
   if (cardioMode) {
     // 1.8.172 : deuxième axe (durée, en minutes) à droite, en ambre comme sa courbe
     scales.y2 = { position: 'right', beginAtZero: true, grid: { drawOnChartArea: false }, border: { display: false },
-      ticks: { color: AMBER, maxTicksLimit: 5, font: { size: 12 }, padding: 2, callback: v => fmtNum(v, { maximumFractionDigits: 0 }) } }; // 1.8.174 : chiffres seuls (l'unité est dans « Durée totale ») pour garder la place des mois
+      ticks: { color: AMBER, maxTicksLimit: 5, font: { size: 12 }, padding: 2, callback: v => fmtNum(v, { maximumFractionDigits: 0 }) }, // 1.8.174 : chiffres seuls pour garder la place des mois ; « min » est sous le 0 (heroMinUnit)
+      afterFit: a => { a.width = Math.max(a.width, 33); } }; // juste la place de « min »
   }
 
   tonnageChart = new Chart(ctx1, {
@@ -461,6 +462,16 @@ function renderTonnageChart() {
         if (tw > maxW) { fs = Math.floor(fs * maxW / tw); c.font = `800 ${fs}px ${getComputedStyle(document.body).fontFamily}`; } // « 6 mois » tient dans la largeur
         c.fillStyle = 'rgba(255, 255, 255, 0.13)'; c.textAlign = 'center'; c.textBaseline = 'middle';
         c.fillText(watermark, (a.left + a.right) / 2, (a.top + a.bottom) / 2); c.restore();
+      }
+    }, {
+      // unité de l'axe de droite (durée) : « min » sous son 0, aligné sur les chiffres : écrit à côté du 0, il serrait les noms de mois
+      id: 'heroMinUnit', // co-auteur : Claude
+      afterDraw(ch) {
+        const y2 = ch.scales.y2;
+        if (!y2) return;
+        const c = ch.ctx;
+        c.save(); c.font = `12px ${Chart.defaults.font.family}`; c.fillStyle = AMBER; c.textAlign = 'left'; c.textBaseline = 'top';
+        c.fillText('min', y2.left + 10, y2.getPixelForValue(0) + 8); c.restore();
       }
     }, {
       // trait vertical en pointillés sur la période en cours (celle qui n'entre pas dans la tendance)

@@ -218,8 +218,13 @@ with Srv() as base, sync_playwright() as p:
     ok('Cardio, Mois : graphique en kilomètres jour par jour, 01/12 = 2, 03/12 = 3, autres jours vides', len(d) == 31 and d[0] == 2 and d[2] == 3 and all(v is None for k, v in enumerate(d) if k not in (0, 2)), d)
     dm = pg.evaluate("tonnageChart.data.datasets[1].data")
     ok('Cardio : double échelle, 2e courbe = durée en minutes (axe de droite), 20 min en décembre (10 + 10)', pg.evaluate("tonnageChart.data.datasets.length") == 2 and pg.evaluate("tonnageChart.data.datasets[1].yAxisID") == 'y2' and dm[0] == 10 and dm[2] == 10, dm)
+    unite = pg.evaluate("""() => { const c = tonnageChart.ctx, vu = [], f = c.fillText; c.fillText = function (t, x, y) { if (t === 'min') vu.push([x, y, c.measureText(t).width]); return f.apply(this, arguments); };
+      tonnageChart.draw(); delete c.fillText; const y2 = tonnageChart.scales.y2; return { vu, zero: y2.getPixelForValue(0), gauche: y2.left, w: tonnageChart.width, h: tonnageChart.height }; }""")
+    u = unite['vu'][0] if unite['vu'] else None
+    ok('Cardio : « min » sous le 0 de l\'axe de droite, entier dans le graphique', len(unite['vu']) == 1 and u[1] > unite['zero'] and u[0] >= unite['gauche'] and u[0] + u[2] <= unite['w'] and u[1] + 12 <= unite['h'], unite)
     ok('Temps d\'entraînement sous le nom du programme, aussi en Cardio (3 rameurs de 30 min + les séances de la période)', "d'entraînement" in pg.inner_text('#stats-scope-btn .scope-sub'), pg.inner_text('#stats-scope-btn .scope-sub'))
     pg.click('[data-hero=weight]'); pg.wait_for_timeout(500)
+    ok('Poids : pas d\'axe de droite', pg.evaluate("!tonnageChart.scales.y2"))
     ok('retour à Poids : titre avec le total et tendance', pg.inner_text('.hero-label').startswith('Volume cumulé : ') and pg.inner_text('#hero-trend-label') == 'Tendance :' and (pg.inner_text('#hero-index').endswith('%') or pg.inner_text('#hero-index') == 'données insuffisantes'), (pg.inner_text('.hero-label'), pg.inner_text('#hero-index')))
     ok('aucune erreur JS', not errs, errs)
     ctx.close()
