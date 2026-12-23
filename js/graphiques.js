@@ -364,6 +364,22 @@ function areaGradient(hex, alpha, glow) {
     return g;
   };
 }
+// Cardio : dégradé ambre sous la courbe de durée, fondu vers le blanc (clair) ou le noir (sombre), transparent en bas
+function durationGradient(hex) {
+  return c => {
+    const a = c.chart.chartArea;
+    if (!a) return 'transparent';
+    const g = c.chart.ctx.createLinearGradient(0, a.top, 0, a.bottom);
+    const tint = (col, v) => col + Math.round(v * 255).toString(16).padStart(2, '0');
+    const end = document.documentElement.dataset.theme === 'dark' ? 0 : 255;
+    const mid = '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * 0.55 + end * 0.45).toString(16).padStart(2, '0')).join('');
+    g.addColorStop(0, tint(hex, 0.95));
+    g.addColorStop(0.25, tint(hex, 0.75));
+    g.addColorStop(0.45, tint(mid, 0.45));
+    g.addColorStop(1, tint(end ? '#FFFFFF' : '#000000', 0));
+    return g;
+  };
+}
 // les lignes horizontales continuent sous les graduations, jusqu'au bord droit de l'écran
 const edgeGridPlugin = {
   id: 'edgeGrid',
@@ -479,8 +495,8 @@ function renderTonnageChart() {
   } : {
     label: s.label, yAxisID: s.axis, data: s.vals,
     borderColor: s.color,
-    backgroundColor: s.color === LINE ? areaGradient(LINE, lineAlpha, glow) : 'transparent',
-    borderWidth: 2.5, fill: s.color === LINE, tension: 0.4, cubicInterpolationMode: 'monotone',
+    backgroundColor: s.color === LINE ? areaGradient(LINE, lineAlpha, glow) : durationGradient(AMBER),
+    borderWidth: 2.5, fill: true, tension: 0.4, cubicInterpolationMode: 'monotone',
     pointBackgroundColor: s.vals.map((v, i) => (i === curIdx && v > 0 ? faded(s.color) : s.color)),
     pointHoverBackgroundColor: s.vals.map((v, i) => (i === curIdx && v > 0 ? faded(s.color) : s.color)),
     pointBorderColor: s.color, pointBorderWidth: 2,
