@@ -341,16 +341,26 @@ function chartA11y(chart, title, fmt, when) {
   cv.setAttribute('aria-label', text);
 }
 
-// Courbes bord à bord (co-auteur : Claude) : dégradé porté sous la courbe ; glow : autre teinte tout en haut (bloc Volume)
+// Courbes bord à bord (co-auteur : Claude) : dégradé porté sous la courbe.
+// glow (bloc Volume) : violet franc en haut, puis le trait fondu vers le blanc (clair) ou le noir (sombre), transparent en bas.
 function areaGradient(hex, alpha, glow) {
   return c => {
     const a = c.chart.chartArea;
     if (!a) return 'transparent'; // avant la première mise en page
     const g = c.chart.ctx.createLinearGradient(0, a.top, 0, a.bottom);
     const tint = (col, v) => col + Math.round(Math.min(1, v) * 255).toString(16).padStart(2, '0');
-    g.addColorStop(0, glow ? tint(glow, alpha * 1.15) : tint(hex, alpha));
-    g.addColorStop(0.45, tint(hex, alpha * 0.62));
-    g.addColorStop(1, tint(hex, 0));
+    if (glow) {
+      const end = document.documentElement.dataset.theme === 'dark' ? 0 : 255;
+      const mid = '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * 0.55 + end * 0.45).toString(16).padStart(2, '0')).join('');
+      g.addColorStop(0, glow);
+      g.addColorStop(0.25, tint(glow, 0.82));
+      g.addColorStop(0.45, tint(mid, alpha * 0.62));
+      g.addColorStop(1, tint(end ? '#FFFFFF' : '#000000', 0));
+    } else {
+      g.addColorStop(0, tint(hex, alpha));
+      g.addColorStop(0.45, tint(hex, alpha * 0.62));
+      g.addColorStop(1, tint(hex, 0));
+    }
     return g;
   };
 }
@@ -400,7 +410,7 @@ function renderTonnageChart() {
   const css = getComputedStyle(document.documentElement);
   const LINE = css.getPropertyValue('--hero-line').trim() || '#3730E3';
   const AMBER = css.getPropertyValue('--hero-trend').trim() || '#B45309', TREND_COLOR = AMBER;
-  const glow = css.getPropertyValue('--hero-glow').trim() || '#C040F0';
+  const glow = css.getPropertyValue('--hero-glow').trim() || '#6A1FE0';
   const lineAlpha = document.documentElement.dataset.theme === 'dark' ? 0.75 : 0.68;
   const th = cardioMode ? { values: null, pct: null } : heroTrend(cal, data);
   const trend = th.values;

@@ -49,7 +49,7 @@
   --primary-strong: #131316;   /* fond des boutons */
   --on-strong: #FFFFFF;        /* texte posé sur --primary-strong */
   --hero-line: #3730E3;        /* courbe « Volume cumulé » : indigo (plus clair en sombre) */
-  --hero-glow: #C040F0;        /* reflet magenta en haut de son dégradé */
+  --hero-glow: #6A1FE0;        /* violet franc en haut de son dégradé */
   --hero-trend: #B45309;       /* tendance et durée : ambre */
 
   /* Rouge d'action */
@@ -163,7 +163,7 @@
 
 /* Thème sombre : noir profond, encre blanc cassé */
 :root[data-theme="dark"] {
-  --hero-line: #8F86FF; --hero-trend: #F6C26B;
+  --hero-line: #8F86FF; --hero-glow: #7C4DFF; --hero-trend: #F6C26B;
   --trophy: #F2C14E;                         /* 1.7.67 : trophées, plus clair sur fond sombre */
   --trophy-stem: rgba(242, 193, 78, 0.35);
   color-scheme: dark;
