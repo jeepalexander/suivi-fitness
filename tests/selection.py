@@ -47,6 +47,7 @@ FICHIERS = [
     ('js/chrono_tenu.js', ['test_chrono_cardio.py', 'test_saisie_rapide.py', 'test_brouillon.py']),
     ('js/chronos.js', ['test_ecran_allume.py', 'test_rappel_montre.py', 'test_chrono.py', 'test_pause_bandeau.py', 'test_titre_seance.py', 'test_pause_actif.py', 'test_brouillon.py', 'test_poids_brouillon.py']),
     ('js/mises-a-jour.js', ['test_mise_a_jour.py', 'test_reglages.py']),
+    ('js/seance_jour.js', ['test_seance_jour.py', 'test_brouillon.py', 'test_fiches.py']),
     ('js/seance.js', ['seance', 'test_fin_seance.py', 'test_rappel_montre.py', 'test_sauvegarde_historique.py']),
     ('js/quick_logic.js', ['test_saisie_logique.py', 'test_saisie_rapide.py']),
     ('js/quick_input.js', ['test_saisie_rapide.py']),

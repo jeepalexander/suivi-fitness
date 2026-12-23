@@ -56,7 +56,10 @@ with Srv() as url, sync_playwright() as p:
             ok(tag + 'Échap referme la fiche', not pg.evaluate(FICHE_OPEN))
             # 1.8.118 : toucher court sur l'image = fiche, la ligne ne s'ouvre pas ; le reste de la ligne l'ouvre toujours
             open_before = pg.evaluate("[...document.querySelectorAll('#exercises-list .exercise-item.open')].length")
+            # Pendant la séance, le toucher court propose la fiche ou le remplacement (test_seance_jour.py)
             pg.locator(badge).first.click(); pg.wait_for_timeout(250)
+            ok(tag + 'toucher court sur l\'image en séance : choix, pas encore la fiche', not pg.evaluate(FICHE_OPEN) and pg.locator('.day-tiles .ex-tile').count() == 2)
+            pg.locator('.day-tiles .ex-tile', has_text='Voir la fiche').click(); pg.wait_for_timeout(250)
             ok(tag + 'toucher court sur l\'image (1.8.118) : fiche, ligne ni ouverte ni fermée', pg.evaluate(FICHE_OPEN)
                and pg.evaluate("[...document.querySelectorAll('#exercises-list .exercise-item.open')].length") == open_before)
             pg.click('.fiche-sheet .fiche-close-btn'); pg.wait_for_timeout(200)

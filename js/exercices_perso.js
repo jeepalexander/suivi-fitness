@@ -563,7 +563,7 @@ function confirmCustomExercise() {
   const c = cleanCustomExercise({ ...persoForm, rest, name, id: editId || newCustomId() });
   if (revive) {
     saveCustomEdit(c);
-    addSheet.selected.add(c.id);
+    pickAddExercise(c.id);
     addSheet.query = c.name;
     addSheet.filter = 'Tous';
   } else if (editId) {
@@ -572,7 +572,7 @@ function confirmCustomExercise() {
     state.customExercises = [...(state.customExercises || []), c];
     registerCustomExercise(c);
     saveState();
-    addSheet.selected.add(c.id);
+    pickAddExercise(c.id);
     addSheet.query = name;
     addSheet.filter = 'Tous';
   }

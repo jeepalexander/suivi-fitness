@@ -1652,6 +1652,12 @@ button.aide-ex { flex: none; width: 100%; border: none; background: none; color:
 .aide-eq-title { font-size: 22px; }
 .aide-eq-h { margin: 13px 0 5px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
 .aide-eq-h:first-child { margin-top: 0; }
+/* Exercice remplacé ou ajouté pendant la séance (js/seance_jour.js, co-auteur : Claude) */
+.day-tiles .ex-tile { color: var(--text); }
+.day-tiles .ex-tile.danger { color: var(--danger); }
+.day-sub { margin: -5px 0 13px; font-size: 15px; color: var(--text-muted); }
+#day-add-btn { margin: 8px 0 13px; }
+#day-add-btn[hidden] { display: none; }
 /* 1.8.199 : page détail, pointillé jusqu'à l'icône ; 1.8.200 : séance libre alignée sur le programme déplié, le pointillé
    s'arrête au milieu de la dernière image */
 body[data-pview="detail"] .aide-line { top: -13px; }

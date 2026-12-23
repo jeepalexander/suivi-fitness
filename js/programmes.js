@@ -1021,18 +1021,22 @@ function removeDraftExercise(i) {
 // ============================================================
 // 6. AJOUTER UN EXERCICE (écrans 7, 8, 10, 18)
 // ============================================================
-let addSheet = null; // { filter, query, selected: Set(exId) }
+let addSheet = null; // { filter, query, selected: Set(exId), day } ; day : séance du jour ({ swap }), js/seance_jour.js
 
-function openAddExercise() {
+// Séance qui reçoit les exercices : celle de l'éditeur, ou celle du jour
+function addTarget() { return addSheet && addSheet.day ? workoutDef : draftSession(); }
+
+function openAddExercise(day = null) {
   persoForm = null;
-  addSheet = { filter: 'Tous', query: '', selected: new Set() };
+  addSheet = { filter: 'Tous', query: '', selected: new Set(), day };
   openSheet(addSheetHtml(), { tall: true, onClose: () => { addSheet = null; } });
   bindAddSheet();
 }
 
 function addSheetHtml() {
-  const s = draftSession();
-  const title = draftIsLibre() ? 'Ajouter à la séance' : `Ajouter à la séance ${s.key}`;
+  const day = addSheet.day;
+  const title = day && day.swap !== null ? `Remplacer « ${escapeHtml(exLabel(workoutDef.exercises[day.swap].name))} »`
+    : day || draftIsLibre() ? 'Ajouter à la séance' : `Ajouter à la séance ${draftSession().key}`;
   return `
     <div class="sheet-head">
       <h2 class="sheet-title">${title}</h2>
@@ -1055,8 +1059,8 @@ function addMetaText(e) {
 }
 
 function addListHtml() {
-  const s = draftSession();
-  const inSession = new Set(s.exercises.map(e => e.exId));
+  const inSession = new Set(addTarget().exercises.map(e => e.exId));
+  const swap = !!addSheet.day && addSheet.day.swap !== null;
   const q = normalizeSearch(addSheet.query);
   const items = CATALOGUE.filter(e => !e.hidden && (addSheet.filter === 'Tous' || (addSheet.filter === 'Polyarticulaires' ? !!e.poly : e.group === addSheet.filter)) && (!q || exerciseMatch(e, q).score));
   if (q) items.sort((a, b) => exerciseMatch(b, q).score - exerciseMatch(a, q).score); // le plus proche en tête
@@ -1073,7 +1077,7 @@ function addListHtml() {
     return `
       <button type="button" class="add-item${already ? ' already' : ''}${on ? ' on' : ''}" data-id="${e.id}" aria-pressed="${on}">
         <span class="ex-icon-badge">${getIcon(e.name, true)}</span>
-        <span class="add-text"><span class="add-name">${escapeHtml(exLabel(e.id))}</span><span class="add-meta">${already ? 'Déjà dans la séance · ajouter encore' : addMetaText(e)}</span></span>
+        <span class="add-text"><span class="add-name">${escapeHtml(exLabel(e.id))}</span><span class="add-meta">${already ? (swap ? 'Déjà dans la séance' : 'Déjà dans la séance · ajouter encore') : addMetaText(e)}</span></span>
         <span class="add-check">${on ? CHECK_SVG : PLUS_SVG}</span>
       </button>`;
   }).join('');
@@ -1081,7 +1085,8 @@ function addListHtml() {
 
 function addActionsHtml() {
   const n = addSheet ? addSheet.selected.size : 0;
-  return (n ? `<button type="button" class="btn" data-onclick="confirmAddExercise()">${n === 1 ? 'Ajouter l’exercice' : `Ajouter les ${n} exercices`}</button>` : '')
+  const swap = !!addSheet && !!addSheet.day && addSheet.day.swap !== null;
+  return (n ? `<button type="button" class="btn" data-onclick="confirmAddExercise()">${swap ? "Remplacer l'exercice" : n === 1 ? 'Ajouter l’exercice' : `Ajouter les ${n} exercices`}</button>` : '')
     + `<button type="button" class="btn btn-danger" data-onclick="cancelAddExercise()">Annuler</button>`;   // 1.8.140 : rouge
 }
 
@@ -1105,13 +1110,19 @@ function bindAddSheet() {
     const item = ev.target.closest('.add-item');
     if (!item || item.disabled) return;
     const id = +item.dataset.id;
-    if (addSheet.selected.has(id)) addSheet.selected.delete(id); else addSheet.selected.add(id);
+    if (addSheet.selected.has(id)) addSheet.selected.delete(id); else pickAddExercise(id);
     refreshAddSheet();
   });
 }
 
+function pickAddExercise(id) {
+  if (addSheet.day && addSheet.day.swap !== null) addSheet.selected.clear(); // un seul remplaçant
+  addSheet.selected.add(id);
+}
+
 function confirmAddExercise() {
   if (!addSheet || !addSheet.selected.size) return;
+  if (addSheet.day) { confirmDayPicker(); return; }
   const s = draftSession();
   // Ajoutés dans l'ordre où ils ont été cochés (réordonnables ensuite par la poignée ou le menu ⋮)
   Array.from(addSheet.selected).forEach(id => {
@@ -1123,7 +1134,7 @@ function confirmAddExercise() {
 }
 
 async function cancelAddExercise() {
-  const n = addSheet ? addSheet.selected.size : 0;
+  const n = addSheet && !(addSheet.day && addSheet.day.swap !== null) ? addSheet.selected.size : 0;
   if (n && !await askSheet({ tone: 'warn', danger: true, title: 'Abandonner la sélection ?',
     text: n === 1 ? "L'exercice coché ne sera pas ajouté à la séance." : `Les ${n} exercices cochés ne seront pas ajoutés à la séance.`,
     ok: 'Abandonner', cancel: 'Continuer la sélection' })) return;

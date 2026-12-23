@@ -501,6 +501,9 @@ function saveDraft() {
     };
   });
 
+  const jour = dayDraftList(); // exercices ajoutés ou remplacés aujourd'hui (js/seance_jour.js)
+  if (jour) dirty = true;
+
   // Formulaire intact : rien à conserver (et on n'écrase pas d'éventuelles nouvelles suggestions)
   if (!dirty) { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} return; }
 
@@ -512,6 +515,7 @@ function saveDraft() {
     manualOpen: manualOpenExercise === undefined ? null : manualOpenExercise,
     exercises
   };
+  if (jour) draft.jour = jour;
   try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch (e) {}
 }
 

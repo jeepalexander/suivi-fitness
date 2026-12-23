@@ -139,12 +139,12 @@ function aideUndo() {
 
 // Équivalents d'un exercice, avec le matériel de l'usager et sans ceux déjà dans la séance :
 // same = même mouvement (sa famille), zone = même zone du corps (AIDE_ZONE)
-function aideEquivalents(id, session) {
+function aideEquivalents(id, session, ans = aide) {
   const fam = Object.keys(AIDE_FAM).find(f => AIDE_FAM[f].includes(id)) || Object.keys(AIDE_ZONE).find(f => AIDE_ZONE[f].includes(id));
   if (!fam) return { same: [], zone: [] };
-  const ok = x => !session.exercises.some(e => e.exId === x) && !!CATALOGUE_BY_ID[x] && aideGearOk(x, aide);
+  const ok = x => !session.exercises.some(e => e.exId === x) && !!CATALOGUE_BY_ID[x] && aideGearOk(x, ans);
   const inFam = AIDE_FAM[fam].includes(id);
-  const list = aideOrder(fam, aide).filter(ok);
+  const list = aideOrder(fam, ans).filter(ok);
   const zone = (AIDE_ZONE[fam] || []).filter(ok);
   if (!inFam) return { same: zone, zone: list }; // un écarté : les autres écartés d'abord, puis les développés
   const other = x => (AIDE_LEG_CURL.has(x) !== AIDE_LEG_CURL.has(id) ? 1 : 0);
