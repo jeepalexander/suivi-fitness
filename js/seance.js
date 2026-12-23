@@ -296,6 +296,9 @@ function updateSetsProgress() {
   if(textEl) textEl.innerText = `${doneRows} / ${totalRows}`;
   const barEl = document.getElementById('sets-progress-bar');
   if (barEl) barEl.style.width = totalRows ? `${Math.round((doneRows / totalRows) * 100)}%` : '0%';
+  // Bouton de pause caché tant qu'aucune série n'est validée (sa place est gardée : style.css, .sans-serie)
+  const progressEl = document.querySelector('.workout-progress');
+  if (progressEl) progressEl.classList.toggle('sans-serie', doneRows === 0);
   // 1.8.267 (co-auteur : Claude) : séance finie (pas en modification d'une ancienne) : « Valider & Enregistrer » s'anime
   const submitBtn = document.getElementById('submit-workout-btn');
   if (submitBtn) submitBtn.classList.toggle('pret', totalRows > 0 && doneRows === totalRows && editingOriginalId === null);

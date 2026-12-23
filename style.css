@@ -302,6 +302,8 @@ header h1 { font-family: var(--font-display); font-size: 44px; font-weight: 700;
 .timer-btn:not(.running):not(.finished) svg { flex: none; width: 24px; height: 24px; } /* 1.7.19 : logo du chrono agrandi (18 → 24 px) */
 .timer-btn:not(.running):not(.finished) #timer-display { font-size: 13px; line-height: 1.05; letter-spacing: 0.02em; }
 .timer-btn.finished { background: var(--accent-c); border-color: var(--accent-c); color: var(--on-color); box-shadow: none; animation: pulse 0.8s infinite alternate; }
+/* Au repos, caché jusqu'à la première série validée ; place gardée, le bandeau ne change pas de hauteur */
+.workout-progress.sans-serie .timer-btn:not(.running):not(.finished) { visibility: hidden; }
 
 /* 1.8.261 (co-auteur : Claude) : pause dans le bandeau. Au lancement du décompte, une gélule en verre givré s'ouvre depuis
    le bouton de pause sur toute la largeur (séries, volume et barre de progression s'effacent) : « On se relaxe… reprise

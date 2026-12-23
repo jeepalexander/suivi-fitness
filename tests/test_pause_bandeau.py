@@ -20,6 +20,10 @@ with Srv() as base, sync_playwright() as p:
         pg.goto(base + 'index.html'); pg.wait_for_timeout(800)
         pg.evaluate("switchTab('programme'); setProgramView('home'); switchTab('seance')"); pg.wait_for_timeout(300)
         b.ok(f'[{scheme}] gélule cachée au repos', pg.evaluate(f"{PILL}.hidden") and EST(pg) == 'closed')
+        # bouton de pause caché jusqu'à la première série validée, sans changer la hauteur du bandeau
+        haut = "document.querySelector('.workout-progress').getBoundingClientRect().height"
+        h0 = pg.evaluate(haut)
+        b.ok(f'[{scheme}] aucune série validée : bouton de pause caché, volume et séries visibles', not pg.is_visible('#timer-btn') and pg.is_visible('.workout-counts'))
         pg.click('#exercises-list .exercise-item .btn-check-set'); pg.wait_for_timeout(700)
         b.ok(f'[{scheme}] série validée : gélule ouverte sur toute la largeur du bandeau',
              not pg.evaluate(f"{PILL}.hidden") and EST(pg) == 'open'
@@ -35,6 +39,11 @@ with Srv() as base, sync_playwright() as p:
         pg.click('#rest-pill'); pg.wait_for_timeout(200)
         b.ok(f'[{scheme}] toucher la gélule : pause arrêtée, retour à PAUSE ADAPTATIVE', EST(pg) == 'closed' and pg.evaluate(f"{PILL}.hidden")
              and pg.inner_text('#timer-display').startswith('PAUSE') and pg.evaluate("localStorage.getItem('rest_end_time')") is None)
+        b.ok(f'[{scheme}] première série validée : bouton de pause visible au repos, bandeau de même hauteur', pg.is_visible('#timer-btn') and pg.evaluate(haut) == h0, (h0, pg.evaluate(haut)))
+        pg.reload(); pg.wait_for_timeout(800); pg.evaluate("switchTab('seance')"); pg.wait_for_timeout(300)
+        b.ok(f'[{scheme}] app rouverte en cours de séance : bouton toujours visible', pg.is_visible('#timer-btn'))
+        pg.evaluate("toggleSetDone(document.querySelector('#exercises-list .set-row.done .btn-check-set'))"); pg.wait_for_timeout(200)
+        b.ok(f'[{scheme}] seule série décochée : bouton caché de nouveau', not pg.is_visible('#timer-btn'))
         # fin du décompte
         demarre(pg, 2); pg.wait_for_timeout(600)
         d1 = float(pg.evaluate(f"{PILL}.querySelector('.rp-bar').getAttribute('stroke-dasharray')").split()[0])
