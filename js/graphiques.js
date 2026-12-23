@@ -293,10 +293,13 @@ function renderFixedYAxis(chart, boxId = 'hero-yaxis', fmt = v => fmtNum(v, { ma
   chart.$fixedYAxis = { boxId, fmt };
   const y = chart.scales.y;
   y.ticks.forEach(t => {
-    const span = document.createElement('span');
-    span.textContent = fmt(t.value);
-    span.style.top = y.getPixelForValue(t.value) + 'px';
-    box.appendChild(span);
+    // « 0\nkm » : l'unité s'écrit sous le chiffre, à la hauteur de « min » (heroMinUnit)
+    String(fmt(t.value)).split('\n').forEach((line, i) => {
+      const span = document.createElement('span');
+      span.textContent = line;
+      span.style.top = y.getPixelForValue(t.value) + i * 14 + 'px';
+      box.appendChild(span);
+    });
   });
 }
 
@@ -488,7 +491,7 @@ function renderTonnageChart() {
   // au-delà de 1000 kg, tout l'axe passe en tonnes (comme le total du titre), l'unité derrière le 0 de l'axe
   const inTonnes = !cardioMode && tonnageChart.scales.y.max > 1000;
   const yUnit = cardioMode ? 'km' : inTonnes ? 'T' : 'kg';
-  renderFixedYAxis(tonnageChart, 'hero-yaxis', v => (v === 0 ? `0 ${yUnit}` : fmtNum(inTonnes ? v / 1000 : v, { maximumFractionDigits: 2 })));
+  renderFixedYAxis(tonnageChart, 'hero-yaxis', v => (v === 0 ? `0${cardioMode ? '\n' : ' '}${yUnit}` : fmtNum(inTonnes ? v / 1000 : v, { maximumFractionDigits: 2 })));
   chartA11y(tonnageChart, cardioMode ? (getLang() === 'en' ? 'Distance covered' : 'Distance parcourue') : (getLang() === 'en' ? 'Total volume' : 'Volume cumulé'),
     v => cardioMode ? `${fmtNum(v, { maximumFractionDigits: 1 })} km` : `${fmtNum(Math.round(v))} kg`, i => cal[i].title);
 }

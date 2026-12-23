@@ -222,8 +222,12 @@ with Srv() as base, sync_playwright() as p:
       tonnageChart.draw(); delete c.fillText; const y2 = tonnageChart.scales.y2; return { vu, zero: y2.getPixelForValue(0), gauche: y2.left, w: tonnageChart.width, h: tonnageChart.height }; }""")
     u = unite['vu'][0] if unite['vu'] else None
     ok('Cardio : « min » sous le 0 de l\'axe de droite, entier dans le graphique', len(unite['vu']) == 1 and u[1] > unite['zero'] and u[0] >= unite['gauche'] and u[0] + u[2] <= unite['w'] and u[1] + 12 <= unite['h'], unite)
+    km = pg.evaluate("[...document.querySelectorAll('#hero-yaxis span')].map(s => [s.textContent, parseFloat(s.style.top)])")
+    d0 = dict(km)
+    ok('Cardio : « km » sous le 0 de l\'axe de gauche', 'km' in d0 and '0' in d0 and '0 km' not in d0 and d0['km'] - d0['0'] == 14, km)
     ok('Temps d\'entraînement sous le nom du programme, aussi en Cardio (3 rameurs de 30 min + les séances de la période)', "d'entraînement" in pg.inner_text('#stats-scope-btn .scope-sub'), pg.inner_text('#stats-scope-btn .scope-sub'))
     pg.click('[data-hero=weight]'); pg.wait_for_timeout(500)
+    ok('Poids : unité à côté du 0, comme avant', any(t in ('0 kg', '0 T') for t in pg.evaluate("[...document.querySelectorAll('#hero-yaxis span')].map(s => s.textContent)")))
     ok('Poids : pas d\'axe de droite', pg.evaluate("!tonnageChart.scales.y2"))
     ok('retour à Poids : titre avec le total et tendance', pg.inner_text('.hero-label').startswith('Volume cumulé : ') and pg.inner_text('#hero-trend-label') == 'Tendance :' and (pg.inner_text('#hero-index').endswith('%') or pg.inner_text('#hero-index') == 'données insuffisantes'), (pg.inner_text('.hero-label'), pg.inner_text('#hero-index')))
     ok('aucune erreur JS', not errs, errs)
