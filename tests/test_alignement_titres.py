@@ -1,6 +1,7 @@
 """En-têtes (1.7.74) : 12 px entre l'icône de 44 px (ou la flèche retour) et le titre. Dans Séance, le nom
 du programme et celui de la séance commencent au même endroit ; la page Fond d'écran et l'éditeur suivent
-la même règle (390 et 360 px, clair et sombre)."""
+la même règle (390 et 360 px, clair et sombre). Grille des séries : « Série » et les numéros centrés sous l'image
+de l'exercice, pour tous les types d'exercice."""
 import sys
 from harness import Srv, newpage, sync_playwright
 
@@ -14,6 +15,25 @@ def ok(n, c, extra=''):
 GAP = """([sel, ico]) => { const t = document.querySelector(sel), i = document.querySelector(ico);
   return Math.round(t.getBoundingClientRect().left - i.getBoundingClientRect().right); }"""
 
+SERIES = """(() => {
+  const s = state.programs[0].sessions[0];
+  s.exercises = ['Développé couché', 'Tractions', 'Pompes', 'Planche', 'Rameur'].map(n => ({ exId: CATALOGUE_BY_NAME[n].id, sets: n === 'Pompes' ? 10 : 3 }));
+  localStorage.removeItem('h49_draft'); saveState();
+  switchTab('programme'); setProgramView('home'); switchTab('seance');
+})()"""
+# Pour chaque exercice : plus grand écart (px) au centre de l'image, plus petit espace entre un numéro (ou « Série ») et ce qui suit
+CENTRES = """(() => {
+  const box = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
+  return [...document.querySelectorAll('#exercises-list .exercise-item')].map(i => {
+    const t = i.querySelector('.ex-toggle'); if (t.getAttribute('aria-expanded') !== 'true') toggleExercise(t);
+    const b = i.querySelector('.ex-icon-badge').getBoundingClientRect(), c = b.left + b.width / 2;
+    const heads = i.querySelectorAll('.sets-head span'), nums = [...i.querySelectorAll('.set-label')];
+    const next = n => [...n.parentElement.children].slice(1).map(e => e.getBoundingClientRect()).find(r => r.width).left;
+    return { ex: i.dataset.ex, n: nums.length, ecart: Math.max(...[heads[0], ...nums].map(e => Math.abs(box(e).left + box(e).width / 2 - c))),
+      libre: Math.min(box(heads[1]).left - box(heads[0]).right, ...nums.map(n => next(n) - box(n).right)) };
+  });
+})()"""
+
 with Srv() as url, sync_playwright() as p:
     br = p.chromium.launch()
     for scheme in ('light', 'dark'):
@@ -26,6 +46,10 @@ with Srv() as url, sync_playwright() as p:
             x = pg.evaluate("[document.querySelector('#page-title').getBoundingClientRect().left, document.querySelector('#seance-title-prog').getBoundingClientRect().left].map(Math.round)")
             ok(f'[{scheme} {w}] Séance : 13 px flèche retour → pastille, 13 px pastille → séance', a == 13 and b == 13, (a, b))
             ok(f'[{scheme} {w}] Séance : nom de la séance et nom du programme alignés', x[0] == x[1], x)
+            pg.evaluate(SERIES); pg.wait_for_timeout(500)
+            c = pg.evaluate(CENTRES)
+            ok(f'[{scheme} {w}] Séance : « Série » et numéros centrés sous l\'image, 5 types d\'exercice', len(c) == 5 and all(e['n'] and e['ecart'] < 1 for e in c), c)
+            ok(f'[{scheme} {w}] Séance : numéros (10 compris) dégagés des champs', all(e['libre'] >= 5 for e in c), c)
             pg.evaluate("switchTab('fond'); 0"); pg.wait_for_timeout(400)
             f = pg.evaluate(GAP, ['#page-title', '#fond-back'])
             ok(f'[{scheme} {w}] Fond d\'écran : 13 px flèche → titre', f == 13, f)
