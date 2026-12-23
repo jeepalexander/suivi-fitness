@@ -46,6 +46,8 @@ with Srv() as url, sync_playwright() as p:
             x = pg.evaluate("[document.querySelector('#page-title').getBoundingClientRect().left, document.querySelector('#seance-title-prog').getBoundingClientRect().left].map(Math.round)")
             ok(f'[{scheme} {w}] Séance : 13 px flèche retour → pastille, 13 px pastille → séance', a == 13 and b == 13, (a, b))
             ok(f'[{scheme} {w}] Séance : nom de la séance et nom du programme alignés', x[0] == x[1], x)
+            h = pg.evaluate("getComputedStyle(document.querySelector('header'), '::after').height")
+            ok(f'[{scheme} {w}] Séance : ombre de 21 px sous l\'en-tête, comme Progression', h == '21px', h)
             pg.evaluate(SERIES); pg.wait_for_timeout(500)
             c = pg.evaluate(CENTRES)
             ok(f'[{scheme} {w}] Séance : « Série » et numéros centrés sous l\'image, 5 types d\'exercice', len(c) == 5 and all(e['n'] and e['ecart'] < 1 for e in c), c)
