@@ -951,9 +951,13 @@ async function submitWorkout(e) {
     return;
   } else {
     // Fin de séance (1.7.27) : fenêtre « Bravo ! » ; les éventuels avertissements suivent en message
-    openFinishDialog(entry, previousEntry, records);
-    const notes = weighNotice.replace(/^\n• /, ''); // 1.8.203 : l'accès Drive expiré n'est annoncé qu'après « OK »
-    if (notes) showToast(notes);
+    const bravo = () => {
+      openFinishDialog(entry, previousEntry, records);
+      const notes = weighNotice.replace(/^\n• /, ''); // 1.8.203 : l'accès Drive expiré n'est annoncé qu'après « OK »
+      if (notes) showToast(notes);
+    };
+    // Rappel d'arrêter la montre d'abord (s'il est affiché) : la séance est déjà enregistrée
+    if (montreRappels()) montreRappel(true).then(bravo); else bravo();
   }
 
   initWorkoutForm();
@@ -1118,7 +1122,7 @@ function setHistorySaveMark(id, status) {
 // 1.8.203 : une sauvegarde est en train de se faire (de la fenêtre de fin de séance à la fin de la barre) :
 // la fenêtre « Nouvelle version » attend (js/mises-a-jour.js)
 function saveInProgress() {
-  return !!document.getElementById('finish-overlay') || !!historySaveMark
+  return !!document.getElementById('finish-overlay') || !!document.querySelector('.montre-ask') || !!historySaveMark
     || (!!getDriveToken() && !!peekHistorySaveMark()) || driveSyncing;
 }
 function applyHistorySaveMark(row) {

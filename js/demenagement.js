@@ -26,7 +26,7 @@ const DEM_TEXTE_MAX = 20 * 1024 * 1024;
 // Réglages du téléphone qui suivent le carnet, avec les seules valeurs acceptées à l'arrivée
 const DEM_REGLAGES = {
   h49_user_name: /^[^<>\u0000-\u001f]{1,30}$/, h49_theme: /^(light|dark|auto)$/, h49_wallpaper: /^[a-z0-9]{1,20}$/, h49_lang: /^(fr|en)$/,
-  h49_bonhomme: /^(on|off)$/, h49_silhouette: /^(homme|femme)$/, h49_wakelock: /^(on|off)$/, h49_hold_step: /^\d{1,3}$/, h49_plus_seen: /^1$/,
+  h49_bonhomme: /^(on|off)$/, h49_silhouette: /^(homme|femme)$/, h49_wakelock: /^(on|off)$/, h49_montre: /^(on|off)$/, h49_hold_step: /^\d{1,3}$/, h49_plus_seen: /^1$/,
   h49_compteur: /^(on|off)$/, h49_compteur_mois: /^\d{4}-\d{2}\??$/, h49_compteur_test: /^1$/,   // 1.8.282 : pas compté deux fois
 };
 let demArriveeInstallee = false;                  // le carnet vient de l'app installée (vue intégrée, sans installation possible)

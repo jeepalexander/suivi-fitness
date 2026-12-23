@@ -1156,8 +1156,11 @@ function leaveSeance() {
 // « C'est parti » : la séance s'ouvre et son chrono démarre tout de suite (déjà lancé : il continue).
 function startSeance() {
   if (editingOriginalId !== null) clearEditState(); // 1.8.137 : jamais l'ancienne séance en cours de modification
+  const nouvelle = !seanceInProgress(); // reprise d'une séance déjà lancée : pas de rappel
   switchTab('seance');
-  if (workoutDef) startWorkoutTimer();
+  if (!workoutDef) return;
+  startWorkoutTimer();
+  if (nouvelle && montreRappels()) montreRappel(false);
 }
 
 // 1.8.137 (co-auteur : Claude) : une séance lancée par « C'est parti » continue quand le téléphone recharge l'app
