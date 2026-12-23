@@ -103,7 +103,7 @@ const STAR_LIGHT = '#FFE08A', STAR_DARK = '#D9A21B', STAR_RIM = '#B88600';
 const STAR_SVG = '<svg class="star3d" viewBox="0 0 24 24" aria-hidden="true"><path d="' + STAR_PATH + '" fill="' + STAR_RIM + '" stroke="' + STAR_RIM + '" stroke-width="1.6" stroke-linejoin="round"/>'
   + STAR_FACETS_LIGHT.map(p => '<path d="' + p + '" fill="' + STAR_LIGHT + '"/>').join('')
   + STAR_FACETS_DARK.map(p => '<path d="' + p + '" fill="' + STAR_DARK + '"/>').join('') + '</svg>';
-function recordMarksPlugin(maxIdx, rmIdx, color) {
+function recordMarksPlugin(maxIdx, rmIdx, color, dots) {
   return {
     id: 'recordMarks',
     afterDatasetsDraw(chart) {
@@ -114,7 +114,9 @@ function recordMarksPlugin(maxIdx, rmIdx, color) {
         const meta = chart.getDatasetMeta(ds);
         const pt = meta && meta.data ? meta.data[i] : null;
         if (i < 0 || !pt || pt.skip || !isFinite(pt.x) || !isFinite(pt.y)) return null;
-        return { x: pt.x - S / 2, y: Math.max(pt.y - gap - S, chartArea.top - S) };
+        // au-dessus des pastilles de séance quand il y en a (dots) ; elles ne portent que sur la première courbe
+        const up = ds === 0 ? sessionDotsHeight(dots, i) : 0;
+        return { x: pt.x - S / 2, y: Math.max(pt.y - (up ? up + 1 : gap) - S, chartArea.top - S - up) };
       };
       const draw = (p, fn) => { if (!p) return; c.save(); c.translate(p.x, p.y); c.scale(k, k); fn(); c.restore(); };
       c.save();
@@ -138,7 +140,51 @@ function recordMarksPlugin(maxIdx, rmIdx, color) {
   };
 }
 
-function deloadMarksPlugin(flags, color) {
+// Pastilles A, B, C… (« 1× » pour une séance libre) à la place des points des graphiques, en vues Semaine et Mois (co-auteur : Claude).
+// groups : séances de chaque tranche ; plusieurs le même jour s'empilent vers le haut. Fond de la couleur de la courbe (fill),
+// lettre et fin contour ink. bars : dans le haut de la barre, ou au-dessus si elle est trop courte.
+const SESSION_DOT_R = 6, SESSION_DOT_STEP = 14;
+function sessionDotText(h) {
+  if (h.kind === 'libre') return '1×';
+  return SESSION_KEYS.includes(h.sessionKey || h.type) ? (h.sessionKey || h.type) : 'A';
+}
+// Place prise au-dessus du point par la pile de pastilles de la tranche i (0 sans pastille)
+function sessionDotsHeight(groups, i) {
+  const n = groups && groups[i] ? groups[i].length : 0;
+  return n ? SESSION_DOT_R + 1 + (n - 1) * SESSION_DOT_STEP : 0;
+}
+// La pile tient-elle dans la barre, avec la plume du déload en dessous ?
+function sessionDotsFit(bar, n) { return bar.base - bar.y >= n * SESSION_DOT_STEP + 22; }
+function sessionDotsPlugin(groups, { fill, ink, bars = false }) {
+  return {
+    id: 'sessionDots',
+    afterDatasetsDraw(chart) {
+      if (!groups) return;
+      const c = chart.ctx;
+      c.save();
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      chart.getDatasetMeta(0).data.forEach((pt, i) => {
+        const g = groups[i];
+        if (!g || !g.length || !pt || pt.skip || !isFinite(pt.x) || !isFinite(pt.y)) return;
+        // centre de la pastille du bas (première séance du jour)
+        const y0 = !bars ? pt.y
+          : sessionDotsFit(pt, g.length) ? pt.y + SESSION_DOT_R + 4 + (g.length - 1) * SESSION_DOT_STEP
+          : pt.y - SESSION_DOT_R - 3;
+        g.forEach((h, j) => {
+          const y = y0 - j * SESSION_DOT_STEP, txt = sessionDotText(h);
+          c.beginPath(); c.arc(pt.x, y, SESSION_DOT_R + 1, 0, 2 * Math.PI); c.fillStyle = ink; c.fill();
+          c.beginPath(); c.arc(pt.x, y, SESSION_DOT_R, 0, 2 * Math.PI); c.fillStyle = fill; c.fill();
+          c.fillStyle = ink; c.font = `700 ${txt.length > 1 ? 7.5 : 9}px 'Saira Semi Condensed', 'Figtree', system-ui, sans-serif`;
+          c.fillText(txt, pt.x, y + 0.5);
+        });
+      });
+      c.restore();
+    }
+  };
+}
+
+// dots : pastilles de séance à ne pas recouvrir ; barInk(i) : couleur de la plume posée sur la barre i (blanc sur blanc, elle ne se voyait pas)
+function deloadMarksPlugin(flags, color, { dots = null, barInk = null } = {}) {
   return {
     id: 'deloadMarks',
     afterDatasetsDraw(chart) {
@@ -146,16 +192,22 @@ function deloadMarksPlugin(flags, color) {
       const meta = chart.getDatasetMeta(0);
       if (!meta || !meta.data) return;
       const { ctx: c, chartArea } = chart;
-      const S = 14, k = S / 24, gap = 6; // 1.8.16 : 12 → 14 px
+      const gap = 6;
       const paths = DELOAD_PATHS.map(d => new Path2D(d));
       c.save();
-      c.strokeStyle = color; c.lineWidth = 1.3 / k; c.lineCap = 'round'; c.lineJoin = 'round'; // 1.8.16 : trait 2,2 → 1,3 px, le trait intérieur se distingue
+      c.lineCap = 'round'; c.lineJoin = 'round'; // 1.8.16 : trait 2,2 → 1,3 px, le trait intérieur se distingue
       meta.data.forEach((pt, i) => {
         if (!flags[i] || !pt || pt.skip || !isFinite(pt.x) || !isFinite(pt.y)) return;
         // à l'aplomb du point, en bas de la zone du graphique (ne chevauche pas la courbe) ;
         // au-dessus du point seulement si celui-ci est tout en bas
-        let y = chartArea.bottom - S - 4;
-        if (pt.y > y - gap) y = pt.y - gap - S;
+        const S = barInk ? Math.min(14, pt.width - 1) : 14, k = S / 24; // 1.8.16 : 12 → 14 px ; réduite aux barres étroites du Cardio
+        const up = sessionDotsHeight(dots, i);
+        let y = chartArea.bottom - S - 4, stroke = color;
+        if (barInk) {
+          if (sessionDotsFit(pt, dots && dots[i] ? dots[i].length : 0)) stroke = barInk(i);
+          else y = pt.y - 2 * up - gap - S; // barre trop courte : au-dessus, après les pastilles
+        } else if (pt.y > y - (up || gap)) y = pt.y - (up ? up + 3 : gap) - S;
+        c.strokeStyle = stroke; c.lineWidth = 1.3 / k;
         c.save(); c.translate(pt.x - S / 2, y); c.scale(k, k);
         paths.forEach(p => c.stroke(p));
         c.restore();

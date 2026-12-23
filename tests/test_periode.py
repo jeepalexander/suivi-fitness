@@ -233,6 +233,32 @@ with Srv() as base, sync_playwright() as p:
     ok('aucune erreur JS', not errs, errs)
     ctx.close()
 
+    # --- pastilles A B C à la place des points (Semaine et Mois), empilées le même jour, plume visible sur les barres
+    libre = sess(20, '2026-12-04', 'A', 1500)
+
+    decharge = {**sess(21, '2026-12-01', 'C', 3000), "isDeload": True}
+    ctx, pg, errs = page(br, seed4 + [libre, decharge], periode='week')
+    pg.evaluate("state.history.find(h => h.id === 720).kind = 'libre'; renderCharts()"); pg.wait_for_timeout(1500)  # après la migration des anciennes données
+    TEXTES = "(ch => { const c = ch.ctx, vu = [], f = c.fillText; c.fillText = function (t, x, y) { vu.push([t, x, y]); return f.apply(this, arguments); }; ch.draw(); delete c.fillText; return vu.filter(v => /^([A-F]|1×)$/.test(v[0])); })"
+    lettres = lambda ch: pg.evaluate(TEXTES + f"({ch})")
+    vu = lettres('tonnageChart')
+    ok('Semaine : pastilles C, B, A et 1× dans les barres', [v[0] for v in vu] == ['C', 'B', 'A', '1×'], vu)
+    ok('deux séances le même jour : empilées sur la même colonne', vu[2][1] == vu[3][1] and vu[2][2] - vu[3][2] == 14, vu)
+    plume = pg.evaluate("(() => { const c = tonnageChart.ctx, vu = [], f = c.stroke; c.stroke = function (p) { if (p && c.lineWidth < 4 && !c.getLineDash().length) vu.push(c.strokeStyle); return f.apply(this, arguments); }; tonnageChart.draw(); delete c.stroke; return vu; })()")
+    ok('Semaine : la plume du déload n\'est pas blanche sur une barre blanche', len(plume) == 3 and all(x.lower() != '#ffffff' for x in plume), plume)
+    pg.click('[data-hero=cardio]'); pg.wait_for_timeout(500)
+    ok('Semaine, Cardio : pastilles des séances avec une distance seulement', [v[0] for v in lettres('tonnageChart')] == ['A', 'A'], lettres('tonnageChart'))
+    pg.click('[data-hero=weight]'); pg.click('[data-period=month]'); pg.wait_for_timeout(1500)
+    vu = lettres('tonnageChart'); y4 = pg.evaluate("tonnageChart.getDatasetMeta(0).data[3].y")
+    ok('Mois : pastilles sur la courbe, la première séance du jour sur le point', [v[0] for v in vu] == ['C', 'B', 'A', '1×'] and abs(vu[2][2] - y4) < 1, (vu, y4))
+    ok('Mois : la plus haute pile reste dans le graphique', all(v[2] > 7 for v in vu), vu)
+    ok('Mois : pastilles sur la courbe de l\'exercice et du cardio', {'C', 'B', 'A', '1×'} <= {v[0] for v in lettres('exerciseChart')} and [v[0] for v in lettres('cardioChart')].count('A') >= 2, (lettres('exerciseChart'), lettres('cardioChart')))
+    for per in ('semester', 'year'):
+        pg.click(f'[data-period={per}]'); pg.wait_for_timeout(400)
+        ok(f'{per} : points sans pastille', lettres('tonnageChart') == [] and lettres('exerciseChart') == [] and pg.evaluate("tonnageChart.dotGroups === null"))
+    ok('pastilles : aucune erreur JS', not errs, errs)
+    ctx.close()
+
     # --- anglais
     ctx, pg, errs = page(br, many, periode='month')
     pg.evaluate("setLanguage('en')"); pg.wait_for_timeout(600)
