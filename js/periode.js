@@ -187,9 +187,11 @@ function periodScrollBox(prefix, count) {
   const spec = chartSpec();
   if (wrap && inner) {
     wrap.classList.add('scrollable');
-    inner.style.width = Math.max(count * ((wrap.clientWidth || 300) / spec.n), wrap.clientWidth || 0) + 'px';
+    // courbes bord à bord : spec.n points tiennent entre le bord gauche et les graduations (48 px à droite)
+    const step = ((wrap.clientWidth || 300) - 48) / Math.max(1, spec.n - 1);
+    inner.style.width = Math.max((count - 1) * step + 48, wrap.clientWidth || 0) + 'px';
   }
-  return { wrap, spec, many: spec.n > 7 };
+  return { wrap, spec, many: spec.n > 7, single: count < 2 };
 }
 // On arrive sur la période la plus récente ; 1.8.270 : en Mois jour par jour, le 1er du mois en cours au bord gauche
 function periodScrollEnd(box, chart, buckets) {
@@ -200,18 +202,25 @@ function periodScrollEnd(box, chart, buckets) {
   if (k < 0) return;
   const inner = box.wrap.firstElementChild;
   for (let t = 0; t < 3; t++) { // les marges internes du graphique prennent quelques pixels : on élargit d'autant
-    const x = chart.scales.x, half = buckets.length > 1 ? (x.getPixelForValue(1) - x.getPixelForValue(0)) / 2 : 0;
-    const want = x.getPixelForValue(k) - half, room = box.wrap.scrollWidth - box.wrap.clientWidth;
+    const x = chart.scales.x, margin = k > 0 ? 4 : 0; // le « 1 » n'est pas coupé par le bord de l'écran
+    const want = x.getPixelForValue(k) - margin, room = box.wrap.scrollWidth - box.wrap.clientWidth;
     if (want <= room + 0.5 || !inner) { box.wrap.scrollLeft = Math.max(0, want); return; }
     inner.style.width = (parseFloat(inner.style.width) + want - room) + 'px';
     chart.resize();
   }
   box.wrap.scrollLeft = box.wrap.scrollWidth;
 }
+// la 1re étiquette, au ras de l'écran, est un peu décollée du bord
+function edgeLabel(l) {
+  const pad = t => (t ? '\u00a0\u00a0' + t : t);
+  return Array.isArray(l) ? l.map(pad) : pad(l);
+}
 function periodXScale(box, color) {
   // 1.8.270 : en Mois (jour par jour), une graduation sous chaque jour
   const grid = box.spec.monthDays ? { display: true, drawOnChartArea: false, drawTicks: true, tickLength: 5, tickColor: color, offset: false } : { display: false };
-  return { offset: true, ticks: { color, font: { size: box.many ? 9 : 10 }, maxRotation: 0, minRotation: 0, autoSkip: false, padding: 4.5 }, grid, border: { display: false } };
+  return { offset: box.single, afterFit: s => { s.paddingLeft = 0; s.paddingRight = 48; },
+    ticks: { align: box.single ? 'center' : 'inner', color, font: { size: box.many ? 9 : 10 }, maxRotation: 0, minRotation: 0, autoSkip: false, padding: 4.5,
+      callback: function (v, i) { const l = this.getLabelForValue(v); return i === 0 && !box.single ? edgeLabel(l) : l; } }, grid, border: { display: false } };
 }
 
 // 1.8.152 : temps d'entraînement de la période (durées des séances du périmètre choisi), affiché sous le nom du programme

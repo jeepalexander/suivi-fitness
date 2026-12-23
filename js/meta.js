@@ -289,8 +289,8 @@
   const TIMER_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>';
 
   function chartSvg(m, W) {
-    const H = 200, Lm = 46, R = 10, T = 24, B = 26;
-    const x0 = m.weeks[0].w, x1 = m.weeks[m.weeks.length - 1].w + 6;
+    const H = 210, Lm = 9, R = 62, T = 24, B = 26; // bord à bord ; R : place des graduations
+    const x0 = m.weeks[0].w + 3, x1 = Math.max(x0 + 1, m.weeks[m.weeks.length - 1].w + 3);
     const y0 = Math.min(95, Math.floor(Math.min(...m.weeks.map(x => x.idx)) / 10) * 10 - 5);
     const y1 = Math.max(110, Math.ceil(Math.max(...m.weeks.map(x => x.idx)) / 10) * 10 + 5);
     const X = n => Lm + (n - x0) / Math.max(1, x1 - x0) * (W - Lm - R), Y = v => T + (1 - (v - y0) / (y1 - y0)) * (H - T - B);
@@ -298,26 +298,40 @@
     const step = y1 - y0 > 80 ? 20 : 10;
     const grid = [];
     for (let v = Math.ceil(y0 / step) * step; v < y1; v += step) {
-      grid.push(`<line x1="${Lm}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" class="mg"/><text x="${Lm - 8}" y="${Y(v) + 4}" class="mt" text-anchor="end">${v === 100 ? L('départ', 'start') : (v > 100 ? '+' : '−') + Math.abs(v - 100) + ' %'}</text>`);
+      grid.push(`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" class="mg"/><text x="${W - 13}" y="${Y(v) - 4}" class="mt" text-anchor="end">${v === 100 ? L('départ', 'start') : (v > 100 ? '+' : '−') + Math.abs(v - 100) + ' %'}</text>`);
     }
     const mois = [];
     const span = x1 - x0;
     for (let n = x0; n <= x1; n++) {
       const d = ddate(n);
-      if (d.getUTCDate() === 1 && (span < 400 || d.getUTCMonth() % 3 === 0)) mois.push(`<text x="${X(n)}" y="${H - 6}" class="mt" text-anchor="middle">${L(MOIS_FR, MOIS_EN)[d.getUTCMonth()].replace('.', '')}</text>`);
+      // au-delà d'un an, un mois sur deux, puis janvier (écrit comme l'année) et juillet
+      if (d.getUTCDate() !== 1 || (span >= 300 && d.getUTCMonth() % (span < 400 ? 2 : 6) !== 0)) continue;
+      const nom = span >= 400 && d.getUTCMonth() === 0 ? d.getUTCFullYear() : L(MOIS_FR, MOIS_EN)[d.getUTCMonth()].replace('.', '');
+      mois.push(`<text x="${Math.max(17, X(n))}" y="${H - 6}" class="mt" text-anchor="middle">${nom}</text>`);
     }
     const segs = m.phases.map(p => ({ p, w: m.weeks.filter(x => x.w >= p.from - 7 && x.w <= p.to) })).filter(s => s.w.length > 1);
     const pts = w => w.map(x => `${px(x).toFixed(1)},${py(x).toFixed(1)}`).join(' ');
     const area = s => `<polygon points="${px(s.w[0])},${Y(y0)} ${pts(s.w)} ${px(s.w[s.w.length - 1])},${Y(y0)}" class="ma ${s.p.k}"/>`;
-    const label = s => {
-      const mid = s.w[Math.floor(s.w.length / 2)], top = Math.min(...s.w.map(py));
-      return `<text x="${px(mid)}" y="${Math.max(12, top - 9)}" class="ml-lab ${s.p.k}" text-anchor="middle">${s.p.k === 'flat' ? L('palier', 'plateau') : pct(s.p.gain)}</text>`;
+    // étiquettes des phases d'au moins 4 semaines ; sur une longue histoire, les plus longues d'abord et jamais l'une sur l'autre
+    const labels = () => {
+      const placed = [];
+      return segs.filter(s => s.p.sem >= 4).sort((a, b) => b.p.sem - a.p.sem).map(s => {
+        const mid = s.w[Math.floor(s.w.length / 2)], top = Math.min(...s.w.map(py));
+        const text = s.p.k === 'flat' ? L('palier', 'plateau') : pct(s.p.gain);
+        const half = text.length * 4.2, x = Math.min(W - R - half, Math.max(half + 4, px(mid))), y = Math.max(12, top - 9);
+        if (placed.some(o => Math.abs(o.x - x) < o.half + half + 4 && Math.abs(o.y - y) < 16)) return '';
+        placed.push({ x, y, half });
+        return `<text x="${x.toFixed(1)}" y="${y}" class="ml-lab ${s.p.k}" text-anchor="middle">${text}</text>`;
+      }).join('');
     };
     const lastp = m.weeks[m.weeks.length - 1], lastK = m.phases.length ? m.phases[m.phases.length - 1].k : 'up';
     const one = m.weeks.length === 1 ? `<circle cx="${px(lastp)}" cy="${py(lastp)}" r="5" class="md up"/>` : '';
-    return `<svg class="meta-chart" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${L('Courbe de ta force globale', 'Your overall strength curve')}">${grid.join('')}${mois.join('')}`
+    // dégradé sous la courbe, et un point au départ, bien visible au bord gauche
+    const grad = (k, a, b) => `<linearGradient id="mg-${k}" gradientUnits="userSpaceOnUse" x1="0" y1="${T}" x2="0" y2="${H - B}"><stop offset="0" class="s-${k}" stop-opacity="${a}"/><stop offset=".5" class="s-${k}" stop-opacity="${b}"/><stop offset="1" class="s-${k}" stop-opacity="0"/></linearGradient>`;
+    const start = segs.length ? `<circle cx="${px(segs[0].w[0])}" cy="${py(segs[0].w[0])}" r="5" class="md ${segs[0].p.k}"/>` : '';
+    return `<svg class="meta-chart" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${L('Courbe de ta force globale', 'Your overall strength curve')}"><defs>${grad('up', 0.6, 0.3)}${grad('flat', 0.75, 0.4)}</defs>${grid.join('')}${mois.join('')}`
       + segs.map(area).join('') + segs.map(s => `<polyline points="${pts(s.w)}" class="ml ${s.p.k}"/>`).join('')
-      + segs.filter(s => s.p.sem >= 4).map(label).join('') + (one || `<circle cx="${px(lastp)}" cy="${py(lastp)}" r="5" class="md ${lastK}"/>`) + '</svg>';
+      + start + labels() + (one || `<circle cx="${px(lastp)}" cy="${py(lastp)}" r="5" class="md ${lastK}"/>`) + '</svg>';
   }
 
   function phasesHtml(m) {
@@ -440,7 +454,7 @@
     if (!v) { v = document.createElement('div'); v.id = 'meta-view'; tab.appendChild(v); }
     const m = metaAnalysis();
     if (!m) { v.innerHTML = `<p class="meta-ask">${L('Pas encore de séance : la méta-analyse commence avec ta 1re séance.', 'No workout yet: the meta-analysis starts with your first workout.')}</p>`; return; }
-    const W = Math.max(240, Math.round((tab.clientWidth || document.documentElement.clientWidth) - 2 * 26));
+    const W = Math.max(240, Math.round(tab.clientWidth || document.documentElement.clientWidth));
     v.innerHTML = `
       <div class="card meta-hero">
         <h2 class="analysis-section-title">${L('Force globale', 'Overall strength')} : ${pct(m.total)}</h2>
