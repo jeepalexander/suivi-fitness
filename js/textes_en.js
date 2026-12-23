@@ -861,6 +861,7 @@ Object.assign(TEXTES_EN, {
   "Juste le poids du corps": "Just your body weight",
   // proposition
   "Voici ta proposition": "Here's your suggestion", "Pourquoi ce choix ?": "Why this choice?",
+  "Autre chose": "Something else", "Revenir à la proposition précédente": "Back to the previous suggestion", "Même mouvement": "Same movement", "Même zone": "Same area",
   "+ de détail": "+ details", "- de détail": "- details", "Ouvrir dans l'éditeur": "Open in the editor",
   "Cette séance te plaît ? Ouvre-la dans l'éditeur pour terminer de l'ajuster et lui donner un nom. Enregistre-la, et bonne pratique !": "Like this workout? Open it in the editor to fine-tune it and give it a name. Save it, and enjoy your training!",
   "Ce programme te plaît ? Ouvre-le dans l'éditeur pour terminer de l'ajuster et lui donner un nom. Enregistre-le, et bonne pratique !": "Like this program? Open it in the editor to fine-tune it and give it a name. Save it, and enjoy your training!",
@@ -907,6 +908,7 @@ MOTIFS_EN.unshift(
   [/^(\d+) séances( pour tout le corps)? : chaque muscle travaille (\d+) fois par semaine\. Le travailler au moins 2 fois le fait mieux grossir qu'une seule\.$/, m => `${m[1]} ${m[2] ? 'whole-body workouts' : 'workouts'}: each muscle works ${m[3]} times a week. Training it at least twice builds it better than once.`],
   [/^Tout le corps · une séance à refaire (?:(\d+) fois par semaine|chaque semaine) · (.+)$/, m => `Whole body · one workout to repeat ${m[1] ? `${m[1]} times a week` : 'every week'} · ${AIDE_TEMPS_EN(m[2])}`],
   [/^(\d+) séances qui tournent en boucle(, tout le corps à chaque fois)? · (.+) chacune$/, m => `${m[1]} workouts in rotation${m[2] ? ', whole body each time' : ''} · ${AIDE_TEMPS_EN(m[3])} each`],
+  [/^Remplacer « (.+) »$/, (m, t) => `Replace “${t(m[1])}”`],
   [/^Cardio · durée, étages$/, () => 'Cardio · time, floors'],
   [/^Cardio · durée$/, () => 'Cardio · time'],
   [/^Cardio · environ (\d+) min$/, m => `Cardio · about ${m[1]} min`],

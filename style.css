@@ -1636,6 +1636,22 @@ body[data-tab="programme"][data-pview="aide"] header h1 { display: none; }
 .sess-time small { font-size: 13px; color: var(--text-muted); }
 .sess-time b { color: var(--text); font-family: var(--font-display); font-weight: 700; font-variant-numeric: tabular-nums; font-size: 22px; white-space: nowrap; }
 .aide-detail-btn { align-self: flex-start; position: relative; z-index: 1; height: 44px; margin-top: 5px; padding: 0 21px; border: none; border-radius: 999px; background: var(--soft); color: var(--text); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+/* « Autre chose » et remplacement d'un exercice (co-auteur : Claude) */
+.aide-acts { display: flex; align-items: center; gap: 8px; margin-top: 8px; position: relative; z-index: 1; }
+.aide-acts:not(:has(button)) { display: none; }
+.aide-acts .aide-detail-btn { margin: 0; padding: 0 13px; align-self: auto; white-space: nowrap; }
+.aide-other { display: inline-flex; align-items: center; gap: 8px; }
+.aide-other svg, .aide-undo svg, .aide-swap svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.aide-undo, .aide-swap { flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; padding: 0; border: none; border-radius: 50%; color: var(--text); cursor: pointer; }
+.aide-undo { background: var(--soft); }
+.aide-swap { background: none; }
+.aide-ex { gap: 8px; }
+.aide-ex .ed-row-name { white-space: normal; line-height: 1.2; }
+button.aide-ex { flex: none; width: 100%; border: none; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.aide-eq { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter); }
+.aide-eq-title { font-size: 22px; }
+.aide-eq-h { margin: 13px 0 5px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+.aide-eq-h:first-child { margin-top: 0; }
 /* 1.8.199 : page détail, pointillé jusqu'à l'icône ; 1.8.200 : séance libre alignée sur le programme déplié, le pointillé
    s'arrête au milieu de la dernière image */
 body[data-pview="detail"] .aide-line { top: -13px; }

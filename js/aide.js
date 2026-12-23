@@ -7,6 +7,11 @@
 // Icône « pointer » de Lucide (licence ISC, voir NOTICE)
 const HAND_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 14a8 8 0 0 1-8 8"/><path d="M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1"/><path d="M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>';
 
+// Icônes « refresh-cw », « undo-2 » et « x » de Lucide (licence ISC, voir NOTICE)
+const OTHER_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>';
+const UNDO_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>';
+const CLOSE_X_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
 const AIDE_STEPS = 5;
 let aide = null;
 
@@ -41,13 +46,13 @@ const AIDE_NAMES = { masse: 'Prise de masse', force: 'Force', forme: 'Forme', en
 
 function openAide() {
   // 1.8.89 : l'écran « Avant de commencer » (step 0) s'affiche à chaque ouverture ; l'accord n'est pas gardé
-  aide = { step: 0, accepted: false, goal: null, level: null, time: null, freq: null, gear: null, items: [], detail: false, result: null };
+  aide = { step: 0, accepted: false, goal: null, level: null, time: null, freq: null, gear: null, items: [], detail: false, result: null, seen: null, past: [] };
   setProgramView('aide');
 }
 
 function aideBack() {
   if (!aide) return setProgramView('choose');
-  if (aide.step === 'result') { aide.step = AIDE_STEPS; aide.result = null; }
+  if (aide.step === 'result') { aide.step = AIDE_STEPS; aideForget(); }
   else if (aide.step > 0) aide.step--;
   else { aide = null; setProgramView('choose'); return; }
   renderAide();
@@ -56,7 +61,7 @@ function aideBack() {
 function aideNext() {
   if (!aide || !aideAnswered()) return;
   if (aide.step < AIDE_STEPS) aide.step++;
-  else { aide.result = aideBuild(aide); aide.step = 'result'; aide.detail = false; }
+  else { aideForget(); aide.result = aideBuild(aide); aide.step = 'result'; aide.detail = false; }
   renderAide();
 }
 
@@ -99,6 +104,76 @@ function aideToggleDetail() {
   renderAide();
 }
 
+// --- « Autre chose » et remplacement d'un exercice (co-auteur : Claude) ---
+// aide.seen : nombre de fois où chaque exercice a déjà été proposé ; aide.past : propositions précédentes (flèche de retour)
+function aideForget() { aide.result = null; aide.seen = null; aide.past = []; }
+
+function aideExIds(result) { return result.sessions.flatMap(s => s.exercises.map(e => e.exId)); }
+
+// La proposition suivante : mêmes réponses et mêmes muscles, les exercices les moins vus d'abord (toujours sans hasard)
+function aideNextProposal() {
+  const seen = { ...(aide.seen || {}) };
+  new Set(aideExIds(aide.result)).forEach(id => { seen[id] = (seen[id] || 0) + 1; });
+  return { seen, result: aideBuild({ ...aide, seen }) };
+}
+
+function aideHasOther() {
+  return String(aideExIds(aideNextProposal().result)) !== String(aideExIds(aide.result));
+}
+
+function aideOther() {
+  if (!aide || !aide.result) return;
+  const next = aideNextProposal();
+  aide.past.push({ result: aide.result, seen: aide.seen });
+  aide.result = next.result;
+  aide.seen = next.seen;
+  aide.detail = true; // un programme replié ne montrerait pas ce qui a changé
+  renderAide();
+}
+
+function aideUndo() {
+  if (!aide || !aide.past.length) return;
+  Object.assign(aide, aide.past.pop());
+  renderAide(true);
+}
+
+// Équivalents d'un exercice, avec le matériel de l'usager et sans ceux déjà dans la séance :
+// same = même mouvement (sa famille), zone = même zone du corps (AIDE_ZONE)
+function aideEquivalents(id, session) {
+  const fam = Object.keys(AIDE_FAM).find(f => AIDE_FAM[f].includes(id)) || Object.keys(AIDE_ZONE).find(f => AIDE_ZONE[f].includes(id));
+  if (!fam) return { same: [], zone: [] };
+  const ok = x => !session.exercises.some(e => e.exId === x) && !!CATALOGUE_BY_ID[x] && aideGearOk(x, aide);
+  const inFam = AIDE_FAM[fam].includes(id);
+  const list = aideOrder(fam, aide).filter(ok);
+  const zone = (AIDE_ZONE[fam] || []).filter(ok);
+  if (!inFam) return { same: zone, zone: list }; // un écarté : les autres écartés d'abord, puis les développés
+  const other = x => (AIDE_LEG_CURL.has(x) !== AIDE_LEG_CURL.has(id) ? 1 : 0);
+  return { same: list.sort((a, b) => other(a) - other(b)), zone };
+}
+
+function openAideSwap(si, i) {
+  const s = aide && aide.result && aide.result.sessions[si];
+  const e = s && s.exercises[i];
+  if (!e) return;
+  const { same, zone } = aideEquivalents(e.exId, s);
+  const row = id => aideExRowHtml({ ...e, exId: id, sets: exInfo(id).sets || 3 }, aide.goal, `aideSwap(${si}, ${i}, ${id})`);
+  const part = (title, ids) => (ids.length ? `<h3 class="aide-eq-h">${title}</h3>${ids.map(row).join('')}` : '');
+  openSheet(`<div class="sheet-head"><h2 class="sheet-title aide-eq-title">Remplacer « ${escapeHtml(exLabel(exInfo(e.exId).name))} »</h2>
+    <button type="button" class="sheet-close" aria-label="Fermer" data-onclick="closeSheet()">${CLOSE_X_SVG}</button></div>
+    <div class="aide-eq">${part('Même mouvement', same)}${part('Même zone', zone)}</div>`);
+}
+
+function aideSwap(si, i, id) {
+  const s = aide && aide.result && aide.result.sessions[si];
+  if (!s || !s.exercises[i] || !CATALOGUE_BY_ID[id]) return;
+  aide.past.push({ result: aide.result, seen: aide.seen });
+  const result = { ...aide.result, sessions: aide.result.sessions.map(x => ({ ...x, exercises: x.exercises.map(e => ({ ...e })) })) };
+  Object.assign(result.sessions[si].exercises[i], { exId: id, sets: exInfo(id).sets || 3 });
+  aide.result = result;
+  closeSheet();
+  renderAide(true);
+}
+
 function aideOpenEditor() {
   if (!aide || !aide.result) return;
   const r = aide.result;
@@ -106,11 +181,12 @@ function aideOpenEditor() {
   startProgramEditor(r.kind, null, { name: translateText(r.name), goal: r.goal, reasons: r.reasons, sessions: r.sessions.map(s => ({ key: s.key, name: translateText(s.name), exercises: s.exercises })) });
 }
 
-function renderAide() {
+// keep : la page reste à la même hauteur (un seul exercice a changé)
+function renderAide(keep) {
   const container = document.getElementById('program-overview');
   if (container && programView === 'aide') container.innerHTML = aideHtml();
   const scroller = document.getElementById('app-scroll');
-  if (scroller) scroller.scrollTop = 0;
+  if (scroller && !keep) scroller.scrollTop = 0;
 }
 
 // --- Écrans ---
@@ -154,7 +230,7 @@ function aideDisclaimerHtml() {
 }
 
 function aideHtml() {
-  if (!aide) aide = { step: 0, accepted: false, goal: null, level: null, time: null, freq: null, gear: null, items: [], detail: false, result: null };
+  if (!aide) aide = { step: 0, accepted: false, goal: null, level: null, time: null, freq: null, gear: null, items: [], detail: false, result: null, seen: null, past: [] };
   if (aide.step === 'result') return aideResultHtml();
   if (aide.step === 0) return aideDisclaimerHtml();
   const n = aide.step;
@@ -186,7 +262,8 @@ function aideHtml() {
     ${aideNavHtml(n === AIDE_STEPS ? 'Voir ma proposition' : 'Suivant', aideAnswered())}`;
 }
 
-function aideExRowHtml(e, goal) {
+// pick : toute la ligne est un bouton (liste des équivalents) ; swap : bouton « Remplacer » à droite (proposition)
+function aideExRowHtml(e, goal, pick, swap) {
   const info = exInfo(e.exId);
   let sub;
   if (info.cardio) sub = info.mode === 'floors' ? 'Cardio · durée, étages' : info.mode === 'time' ? 'Cardio · durée' : `Cardio · environ ${e.minutes || 10} min`;
@@ -194,7 +271,22 @@ function aideExRowHtml(e, goal) {
     const reps = goalPrescription(info, goal).reps;
     sub = `${e.sets} série${e.sets > 1 ? 's' : ''} · ${reps}${info.mode === 'time' ? '' : ' reps'}`;
   }
-  return `<div class="ed-row"><span class="ex-icon-badge">${getIcon(e.exId, true)}</span><span class="ed-row-text"><span class="ed-row-name">${escapeHtml(info.name)}</span><span class="ed-row-sub">${escapeHtml(sub)}</span></span></div>`;
+  const body = `<span class="ex-icon-badge">${getIcon(e.exId, true)}</span><span class="ed-row-text"><span class="ed-row-name">${escapeHtml(info.name)}</span><span class="ed-row-sub">${escapeHtml(sub)}</span></span>`;
+  if (pick) return `<button type="button" class="ed-row aide-ex" data-onclick="${pick}">${body}</button>`;
+  return `<div class="ed-row aide-ex">${body}${swap ? `<button type="button" class="aide-swap" aria-label="${escapeHtml(`Remplacer « ${exLabel(info.name)} »`)}" data-onclick="${swap}">${OTHER_SVG}</button>` : ''}</div>`;
+}
+
+// Exercices d'une séance proposée ; pas de bouton quand aucun équivalent n'existe avec ce matériel
+function aideSessionRowsHtml(s, si, goal) {
+  return s.exercises.map((e, i) => {
+    const eq = aideEquivalents(e.exId, s);
+    return aideExRowHtml(e, goal, null, eq.same.length + eq.zone.length ? `openAideSwap(${si}, ${i})` : null);
+  }).join('');
+}
+
+function aideOtherHtml() {
+  return `${aideHasOther() ? `<button type="button" class="aide-detail-btn aide-other" data-onclick="aideOther()">${OTHER_SVG}Autre chose</button>` : ''}
+    ${(aide.past || []).length ? `<button type="button" class="aide-undo" aria-label="Revenir à la proposition précédente" data-onclick="aideUndo()">${UNDO_SVG}</button>` : ''}`;
 }
 
 function aideSessionStats(s) {
@@ -209,12 +301,12 @@ function aideResultHtml() {
   const ico = libre ? '<span class="type-pill type-pill-libre">1×</span>' : `<span class="prog-ico dark">${SWAP_SVG}</span>`;
   let content = '';
   if (libre) {
-    content = `<div class="ed-list">${r.sessions[0].exercises.map(e => aideExRowHtml(e, r.goal)).join('')}</div>`;
+    content = `<div class="ed-list">${aideSessionRowsHtml(r.sessions[0], 0, r.goal)}</div><div class="aide-acts">${aideOtherHtml()}</div>`;
   } else {
     content = `<div class="aide-sessions"><span class="aide-line" aria-hidden="true"></span>
-      ${r.sessions.map(s => `<div class="aide-sess"><span class="type-pill type-pill-${s.key}">${s.key}</span><span class="aide-sess-t"><b>${escapeHtml(s.name)}</b><span>${aideSessionStats(s)}</span></span></div>
-        ${aide.detail ? `<div class="ed-list aide-sess-ex">${s.exercises.map(e => aideExRowHtml(e, r.goal)).join('')}</div>` : ''}`).join('')}
-      <button type="button" class="aide-detail-btn" aria-expanded="${aide.detail}" data-onclick="aideToggleDetail()">${aide.detail ? '- de détail' : '+ de détail'}</button></div>`;
+      ${r.sessions.map((s, si) => `<div class="aide-sess"><span class="type-pill type-pill-${s.key}">${s.key}</span><span class="aide-sess-t"><b>${escapeHtml(s.name)}</b><span>${aideSessionStats(s)}</span></span></div>
+        ${aide.detail ? `<div class="ed-list aide-sess-ex">${aideSessionRowsHtml(s, si, r.goal)}</div>` : ''}`).join('')}
+      <div class="aide-acts"><button type="button" class="aide-detail-btn" aria-expanded="${aide.detail}" data-onclick="aideToggleDetail()">${aide.detail ? '- de détail' : '+ de détail'}</button>${aideOtherHtml()}</div></div>`;
   }
   const why = `<div class="advice-item advice-info aide-why"><span class="aide-why-h">Pourquoi ce choix ?</span>
     ${r.reasons.map(([t, src]) => `<p>${escapeHtml(t)}<small>${escapeHtml(src)}</small></p>`).join('')}</div>`;
@@ -249,6 +341,12 @@ const AIDE_FAM = {
 };
 const AIDE_BARBELL = new Set([2, 10, 11, 12, 13, 29, 38, 39, 41, 43, 58, 60, 69]);   // 1.8.93 : 51 se fait aux haltères
 const AIDE_EASY = { knee: [4, 2], hip: [13, 11], pushH: [40, 39], pullH: [30, 29], pushV: [52, 51] }; // force, débutant
+// Exercices de la même zone, jamais choisis d'office, proposés quand on remplace un exercice
+const AIDE_ZONE = {
+  knee: [15, 16, 19, 20], quads: [19, 20], hip: [19], pushH: [47, 48, 49, 50], pullV: [34, 36], pullH: [34, 36],
+  pushV: [58, 55, 56], lat: [58, 37, 38], rear: [37, 38]
+};
+const AIDE_LEG_CURL = new Set([17, 18]); // dans la famille « hanche », mais un autre geste que les soulevés et relevés de bassin
 const AIDE_ISO = new Set(['lat', 'rear', 'biceps', 'triceps', 'calves', 'quads']);
 // Séances : [famille, variante] dans l'ordre ; la variante choisit le n-ième exercice possible de la famille
 const AIDE_TEMPLATES = {
@@ -285,9 +383,21 @@ function aideOrder(fam, ans) {
   return list;
 }
 
+// « Autre chose » : les exercices les moins vus passent devant ; à égalité, même genre de geste que first, puis l'ordre
+// habituel. Pour un débutant, la barre seulement s'il ne reste rien d'autre.
+function aideLeastSeen(list, first, ans) {
+  if (!ans.seen) return list;
+  const rank = id => (ans.seen[id] || 0) + (AIDE_LEG_CURL.has(id) === AIDE_LEG_CURL.has(first) ? 0 : 0.5);
+  const easy = ans.level === 'debut' && ans.goal !== 'force' ? list.filter(id => !AIDE_BARBELL.has(id)) : [];
+  return (easy.length ? easy : list.slice()).sort((a, b) => rank(a) - rank(b));
+}
+
 function aidePickEx(fam, variant, ans, used, depth = 0) {
   const list = aideOrder(fam, ans).filter(id => !used.has(id));
-  if (list.length) return list[variant % list.length];
+  if (list.length) {
+    const next = aideLeastSeen(list, list[variant % list.length], ans);
+    return next[variant % next.length];
+  }
   if (depth === 0) for (const f of AIDE_FALLBACK[fam] || []) { const id = aidePickEx(f, variant, ans, used, 1); if (id) return id; }
   return null;
 }
@@ -322,7 +432,7 @@ function aideBuildSession(tpl, key, idx, ans) {
     budget -= cost;
   }
   if (cardioMin) {
-    const c = aideOrder('cardio', ans).find(id => !used.has(id));
+    const c = aideLeastSeen(aideOrder('cardio', ans).filter(id => !used.has(id)), null, ans)[0];
     if (c) exercises.push({ exId: c, sets: exInfo(c).sets || 1, minutes: cardioMin });
   }
   return { key, name: tpl.name, exercises };
@@ -389,7 +499,17 @@ function aideReasons(ans, kind) {
 function aideBuild(ans) {
   const kind = aideForm(ans);
   const tpls = kind === 'libre' ? [AIDE_TEMPLATES.ce[0]] : aideTemplates(ans);
-  const sessions = tpls.map((t, i) => aideBuildSession(t, kind === 'libre' ? '' : SESSION_KEYS[i], i, ans));
+  const sessions = [];
+  tpls.forEach((t, i) => {
+    let a = ans;
+    // 6 séances : D, E et F prennent d'autres exercices que A, B et C (en force, on répète les mêmes grands mouvements)
+    if (i >= 3 && ans.freq === 6 && ans.goal !== 'force') {
+      const seen = { ...(ans.seen || {}) };
+      new Set(sessions.slice(0, 3).flatMap(s => s.exercises.map(e => e.exId))).forEach(id => { seen[id] = (seen[id] || 0) + 1; });
+      a = { ...ans, seen };
+    }
+    sessions.push(aideBuildSession(t, kind === 'libre' ? '' : SESSION_KEYS[i], i, a));
+  });
   const name = kind === 'libre' && ans.level === 'debut' && ans.freq > 1 ? 'Premiers pas' : AIDE_NAMES[ans.goal];
   if (kind === 'libre') sessions[0].name = name;
   const timeTxt = ans.time >= 90 ? 'environ 1 h 30' : ans.time === 60 ? 'environ 1 h' : `environ ${ans.time} min`;
