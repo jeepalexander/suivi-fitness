@@ -3,7 +3,7 @@ du programme et celui de la séance commencent au même endroit ; la page Fond d
 la même règle (390 et 360 px, clair et sombre). Grille des séries : « Série » et les numéros centrés sous l'image
 de l'exercice, pour tous les types d'exercice."""
 import sys
-from harness import Srv, newpage, sync_playwright
+from harness import Srv, newpage, ouvrir, sync_playwright
 
 res = []
 
@@ -34,6 +34,12 @@ CENTRES = """(() => {
   });
 })()"""
 
+# Nom de l'app (9 px) et haut du titre ou de la flèche de retour sur chaque page : même hauteur partout, rien sur la pastille TEST
+HAUTS = {'editeur': '#tab-programme .ed-back', 'plus': '#tab-programme .ed-back', 'aide': '#tab-programme .ed-back', 'seance': '#seance-back',
+         'historique': '#history-back', 'fond': '#fond-back', 'progression': '#page-title', 'trophees': '#page-title', 'reglages': '#page-title'}
+HAUT = """s => { const e = [...document.querySelectorAll(s)].find(x => x.offsetParent), t = document.getElementById('app-title');
+  return [Math.round(e.getBoundingClientRect().top), Math.round(t.getBoundingClientRect().bottom), getComputedStyle(t).fontSize]; }"""
+
 with Srv() as url, sync_playwright() as p:
     br = p.chromium.launch()
     for scheme in ('light', 'dark'):
@@ -55,6 +61,16 @@ with Srv() as url, sync_playwright() as p:
             pg.evaluate("switchTab('fond'); 0"); pg.wait_for_timeout(400)
             f = pg.evaluate(GAP, ['#page-title', '#fond-back'])
             ok(f'[{scheme} {w}] Fond d\'écran : 13 px flèche → titre', f == 13, f)
+            pg.evaluate("document.getElementById('app-title').insertAdjacentHTML('beforeend', '<span class=\"test-pill\">TEST</span>')")
+            hauts = {}
+            for ecran, sel in HAUTS.items():
+                ouvrir(pg, ecran, 250); hauts[ecran] = pg.evaluate(HAUT, sel)
+            ok(f'[{scheme} {w}] nom de l\'app en 9 px, titres et flèches à la même hauteur (à 1 px près)',
+               all(v[2] == '9px' for v in hauts.values()) and max(v[0] for v in hauts.values()) - min(v[0] for v in hauts.values()) <= 1, hauts)
+            ok(f'[{scheme} {w}] titres et flèches sous le nom et la pastille TEST', all(v[0] - v[1] >= 4 for v in hauts.values()), hauts)
+            pg.evaluate("localStorage.setItem('h49_user_name', 'Carine')"); ouvrir(pg, 'programmes', 300)
+            g = pg.evaluate("[document.querySelector('.prog-greet').offsetTop, document.querySelector('.prog-greet-hello').textContent, document.getElementById('app-scroll').getBoundingClientRect().top]")
+            ok(f'[{scheme} {w}] phrase d\'accueil juste sous le nom', g[0] <= 6 and g[1] == 'Bonjour Carine,' and g[2] <= 46, g)
             ok(f'[{scheme} {w}] aucune erreur JavaScript', not errs, errs)
             ctx.close()
     br.close()
