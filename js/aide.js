@@ -46,7 +46,7 @@ const AIDE_NAMES = { masse: 'Prise de masse', force: 'Force', forme: 'Forme', en
 
 function openAide() {
   // 1.8.89 : l'écran « Avant de commencer » (step 0) s'affiche à chaque ouverture ; l'accord n'est pas gardé
-  aide = { step: 0, accepted: false, goal: null, level: null, time: null, freq: null, gear: null, items: [], detail: false, result: null, seen: null, past: [] };
+  aide = { step: 0, accepted: false, goal: null, level: null, time: null, freq: null, gear: null, items: [], detail: false, result: null, org: null, past: [] };
   setProgramView('aide');
 }
 
@@ -104,36 +104,56 @@ function aideToggleDetail() {
   renderAide();
 }
 
-// --- « Autre chose » et remplacement d'un exercice (co-auteur : Claude) ---
-// aide.seen : nombre de fois où chaque exercice a déjà été proposé ; aide.past : propositions précédentes (flèche de retour)
-function aideForget() { aide.result = null; aide.seen = null; aide.past = []; }
-
-function aideExIds(result) { return result.sessions.flatMap(s => s.exercises.map(e => e.exId)); }
-
-// La proposition suivante : mêmes réponses et mêmes muscles, les exercices les moins vus d'abord (toujours sans hasard)
-function aideNextProposal() {
-  const seen = { ...(aide.seen || {}) };
-  new Set(aideExIds(aide.result)).forEach(id => { seen[id] = (seen[id] || 0) + 1; });
-  return { seen, result: aideBuild({ ...aide, seen }) };
-}
-
-function aideHasOther() {
-  return String(aideExIds(aideNextProposal().result)) !== String(aideExIds(aide.result));
-}
-
-function aideOther() {
-  if (!aide || !aide.result) return;
-  const next = aideNextProposal();
-  aide.past.push({ result: aide.result, seen: aide.seen });
-  aide.result = next.result;
-  aide.seen = next.seen;
-  aide.detail = true; // un programme replié ne montrerait pas ce qui a changé
-  renderAide();
-}
+// --- Autre organisation et remplacement d'un exercice (co-auteur : Claude) ---
+// aide.org : organisation choisie (null = celle recommandée) ; aide.past : propositions avant un remplacement (flèche de retour)
+function aideForget() { aide.result = null; aide.org = null; aide.past = []; }
 
 function aideUndo() {
   if (!aide || !aide.past.length) return;
-  Object.assign(aide, aide.past.pop());
+  aide.result = aide.past.pop();
+  renderAide(true);
+}
+
+// Répartitions possibles selon le nombre de séances : [code, titre, description]. Rien ne change tant que l'usager n'en
+// touche pas une (« Autre chose », qui changeait tous les exercices d'un coup, est retiré : sa demande).
+const AIDE_ORGS = {
+  2: [['one', 'Une même séance', 'La même à chaque fois, tout le corps'], ['abc', 'Deux séances A et B', 'Tout le corps, des exercices qui varient']],
+  3: [['one', 'Une même séance', 'La même à chaque fois, tout le corps'], ['abc', 'Trois séances A, B, C', 'Tout le corps, des exercices qui varient'], ['hbc', 'Haut, bas, corps entier', 'Des séances pour le haut, le bas, puis tout']],
+  4: [['hb', 'Haut et bas', 'Deux séances pour le haut, deux pour le bas'], ['abc', 'Corps entier A à D', 'Tout le corps à chaque fois']],
+  5: [['mix', 'Haut, bas, poussée, tirage, jambes', 'Une zone différente à chaque séance'], ['hbc', 'Haut et bas, puis corps entier', 'Deux fois haut et bas, une séance complète']],
+  6: [['ppl', 'Poussée, tirage, jambes', 'Trois séances, deux fois chacune'], ['hb', 'Haut et bas', 'Trois séances pour le haut, trois pour le bas']]
+};
+
+function aideDefaultOrg(ans) {
+  if (aideForm(ans) === 'libre') return 'one';
+  const n = ans.freq;
+  if (n <= 3 || (n === 4 && ['forme', 'endurance', 'gras'].includes(ans.goal))) return 'abc';
+  return n === 4 ? 'hb' : n === 5 ? 'mix' : 'ppl';
+}
+
+function aideOrg(ans) { return ans.org || aideDefaultOrg(ans); }
+
+function openAideOrgs() {
+  if (!aide || !aide.result || !AIDE_ORGS[aide.freq]) return;
+  const now = aideOrg(aide), reco = aideDefaultOrg(aide);
+  const rows = AIDE_ORGS[aide.freq].map(([org, title, sub]) => {
+    const on = org === now;
+    return `<button type="button" class="aide-row aide-org${on ? ' on' : ''}" role="radio" aria-checked="${on ? 'true' : 'false'}" data-onclick="aidePickOrg('${org}')">
+      <span class="aide-tick" aria-hidden="true">${on ? CHECK_SVG : '<i></i>'}</span>
+      <span class="aide-row-t"><b>${title}</b><span>${sub} · chaque muscle ${aideTimesPerWeek({ ...aide, org })} fois par semaine</span>${org === reco ? '<em>Recommandé pour toi</em>' : ''}</span></button>`;
+  }).join('');
+  openSheet(`<div class="sheet-head"><h2 class="sheet-title aide-eq-title">Autre organisation</h2>
+    <button type="button" class="sheet-close" aria-label="Fermer" data-onclick="closeSheet()">${CLOSE_X_SVG}</button></div>
+    <div class="aide-eq" role="radiogroup">${rows}</div>`);
+}
+
+function aidePickOrg(org) {
+  if (!aide || !aide.result || !(AIDE_ORGS[aide.freq] || []).some(o => o[0] === org)) return;
+  closeSheet();
+  if (org === aideOrg(aide)) return; // rien à changer : les exercices remplacés sont gardés
+  aide.org = org;
+  aide.past = [];
+  aide.result = aideBuild(aide);
   renderAide(true);
 }
 
@@ -166,7 +186,7 @@ function openAideSwap(si, i) {
 function aideSwap(si, i, id) {
   const s = aide && aide.result && aide.result.sessions[si];
   if (!s || !s.exercises[i] || !CATALOGUE_BY_ID[id]) return;
-  aide.past.push({ result: aide.result, seen: aide.seen });
+  aide.past.push(aide.result);
   const result = { ...aide.result, sessions: aide.result.sessions.map(x => ({ ...x, exercises: x.exercises.map(e => ({ ...e })) })) };
   Object.assign(result.sessions[si].exercises[i], { exId: id, sets: exInfo(id).sets || 3 });
   aide.result = result;
@@ -230,7 +250,7 @@ function aideDisclaimerHtml() {
 }
 
 function aideHtml() {
-  if (!aide) aide = { step: 0, accepted: false, goal: null, level: null, time: null, freq: null, gear: null, items: [], detail: false, result: null, seen: null, past: [] };
+  if (!aide) aide = { step: 0, accepted: false, goal: null, level: null, time: null, freq: null, gear: null, items: [], detail: false, result: null, org: null, past: [] };
   if (aide.step === 'result') return aideResultHtml();
   if (aide.step === 0) return aideDisclaimerHtml();
   const n = aide.step;
@@ -285,7 +305,7 @@ function aideSessionRowsHtml(s, si, goal) {
 }
 
 function aideOtherHtml() {
-  return `${aideHasOther() ? `<button type="button" class="aide-detail-btn aide-other" data-onclick="aideOther()">${OTHER_SVG}Autre chose</button>` : ''}
+  return `${AIDE_ORGS[aide.freq] ? `<button type="button" class="aide-detail-btn aide-other" data-onclick="openAideOrgs()">${OTHER_SVG}Autre organisation</button>` : ''}
     ${(aide.past || []).length ? `<button type="button" class="aide-undo" aria-label="Revenir à la proposition précédente" data-onclick="aideUndo()">${UNDO_SVG}</button>` : ''}`;
 }
 
@@ -359,6 +379,7 @@ const AIDE_TEMPLATES = {
   haut: { name: 'Haut du corps', slots: [['pushH', 0], ['pullV', 0], ['pullH', 0], ['pushV', 0], ['lat', 0], ['biceps', 0], ['triceps', 0], ['rear', 0]] },
   haut2: { name: 'Haut du corps', slots: [['pushH', 1], ['pullH', 1], ['pullV', 1], ['pushV', 1], ['rear', 0], ['triceps', 1], ['biceps', 1], ['lat', 1]] },
   bas: { name: 'Bas du corps', slots: [['knee', 0], ['hip', 0], ['knee', 1], ['hip', 2], ['calves', 0], ['abs', 0], ['quads', 0]] },
+  entier: { name: 'Corps entier', slots: [['hip', 1], ['pushV', 1], ['pullV', 1], ['knee', 2], ['pushH', 0], ['pullH', 0], ['abs', 2], ['biceps', 1]] },
   bas2: { name: 'Bas du corps', slots: [['hip', 1], ['knee', 2], ['hip', 3], ['knee', 3], ['calves', 1], ['abs', 1], ['quads', 0]] },
   poussee: { name: 'Poussée', slots: [['pushH', 0], ['pushV', 0], ['pushH', 1], ['triceps', 0], ['lat', 0], ['triceps', 1], ['abs', 0]] },
   tirage: { name: 'Tirage', slots: [['pullV', 0], ['pullH', 0], ['pullH', 1], ['rear', 0], ['biceps', 0], ['biceps', 1], ['abs', 1]] },
@@ -383,7 +404,7 @@ function aideOrder(fam, ans) {
   return list;
 }
 
-// « Autre chose » : les exercices les moins vus passent devant ; à égalité, même genre de geste que first, puis l'ordre
+// 6 séances : les exercices les moins vus passent devant ; à égalité, même genre de geste que first, puis l'ordre
 // habituel. Pour un débutant, la barre seulement s'il ne reste rien d'autre.
 function aideLeastSeen(list, first, ans) {
   if (!ans.seen) return list;
@@ -446,20 +467,25 @@ function aideForm(ans) {
 }
 
 function aideTemplates(ans) {
-  const n = ans.freq;
-  const ceOnly = ['forme', 'endurance', 'gras'].includes(ans.goal);
-  if (n <= 3 || (ceOnly && n === 4)) return AIDE_TEMPLATES.ce.slice(0, n);
-  const T = AIDE_TEMPLATES;
-  if (n === 4) return [T.haut, T.bas, T.haut2, T.bas2];
-  if (n === 5) return [T.haut, T.bas, T.poussee, T.tirage, T.jambes];
-  return [T.poussee, T.tirage, T.jambes, T.poussee, T.tirage, T.jambes];
+  const T = AIDE_TEMPLATES, n = ans.freq;
+  switch (aideOrg(ans)) {
+    case 'one': return [T.ce[0]];
+    case 'abc': return T.ce.slice(0, n);
+    case 'hbc': return n === 3 ? [T.haut, T.bas, T.entier] : [T.haut, T.bas, T.haut2, T.bas2, T.entier];
+    case 'hb': return [T.haut, T.bas, T.haut2, T.bas2, T.haut, T.bas].slice(0, n);
+    case 'mix': return [T.haut, T.bas, T.poussee, T.tirage, T.jambes];
+    default: return [T.poussee, T.tirage, T.jambes, T.poussee, T.tirage, T.jambes];
+  }
 }
 
+// Nombre de fois par semaine où chaque muscle travaille
 function aideTimesPerWeek(ans) {
-  if (aideForm(ans) === 'libre') return ans.freq;
-  const ceOnly = ['forme', 'endurance', 'gras'].includes(ans.goal);
-  if (ans.freq <= 3 || (ceOnly && ans.freq === 4)) return ans.freq;
-  return 2;
+  switch (aideOrg(ans)) {
+    case 'one': case 'abc': return ans.freq;
+    case 'hbc': return ans.freq === 3 ? 2 : 3;
+    case 'hb': return ans.freq / 2;
+    default: return 2;
+  }
 }
 
 function aideReasons(ans, kind) {
@@ -481,10 +507,10 @@ function aideReasons(ans, kind) {
   if (kind === 'libre') {
     if (ans.freq === 1) out.push(R.une);
     else if (ans.level === 'debut') out.push(R.debut, R.meme);
-    else out.push(R.oms);
+    else out.push(aideDefaultOrg(ans) === 'one' ? R.oms : R.meme);
   } else {
     const k = aideTimesPerWeek(ans);
-    const ce = ans.freq <= 3 || (['forme', 'endurance', 'gras'].includes(ans.goal) && ans.freq === 4);
+    const ce = aideOrg(ans) === 'abc';
     out.push([`${ans.freq} séances${ce ? ' pour tout le corps' : ''} : chaque muscle travaille ${k} fois par semaine. Le travailler au moins 2 fois le fait mieux grossir qu'une seule.`,
       'Schoenfeld et al., Sports Medicine, 2016']);
   }
@@ -497,8 +523,8 @@ function aideReasons(ans, kind) {
 }
 
 function aideBuild(ans) {
-  const kind = aideForm(ans);
-  const tpls = kind === 'libre' ? [AIDE_TEMPLATES.ce[0]] : aideTemplates(ans);
+  const kind = aideOrg(ans) === 'one' ? 'libre' : 'program';
+  const tpls = aideTemplates(ans);
   const sessions = [];
   tpls.forEach((t, i) => {
     let a = ans;
@@ -515,6 +541,6 @@ function aideBuild(ans) {
   const timeTxt = ans.time >= 90 ? 'environ 1 h 30' : ans.time === 60 ? 'environ 1 h' : `environ ${ans.time} min`;
   const sub = kind === 'libre'
     ? `Tout le corps · une séance à refaire ${ans.freq} fois par semaine · ${timeTxt}`.replace('1 fois par semaine', 'chaque semaine')
-    : `${ans.freq} séances qui tournent en boucle${aideTimesPerWeek(ans) === ans.freq ? ', tout le corps à chaque fois' : ''} · ${timeTxt} chacune`;
+    : `${ans.freq} séances qui tournent en boucle${aideOrg(ans) === 'abc' ? ', tout le corps à chaque fois' : ''} · ${timeTxt} chacune`;
   return { kind, name, goal: ans.goal, sessions, sub, reasons: aideReasons(ans, kind) };
 }

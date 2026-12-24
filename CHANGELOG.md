@@ -8,6 +8,13 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.288] - 2026-12-24
+### « Avec notre aide » (co-auteur : Claude Sonnet 5.6)
+- « Autre organisation » remplace « Autre chose » : une liste des autres répartitions possibles selon le nombre de séances ; rien ne change tant qu’on n’en touche pas une
+- Le remplacement d’un exercice ne change pas
+
+---
+
 ## [1.8.287] - 2026-12-24
 ### Progression (co-auteur : Claude Sonnet 5.6)
 - Progression : les courbes vont d'un bord à l'autre de l'écran, sans bloc de couleur, avec les graduations à droite dans le graphique ; dégradé sous la courbe, ambre pour la durée en Cardio ; le dernier jour du mois s'arrête avant les chiffres.
