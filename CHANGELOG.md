@@ -8,6 +8,14 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.293] - 2026-12-24
+### Progression (co-auteur : Claude Sonnet 5.6)
+- Le graphique violet glisse vers le passé, comme les courbes par exercice ; le titre et la tendance restent ceux de la période en cours.
+- Les graphiques se redessinent quand leur largeur change (le « 31 » ne tombe plus sur les unités).
+- La bande de palier d'un exercice suit le programme choisi, comme la liste « Paliers détectés ».
+
+---
+
 ## [1.8.292] - 2026-12-24
 ### Séance (co-auteur : Claude Sonnet 5.6)
 - Feuille « Remplacer » (en séance et dans « Avec notre aide ») : flèche en bout de chaque ligne

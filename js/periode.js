@@ -70,6 +70,40 @@ function heroCalendar(period = statsPeriod) {
   }
   return out;
 }
+// Graphique violet qui glisse vers le passé (co-auteur : Claude, à sa demande) : les périodes d'avant, depuis la
+// première séance, puis la période en cours (heroCalendar) ; offset = rang de son premier point
+function heroHistory(firstNum, period = statsPeriod) {
+  const cur = heroCalendar(period);
+  if (firstNum === null || firstNum === undefined || !(firstNum < cur[0].start)) return { cal: cur, offset: 0, shown: cur.length };
+  const unit = period === 'week' || period === 'month' ? 'day' : 'month';
+  let s = period === 'week' ? mondayNum(firstNum) : period === 'year' ? Date.UTC(dayDate(firstNum).getUTCFullYear(), 0, 1) / DAY_MS : monthShift(firstNum, 0);
+  const past = [];
+  for (; s < cur[0].start; s = bucketNextNum(s, unit)) {
+    const b = { start: s, endEx: bucketNextNum(s, unit) }, tick = unit === 'month' ? bucketTick(b, 'month', false) : null;
+    const label = period === 'month' ? monthDayLabel(s)
+      : period === 'week' ? dayDate(s).toLocaleDateString(uiLocale(), { weekday: 'short', timeZone: 'UTC' }).replace('.', '').slice(0, 3)
+      : period === 'year' && Array.isArray(tick) ? tick[0] : tick;
+    past.push({ ...b, unit, label, title: bucketTitle(b, unit), future: false, current: false });
+  }
+  return { cal: past.concat(cur), offset: past.length, shown: cur.length };
+}
+// Filigrane : le nom de chaque période au-dessus de ses points (Semestre : « 6 mois » sur les six derniers seulement)
+function heroWatermarks(cal, offset, period = statsPeriod) {
+  if (period === 'semester') return [{ from: offset, to: cal.length - 1, text: heroWatermark(period) }];
+  const name = b => {
+    const d = dayDate(b.start);
+    if (period === 'year') return String(d.getUTCFullYear());
+    if (period === 'week') return isoWeekLabel(b.start);
+    const m = d.toLocaleDateString(uiLocale(), { month: 'short', timeZone: 'UTC' });
+    return m.charAt(0).toUpperCase() + m.slice(1);
+  };
+  const out = [];
+  cal.forEach((b, i) => {
+    const text = name(b), last = out[out.length - 1];
+    if (last && last.text === text) last.to = i; else out.push({ from: i, to: i, text });
+  });
+  return out;
+}
 // 1.8.270 : vue Mois jour par jour (graphique violet et courbes claires) : légende d'un jour ; les lundis ajoutent « S50 »
 function monthDayLabel(num) {
   // un numéro sur deux (1, 3, 5… 31 : son choix parmi tous / un sur deux / lundis seulement), une graduation sous chaque jour
@@ -187,6 +221,7 @@ function periodScrollBox(prefix, count) {
   const spec = chartSpec();
   if (wrap && inner) {
     wrap.classList.add('scrollable');
+    wrap.dataset.w = wrap.clientWidth; // largeur au moment du dessin (voir redessinSiLargeurChange)
     // courbes bord à bord : spec.n points tiennent entre le bord gauche et les graduations (48 px à droite)
     const step = ((wrap.clientWidth || 300) - 48) / Math.max(1, spec.n - 1);
     inner.style.width = Math.max((count - 1) * step + 48, wrap.clientWidth || 0) + 'px';
