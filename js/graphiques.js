@@ -394,9 +394,10 @@ function renderTonnageChart() {
   currentVolumeFilter = 'all'; // 1.8.172 : plus de choix de séance
   const cardioMode = heroMode === 'cardio';
 
-  // 1.8.164 : périodes fixes (voir heroCalendar) : pas de défilement ; les périodes à venir restent vides ;
-  // la tendance ne porte que sur les périodes terminées (la période en cours, pas finie, la fausserait)
-  const cal = heroCalendar();
+  // On arrive sur la période en cours (voir heroCalendar) et on glisse vers le passé (voir heroHistory) ;
+  // le titre, la tendance et les périodes à venir restent ceux de la période en cours
+  const first = sessions.length ? Math.min(...sessions.map(e => dayNumOf(e.date))) : null;
+  const { cal, offset, shown: span } = heroHistory(first);
   const labels = cal.map(b => b.label);
   const data = cal.map(() => 0);      // Poids : kg ; Cardio : km
   const dataMin = cal.map(() => 0);   // Cardio : minutes
@@ -418,14 +419,14 @@ function renderTonnageChart() {
   const AMBER = css.getPropertyValue('--hero-trend').trim() || '#B45309', TREND_COLOR = AMBER;
   const glow = css.getPropertyValue('--hero-glow').trim() || '#C040F0';
   const lineAlpha = document.documentElement.dataset.theme === 'dark' ? 0.75 : 0.68;
-  const th = cardioMode ? { values: null, pct: null } : heroTrend(cal, data);
-  const trend = th.values;
+  const th = cardioMode ? { values: null, pct: null } : heroTrend(cal.slice(offset), data.slice(offset));
+  const trend = th.values ? Array(offset).fill(null).concat(th.values) : null;
   const idxEl = document.getElementById('hero-index');
   const trLabel = document.getElementById('hero-trend-label');
   if (trLabel) trLabel.hidden = false;
   if (cardioMode) {
     // 1.8.172 : Cardio : « Distance parcourue : xx km » (titre) puis « Durée totale : 2 h 05 » (même taille, en blanc)
-    const km = data.reduce((t, v) => t + v, 0), mn = dataMin.reduce((t, v) => t + v, 0);
+    const km = data.slice(offset).reduce((t, v) => t + v, 0), mn = dataMin.slice(offset).reduce((t, v) => t + v, 0);
     heroTotalText = `${fmtNum(km, { maximumFractionDigits: 1 })} km`;
     if (trLabel) trLabel.textContent = 'Durée totale :';
     if (idxEl) { idxEl.className = 'hero-index plain'; idxEl.textContent = mn > 0 ? fmtHM(Math.round(mn)) : '0 min'; }
@@ -437,7 +438,7 @@ function renderTonnageChart() {
       idxEl.textContent = th.pct === null ? 'données insuffisantes' : th.pct === 0 ? '= 0 %' : `${th.pct > 0 ? '↗ +' : '↘ '}${th.pct} %`;
     }
     // 1.8.170 : le titre donne le poids cumulé sur la période affichée (en tonnes au-delà de 1000 kg)
-    const totalKg = data.reduce((t, v) => t + v, 0);
+    const totalKg = data.slice(offset).reduce((t, v) => t + v, 0);
     heroTotalText = totalKg > 1000 ? `${fmtNum(totalKg / 1000, { maximumFractionDigits: 1 })} T` : `${Math.round(totalKg).toLocaleString(uiLocale())} kg`;
   }
   updateHeroTitle();
@@ -446,36 +447,24 @@ function renderTonnageChart() {
     ? [{ label: 'Distance (km)', vals: hide(data), color: LINE, axis: 'y', unit: 'km' }, { label: 'Durée (min)', vals: hide(dataMin), color: AMBER, axis: 'y2', unit: 'min' }]
     : [{ label: 'Tonnage (kg)', vals: hide(data), color: LINE, axis: 'y', unit: 'kg' }];
   const shown = series[0].vals.slice(); // les vraies séances seulement (sans le point de passage ci-dessous)
-  // Mois : la courbe entre par le bord gauche de l'écran, depuis la dernière séance d'avant le 1er
-  let lead = false;
-  if (byDay && cal.length && !(data[0] > 0)) {
-    const value = e => (cardioMode ? sessionCardio(e).km : parseFloat(e.tonnage) || 0);
-    const next = series[0].vals.findIndex(v => v > 0);
-    const prev = sessions.filter(e => dayNumOf(e.date) < cal[0].start && value(e) > 0)
-      .sort((a, b) => dayNumOf(b.date) - dayNumOf(a.date))[0];
-    if (prev && next > 0) {
-      const from = dayNumOf(prev.date), t = (cal[0].start - from) / (cal[next].start - from);
-      const at = (a, b) => a + (b - a) * t;
-      if (cardioMode) {
-        series[0].vals[0] = at(value(prev), data[next]);
-        series[1].vals[0] = at(sessionCardio(prev).min, dataMin[next]);
-      } else series[0].vals[0] = at(value(prev), data[next]);
-      lead = true;
-    }
-  }
   const wrap = document.getElementById('hero-scroll');
   const inner = document.getElementById('hero-scroll-inner');
-  if (wrap && inner) {
-    wrap.classList.add('scrollable'); // sert à la marge de l'axe fixe ; la période est entière, il n'y a plus de défilement
-    inner.style.width = (wrap.clientWidth || 300) + 'px';
-  }
-  const manyLabels = cal.length > 7;
+  const manyLabels = span > 7;
   const asBars = statsPeriod === 'week';
+  // une période remplit la largeur visible ; les périodes passées se rangent à sa gauche
+  if (wrap && inner) {
+    const width = wrap.clientWidth || 300, gutter = cardioMode ? 72 : 48;
+    const step = (width - gutter) / Math.max(1, asBars ? span : span - 1);
+    wrap.classList.add('scrollable');
+    wrap.dataset.w = wrap.clientWidth;
+    inner.style.width = (width + offset * step) + 'px';
+  }
   const curIdx = cal.findIndex(b => b.current);
   const bgInk = css.getPropertyValue('--bg').trim() || '#FFFFFF';
   // Cardio : pastilles sur la distance seulement, la durée garde ses points
   const dots = sessionDotGroups(cal, sessions.filter(e => (cardioMode ? sessionCardio(e).km : parseFloat(e.tonnage)) > 0));
   const watermark = heroWatermark();
+  const marks = heroWatermarks(cal, offset);
   const faded = c => c + '4D';
   // la période en cours (pas finie) est dessinée plus claire : creuse en courbe, barre translucide en barres
   const mk = s => asBars ? {
@@ -492,8 +481,8 @@ function renderTonnageChart() {
     pointBorderColor: s.color, pointBorderWidth: 2,
     // la courbe s'arrête à la dernière période terminée ; le point de la période en cours reste isolé (non relié)
     segment: { borderColor: c => (c.p1DataIndex === curIdx ? 'transparent' : undefined), backgroundColor: c => (c.p1DataIndex === curIdx ? 'transparent' : undefined) },
-    pointRadius: s.vals.map((v, i) => (v > 0 && !(lead && i === 0) ? (manyLabels ? 3.5 : 4.5) : 0)), // pas de point sans séance
-    pointHoverRadius: s.vals.map((v, i) => (v > 0 && !(lead && i === 0) ? 5.5 : 0)),
+    pointRadius: s.vals.map(v => (v > 0 ? (manyLabels ? 3.5 : 4.5) : 0)), // pas de point sans séance
+    pointHoverRadius: s.vals.map(v => (v > 0 ? 5.5 : 0)),
     spanGaps: linkDays
   };
   // le point de la période en cours est cerclé du ton de sa série
@@ -506,7 +495,8 @@ function renderTonnageChart() {
   const scales = {
     x: { offset: asBars, afterFit: s => { s.paddingLeft = 0; s.paddingRight = gutterRight; },
          ticks: { align: asBars ? 'center' : 'inner', color: CHART_COLORS.tick, font: { size: manyLabels ? 9 : 10 }, maxRotation: 0, minRotation: 0, autoSkip: false, padding: 4.5,
-                  callback: function (v, i) { const l = this.getLabelForValue(v); return i === 0 && !asBars ? edgeLabel(l) : l; } },
+                  callback: function (v, i) { const l = this.getLabelForValue(v); if (i === offset - 1 && !asBars) return Array.isArray(l) ? l[0] : l; // pas de « S.. » coupé au bord
+                    return i === 0 && !asBars ? edgeLabel(l) : l; } },
          grid: { display: true, offset: false, drawTicks: true, tickLength: 5, color: 'transparent', tickColor: CHART_COLORS.tick }, border: { display: false } },
     y: { beginAtZero: true, ticks: { maxTicksLimit: 5, display: false }, grid: { color: CHART_COLORS.grid, drawTicks: false }, border: { display: false } }
   };
@@ -526,7 +516,7 @@ function renderTonnageChart() {
       interaction: { mode: 'index', intersect: false },
       plugins: {
         legend: { display: false },
-        tooltip: { filter: item => item.dataset.label !== 'Tendance' && !(lead && item.dataIndex === 0), callbacks: {
+        tooltip: { filter: item => item.dataset.label !== 'Tendance', callbacks: {
           title: items => cal[items[0].dataIndex].title,
           label: c => c.dataset.yAxisID === 'y2' ? `${Math.round(c.parsed.y)} min` : cardioMode ? `${fmtNum(c.parsed.y, { maximumFractionDigits: 1 })} km` : `${Math.round(c.parsed.y).toLocaleString(uiLocale())} kg`
         } }
@@ -537,13 +527,18 @@ function renderTonnageChart() {
       // nom de la période en cours en grand, semi-transparent, derrière la courbe (S50, Déc., 6 mois, 2026)
       id: 'heroWatermark',
       beforeDatasetsDraw(ch) {
-        const a = ch.chartArea, c = ch.ctx;
-        let fs = Math.round(Math.min(90, a.height * 0.55));
-        c.save(); c.font = `800 ${fs}px ${getComputedStyle(document.body).fontFamily}`;
-        const tw = c.measureText(watermark).width, maxW = (a.right - a.left) * 0.9;
-        if (tw > maxW) { fs = Math.floor(fs * maxW / tw); c.font = `800 ${fs}px ${getComputedStyle(document.body).fontFamily}`; } // « 6 mois » tient dans la largeur
-        c.fillStyle = LINE + '17'; c.textAlign = 'center'; c.textBaseline = 'middle';
-        c.fillText(watermark, (a.left + a.right) / 2, (a.top + a.bottom) / 2); c.restore();
+        const a = ch.chartArea, c = ch.ctx, x = ch.scales.x, font = n => `800 ${n}px ${getComputedStyle(document.body).fontFamily}`;
+        const half = cal.length > 1 ? (x.getPixelForValue(1) - x.getPixelForValue(0)) / 2 : (a.right - a.left) / 2;
+        c.save(); c.fillStyle = LINE + '17'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        marks.forEach(m => {
+          const left = x.getPixelForValue(m.from) - half, right = x.getPixelForValue(m.to) + half;
+          let fs = Math.round(Math.min(90, a.height * 0.55));
+          c.font = font(fs);
+          const tw = c.measureText(m.text).width, maxW = Math.min(right - left, wrap ? wrap.clientWidth : a.right) * 0.9;
+          if (tw > maxW) { fs = Math.floor(fs * maxW / tw); c.font = font(fs); } // « 6 mois » tient dans la largeur
+          if (fs >= 13) c.fillText(m.text, (left + right) / 2, (a.top + a.bottom) / 2);
+        });
+        c.restore();
       }
     }, {
       // chiffres de la durée (second axe), à droite de ceux de la distance, avec « min » sous son 0
@@ -570,8 +565,9 @@ function renderTonnageChart() {
       }
     }, sessionDotsPlugin(dots, { fill: LINE, ink: bgInk, bars: asBars })]
   });
-  tonnageChart.trendData = trend; tonnageChart.trendPct = th.pct; tonnageChart.watermark = watermark; tonnageChart.heroCal = cal; tonnageChart.sessionDots = shown.map(v => v > 0); tonnageChart.leadIn = lead; tonnageChart.dotGroups = dots; // pour les tests
+  tonnageChart.trendData = trend; tonnageChart.trendPct = th.pct; tonnageChart.watermark = watermark; tonnageChart.heroCal = cal; tonnageChart.heroOffset = offset; tonnageChart.sessionDots = shown.map(v => v > 0); tonnageChart.dotGroups = dots; // pour les tests
   // au-delà de 1000 kg, tout l'axe passe en tonnes (comme le total du titre), l'unité derrière le 0 de l'axe
+  if (wrap) wrap.scrollLeft = offset ? Math.max(0, wrap.scrollWidth - wrap.clientWidth - 6) : 0; // le « 1 » n'est pas coupé par le bord
   const inTonnes = !cardioMode && tonnageChart.scales.y.max > 1000;
   const yUnit = cardioMode ? 'km' : inTonnes ? 'T' : 'kg';
   canvas.closest('.hero-card').classList.toggle('cardio', cardioMode); // deux colonnes de chiffres en Cardio
@@ -711,7 +707,7 @@ function renderExerciseChart() {
   // Bande ambre : séances du palier en cours pour cet exercice (règle des 4 dernières séances)
   let plateauStart = -1;
   try {
-    const plateau = analyzeMonthlyProgress(state.history).plateaus.find(p => isSelected(p.exercise));
+    const plateau = analyzeMonthlyProgress().plateaus.find(p => isSelected(p.exercise)); // comme la liste « Paliers détectés »
     if (plateau) plateauStart = toB(dates.findIndex(d => d >= plateau.sinceDate));
   } catch (e) { plateauStart = -1; }
   const note = document.getElementById('exercise-plateau-note');
@@ -1015,3 +1011,19 @@ function renderCharts() {
   periodScrollEnd(sbox, weightChart, wx.buckets);
   chartA11y(weightChart, getLang() === 'en' ? 'Body weight' : 'Poids corporel', v => `${fmtNum(v, { maximumFractionDigits: 1 })} kg`, i => bucketTitle(wx.buckets[i], sbox.spec.unit));
 }
+
+// Correction (co-auteur : Claude) : la largeur d'un graphique est fixée au moment du dessin. Si la place change ensuite
+// (au lancement, l'agrandissement de l'interface arrive après le premier dessin), le graphique débordait de l'écran
+// et le 31 passait sur les unités : on le redessine.
+(function redessinSiLargeurChange() {
+  if (typeof ResizeObserver === 'undefined') return;
+  const draw = { hero: () => renderTonnageChart(), exercise: () => renderExerciseChart(), cardio: () => renderCardioChart(), weight: () => renderCharts() };
+  Object.keys(draw).forEach(prefix => {
+    const wrap = document.getElementById(prefix + '-scroll');
+    if (!wrap) return;
+    new ResizeObserver(() => {
+      const w = wrap.clientWidth;
+      if (w && wrap.dataset.w !== undefined && Math.abs(w - wrap.dataset.w) > 1) requestAnimationFrame(draw[prefix]);
+    }).observe(wrap);
+  });
+})();
