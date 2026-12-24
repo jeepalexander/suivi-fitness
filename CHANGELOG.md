@@ -8,6 +8,13 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.294] - 2026-12-24
+### Nouveautés (co-auteur : Claude Sonnet 5.6)
+- Phrases de nouveautés de la production, relues par elle ; celle du bouton « Dézoomer » (1.8.262) est déplacée ici pour être vue.
+- Règles de confidentialité : date de mise à jour.
+
+---
+
 ## [1.8.293] - 2026-12-24
 ### Progression (co-auteur : Claude Sonnet 5.6)
 - Le graphique violet glisse vers le passé, comme les courbes par exercice ; le titre et la tendance restent ceux de la période en cours.
