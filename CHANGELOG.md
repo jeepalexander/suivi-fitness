@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.291] - 2026-12-24
+### Style (co-auteur : Claude Sonnet 5.6)
+- Plus d'ascenseur visible sur les bords des écrans et des fenêtres ; le défilement au doigt ne change pas.
+
+---
+
 ## [1.8.290] - 2026-12-24
 ### « Avec notre aide » (co-auteur : Claude Sonnet 5.6)
 - « Autre organisation » : ta proposition actuelle est à part dans un encadré, sans coche, puis « Changer pour » avec les autres
