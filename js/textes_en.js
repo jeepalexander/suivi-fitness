@@ -861,7 +861,7 @@ Object.assign(TEXTES_EN, {
   "Juste le poids du corps": "Just your body weight",
   // proposition
   "Voici ta proposition": "Here's your suggestion", "Pourquoi ce choix ?": "Why this choice?",
-  "Autre organisation": "Another split",
+  "Autre organisation": "Another split", "Ta proposition actuelle": "Your current suggestion", "Changer pour": "Switch to",
   "Une même séance": "One same workout", "La même à chaque fois, tout le corps": "The same every time, whole body",
   "Deux séances A et B": "Two workouts, A and B", "Trois séances A, B, C": "Three workouts, A, B, C", "Tout le corps, des exercices qui varient": "Whole body, with varying exercises",
   "Haut, bas, corps entier": "Upper, lower, whole body", "Des séances pour le haut, le bas, puis tout": "Upper body, lower body, then everything",

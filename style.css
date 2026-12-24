@@ -1656,7 +1656,9 @@ button.aide-ex { flex: none; width: 100%; border: none; background: none; color:
 .aide-eq-h { margin: 13px 0 5px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
 .aide-eq-h:first-child { margin-top: 0; }
 .aide-org { min-height: 64px; }
-.aide-org em { font-style: normal; font-size: 13px; font-weight: 600; color: var(--success); }
+.aide-cur { display: flex; min-height: 64px; padding: 8px 13px; border-radius: 13px; background: var(--soft); }
+.aide-go { flex: none; font-size: 22px; color: var(--text-muted); }
+.aide-cur em, .aide-org em { font-style: normal; font-size: 13px; font-weight: 600; color: var(--success); }
 /* Exercice remplacé ou ajouté pendant la séance (js/seance_jour.js, co-auteur : Claude) */
 .day-tiles .ex-tile { color: var(--text); }
 .day-tiles .ex-tile.danger { color: var(--danger); }

@@ -136,21 +136,20 @@ function aideOrg(ans) { return ans.org || aideDefaultOrg(ans); }
 function openAideOrgs() {
   if (!aide || !aide.result || !AIDE_ORGS[aide.freq]) return;
   const now = aideOrg(aide), reco = aideDefaultOrg(aide);
-  const rows = AIDE_ORGS[aide.freq].map(([org, title, sub]) => {
-    const on = org === now;
-    return `<button type="button" class="aide-row aide-org${on ? ' on' : ''}" role="radio" aria-checked="${on ? 'true' : 'false'}" data-onclick="aidePickOrg('${org}')">
-      <span class="aide-tick" aria-hidden="true">${on ? CHECK_SVG : '<i></i>'}</span>
-      <span class="aide-row-t"><b>${title}</b><span>${sub} · chaque muscle ${aideTimesPerWeek({ ...aide, org })} fois par semaine</span>${org === reco ? '<em>Recommandé pour toi</em>' : ''}</span></button>`;
-  }).join('');
+  const text = ([org, title, sub]) => `<span class="aide-row-t"><b>${title}</b><span>${sub} · chaque muscle ${aideTimesPerWeek({ ...aide, org })} fois par semaine</span>${org === reco ? '<em>Recommandé pour toi</em>' : ''}</span>`;
+  // 1.8.290 : l'actuelle à part dans un encadré, sans coche, puis les autres : on ne la prend pas pour une nouvelle proposition
+  const current = AIDE_ORGS[aide.freq].find(o => o[0] === now);
+  const others = AIDE_ORGS[aide.freq].filter(o => o[0] !== now).map(o => `<button type="button" class="aide-row aide-org" data-onclick="aidePickOrg('${o[0]}')">${text(o)}<span class="aide-go" aria-hidden="true">›</span></button>`).join('');
   openSheet(`<div class="sheet-head"><h2 class="sheet-title aide-eq-title">Autre organisation</h2>
     <button type="button" class="sheet-close" aria-label="Fermer" data-onclick="closeSheet()">${CLOSE_X_SVG}</button></div>
-    <div class="aide-eq" role="radiogroup">${rows}</div>`);
+    <div class="aide-eq">${current ? `<h3 class="aide-eq-h">Ta proposition actuelle</h3><div class="aide-cur">${text(current)}</div>` : ''}
+    <h3 class="aide-eq-h">Changer pour</h3>${others}</div>`);
 }
 
 function aidePickOrg(org) {
   if (!aide || !aide.result || !(AIDE_ORGS[aide.freq] || []).some(o => o[0] === org)) return;
   closeSheet();
-  if (org === aideOrg(aide)) return; // rien à changer : les exercices remplacés sont gardés
+  if (org === aideOrg(aide)) return;
   aide.org = org;
   aide.past = [];
   aide.result = aideBuild(aide);

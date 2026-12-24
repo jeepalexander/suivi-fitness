@@ -187,9 +187,9 @@ def other(br, base, scheme, w):
     hb = pg.evaluate("aide.result.sessions.map(x => x.name)")
     pg.click('.aide-other'); pg.wait_for_timeout(400)
     rows = pg.evaluate("[...document.querySelectorAll('.aide-org b')].map(e => e.innerText)")
-    check(rows == ['Haut et bas', 'Corps entier A à D'], rows)
-    check(pg.locator('.aide-org.on b').inner_text() == 'Haut et bas' and pg.locator('.aide-org em').count() == 1, 'recommandé coché')
-    check('chaque muscle 4 fois' in pg.locator('.aide-org').nth(1).inner_text(), 'fréquence')
+    check(rows == ['Corps entier A à D'], rows)
+    check(pg.locator('.aide-cur b').inner_text() == 'Haut et bas' and pg.locator('.aide-cur em').count() == 1 and pg.locator('.aide-eq .aide-tick').count() == 0, 'actuelle à part, sans coche')
+    check('chaque muscle 4 fois' in pg.locator('.aide-org').first.inner_text(), 'fréquence')
     check(not pg.evaluate(OVERFLOW_JS)['out'], pg.evaluate(OVERFLOW_JS)['out'])
     if w == 390: pg.screenshot(path=f'/tmp/aide/organisation-{scheme}.png')
     pg.click('#sheet-overlay .sheet-close'); pg.wait_for_timeout(150)
@@ -200,6 +200,9 @@ def other(br, base, scheme, w):
     check('4 fois par semaine' in pg.inner_text('.aide-why'), 'raison')
     check(not pg.evaluate("document.getElementById('sheet-overlay').classList.contains('open')"), 'volet refermé')
     check(not pg.evaluate(OVERFLOW_JS)['out'], pg.evaluate(OVERFLOW_JS)['out'])
+    pg.click('.aide-other'); pg.wait_for_timeout(300)
+    check(pg.locator('.aide-cur b').inner_text() == 'Corps entier A à D' and pg.locator('.aide-org em').inner_text() == 'Recommandé pour toi', 'après le choix')
+    pg.click('#sheet-overlay .sheet-close'); pg.wait_for_timeout(150)
     show(freq=1)
     check(pg.locator('.aide-other').count() == 0, 'une seule séance : pas de bouton')
     show()
@@ -247,7 +250,7 @@ def variety(br, base):
     f = build(pg, goal='force', freq=6)['sessions']
     check([e['exId'] for e in f[0]['exercises']] == [e['exId'] for e in f[3]['exercises']], 'force : mêmes mouvements en D')
     # Anglais
-    t = pg.evaluate("""() => { return ['Autre organisation', 'Revenir à la proposition précédente', 'Même mouvement', 'Même zone', ...Object.values(AIDE_ORGS).flat().flatMap(o => [o[1], o[2]])].filter(x => !TEXTES_EN[x]); }""")
+    t = pg.evaluate("""() => { return ['Autre organisation', 'Ta proposition actuelle', 'Changer pour', 'Revenir à la proposition précédente', 'Même mouvement', 'Même zone', ...Object.values(AIDE_ORGS).flat().flatMap(o => [o[1], o[2]])].filter(x => !TEXTES_EN[x]); }""")
     check(t == [], t)
     ctx.close()
 

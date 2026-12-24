@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.290] - 2026-12-24
+### « Avec notre aide » (co-auteur : Claude Sonnet 5.6)
+- « Autre organisation » : ta proposition actuelle est à part dans un encadré, sans coche, puis « Changer pour » avec les autres
+
+---
+
 ## [1.8.289] - 2026-12-24
 ### Séance (co-auteur : Claude Sonnet 5.6)
 - Gainage et exercices chronométrés : quand le chrono va au bout (les deux côtés s’il y en a), la série est validée d’office ; arrêté avant la fin, elle reste à cocher
