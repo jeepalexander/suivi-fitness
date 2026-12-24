@@ -110,13 +110,13 @@ function openDaySwap(i) {
   const row = id => {
     const info = exInfo(id), n = daySetsFor(i, id);
     const sub = info.cardio ? addMetaText(info) : `${n} série${n > 1 ? 's' : ''} · ${goalPrescription(info, p && p.goal).reps}${info.mode === 'time' ? '' : ' reps'}`;
-    return `<button type="button" class="ed-row aide-ex" data-onclick="dayReplace(${i}, ${id})"><span class="ex-icon-badge">${getIcon(id, true)}</span><span class="ed-row-text"><span class="ed-row-name">${escapeHtml(info.name)}</span><span class="ed-row-sub">${escapeHtml(sub)}</span></span></button>`;
+    return `<button type="button" class="ed-row aide-ex" data-onclick="dayReplace(${i}, ${id})"><span class="ex-icon-badge">${getIcon(id, true)}</span><span class="ed-row-text"><span class="ed-row-name">${escapeHtml(info.name)}</span><span class="ed-row-sub">${escapeHtml(sub)}</span></span><span class="ex-chevron">${CHEVRON_SVG}</span></button>`;
   };
   const part = (title, ids) => (ids.length ? `<h3 class="aide-eq-h">${title}</h3>${ids.map(row).join('')}` : '');
   openSheet(`<div class="sheet-head"><h2 class="sheet-title aide-eq-title">Remplacer « ${escapeHtml(exLabel(e.name))} »</h2>
     <button type="button" class="sheet-close" aria-label="Fermer" data-onclick="closeSheet()">${CLOSE_X_SVG}</button></div>
     <p class="day-sub">${workoutDef.kind === 'libre' ? "Pour aujourd'hui seulement, ta séance enregistrée ne change pas." : "Pour aujourd'hui seulement, ton programme ne change pas."}</p>
-    <div class="aide-eq">${part('Même mouvement', same)}${part('Même zone', zone)}</div>
+    <div class="aide-eq aide-eq-ombre">${part('Même mouvement', same)}${part('Même zone', zone)}</div>
     <div class="sheet-actions"><button type="button" class="btn btn-secondary" data-onclick="openDayPicker(${i})">Voir tous les exercices</button></div>`);
 }
 

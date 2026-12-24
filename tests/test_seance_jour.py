@@ -50,6 +50,7 @@ def ecrans(br, url):
         tuile(pg, "Remplacer l'exercice")
         rows = pg.locator('.aide-eq .aide-ex .ed-row-name').all_inner_texts()
         ok(tag + 'équivalents proposés, sans ceux de la séance', len(rows) >= 3 and not set(rows) & {e['n'] for e in a}, rows)
+        ok(tag + 'flèche en bout de chaque ligne', pg.locator('.aide-eq .aide-ex .ex-chevron svg').count() == len(rows) and pg.evaluate("[...document.querySelectorAll('.aide-eq .aide-ex')].every(r => { const c = r.querySelector('.ex-chevron').getBoundingClientRect(); return c.width > 0 && r.getBoundingClientRect().right - c.right < 2 })"))
         ok(tag + 'programme inchangé annoncé', 'ton programme ne change pas' in pg.inner_text('.day-sub'))
         ok(tag + 'rien ne déborde (équivalents)', not pg.evaluate(OVERFLOW_JS)['out'], pg.evaluate(OVERFLOW_JS)['out'])
         bas = pg.evaluate("document.querySelector('#sheet-overlay .sheet-actions .btn').getBoundingClientRect().bottom")

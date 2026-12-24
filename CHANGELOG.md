@@ -8,6 +8,13 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.292] - 2026-12-24
+### Séance (co-auteur : Claude Sonnet 5.6)
+- Feuille « Remplacer » (en séance et dans « Avec notre aide ») : flèche en bout de chaque ligne
+- Ombre sous le titre de cette feuille, comme sous l'en-tête de Séance
+
+---
+
 ## [1.8.291] - 2026-12-24
 ### Style (co-auteur : Claude Sonnet 5.6)
 - Plus d'ascenseur visible sur les bords des écrans et des fenêtres ; le défilement au doigt ne change pas.

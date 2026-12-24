@@ -1658,6 +1658,9 @@ button.aide-ex { flex: none; width: 100%; border: none; background: none; color:
 .aide-eq-title { font-size: 22px; }
 .aide-eq-h { margin: 13px 0 5px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
 .aide-eq-h:first-child { margin-top: 0; }
+/* Remplacer : ombre sous le titre, comme sous l'en-tête de Séance */
+.aide-eq-ombre::before { content: ''; display: block; position: sticky; top: 0; z-index: 1; height: 21px; margin: 0 calc(-1 * var(--gutter)) -21px; pointer-events: none; background: var(--hdr-halo); }
+.aide-eq-ombre > .aide-eq-h:first-child { margin-top: 13px; }
 .aide-org { min-height: 64px; }
 .aide-cur { display: flex; min-height: 64px; padding: 8px 13px; border-radius: 13px; background: var(--soft); }
 .aide-go { flex: none; font-size: 22px; color: var(--text-muted); }

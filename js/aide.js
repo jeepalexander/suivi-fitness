@@ -179,7 +179,7 @@ function openAideSwap(si, i) {
   const part = (title, ids) => (ids.length ? `<h3 class="aide-eq-h">${title}</h3>${ids.map(row).join('')}` : '');
   openSheet(`<div class="sheet-head"><h2 class="sheet-title aide-eq-title">Remplacer « ${escapeHtml(exLabel(exInfo(e.exId).name))} »</h2>
     <button type="button" class="sheet-close" aria-label="Fermer" data-onclick="closeSheet()">${CLOSE_X_SVG}</button></div>
-    <div class="aide-eq">${part('Même mouvement', same)}${part('Même zone', zone)}</div>`);
+    <div class="aide-eq aide-eq-ombre">${part('Même mouvement', same)}${part('Même zone', zone)}</div>`);
 }
 
 function aideSwap(si, i, id) {
@@ -291,7 +291,7 @@ function aideExRowHtml(e, goal, pick, swap) {
     sub = `${e.sets} série${e.sets > 1 ? 's' : ''} · ${reps}${info.mode === 'time' ? '' : ' reps'}`;
   }
   const body = `<span class="ex-icon-badge">${getIcon(e.exId, true)}</span><span class="ed-row-text"><span class="ed-row-name">${escapeHtml(info.name)}</span><span class="ed-row-sub">${escapeHtml(sub)}</span></span>`;
-  if (pick) return `<button type="button" class="ed-row aide-ex" data-onclick="${pick}">${body}</button>`;
+  if (pick) return `<button type="button" class="ed-row aide-ex" data-onclick="${pick}">${body}<span class="ex-chevron">${CHEVRON_SVG}</span></button>`;
   return `<div class="ed-row aide-ex">${body}${swap ? `<button type="button" class="aide-swap" aria-label="${escapeHtml(`Remplacer « ${exLabel(info.name)} »`)}" data-onclick="${swap}">${OTHER_SVG}</button>` : ''}</div>`;
 }
 
