@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: PolyForm-Strict-1.0.0 (voir LICENSE et NOTICE)
 // Saisie rapide, volet (1.8.92, co-auteur : Claude) : sur téléphone, un appui sur un champ de série de Séance ouvre ce volet
 // au lieu du clavier. Barre, barre courte, machine chargée de disques, haltères, machine et poulie, poids du corps, répétitions,
-// durée et cardio. « Remplir la série » remplit la ligne sans la cocher et recopie la charge sur les séries suivantes non cochées.
+// durée et cardio. « Remplir la série » remplit la ligne sans la cocher et recopie la charge sur les séries
+// suivantes non cochées qui avaient la même charge.
 // Calculs dans js/quick_logic.js ; dessins repris de la maquette (planches 40 à 40j) ; spec : SPEC_SAISIE_RAPIDE.md du projet.
 // Pavé numérique (1.8.122) : le bouton en bas à gauche passe des pastilles à un pavé qui tient dans le volet (plus de clavier
 // du téléphone), puis l'icône haltère ramène aux pastilles ; le dernier choix est gardé par exercice (state.quickMemory).
@@ -388,7 +389,7 @@ const QuickInput = (() => {
     render();
   }
 
-  // Remplit la ligne (sans la cocher) et recopie la charge sur les séries suivantes non cochées
+  // Remplit la ligne (sans la cocher) et recopie la charge sur les séries suivantes non cochées qui avaient la même charge
   function setVal(input, value, force) {
     if (!input || input.type === 'hidden' || (!force && input.value === value)) return;
     // 1.8.137 (co-auteur : Claude) : même valeur que la proposition : le champ compte quand même comme saisi
@@ -412,6 +413,7 @@ const QuickInput = (() => {
   function fill() {
     const { row, mode } = st;
     const wIn = row.querySelector('.weight-input'), rIn = row.querySelector('.reps-input');
+    const before = parseLest(wIn.value); // charge de la série avant remplissage (vide = 0)
     let w, r;
     if (st.pad) { w = padOut('w'); r = padOut('r'); }
     else {
@@ -426,8 +428,12 @@ const QuickInput = (() => {
       let next = row.nextElementSibling;
       for (; next; next = next.nextElementSibling) {
         if (!next.classList.contains('set-row') || next.classList.contains('done')) continue;
-        setVal(next.querySelector('.weight-input'), w);
+        // Montée en charge gardée (co-auteur : Claude) : 60, 60, 60 devient 65, 65, 65 mais 60, 80, 90 devient 65, 80, 90.
+        // Sans événement « input » : la charge recopiée reste une proposition (grise) tant qu'elle n'est ni modifiée ni validée
+        const nextIn = next.querySelector('.weight-input');
+        if (parseLest(nextIn.value) === before) nextIn.value = w;
       }
+      saveDraft();
     }
     close();
   }

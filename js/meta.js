@@ -6,12 +6,15 @@
 //      du corps) rapporté à la valeur typique de ses 3 premières séances ; chaque semaine, meilleure des 3 dernières
 //      séances de l'exercice ; point de la semaine = l'exercice du milieu (médiane). Courbe verte (progression) / ambre (palier).
 //   2. Parcours : palier = moins de +3 % sur 3 semaines ; une phase de moins de 2 semaines rejoint la précédente.
+//      1.8.284 : une semaine pas encore finie, ou avec une séance de décharge, n'est pas jugée (elle prolonge la phase en
+//      cours) ; une reprise s'appelle « Redécollage » 3 semaines, puis « Ascension ».
 //   3. Niveau : choix Homme / Femme et année de naissance (state.profil, sur le téléphone). Âge de forme = plus jeune
 //      tranche d'âge dont on dépasse la moyenne (normes de la population générale du Cooper Institute : développé couché
 //      et presse à cuisses). Barres : repères de pratiquants (1RM ÷ poids), ajustés à l'âge (coefficients McCulloch après
 //      40 ans, Foster avant 23 ans), trait bleu = moyenne des pratiquants du même âge.
 //   4. Cardio : allure aux 500 m par machine ; test de 12 minutes facultatif (test de Cooper, state.cardioTests).
-//   5. « À ce rythme… » : tendance des 6 dernières séances d'un exercice pratiqué depuis moins de 3 semaines et proche
+//   5. Ta force (1.8.284) : les 3 plus gros gains des 2 dernières semaines (force estimée : au moins +10 %), sinon rien.
+//   6. « À ce rythme… » : tendance des 6 dernières séances d'un exercice pratiqué depuis moins de 3 semaines et proche
 //      de son record ; date à laquelle la tendance dépasse le record.
 // Textes : français dans le code ; l'anglais passe par L(fr, en) (les textes changent avec les nombres).
 (function () {
@@ -98,10 +101,11 @@
   // ------------------------------------------------------------------------------------------------------------------
   function metaAnalysis() {
     const all = (state.history || []).filter(h => h && h.date).slice()
-      .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (a.id || 0) - (b.id || 0)));
+      .sort(compareSessions);
     if (!all.length) return null;
-    const hist = all.filter(h => !h.isDeload && Array.isArray(h.exercises));
-    const ser = {}, reel = {}, cardio = {};
+    // 1.8.284 (choix de l'autrice) : d'une séance de décharge, seuls comptent les exercices qui battent leur record
+    const hist = all.filter(h => Array.isArray(h.exercises));
+    const ser = {}, reel = {}, cardio = {}, allure = {};
     hist.forEach(h => {
       const day = dayNumOf(h.date);
       mergeExercises(h.exercises).forEach(ex => {
@@ -110,10 +114,14 @@
         if (ex.cardio) {
           (ex.sets || []).forEach(t => {
             const sec = parseFloat(t.seconds) || 0, m = parseFloat(t.meters) || 0;
-            if (sec > 0 && m > 0) (cardio[n] = cardio[n] || []).push({ n: day, pace: sec / m * 500 });
+            if (!(sec > 0 && m > 0)) return;
+            const pace = sec / m * 500, mieux = allure[n] !== undefined && pace < allure[n];
+            if (allure[n] === undefined || mieux) allure[n] = pace;
+            if (!h.isDeload || mieux) (cardio[n] = cardio[n] || []).push({ n: day, pace });
           });
           return;
         }
+        if (h.isDeload && !beatsRecordIn(h, n)) return;
         const sets = (ex.sets || []).filter(isPerformedSet), mode = exMode(n);
         let v = null;
         if (mode === 'bw') { const b = bestBodyweightSet(sets); v = b ? b.reps : null; }
@@ -137,19 +145,25 @@
         const pts = ser[n].filter(p => p.n < w + 7).map(p => p.v);
         if (pts.length >= 3) rs.push(Math.max(...pts.slice(-3)) / base[n]);
       });
-      weeks.push({ w, idx: rs.length ? 100 * med(rs) : null });
+      const nonJugee = w + 6 >= today || all.some(h => { const d = dayNumOf(h.date); return h.isDeload && d >= w && d < w + 7; });
+      weeks.push({ w, idx: rs.length ? 100 * med(rs) : null, nonJugee });
     }
     let prev = 100; weeks.forEach(x => { if (x.idx === null) x.idx = prev; prev = x.idx; });
 
     // 2. Phases
     weeks.forEach((x, i) => { x.k = i < 2 ? 'up' : (x.idx / weeks[Math.max(0, i - 3)].idx - 1 >= 0.03 ? 'up' : 'flat'); });
     let runs = [];
-    weeks.forEach(x => { const r = runs[runs.length - 1]; if (r && r.k === x.k) r.to = x; else runs.push({ k: x.k, from: x, to: x }); });
-    runs = runs.reduce((o, r) => { const p = o[o.length - 1]; if (p && (r.to.w - r.from.w) / 7 + 1 < 2) p.to = r.to; else o.push(r); return o; }, []);
+    weeks.forEach(x => { const r = runs[runs.length - 1]; if (r && x.nonJugee) r.to = x; else if (r && r.k === x.k) { r.to = x; r.n++; } else runs.push({ k: x.k, from: x, to: x, n: 1 }); });
+    runs = runs.reduce((o, r) => { const p = o[o.length - 1]; if (p && r.n < 2) p.to = r.to; else o.push(r); return o; }, []);
     runs = runs.reduce((o, r) => { const p = o[o.length - 1]; if (p && p.k === r.k) p.to = r.to; else o.push(r); return o; }, []);
+    // Reprise de plus de 3 semaines : « Redécollage » les 3 premières, « Ascension » ensuite
+    runs = runs.flatMap((r, i) => {
+      const a = weeks.indexOf(r.from), z = weeks.indexOf(r.to);
+      return r.k === 'up' && i && z - a >= 3 ? [{ k: 'up', from: r.from, to: weeks[a + 2] }, { k: 'up', asc: true, from: weeks[a + 3], to: r.to }] : [r];
+    });
     const phases = runs.map((r, i) => {
       const before = i ? runs[i - 1].to.idx : 100;
-      const nom = r.k === 'flat' ? (i === runs.length - 1 ? L('Stabilisation', 'Levelling off') : L('Palier', 'Plateau')) : i === 0 ? L('Démarrage', 'Start') : L('Redécollage', 'Take-off');
+      const nom = r.k === 'flat' ? (i === runs.length - 1 ? L('Stabilisation', 'Levelling off') : L('Palier', 'Plateau')) : r.asc ? L('Ascension', 'Climb') : i === 0 ? L('Démarrage', 'Start') : L('Redécollage', 'Take-off');
       return { k: r.k, nom, from: r.from.w, to: r.to.w + 6, gain: r.to.idx / before - 1, sem: Math.round((r.to.w - r.from.w) / 7) + 1, enCours: i === runs.length - 1 };
     });
 
@@ -248,7 +262,22 @@
         if (s[i].v > rec * 1.1) { bonds.push({ n, gain: s[i].v / rec - 1, j: s[i].n }); break; }
       }
     });
-    return { first, last, nb: all.length, weeks, phases, niveaux, pop, cardioList, test, proj, bw, age, coef, sexe: P.sexe, naissance: P.naissance,
+    // 7. Ta force : par exercice, record des 2 dernières semaines face au record d'avant (sinon à sa première séance)
+    const debut = today - 13, avant = {}, recent = {};
+    hist.forEach(h => {
+      const j = dayNumOf(h.date);
+      new Set(h.exercises.map(x => canonicalExerciseName(x.name || ''))).forEach(n => {
+        if (!n || exMode(n) !== 'weight') return;
+        const t = topSetOf(h, n);
+        if (!t) return;
+        if (j < debut || !avant[n]) { if (beatsTopSet(t, avant[n])) avant[n] = t; return; }
+        if (beatsTopSet(t, recent[n] || avant[n])) recent[n] = Object.assign({ j }, t);
+      });
+    });
+    const rm = t => estimateOneRepMax([{ weight: t.w, reps: t.r }]);
+    const gains = Object.keys(recent).map(n => ({ n, cur: recent[n], avant: avant[n], force: rm(recent[n]) / rm(avant[n]) - 1 }))
+      .filter(g => g.force >= 0.1).sort((a, b) => b.force - a.force).slice(0, 3);
+    return { gains, first, last, nb: all.length, weeks, phases, niveaux, pop, cardioList, test, proj, bw, age, coef, sexe: P.sexe, naissance: P.naissance,
       total: lastIdx / 100 - 1, rythmeMois, vitesse, regularite, bonds };
   }
 
@@ -260,8 +289,8 @@
   const TIMER_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>';
 
   function chartSvg(m, W) {
-    const H = 200, Lm = 46, R = 10, T = 24, B = 26;
-    const x0 = m.weeks[0].w, x1 = m.weeks[m.weeks.length - 1].w + 6;
+    const H = 210, Lm = 9, R = 62, T = 24, B = 26; // bord à bord ; R : place des graduations
+    const x0 = m.weeks[0].w + 3, x1 = Math.max(x0 + 1, m.weeks[m.weeks.length - 1].w + 3);
     const y0 = Math.min(95, Math.floor(Math.min(...m.weeks.map(x => x.idx)) / 10) * 10 - 5);
     const y1 = Math.max(110, Math.ceil(Math.max(...m.weeks.map(x => x.idx)) / 10) * 10 + 5);
     const X = n => Lm + (n - x0) / Math.max(1, x1 - x0) * (W - Lm - R), Y = v => T + (1 - (v - y0) / (y1 - y0)) * (H - T - B);
@@ -269,26 +298,40 @@
     const step = y1 - y0 > 80 ? 20 : 10;
     const grid = [];
     for (let v = Math.ceil(y0 / step) * step; v < y1; v += step) {
-      grid.push(`<line x1="${Lm}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" class="mg"/><text x="${Lm - 8}" y="${Y(v) + 4}" class="mt" text-anchor="end">${v === 100 ? L('départ', 'start') : (v > 100 ? '+' : '−') + Math.abs(v - 100) + ' %'}</text>`);
+      grid.push(`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" class="mg"/><text x="${W - 13}" y="${Y(v) - 4}" class="mt" text-anchor="end">${v === 100 ? L('départ', 'start') : (v > 100 ? '+' : '−') + Math.abs(v - 100) + ' %'}</text>`);
     }
     const mois = [];
     const span = x1 - x0;
     for (let n = x0; n <= x1; n++) {
       const d = ddate(n);
-      if (d.getUTCDate() === 1 && (span < 400 || d.getUTCMonth() % 3 === 0)) mois.push(`<text x="${X(n)}" y="${H - 6}" class="mt" text-anchor="middle">${L(MOIS_FR, MOIS_EN)[d.getUTCMonth()].replace('.', '')}</text>`);
+      // au-delà d'un an, un mois sur deux, puis janvier (écrit comme l'année) et juillet
+      if (d.getUTCDate() !== 1 || (span >= 300 && d.getUTCMonth() % (span < 400 ? 2 : 6) !== 0)) continue;
+      const nom = span >= 400 && d.getUTCMonth() === 0 ? d.getUTCFullYear() : L(MOIS_FR, MOIS_EN)[d.getUTCMonth()].replace('.', '');
+      mois.push(`<text x="${Math.max(17, X(n))}" y="${H - 6}" class="mt" text-anchor="middle">${nom}</text>`);
     }
     const segs = m.phases.map(p => ({ p, w: m.weeks.filter(x => x.w >= p.from - 7 && x.w <= p.to) })).filter(s => s.w.length > 1);
     const pts = w => w.map(x => `${px(x).toFixed(1)},${py(x).toFixed(1)}`).join(' ');
     const area = s => `<polygon points="${px(s.w[0])},${Y(y0)} ${pts(s.w)} ${px(s.w[s.w.length - 1])},${Y(y0)}" class="ma ${s.p.k}"/>`;
-    const label = s => {
-      const mid = s.w[Math.floor(s.w.length / 2)], top = Math.min(...s.w.map(py));
-      return `<text x="${px(mid)}" y="${Math.max(12, top - 9)}" class="ml-lab ${s.p.k}" text-anchor="middle">${s.p.k === 'flat' ? L('palier', 'plateau') : pct(s.p.gain)}</text>`;
+    // étiquettes des phases d'au moins 4 semaines ; sur une longue histoire, les plus longues d'abord et jamais l'une sur l'autre
+    const labels = () => {
+      const placed = [];
+      return segs.filter(s => s.p.sem >= 4).sort((a, b) => b.p.sem - a.p.sem).map(s => {
+        const mid = s.w[Math.floor(s.w.length / 2)], top = Math.min(...s.w.map(py));
+        const text = s.p.k === 'flat' ? L('palier', 'plateau') : pct(s.p.gain);
+        const half = text.length * 4.2, x = Math.min(W - R - half, Math.max(half + 4, px(mid))), y = Math.max(12, top - 9);
+        if (placed.some(o => Math.abs(o.x - x) < o.half + half + 4 && Math.abs(o.y - y) < 16)) return '';
+        placed.push({ x, y, half });
+        return `<text x="${x.toFixed(1)}" y="${y}" class="ml-lab ${s.p.k}" text-anchor="middle">${text}</text>`;
+      }).join('');
     };
     const lastp = m.weeks[m.weeks.length - 1], lastK = m.phases.length ? m.phases[m.phases.length - 1].k : 'up';
     const one = m.weeks.length === 1 ? `<circle cx="${px(lastp)}" cy="${py(lastp)}" r="5" class="md up"/>` : '';
-    return `<svg class="meta-chart" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${L('Courbe de ta force globale', 'Your overall strength curve')}">${grid.join('')}${mois.join('')}`
+    // dégradé sous la courbe, et un point au départ, bien visible au bord gauche
+    const grad = (k, a, b) => `<linearGradient id="mg-${k}" gradientUnits="userSpaceOnUse" x1="0" y1="${T}" x2="0" y2="${H - B}"><stop offset="0" class="s-${k}" stop-opacity="${a}"/><stop offset=".5" class="s-${k}" stop-opacity="${b}"/><stop offset="1" class="s-${k}" stop-opacity="0"/></linearGradient>`;
+    const start = segs.length ? `<circle cx="${px(segs[0].w[0])}" cy="${py(segs[0].w[0])}" r="5" class="md ${segs[0].p.k}"/>` : '';
+    return `<svg class="meta-chart" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${L('Courbe de ta force globale', 'Your overall strength curve')}"><defs>${grad('up', 0.6, 0.3)}${grad('flat', 0.75, 0.4)}</defs>${grid.join('')}${mois.join('')}`
       + segs.map(area).join('') + segs.map(s => `<polyline points="${pts(s.w)}" class="ml ${s.p.k}"/>`).join('')
-      + segs.filter(s => s.p.sem >= 4).map(label).join('') + (one || `<circle cx="${px(lastp)}" cy="${py(lastp)}" r="5" class="md ${lastK}"/>`) + '</svg>';
+      + start + labels() + (one || `<circle cx="${px(lastp)}" cy="${py(lastp)}" r="5" class="md ${lastK}"/>`) + '</svg>';
   }
 
   function phasesHtml(m) {
@@ -367,6 +410,19 @@
     return html;
   }
 
+  // 1.8.284 (co-auteur : Claude) : « Ta force », les plus gros gains récents ; pas de carte s'il n'y en a pas
+  function forceHtml(m) {
+    if (!m.gains.length) return '';
+    return `<div class="card meta-force">
+        <h2 class="analysis-section-title">${L('Ta force', 'Your strength')}</h2>
+        <p class="meta-hero-sub">${L('Tes gains notables des 2 dernières semaines', 'Your notable gains over the last 2 weeks')}</p>
+        <div class="meta-phases">${m.gains.map(g => {
+          const gain = g.cur.w > g.avant.w ? pct(g.cur.w / g.avant.w - 1) : `+${g.cur.r - g.avant.r} ${L('rép.', 'reps')}`;
+          return `<div class="meta-phase"><span class="meta-ph-text"><b>${esc(exLabel(g.n))}</b><span>${court(g.cur.j)} · ${L('avant :', 'before:')} ${fmtNum(g.avant.w)} kg × ${g.avant.r}</span></span><span class="meta-ph-val">${fmtNum(g.cur.w)} kg × ${g.cur.r}<span class="ok">${gain}</span></span></div>`;
+        }).join('')}</div>
+      </div>`;
+  }
+
   function rythmeHtml(m) {
     let html = '';
     const v = m.vitesse, r = m.regularite;
@@ -377,11 +433,11 @@
       const fourchette = `${fmtNum(Math.round(v.bas * 1000) / 10)} ${L('à', 'to')} ${fmtNum(Math.round(v.haut * 1000) / 10)} %`;
       const pal = r.paliers === 0 ? L('sans palier', 'no plateau') : r.paliers === 1 ? L('un seul palier', 'one plateau') : L(`${r.paliers} paliers`, `${r.paliers} plateaus`);
       html += `<div class="meta-forme meta-vitesse">
-          <div><span class="meta-forme-lab">${L('Vitesse', 'Speed')}</span><span class="meta-forme-big">${L(...VIT[v.k])}</span><span class="meta-forme-sub"><b class="${v.v >= 0 ? 'ok' : 'warn'}">${L(`${pct(v.v)} par mois`, `${pct(v.v)} a month`)}</b> ; ${L(`attendu pour ${NIV3[v.cl][0]} : ${fourchette}`, `expected for ${NIV3[v.cl][1]}: ${fourchette}`)}</span></div>
+          <div><span class="meta-forme-lab">${L('Progression', 'Progress')}</span><span class="meta-forme-big">${L(...VIT[v.k])}</span><span class="meta-forme-sub"><b class="${v.v >= 0 ? 'ok' : 'warn'}">${L(`${pct(v.v)} par mois`, `${pct(v.v)} a month`)}</b> ; ${L(`attendu pour ${NIV3[v.cl][0]} : ${fourchette}`, `expected for ${NIV3[v.cl][1]}: ${fourchette}`)}</span></div>
           <div><span class="meta-forme-lab">${L('Régularité', 'Consistency')}</span><span class="meta-forme-big">${L(...REG[r.k])}</span><span class="meta-forme-sub">${L(`en hausse ${r.hausses} semaines sur ${r.sur}, ${pal}`, `up ${r.hausses} weeks out of ${r.sur}, ${pal}`)}</span></div>
         </div>`;
       m.bonds.forEach(b => { html += `<p class="meta-bond">${L(`${esc(exLabel(b.n))} : ${pct(b.gain)} d’un coup sur ton record, le ${court(b.j).replace(/\.$/, '')}. Vérifie la saisie, ou garde cette charge quelques séances.`, `${esc(exLabel(b.n))}: ${pct(b.gain)} above your record in one go, on ${court(b.j).replace(/\.$/, '')}. Check the entry, or keep this load for a few workouts.`)}</p>`; });
-      html += `<p class="analysis-note">${L(`Vitesse : gain des 8 dernières semaines, comparé à ${v.parNiveau ? 'ton niveau sur les grands exercices (« Ton niveau »)' : 'ton ancienneté depuis ta 1re séance'}. Les gains ralentissent avec le niveau : environ 40 % chez qui débute, 20 % chez qui s’entraîne depuis quelques mois, 10 % chez les avancés (ACSM). Un exercice qui dépasse d’un coup son record de plus de 10 % est signalé.`, `Speed: gain over the last 8 weeks, compared with ${v.parNiveau ? 'your level on the main lifts (“Your level”)' : 'how long you have trained since your first workout'}. Gains slow down with level: about 40 % for beginners, 20 % after a few months, 10 % for advanced lifters (ACSM). An exercise that suddenly beats its record by more than 10 % is flagged.`)}</p>`;
+      html += `<p class="analysis-note">${L(`Progression : gain des 8 dernières semaines, comparé à ${v.parNiveau ? 'ton niveau sur les grands exercices (« Ton niveau »)' : 'ton ancienneté depuis ta 1re séance'}. Les gains ralentissent avec le niveau : environ 40 % chez qui débute, 20 % chez qui s’entraîne depuis quelques mois, 10 % chez les avancés (ACSM). Un exercice qui dépasse d’un coup son record de plus de 10 % est signalé.`, `Progress: gain over the last 8 weeks, compared with ${v.parNiveau ? 'your level on the main lifts (“Your level”)' : 'how long you have trained since your first workout'}. Gains slow down with level: about 40 % for beginners, 20 % after a few months, 10 % for advanced lifters (ACSM). An exercise that suddenly beats its record by more than 10 % is flagged.`)}</p>`;
     } else html += `<p class="meta-rythme">${L(`Ta force globale gagne environ <b>${pct(m.rythmeMois)} par mois</b> en ce moment.`, `Your overall strength is gaining about <b>${pct(m.rythmeMois)} a month</b> right now.`)}</p>`;
     if (m.proj.length) {
       html += `<p class="meta-sub">${L('Tu vas probablement battre ton record de :', 'You will probably beat your record on:')}</p><div class="records-list meta-records">`
@@ -398,7 +454,7 @@
     if (!v) { v = document.createElement('div'); v.id = 'meta-view'; tab.appendChild(v); }
     const m = metaAnalysis();
     if (!m) { v.innerHTML = `<p class="meta-ask">${L('Pas encore de séance : la méta-analyse commence avec ta 1re séance.', 'No workout yet: the meta-analysis starts with your first workout.')}</p>`; return; }
-    const W = Math.max(240, Math.round((tab.clientWidth || document.documentElement.clientWidth) - 2 * 26));
+    const W = Math.max(240, Math.round(tab.clientWidth || document.documentElement.clientWidth));
     v.innerHTML = `
       <div class="card meta-hero">
         <h2 class="analysis-section-title">${L('Force globale', 'Overall strength')} : ${pct(m.total)}</h2>
@@ -409,7 +465,7 @@
       <div class="card">
         <h2 class="analysis-section-title">${L('Ton parcours', 'Your journey')}</h2>
         <div class="meta-phases">${phasesHtml(m)}</div>
-        <p class="analysis-note">${L('Un palier, c’est au moins 2 semaines sans gagner 3 % ; un redécollage, la reprise qui suit. C’est normal : le corps progresse par marches.', 'A plateau is at least 2 weeks without gaining 3 %; a take-off is the climb that follows. That is normal: the body progresses in steps.')}</p>
+        <p class="analysis-note">${L('Un palier, c’est au moins 2 semaines sans gagner 3 % ; un redécollage, la reprise qui suit ; au-delà de 3 semaines, c’est une ascension. C’est normal : le corps progresse par marches.', 'A plateau is at least 2 weeks without gaining 3 %; a take-off is the recovery that follows; beyond 3 weeks, it becomes a climb. That is normal: the body progresses in steps.')}</p>
       </div>
       <div class="card meta-niveau">
         <h2 class="analysis-section-title">${m.bw ? L(`Ton niveau pour ${fmtNum(m.bw)} kg`, `Your level at ${fmtNum(m.bw)} kg`) : L('Ton niveau', 'Your level')}</h2>
@@ -419,6 +475,7 @@
         <h2 class="analysis-section-title">${L('Ton cardio', 'Your cardio')}</h2>
         ${cardioHtml(m)}
       </div>
+      ${forceHtml(m)}
       <div class="card">
         <h2 class="analysis-section-title">${L('À ce rythme…', 'At this rate…')}</h2>
         ${rythmeHtml(m)}

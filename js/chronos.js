@@ -397,6 +397,39 @@ function setWakeLockPreference(v) {
 document.addEventListener('visibilitychange', () => { syncWakeLock(); });
 syncWakeLockChoice();
 
+// Rappels pour la montre (23 déc. 2026, co-auteur : Claude) : un volet après « C'est parti », un autre une fois la séance
+// enregistrée, avant « Bravo ! ». Remplacent la phrase fixe en bas de la séance. Réglage de l'appareil, masqués par
+// défaut (son choix).
+const MONTRE_KEY = 'h49_montre';                 // 'on' = rappels affichés ; sinon masqués
+const MONTRE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M12 8v4l2.8 1.8M8.3 5.4L9 1h6l.7 4.4M8.3 18.6L9 23h6l.7-4.4"/></svg>';
+function montreRappels() {
+  try { return localStorage.getItem(MONTRE_KEY) === 'on'; } catch (e) { return false; }
+}
+// Promesse tenue à la fermeture du volet (« OK », voile ou Échap)
+function montreRappel(fin) {
+  const done = askSheet({
+    tone: 'info', icon: MONTRE_SVG, ok: 'OK',
+    title: fin ? "N'oublie pas d'arrêter ta montre" : "N'oublie pas de démarrer ta montre",
+    text: fin ? 'Ta séance est enregistrée. Arrête aussi le suivi sur ta montre.' : 'Lance le suivi sur ta montre avant ta première série.',
+  });
+  const sheet = document.querySelector('#ask-overlay .ask-sheet');
+  if (sheet) sheet.classList.add('montre-ask');
+  return done;
+}
+function syncMontreChoice() {
+  const on = montreRappels();
+  document.querySelectorAll('#montre-choice [data-montre-choice]').forEach(btn => {
+    const sel = (btn.dataset.montreChoice === 'on') === on;
+    btn.classList.toggle('active', sel);
+    btn.setAttribute('aria-checked', sel ? 'true' : 'false');
+  });
+}
+function setMontrePreference(v) {
+  try { localStorage.setItem(MONTRE_KEY, v === 'on' ? 'on' : 'off'); } catch (e) {}
+  syncMontreChoice();
+}
+syncMontreChoice();
+
 function toggleWorkoutTimer() {
   if (workoutTimerInterval) {
     clearInterval(workoutTimerInterval);
@@ -468,6 +501,9 @@ function saveDraft() {
     };
   });
 
+  const jour = dayDraftList(); // exercices ajoutés ou remplacés aujourd'hui (js/seance_jour.js)
+  if (jour) dirty = true;
+
   // Formulaire intact : rien à conserver (et on n'écrase pas d'éventuelles nouvelles suggestions)
   if (!dirty) { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} return; }
 
@@ -479,6 +515,7 @@ function saveDraft() {
     manualOpen: manualOpenExercise === undefined ? null : manualOpenExercise,
     exercises
   };
+  if (jour) draft.jour = jour;
   try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch (e) {}
 }
 

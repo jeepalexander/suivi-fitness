@@ -392,6 +392,7 @@ document.addEventListener('keydown', ev => {
     const src = badge.querySelector('[data-ex]');
     if (!src) return;
     ev.stopPropagation(); ev.preventDefault(); cancel();
+    if (openDayMenu(badge)) return; // pendant la séance : fiche ou remplacer (js/seance_jour.js)
     openFiche(src.dataset.ex);
   }, true);
   document.addEventListener('contextmenu', ev => { if (ev.target.closest && ev.target.closest('.ex-icon-badge')) ev.preventDefault(); }, true);

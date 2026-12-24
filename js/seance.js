@@ -45,10 +45,10 @@ function getSuggestedSetValues(exName, setIndex, fallbackWeight, fallbackReps, o
   let foundSet = null;
 
   // On parcourt l'historique du plus récent au plus ancien, en ignorant les séances de déload
-  // (on va chercher la dernière vraie charge normale)
+  // (on va chercher la dernière vraie charge normale), sauf si l'exercice y a battu son record (1.8.284)
   for (let i = state.history.length - 1; i >= 0; i--) {
     const h = state.history[i];
-    if (h.isDeload || !h.exercises) continue;
+    if (!h.exercises || (h.isDeload && !beatsRecordIn(h, exName))) continue;
     const foundEx = findExerciseOcc(h.exercises, exName, occ);
     // On ne reprend qu'une série réellement faite : les séries non faites sont ignorées
     // et on remonte à la dernière séance où cette série a vraiment été réalisée.
@@ -296,6 +296,9 @@ function updateSetsProgress() {
   if(textEl) textEl.innerText = `${doneRows} / ${totalRows}`;
   const barEl = document.getElementById('sets-progress-bar');
   if (barEl) barEl.style.width = totalRows ? `${Math.round((doneRows / totalRows) * 100)}%` : '0%';
+  // Bouton de pause caché tant qu'aucune série n'est validée (sa place est gardée : style.css, .sans-serie)
+  const progressEl = document.querySelector('.workout-progress');
+  if (progressEl) progressEl.classList.toggle('sans-serie', doneRows === 0);
   // 1.8.267 (co-auteur : Claude) : séance finie (pas en modification d'une ancienne) : « Valider & Enregistrer » s'anime
   const submitBtn = document.getElementById('submit-workout-btn');
   if (submitBtn) submitBtn.classList.toggle('pret', totalRows > 0 && doneRows === totalRows && editingOriginalId === null);
@@ -487,7 +490,10 @@ function workoutDefFromHistory(h) {
     // 1.7.59 : le passage de même rang (un exercice peut revenir plusieurs fois dans la séance)
     const found = list.filter(e => e.name === name)[exOccOf(ex)];
     if (found) { if (!exInfo(name).cardio) found.seriesCount = Math.max(found.seriesCount, n); }
-    else list.push({ name, exId: exInfo(name).id, seriesCount: exInfo(name).cardio ? 1 : Math.max(1, n) });
+    else { // jusqu'au bon rang : un passage remplacé ce jour-là peut manquer ou être enregistré après
+      do list.push({ name, exId: exInfo(name).id, seriesCount: exInfo(name).cardio ? 1 : Math.max(1, n) });
+      while (list.filter(e => e.name === name).length <= exOccOf(ex));
+    }
   });
   return {
     programId: h.programId || null, programName: h.programName || '', kind: h.kind === 'libre' ? 'libre' : 'program',
@@ -573,11 +579,100 @@ function renderSeanceHead(def, customSession) {
   }
 }
 
+// Une série pas encore faite, avec la charge proposée
+function suggestedSetRowHtml(exName, s, occ) {
+  const lastSet = getSuggestedSetValues(exName, s - 1, '', defaultRepsFor(exName), occ);
+  // 1.8.202 : à la durée, rien d'inscrit tant que le chrono n'a pas tourné (la suggestion règle le chrono)
+  return setRowHtml(exName, s, exInfo(exName).mode === 'time' ? '' : lastSet.weight, lastSet.reps, false);
+}
+
+// Un exercice du formulaire (occ : rang du passage quand l'exercice revient plusieurs fois, 1.7.59)
+function exerciseItemEl(ex, occ, customSession = null) {
+  const info = exInfo(ex.name);
+  const div = document.createElement('div');
+  div.className = 'exercise-item';
+
+  let existingEx = null;
+  if (customSession && customSession.exercises) {
+    existingEx = findExerciseOcc(customSession.exercises, ex.name, occ);
+  }
+
+  let rowsHtml = '';
+  if (info.cardio) {
+    let secVal, amtVal = '', preChecked = false;
+    const saved = existingEx && existingEx.sets && existingEx.sets[0];
+    if (saved && isPerformedCardioSet(saved)) {
+      secVal = saved.seconds; amtVal = formatCardioAmountInput(ex.name, saved); preChecked = true;
+    } else {
+      const isRower = ex.name === ROWER_NAME;
+      const sg = getSuggestedCardioValues(ex.name, isRower ? ROWER_DEFAULTS.seconds : '', isRower ? ROWER_DEFAULTS.meters : undefined, occ);
+      secVal = sg.seconds; amtVal = formatCardioAmountInput(ex.name, sg);
+    }
+    if (info.mode === 'time') rowsHtml = setRowHtml(ex.name, 1, preChecked ? secVal : '', '', preChecked);
+    else rowsHtml = setRowHtml(ex.name, 1, secVal, amtVal, preChecked);
+  } else {
+    for (let s = 1; s <= ex.seriesCount; s++) {
+      let weightVal, repsVal, preChecked = false;
+      const saved = existingEx && existingEx.sets && existingEx.sets[s - 1];
+      if (saved) {
+        // En modification : une série déjà enregistrée revient cochée
+        preChecked = isPerformedSet(saved);
+        if (info.mode === 'bw') weightVal = saved.lest !== undefined ? saved.lest : saved.weight;
+        else if (info.mode === 'time') weightVal = saved.seconds || '';
+        else if (info.mode === 'reps') weightVal = '';
+        else weightVal = saved.weight;
+        repsVal = info.mode === 'time' ? '' : saved.reps;
+      } else {
+        rowsHtml += suggestedSetRowHtml(ex.name, s, occ);
+        continue;
+      }
+      rowsHtml += setRowHtml(ex.name, s, weightVal, repsVal, preChecked);
+    }
+  }
+
+  div.dataset.ex = ex.name;
+  div.dataset.occ = occ;
+  div.innerHTML = `
+    <div class="ex-header">
+      <button type="button" class="ex-toggle" aria-expanded="false" data-onclick="toggleExercise(this)">
+        <span class="ex-icon-badge">${getIcon(ex.name, true)}</span>
+        <span class="ex-text">
+          <span class="ex-name${info.custom ? ' perso' : ''}">${escapeHtml(ex.name)}</span>
+          <span class="ex-sub"></span>
+        </span>
+        <span class="ex-chevron">${CHEVRON_SVG}</span>
+      </button>
+      <span class="ex-controls" hidden>
+        <button type="button" class="btn-set-count" data-onclick="removeSet(this)" aria-label="Supprimer la dernière série" title="Supprimer la dernière série">${MINUS_SVG}</button>
+        <button type="button" class="btn-set-count" data-onclick="addSet(this)" aria-label="Ajouter une série" title="Ajouter une série">${PLUS_SVG}</button>
+      </span>
+    </div>
+    <div class="ex-body" hidden>
+      ${setsHeadHtml(ex.name)}
+      <div class="sets-grid" data-ex="${escapeHtml(ex.name)}">${rowsHtml}</div>
+    </div>
+  `;
+  return div;
+}
+
+// 1.7.42 (co-auteur : Claude) : phrase d'échauffement du premier exercice de force (dans son corps depuis 1.8.18)
+// (cardio éventuel au-dessus), cachée si la séance n'a que du cardio
+function placeWarmupNote() {
+  const warm = document.getElementById('warmup-note'), container = document.getElementById('exercises-list');
+  if (!warm || !container) return;
+  const firstStrength = [...container.querySelectorAll('.exercise-item')].find(el => !exInfo(el.dataset.ex).cardio);
+  // 1.8.18 : dans le premier exercice de force, entre sa ligne (icône, nom) et les intitulés Série / Kg / Réps :
+  // elle n'apparaît qu'à son ouverture
+  if (firstStrength) { const body = firstStrength.querySelector('.ex-body'); body.insertBefore(warm, body.firstChild); }
+  warm.hidden = !firstStrength;
+}
+
 function initWorkoutForm(customSession = null, freshWeights = false) {
   resetWorkoutTimer();
   if(!state) return;
 
   const def = customSession ? workoutDefFromHistory(customSession) : buildWorkoutDef();
+  if (def && !customSession && editingOriginalId === null) dayRestoreDef(def); // exercices ajoutés ou remplacés aujourd'hui (js/seance_jour.js)
   workoutDef = def;
 
   manualOpenExercise = undefined;
@@ -613,6 +708,8 @@ function initWorkoutForm(customSession = null, freshWeights = false) {
   if (cancelBtn) cancelBtn.style.display = isEditing ? 'block' : 'none';
   const cancelSessionBtn = document.getElementById('cancel-session-btn');
   if (cancelSessionBtn) cancelSessionBtn.style.display = isEditing ? 'none' : 'block';
+  const addDayBtn = document.getElementById('day-add-btn');
+  if (addDayBtn) addDayBtn.hidden = isEditing;
   const submitBtn = document.getElementById('submit-workout-btn');
   if (submitBtn) submitBtn.innerText = isEditing ? 'Enregistrer les modifications' : 'Valider & Enregistrer la séance';
 
@@ -621,86 +718,13 @@ function initWorkoutForm(customSession = null, freshWeights = false) {
 
   const occSeen = {};
   def.exercises.forEach((ex) => {
-    const info = exInfo(ex.name);
-    const div = document.createElement('div');
-    div.className = 'exercise-item';
-    // 1.7.59 : rang du passage quand l'exercice revient plusieurs fois dans la séance
-    const occ = occSeen[ex.name] = occSeen[ex.name] === undefined ? 0 : occSeen[ex.name] + 1;
-
-    let existingEx = null;
-    if (customSession && customSession.exercises) {
-      existingEx = findExerciseOcc(customSession.exercises, ex.name, occ);
-    }
-
-    let rowsHtml = '';
-    if (info.cardio) {
-      let secVal, amtVal = '', preChecked = false;
-      const saved = existingEx && existingEx.sets && existingEx.sets[0];
-      if (saved && isPerformedCardioSet(saved)) {
-        secVal = saved.seconds; amtVal = formatCardioAmountInput(ex.name, saved); preChecked = true;
-      } else {
-        const isRower = ex.name === ROWER_NAME;
-        const sg = getSuggestedCardioValues(ex.name, isRower ? ROWER_DEFAULTS.seconds : '', isRower ? ROWER_DEFAULTS.meters : undefined, occ);
-        secVal = sg.seconds; amtVal = formatCardioAmountInput(ex.name, sg);
-      }
-      if (info.mode === 'time') rowsHtml = setRowHtml(ex.name, 1, preChecked ? secVal : '', '', preChecked);
-      else rowsHtml = setRowHtml(ex.name, 1, secVal, amtVal, preChecked);
-    } else {
-      for (let s = 1; s <= ex.seriesCount; s++) {
-        let weightVal, repsVal, preChecked = false;
-        const saved = existingEx && existingEx.sets && existingEx.sets[s - 1];
-        if (saved) {
-          // En modification : une série déjà enregistrée revient cochée
-          preChecked = isPerformedSet(saved);
-          if (info.mode === 'bw') weightVal = saved.lest !== undefined ? saved.lest : saved.weight;
-          else if (info.mode === 'time') weightVal = saved.seconds || '';
-          else if (info.mode === 'reps') weightVal = '';
-          else weightVal = saved.weight;
-          repsVal = info.mode === 'time' ? '' : saved.reps;
-        } else {
-          const lastSet = getSuggestedSetValues(ex.name, s - 1, '', defaultRepsFor(ex.name), occ);
-          // 1.8.202 : à la durée, rien d'inscrit tant que le chrono n'a pas tourné (la suggestion règle le chrono)
-          weightVal = info.mode === 'time' ? '' : lastSet.weight;
-          repsVal = lastSet.reps;
-        }
-        rowsHtml += setRowHtml(ex.name, s, weightVal, repsVal, preChecked);
-      }
-    }
-
-    div.dataset.ex = ex.name;
-    div.dataset.occ = occ;
-    div.innerHTML = `
-      <div class="ex-header">
-        <button type="button" class="ex-toggle" aria-expanded="false" data-onclick="toggleExercise(this)">
-          <span class="ex-icon-badge">${getIcon(ex.name, true)}</span>
-          <span class="ex-text">
-            <span class="ex-name${info.custom ? ' perso' : ''}">${escapeHtml(ex.name)}</span>
-            <span class="ex-sub"></span>
-          </span>
-          <span class="ex-chevron">${CHEVRON_SVG}</span>
-        </button>
-        <span class="ex-controls" hidden>
-          <button type="button" class="btn-set-count" data-onclick="removeSet(this)" aria-label="Supprimer la dernière série" title="Supprimer la dernière série">${MINUS_SVG}</button>
-          <button type="button" class="btn-set-count" data-onclick="addSet(this)" aria-label="Ajouter une série" title="Ajouter une série">${PLUS_SVG}</button>
-        </span>
-      </div>
-      <div class="ex-body" hidden>
-        ${setsHeadHtml(ex.name)}
-        <div class="sets-grid" data-ex="${escapeHtml(ex.name)}">${rowsHtml}</div>
-      </div>
-    `;
-    container.appendChild(div);
+    // 1.7.59 : rang du passage quand l'exercice revient plusieurs fois dans la séance (déjà fixé si elle a changé aujourd'hui)
+    if (ex.occ === undefined) ex.occ = occSeen[ex.name] === undefined ? 0 : occSeen[ex.name] + 1;
+    occSeen[ex.name] = ex.occ;
+    container.appendChild(exerciseItemEl(ex, ex.occ, customSession));
   });
 
-  // 1.7.42 (co-auteur : Claude) : phrase d'échauffement du premier exercice de force (dans son corps depuis 1.8.18)
-  // (cardio éventuel au-dessus), cachée si la séance n'a que du cardio
-  if (warm) {
-    const firstStrength = [...container.querySelectorAll('.exercise-item')].find(el => !exInfo(el.dataset.ex).cardio);
-    // 1.8.18 : dans le premier exercice de force, entre sa ligne (icône, nom) et les intitulés Série / Kg / Réps :
-    // elle n'apparaît qu'à son ouverture
-    if (firstStrength) { const body = firstStrength.querySelector('.ex-body'); body.insertBefore(warm, body.firstChild); }
-    warm.hidden = !firstStrength;
-  }
+  placeWarmupNote();
 
   // Saisie en cours retrouvée après un rechargement (jamais en modification d'une ancienne séance)
   if (!customSession && editingOriginalId === null) restoreDraft(def.draftKey, freshWeights);
@@ -889,11 +913,12 @@ async function submitWorkout(e) {
   if (p && !isEditing) {
     const session = isLibre(p) ? p.sessions[0] : p.sessions.find(s => s.key === def.key);
     if (session) {
+      const planned = dayPlannedIndexes(def); // exercices ajoutés ou remplacés aujourd'hui : le programme ne change pas
       items.forEach((item, idx) => {
         const info = exInfo(item.dataset.ex);
-        if (info.cardio) return;
+        if (info.cardio || planned[idx] === null) return;
         // 1.7.59 : par position (un exercice peut revenir plusieurs fois), le premier du même nom à défaut
-        const atIdx = session.exercises[idx];
+        const atIdx = session.exercises[planned[idx]];
         const pe = atIdx && atIdx.exId === info.id ? atIdx : session.exercises.find(x => x.exId === info.id);
         if (pe) pe.sets = item.querySelectorAll('.set-row').length;
       });
@@ -911,6 +936,7 @@ async function submitWorkout(e) {
     return;
   }
   state = nextState;
+  if (!isEditing) compteurSeanceValidee(); // 1.8.282 : « +1 » anonyme, une fois par mois
 
   clearEditState();
   localStorage.removeItem('workout_start_time');
@@ -950,9 +976,13 @@ async function submitWorkout(e) {
     return;
   } else {
     // Fin de séance (1.7.27) : fenêtre « Bravo ! » ; les éventuels avertissements suivent en message
-    openFinishDialog(entry, previousEntry, records);
-    const notes = weighNotice.replace(/^\n• /, ''); // 1.8.203 : l'accès Drive expiré n'est annoncé qu'après « OK »
-    if (notes) showToast(notes);
+    const bravo = () => {
+      openFinishDialog(entry, previousEntry, records);
+      const notes = weighNotice.replace(/^\n• /, ''); // 1.8.203 : l'accès Drive expiré n'est annoncé qu'après « OK »
+      if (notes) showToast(notes);
+    };
+    // Rappel d'arrêter la montre d'abord (s'il est affiché) : la séance est déjà enregistrée
+    if (montreRappels()) montreRappel(true).then(bravo); else bravo();
   }
 
   initWorkoutForm();
@@ -1117,7 +1147,7 @@ function setHistorySaveMark(id, status) {
 // 1.8.203 : une sauvegarde est en train de se faire (de la fenêtre de fin de séance à la fin de la barre) :
 // la fenêtre « Nouvelle version » attend (js/mises-a-jour.js)
 function saveInProgress() {
-  return !!document.getElementById('finish-overlay') || !!historySaveMark
+  return !!document.getElementById('finish-overlay') || !!document.querySelector('.montre-ask') || !!historySaveMark
     || (!!getDriveToken() && !!peekHistorySaveMark()) || driveSyncing;
 }
 function applyHistorySaveMark(row) {

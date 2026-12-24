@@ -164,6 +164,7 @@ function renderWallpaperGrid() {
 // La personne installe l'app sur son téléphone et la connecte à son propre Google Drive.
 // 1.7.64 : depuis la version de test (…/suivi-fitness/dev/), les invitations et les programmes partagés
 // mènent toujours à la production (…/suivi-fitness/).
+// 1.8.279 (co-auteur : Claude) : l'adresse vient de la page ouverte, donc l'app marche aussi sous app.moncarnetdesalle.fr
 function isTestVersion() { return /\/dev\/(index\.html)?$/.test(location.pathname); }
 // 1.7.66 : pastille « TEST » à côté de « MON CARNET DE SALLE », dans la version de test seulement
 function markTestVersion() {

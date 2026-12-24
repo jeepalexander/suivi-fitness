@@ -36,9 +36,9 @@
 <main>
   <p class="kicker">MON CARNET DE SALLE</p>
   <h1>Règles de confidentialité</h1>
-  <p class="updated">Dernière mise à jour : 3 décembre 2026</p>
+  <p class="updated">Dernière mise à jour : 24 décembre 2026</p>
 
-  <div class="summary"><p><strong>En bref :</strong> tes séances restent sur ton téléphone. Si tu actives la sauvegarde Google Drive, elles sont copiées dans <em>ton</em> Google Drive, dans un dossier créé par l'application. L'application n'a pas de serveur : personne d'autre que toi, pas même son auteur, n'a accès à tes données.</p></div>
+  <div class="summary"><p><strong>En bref :</strong> tes séances restent sur ton téléphone. Si tu actives la sauvegarde Google Drive, elles sont copiées dans <em>ton</em> Google Drive, dans un dossier créé par l'application. Personne d'autre que toi, pas même son auteur, n'a accès à ton carnet. La seule chose qui remonte, c'est le nombre d'usagers actifs chaque mois, et ce n'est qu'une approximation, totalement anonyme, et à laquelle tu peux refuser de participer.</p></div>
 
   <h2>Qui est responsable de l'application</h2>
   <p>Mon Carnet de Salle est une application web gratuite de suivi d'entraînement en salle, publiée à l'adresse <code>https://jeepalexander.github.io/suivi-fitness/</code>. Pour toute question : <a href="mailto:jeanphilippealexander@gmail.com">jeanphilippealexander@gmail.com</a>.</p>
@@ -67,11 +67,15 @@
   </ul>
   <p>Ni ton prénom, ni tes séances, ni tes programmes, ni tes sauvegardes ne sont envoyés. Le message passe par le service Web3Forms, qui me le transmet par e-mail (voir ses <a href="https://web3forms.com/dpa">conditions de traitement des données</a>) ; comme tout service en ligne, il peut enregistrer des données techniques de connexion (adresse IP) lors de l'envoi. Je l'utilise uniquement pour améliorer l'application et te répondre, et je ne le partage avec personne. Pour qu'un message soit effacé, écris-moi à l'adresse ci-dessus.</p>
 
+  <h2>Compteur anonyme d'usagers</h2>
+  <p>Pour savoir à peu près combien de personnes utilisent l'application, l'application envoie une seule fois par mois un simple « +1 » à la 1<sup>re</sup> séance validée. Il ne contient ni prénom, ni identifiant, ni rien de ton carnet. Pour ne pas te compter deux fois, ton téléphone retient si cet envoi a déjà été réalisé.</p>
+  <p>Le compteur est hébergé par Cloudflare, Inc. En toute transparence, comme tout service en ligne, Cloudflare voit passer les adresses IP lors de l'envoi ; cependant le compteur que j'ai créé ne les enregistre pas. Ce comptage repose sur mon intérêt légitime à connaître le nombre d'usagers. Tu peux le refuser à tout moment dans Réglages, « Compteur d'usagers ».</p>
+
   <h2>Ce que l'application ne fait pas</h2>
   <ul>
-    <li>Pas de compte à créer, pas de serveur de l'application, pas de base de données distante.</li>
-    <li>Pas de publicité, pas de mesure d'audience, pas de traceur ni de cookie publicitaire.</li>
-    <li>Aucune donnée n'est transmise à l'auteur de l'application ni à des tiers, sauf les messages que tu choisis de m'envoyer (voir ci-dessus).</li>
+    <li>Pas de compte à créer, pas de serveur qui reçoit ton carnet.</li>
+    <li>Pas de publicité, pas de pistage, pas de cookie publicitaire. La seule mesure faite est le compteur anonyme du nombre d'usagers.</li>
+    <li>Aucune donnée n'est transmise à l'auteur de l'application ni à des tiers, sauf les messages que tu choisis de m'envoyer en cas de bugs, de demande de modification et le compteur anonyme du nombre d'usagers (voir ci-dessus).</li>
   </ul>
 
   <h2>Hébergement</h2>
@@ -89,7 +93,7 @@
 
   <section class="en" lang="en">
     <h2>Summary in English</h2>
-    <p>Mon Carnet de Salle is a free gym-training log web app with no backend. All workout data is stored only in the browser's local storage on the user's device. If the user enables Google Drive backup, the app requests only the <code>drive.file</code> scope: it creates a "MON CARNET DE SALLE" folder in the user's own Drive, writes a JSON backup after each workout (keeping the 5 most recent), reads those backups back on request, and reads the account name and email (Drive API <code>about</code>) to show which account is used. Google user data never leaves the user's device except for these direct calls to Google APIs; it is not sent to the developer or any third party, not sold, not used for advertising or to train AI models. The app's use of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements. The optional "Une idée ? Un souci ?" form in Settings sends, only when the user taps Send, the message type and text, an optional email address, and technical details shown before sending (app version, system and browser, screen size, zoom, theme, last app error) to the developer through Web3Forms; no workout data, programs, name or Google data are included. Users can revoke access at any time in the app (Disconnect) or at myaccount.google.com/permissions, and delete the Drive folder. Contact: jeanphilippealexander@gmail.com.</p>
+    <p>Mon Carnet de Salle is a free gym-training log web app; no server receives your workout data. All workout data is stored only in the browser's local storage on the user's device. If the user enables Google Drive backup, the app requests only the <code>drive.file</code> scope: it creates a "MON CARNET DE SALLE" folder in the user's own Drive, writes a JSON backup after each workout (keeping the 5 most recent), reads those backups back on request, and reads the account name and email (Drive API <code>about</code>) to show which account is used. Google user data never leaves the user's device except for these direct calls to Google APIs; it is not sent to the developer or any third party, not sold, not used for advertising or to train AI models. The app's use of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements. The optional "Une idée ? Un souci ?" form in Settings sends, only when the user taps Send, the message type and text, an optional email address, and technical details shown before sending (app version, system and browser, screen size, zoom, theme, last app error) to the developer through Web3Forms; no workout data, programs, name or Google data are included. At most once a month, the app sends an anonymous “+1” to a counter hosted by Cloudflare, to estimate the number of users. It contains no identifier and no workout data, the IP address is not stored by the counter, and users can opt out in Settings. Users can revoke access at any time in the app (Disconnect) or at myaccount.google.com/permissions, and delete the Drive folder. Contact: jeanphilippealexander@gmail.com.</p>
   </section>
 
   <footer>

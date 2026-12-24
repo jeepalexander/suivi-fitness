@@ -151,12 +151,117 @@ def rules(br, base):
     check(same == 'force', same)
     ctx.close()
 
+def names(pg):
+    return pg.evaluate("[...document.querySelectorAll('#program-overview .aide-ex .ed-row-name')].map(e => e.innerText)")
+
+def other(br, base, scheme, w):
+    """Autre organisation, flèche de retour et remplacement d'un seul exercice, avec de vrais appuis."""
+    ctx, pg, errs = newpage(br, w, 844, pref=scheme, zoom=None)
+    pg.goto(base + 'index.html'); pg.wait_for_timeout(800)
+    def show(**a):
+        ans = dict(goal='masse', level='mois', time=45, freq=3, gear='salle', items=[]); ans.update(a)
+        pg.evaluate("a => { switchTab('programme'); openAide(); Object.assign(aide, a, { accepted: true, step: 5 }); aideNext(); }", ans); pg.wait_for_timeout(200)
+    show(level='debut', time=60)
+    first = names(pg)
+    check(len(first) >= 5 and pg.locator('.aide-swap').count() == len(first), 'un bouton « Remplacer » par exercice')
+    check(pg.locator('.aide-undo').count() == 0, 'flèche de retour avant tout changement')
+    # Remplacer un seul exercice
+    pg.locator('.aide-swap').nth(1).click(); pg.wait_for_timeout(400)
+    check(first[1] in pg.inner_text('#sheet-overlay .sheet-title'), 'titre du volet')
+    check(pg.evaluate("[...document.querySelectorAll('.aide-eq-h')].map(e => e.innerText)") == ['Même mouvement', 'Même zone'], 'deux groupes')
+    eq = pg.evaluate("[...document.querySelectorAll('.aide-eq .ed-row-name')].map(e => e.innerText)")
+    check(len(eq) == len(set(eq)) and not set(eq) & set(first), ('équivalents déjà dans la séance', eq))
+    check(not pg.evaluate(OVERFLOW_JS)['out'], pg.evaluate(OVERFLOW_JS)['out'])
+    if w == 390: pg.screenshot(path=f'/tmp/aide/remplacer-{scheme}.png')
+    pg.click('#sheet-overlay .sheet-close'); pg.wait_for_timeout(150)
+    check(names(pg) == first, 'fermer ne change rien')
+    pg.locator('.aide-swap').nth(1).click(); pg.wait_for_timeout(300)
+    pg.locator('.aide-eq .aide-ex').last.click(); pg.wait_for_timeout(200)
+    third = names(pg)
+    check(third[1] == eq[-1] and third[:1] + third[2:] == first[:1] + first[2:], ('un seul exercice changé', third))
+    check(not pg.evaluate("document.getElementById('sheet-overlay').classList.contains('open')"), 'volet refermé')
+    pg.locator('.aide-nav .btn', has_text="Ouvrir dans l'éditeur").click(); pg.wait_for_timeout(300)
+    check(pg.locator('.ed-row-name').nth(1).inner_text() == eq[-1], "l'éditeur reçoit l'exercice choisi")
+    # Autre organisation : une liste, rien ne change tant qu'on n'en touche pas une
+    show(freq=4)
+    hb = pg.evaluate("aide.result.sessions.map(x => x.name)")
+    pg.click('.aide-other'); pg.wait_for_timeout(400)
+    rows = pg.evaluate("[...document.querySelectorAll('.aide-org b')].map(e => e.innerText)")
+    check(rows == ['Corps entier A à D'], rows)
+    check(pg.locator('.aide-cur b').inner_text() == 'Haut et bas' and pg.locator('.aide-cur em').count() == 1 and pg.locator('.aide-eq .aide-tick').count() == 0, 'actuelle à part, sans coche')
+    check('chaque muscle 4 fois' in pg.locator('.aide-org').first.inner_text(), 'fréquence')
+    check(not pg.evaluate(OVERFLOW_JS)['out'], pg.evaluate(OVERFLOW_JS)['out'])
+    if w == 390: pg.screenshot(path=f'/tmp/aide/organisation-{scheme}.png')
+    pg.click('#sheet-overlay .sheet-close'); pg.wait_for_timeout(150)
+    check(pg.evaluate("aide.result.sessions.map(x => x.name)") == hb, 'fermer ne change rien')
+    pg.click('.aide-other'); pg.wait_for_timeout(300)
+    pg.locator('.aide-org', has_text='Corps entier A à D').click(); pg.wait_for_timeout(200)
+    check(pg.evaluate("aide.result.sessions.map(x => x.name)") == ['Jambes et pectoraux', 'Dos et ischios', 'Épaules et fessiers', 'Jambes et dos'], 'corps entier')
+    check('4 fois par semaine' in pg.inner_text('.aide-why'), 'raison')
+    check(not pg.evaluate("document.getElementById('sheet-overlay').classList.contains('open')"), 'volet refermé')
+    check(not pg.evaluate(OVERFLOW_JS)['out'], pg.evaluate(OVERFLOW_JS)['out'])
+    pg.click('.aide-other'); pg.wait_for_timeout(300)
+    check(pg.locator('.aide-cur b').inner_text() == 'Corps entier A à D' and pg.locator('.aide-org em').inner_text() == 'Recommandé pour toi', 'après le choix')
+    pg.click('#sheet-overlay .sheet-close'); pg.wait_for_timeout(150)
+    show(freq=1)
+    check(pg.locator('.aide-other').count() == 0, 'une seule séance : pas de bouton')
+    show()
+    # Retour aux questions puis nouvelle proposition : on repart de la première
+    pg.evaluate("aideBack()"); pg.click('#aide-next'); pg.wait_for_timeout(150)
+    check(pg.locator('.aide-undo').count() == 0 and pg.evaluate("aide.org") is None, 'choix oublié')
+    # Sans matériel : pas de bouton « Remplacer » sans équivalent
+    show(gear='none', time=20)
+    pg.click('.aide-detail-btn'); pg.wait_for_timeout(150)
+    check(pg.evaluate("aide.result.sessions.every((s, i) => s.exercises.every((e, j) => { const q = aideEquivalents(e.exId, s); return !!document.querySelector(`[data-onclick=\"openAideSwap(${i}, ${j})\"]`) === q.same.length + q.zone.length > 0; }))"), 'bouton sans équivalent')
+    check(not errs, errs)
+    ctx.close()
+
+def variety(br, base):
+    """Règles sur toutes les réponses : matériel respecté, pas de doublon, même suite à chaque fois, tout le catalogue accessible."""
+    ctx, pg, errs = newpage(br, 390, 844, pref='light')
+    pg.goto(base + 'index.html'); pg.wait_for_timeout(800)
+    r = pg.evaluate("""() => {
+      const bad = []; const reach = new Set(); const gears = [['salle', []], ['none', []], ['some', ['halteres']], ['some', ['halteres', 'banc', 'barre_traction', 'elastique']]];
+      const ids = x => x.sessions.flatMap(s => s.exercises.map(e => e.exId));
+      for (const [gear, items] of gears) for (const [goal] of AIDE_GOALS) for (const [level] of AIDE_LEVELS) for (const [time] of AIDE_TIMES) for (let freq = 1; freq <= 6; freq++) {
+        const base = { goal, level, time, freq, gear, items };
+        for (const org of [null, ...(AIDE_ORGS[freq] || []).map(o => o[0])]) {
+          aide = { ...base, org, past: [] }; aide.result = aideBuild(aide);
+          const tag = [gear, goal, level, time, freq, org].join(' ');
+          if (org && aide.result.sessions.length !== (org === 'one' ? 1 : freq)) bad.push('nombre de séances ' + tag);
+          if (aideTimesPerWeek(aide) < 2 && freq > 1) bad.push('moins de 2 fois ' + tag);
+          if (String(ids(aide.result)) !== String(ids(aideBuild(aide)))) bad.push('hasard ' + tag);
+          for (const s of aide.result.sessions) {
+            const l = s.exercises.map(e => e.exId);
+            if (new Set(l).size !== l.length) bad.push('doublon ' + tag);
+            if (!l.every(id => aideGearOk(id, aide))) bad.push('matériel ' + tag);
+            if (!l.length) bad.push('séance vide ' + tag);
+            l.forEach(id => { if (gear === 'salle') reach.add(id); const q = aideEquivalents(id, s); const all = q.same.concat(q.zone);
+              if (new Set(all).size !== all.length || all.includes(id) || !all.every(x => aideGearOk(x, aide))) bad.push('équivalents ' + tag);
+              if (gear === 'salle') all.forEach(x => reach.add(x)); });
+          }
+          if (!org && freq === 6 && goal !== 'force' && gear === 'salle' && [0, 1, 2].some(i => String(aide.result.sessions[i].exercises.map(e => e.exId)) === String(aide.result.sessions[i + 3].exercises.map(e => e.exId)))) bad.push('D, E, F ' + tag);
+        }
+      }
+      return { bad: bad.slice(0, 8), n: bad.length, missing: CATALOGUE.filter(e => !reach.has(e.id)).map(e => e.name) };
+    }""")
+    check(r['n'] == 0, r)
+    check(r['missing'] == [], r['missing'])
+    f = build(pg, goal='force', freq=6)['sessions']
+    check([e['exId'] for e in f[0]['exercises']] == [e['exId'] for e in f[3]['exercises']], 'force : mêmes mouvements en D')
+    # Anglais
+    t = pg.evaluate("""() => { return ['Autre organisation', 'Ta proposition actuelle', 'Changer pour', 'Revenir à la proposition précédente', 'Même mouvement', 'Même zone', ...Object.values(AIDE_ORGS).flat().flatMap(o => [o[1], o[2]])].filter(x => !TEXTES_EN[x]); }""")
+    check(t == [], t)
+    ctx.close()
+
 os.makedirs('/tmp/aide', exist_ok=True)
 with Srv() as base, sync_playwright() as p:
     br = p.chromium.launch()
     rules(br, base)
+    variety(br, base)
     for scheme in ['light', 'dark']:
         for w in [390, 360]:
             run(br, base, scheme, w)
+            other(br, base, scheme, w)
     br.close()
 print(f'test_aide : {ok} vérifications OK')

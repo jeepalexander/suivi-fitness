@@ -2,7 +2,10 @@
 test (dev) dans dev/. Les tests et fichiers de travail ne sont pas publiés. Dans dev/, le manifeste prend
 le nom « Mon Carnet TEST » pour distinguer les deux icônes sur l'écran d'accueil.
 
-Usage : python3 tools/assembler_site.py <dossier main> <dossier dev> <dossier site>
+1.8.281 (co-auteur : Claude) : l'app garde son icône d'origine (icons/) jusqu'à la migration ; la nouvelle (icons/nouvelle/,
+avec ses versions maskable) est réservée à app.moncarnetdesalle.fr, dont le site s'assemble avec --nouvelle.
+
+Usage : python3 tools/assembler_site.py <dossier main> <dossier dev> <dossier site> [--nouvelle]
 """
 import json, os, shutil, sys
 
@@ -13,12 +16,33 @@ def copy(src, dst):
     shutil.copytree(src, dst, ignore=IGNORE, dirs_exist_ok=True)
 
 
-def main(prod, test, site):
+def nouvelle_icone(dossier):
+    nouvelles = os.path.join(dossier, 'icons', 'nouvelle')
+    if not os.path.isdir(nouvelles):
+        return
+    for nom in os.listdir(nouvelles):
+        shutil.copyfile(os.path.join(nouvelles, nom), os.path.join(dossier, 'icons', nom))
+    man = os.path.join(dossier, 'manifest.json')
+    with open(man, encoding='utf-8') as f:
+        m = json.load(f)
+    m['icons'] = [i for i in m['icons'] if i.get('purpose') != 'maskable'] + [
+        {'src': f'icons/icon-maskable-{t}.png', 'sizes': f'{t}x{t}', 'type': 'image/png', 'purpose': 'maskable'} for t in (192, 512)]
+    with open(man, 'w', encoding='utf-8') as f:
+        json.dump(m, f, ensure_ascii=False, indent=2)
+        f.write('\n')
+
+
+def main(prod, test, site, option=''):
     if os.path.exists(site):
         shutil.rmtree(site)
     copy(prod, site)
     shutil.rmtree(os.path.join(site, 'dev'), ignore_errors=True)
     copy(test, os.path.join(site, 'dev'))
+    if option == '--nouvelle':
+        nouvelle_icone(site)
+        nouvelle_icone(os.path.join(site, 'dev'))
+    for d in (site, os.path.join(site, 'dev')):
+        shutil.rmtree(os.path.join(d, 'icons', 'nouvelle'), ignore_errors=True)
     man = os.path.join(site, 'dev', 'manifest.json')
     with open(man, encoding='utf-8') as f:
         m = json.load(f)
@@ -46,4 +70,4 @@ def main(prod, test, site):
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:5])

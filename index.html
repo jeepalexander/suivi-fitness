@@ -5,7 +5,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><!-- 1.8.249 (accessibilité, son choix) : zoom à deux doigts permis partout, fiches comprises -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.web3forms.com https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com; frame-src https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.web3forms.com https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com https://compteur.jeepalex.workers.dev; frame-src https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>Mon Carnet de Salle</title>
 
   
@@ -139,7 +139,7 @@
     <form id="workout-form">
     <p id="warmup-note" class="warmup-note"><svg class="warmup-info" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.4"/></svg><span>Ajoute 2 séries légères au premier exercice de force <svg class="warmup-weight" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"/></svg> pour t'échauffer <svg class="warmup-flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.9 3.1 4.6 4.9 4.6 9.7a4.6 4.6 0 0 1-9.2 0c0-2.5 1.3-3.9 2.5-4.9.2 1.7 1 2.7 2.2 3.1.2-3-.9-5.3-.1-7.9z"/></svg></span></p>
       <div id="exercises-list"></div>
-      <div class="watch-memo">⌚ N'oublie pas d'arrêter le suivi de ta montre !</div>
+      <button type="button" id="day-add-btn" class="ed-add" data-onclick="openDayPicker()"><span class="ed-add-plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></span>Ajouter un exercice</button>
       <p class="submit-hint">Seules les séries cochées sont enregistrées.</p>
       <button type="submit" id="submit-workout-btn" class="btn">Valider & Enregistrer la séance</button>
       <button type="button" id="cancel-edit-btn" class="btn btn-secondary" style="display: none;" data-onclick="cancelEditSession()">Annuler la modification</button>
@@ -304,6 +304,14 @@
       </div>
       <p class="theme-hint" id="wakelock-hint">Pendant une séance en cours, ton écran ne s'éteint pas tout seul : plus besoin de déverrouiller ton téléphone entre deux séries. Il se remet en veille normalement à la fin de la séance.</p>
     </div>
+    <div class="card montre-card">
+      <div class="card-title">Rappels pour la montre</div>
+      <div class="filter-group seg-group" id="montre-choice" role="radiogroup" aria-label="Rappels pour la montre">
+        <button type="button" class="filter-btn" role="radio" data-montre-choice="on" data-onclick="setMontrePreference('on')">Affichés</button>
+        <button type="button" class="filter-btn" role="radio" data-montre-choice="off" data-onclick="setMontrePreference('off')">Masqués</button>
+      </div>
+      <p class="theme-hint">Au début et à la fin de chaque séance, un message te rappelle de démarrer, puis d'arrêter le suivi sur ta montre.</p>
+    </div>
     <div class="card" id="drive-card">
       <div class="card-title">Sauvegarde Google Drive</div>
       <div class="update-row drive-actions">
@@ -325,9 +333,17 @@
       <p class="theme-hint">Un bug, une amélioration, une nouvelle fonction ou un exercice qui manque : écris-moi, je lis tout.</p>
       <button type="button" id="feedback-btn" class="btn btn-secondary" data-onclick="openFeedback()">Écrire un message</button>
     </div>
+    <div class="card compteur-card">
+      <div class="card-title">Compteur d'usagers</div>
+      <div class="filter-group seg-group" id="compteur-choice" role="radiogroup" aria-label="Compteur d'usagers">
+        <button type="button" class="filter-btn" role="radio" data-cpt-choice="on" data-onclick="setCompteurPreference('on')">Participer</button>
+        <button type="button" class="filter-btn" role="radio" data-cpt-choice="off" data-onclick="setCompteurPreference('off')">Refuser</button>
+      </div>
+      <p class="theme-hint">Une fois par mois, l'application compte, sans envoyer de noms ni de contenus de carnets, le nombre d'usagers actifs, rien de plus. Si tu refuses, l'app marche exactement pareil, mais c'est utile pour me motiver !</p>
+    </div>
     <div class="card support-card">
       <div class="card-title">Soutenir l'app</div>
-      <p class="theme-hint">Mon Carnet de Salle est gratuit, sans publicité, et ne collecte aucune donnée. Si elle t'aide à progresser, tu peux m'offrir un café : c'est ce qui la fait vivre.</p>
+      <p class="theme-hint">Mon Carnet de Salle est gratuit, sans publicité, et ne collecte aucune donnée sur toi. Si elle t'aide à progresser, tu peux m'offrir un café : c'est ce qui la fait vivre.</p>
       <a id="support-btn" class="btn btn-secondary support-btn" href="https://buymeacoffee.com/jeepalexander" target="_blank" rel="noopener"><span class="bmc-cup"><img src="icons/bmc-tasse.png" alt="" width="18" height="26"><span class="bmc-steam" aria-hidden="true"><svg viewBox="0 0 12 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 2C4 2 3 5 6 7.5S9 13 4 16"/></svg><svg viewBox="0 0 12 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 2C4 2 3 5 6 7.5S9 13 4 16"/></svg><svg viewBox="0 0 12 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 2C4 2 3 5 6 7.5S9 13 4 16"/></svg></span></span>Offrir un café</a>
     </div>
     <div class="card update-card" id="update-card">
@@ -378,6 +394,7 @@
   <script src="js/chronos.js"></script>
   <script src="js/chrono_tenu.js"></script>
   <script src="js/seance.js"></script>
+<script src="js/seance_jour.js"></script>
   <script src="js/quick_input.js"></script>
   <script src="js/historique.js"></script>
   <script src="js/graphiques.js"></script>
@@ -405,6 +422,8 @@
   <script src="js/qrcode.js"></script>
   <script src="js/security.js"></script>
   <script src="js/glisser.js"></script>
+  <script src="js/demenagement.js"></script>
+  <script src="js/compteur.js"></script>
   <script src="js/evenements.js"></script>
   <script src="js/zoom.js"></script>
 </body>

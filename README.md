@@ -2,7 +2,7 @@
 
 **Application PWA de suivi d'entraînement en salle de sport** (dépôt `suivi-fitness`)
 
-[![Version](https://img.shields.io/badge/version-1.8.277-blue)](https://github.com/jeepalexander/suivi-fitness)
+[![Version](https://img.shields.io/badge/version-1.8.294-blue)](https://github.com/jeepalexander/suivi-fitness)
 [![Licence](https://img.shields.io/badge/licence-PolyForm%20Strict%201.0.0-lightgrey)](LICENSE)
 
 ---
@@ -24,19 +24,29 @@
 - ✅ **Mode hors-ligne complet** (PWA avec Service Worker)
 - ✅ **Sauvegarde Google Drive automatique** avec versions : un fichier `fitness-backup-AAAA-MM-JJ-HH-MM-SS.json` par sauvegarde dans le dossier « MON CARNET DE SALLE », les 5 plus récentes conservées et restaurables au choix depuis l’Historique
 - ✅ **Export / Import** des données au format JSON, avec assainissement des fichiers importés et Content-Security-Policy
-
----
-
-## 🆕 Depuis la 1.7.0
-
-- **1.7.0** : programmes sur mesure (2 à 6 séances A à F) et séances libres ; migration automatique de l’historique vers le programme « Hypertrophie » (nombre de séances, tonnage et records vérifiés identiques, copie des données d’origine conservée).
-- **1.7.2 à 1.7.26** : nom « Mon Carnet de Salle », onglet « Programmes », fenêtre « Restaurer une sauvegarde », dossier Drive « MON CARNET DE SALLE », fonds d’écran et voiles, accueil manuscrit, tuile active compacte, « Inviter quelqu’un » (QR code), pages de confidentialité et de conditions d’utilisation.
-- **1.7.27 à 1.7.30** : fenêtre de fin de séance, enregistrement d’un programme dès le premier exercice (résumé « Presque prêt » si des séances sont vides), fenêtres de l’app dans un seul style, tuile de progression en dégradé, bouton pause sur la tuile active.
-- **1.7.31 à 1.7.33** : rationalisation de la feuille de style (tailles, rayons, espacements, variables) ; listes de Progression plus lisibles.
-- **1.7.34 à 1.7.37** : filtre « Polyarticulaires », 1RM estimé, progression en répétitions pour le poids du corps, restauration locale limitée aux fichiers `.json`, « Inviter quelqu’un » sans partage (QR code et adresse seulement).
-- **1.7.38 à 1.7.67** : « Reconnecter maintenant » silencieux ; onglet Séance titré au nom du programme avec l’icône de son type, phrase d’échauffement reformulée et placée avant le premier exercice de force, allure cardio sous la saisie, bouton de pause à côté du compteur de séries ; bilan du mois (post-it le 1er du mois, pop-up, archives dans Progression) ; partage d’un programme par lien ou QR code ; nouvelle icône (disque de 10 kg), agrandie en 1.7.54 ; nouveaux fonds d’écran (17 au total) ; écran du bouton + resserré en haut ; le même exercice peut revenir plusieurs fois dans une séance.
-
-Le détail est dans [CHANGELOG.md](CHANGELOG.md).
+- ✅ **Méta-analyse** de ta progression avec seuils anti-bruit et repères scientifiques (`js/meta.js`)
+- ✅ **Trophées** : records, régularité, volume, affiches partageables (`js/trophees.js`)
+- ✅ **Fiches d'exercices sourcées** : « Bien faire » / « À éviter » / muscles, avec références ACE, NASM, NSCA (`js/fiches.js`, FR/EN)
+- ✅ **Partage de programme** par lien ou QR code (`js/partage.js`)
+- ✅ **Navigation par glissement** entre onglets (`js/glisser.js`, 1.8.264)
+- ✅ **Pause « gélule »** dans le bandeau de séance avec décompte (`1.8.261`)
+- ✅ **Vue Mois jour par jour** dans les graphiques de Progression (`1.8.269`, `1.8.273`)
+- ✅ **Petit bonhomme** masqué par défaut, qui dort après la séance (`js/bonhomme.js`)
+- ✅ **Langue FR/EN** native, avec noms d'exercices traduits (`js/langue.js`, `js/textes_en.js`)
+- ✅ **Écran allumé pendant la séance** (wake lock, `js/chronos.js`)
+- ✅ **Remplacer ou ajouter un exercice pour la séance du jour**, sans changer le programme (`js/seance_jour.js`, `1.8.285`)
+- ✅ **Rappels pour la montre** au début et à la fin de la séance, à activer dans Réglages (`1.8.285`)
+- ✅ **Installation PWA guidée** selon le navigateur et l'appareil (`js/installation.js`)
+- ✅ **« Une idée ? Un souci ? »** : message direct à l'autrice sans transmettre tes données (`js/retours.js`)
+- ✅ **Fenêtre « Nouvelle version »** avec phrases de nouveautés relues (`js/mises-a-jour.js`)
+- ✅ **Zoom / dézoomer** gérés dans l'app (`js/zoom.js`)
+- ✅ **Saisie rapide illustrée** : volet avec dessin de la barre/machine/haltères, pavé numérique, mémoire par exercice (`js/quick_input.js`)
+- ✅ **Visualisation des muscles travaillés** : carte de Progression avec silhouettes face/dos colorées selon l'intensité (`js/muscles.js`)
+- ✅ **Exercices personnalisés** : création depuis la recherche, modifiables, réattribuables ou supprimables (`js/exercices_perso.js`)
+- ✅ **Cartes de partage de records** : affiches 1080×1920 dessinées (charge, cardio, volume, régularité), partageables en fin de séance ou depuis Progression (`js/carte.js`)
+- ✅ **Filtre de période** dans Progression : Semaine, Mois, Semestre, Année, avec regroupement des graphiques (`js/periode.js`)
+- ✅ **Chrono des exercices tenus** : planche, gainage, corde à sauter, exercices en Durée, avec plein écran et décompte (`js/chrono_tenu.js`)
+- ✅ **Records du mois** : exercices dont la meilleure valeur bat tout l'historique (`js/records.js`)
 
 ---
 
@@ -58,7 +68,9 @@ Le détail est dans [CHANGELOG.md](CHANGELOG.md).
 - « En mémoire » : programmes en pause ou nouveaux, séances libres ; « Activer » / « Réactiver » met l’actif en pause.
 - Appui long sur une tuile : modifier ou supprimer (l’historique est toujours conservé).
 - Éditeur : « Enregistrer le programme » dès le premier exercice ; si des séances sont vides, un résumé propose de les compléter. Ajout d’exercices avec recherche et filtres (Tous, Polyarticulaires, Cardio, Pectoraux, Dos, Épaules, Jambes, Bras, Abdos).
+- Exercices personnalisés : créer un exercice absent du catalogue depuis la recherche, le modifier, le réattribuer ou le supprimer (`js/exercices_perso.js`).
 - Restauration des programmes depuis la dernière sauvegarde Google Drive (nouvel appareil).
+- Partage d'un programme par lien ou QR code (`js/partage.js`).
 
 ### Séance
 
@@ -67,18 +79,30 @@ Le détail est dans [CHANGELOG.md](CHANGELOG.md).
 - Ajout ou suppression de séries par exercice.
 - Suggestions basées sur les dernières charges réellement effectuées.
 - Chronomètre de séance et timer de repos.
+- Chrono des exercices tenus : planche, gainage, corde à sauter, durée — plein écran avec décompte (`js/chrono_tenu.js`).
 - Sauvegarde automatique du brouillon pendant la séance.
+- Saisie rapide illustrée : volet avec dessin de la barre/machine/haltères, calcul des disques, pavé numérique, mémoire par exercice (`js/quick_input.js`).
+- Pause « gélule » dans le bandeau avec décompte (`1.8.261`).
+- Écran allumé pendant la séance (wake lock, `js/chronos.js`).
+- Appui sur la vignette d'un exercice : sa fiche, ou le remplacer pour aujourd'hui ; « Ajouter un exercice » en bas de la séance (`1.8.285`).
 - Seules les séries cochées sont enregistrées ; une confirmation s’affiche si la séance est partielle.
 - Après l’enregistrement, fenêtre de fin de séance : « Bravo ! », tonnage, écart avec la séance précédente, nouveaux records.
 
 ### Progression
 
+- Filtre de période : Semaine, Mois, Semestre, Année, avec regroupement des graphiques (`js/periode.js`).
 - Statistiques du programme actif par défaut, ou d’un autre programme, d’une séance libre, ou de tous.
 - Volume total par séance, avec filtre par lettre de séance.
 - Suivi cardio par appareil : allure /500 m, allure /km, vitesse km/h ou étages/min.
 - Progression par exercice : charge maximale avec le 1RM estimé (formule d’Epley, séries de 10 répétitions ou moins) ou volume cumulé ; pour un exercice au poids du corps, répétitions de la meilleure série.
 - Suivi du poids corporel.
 - Analyse mensuelle : records (charge, lest ou répétitions), paliers et évolution du tonnage.
+- Records du mois : exercices dont la meilleure valeur bat tout l’historique (`js/records.js`).
+- Méta-analyse de ta progression avec seuils anti-bruit et repères scientifiques (`js/meta.js`).
+- Vue Mois jour par jour dans les graphiques (`1.8.269`, `1.8.273`).
+- Trophées : records, régularité, volume, avec affiches partageables (`js/trophees.js`).
+- Carte « Muscles travaillés » : silhouettes face/dos colorées selon les séries faites sur la période (`js/muscles.js`).
+- Cartes de partage de records : affiches dessinées partageables depuis Progression ou en fin de séance (`js/carte.js`).
 
 ### Historique
 
@@ -91,11 +115,14 @@ Le détail est dans [CHANGELOG.md](CHANGELOG.md).
 
 - Accès par la roue crantée de l’Historique.
 - Choix du thème : clair, sombre ou automatique.
-- Fond d’écran : 16 images (Squat avant, Salle blanche, Haltères, Barre, Kettlebell, Râtelier, Suspension, Carnet WOD, Cordes, Fente, Squat, Poigne, Disques, Rack, Slam ball, Géométrie) ou aucun, propre à l’appareil ; sources sur la page `credits.html`.
+- Fond d’écran : 21 images (Bienvenue, Fente, Saut, Désert, Squat avant, Salle blanche, Cordes, Turquoise, Briques, Salle dorée, Épure, Râtelier, Barre, Géométrie, Kettlebell, Haltères, Squat, Poigne, Disques, Rack, Slam ball) ou aucun, propre à l’appareil ; sources sur la page `credits.html`.
 - Sauvegarde Google Drive (connexion, état, déconnexion).
 - Inviter quelqu’un : QR code vers l’application et son adresse.
 - Soutenir l’app : lien « Offrir un café » vers Buy Me a Coffee (simple lien, aucun script tiers).
 - Application : version, mises à jour, liens vers les règles de confidentialité et les conditions d’utilisation.
+- Langue : français / anglais (`js/langue.js`).
+- Petit bonhomme masqué par défaut, configurable (`js/bonhomme.js`).
+- « Une idée ? Un souci ? » : envoyer un message à l’autrice sans transmettre tes données (`js/retours.js`).
 
 ---
 
@@ -115,8 +142,8 @@ suivi-fitness/
 ├── CHANGELOG.md        # Historique des versions
 ├── LICENSE, NOTICE     # Licence (PolyForm Strict 1.0.0) et composants tiers
 ├── tests/              # Tests automatiques (voir tests/README.md)
-├── tools/              # release.py (publier une version), captures.py (captures et prototypes), assembler_site.py (site publié)
-├── js/                 # catalogue.js (exercices), programmes.js (onglet Programmes), aide.js (« Avec notre aide »), theme.js (thème et fonds), chronos.js (chronos et brouillon), seance.js (onglet Séance), historique.js (Historique), graphiques.js et analyse.js (Progression), drive.js (Google Drive), sauvegarde.js (sauvegarde et import), mises-a-jour.js, Chart.js, qrcode.js et security.js
+├── tools/              # release.py (publier une version), empreintes.py (empreintes du cache), captures.py (captures et prototypes), assembler_site.py (site publié), design_tokens.py, nombre_or.py, planches.py
+├── js/                 # 38 modules : catalogue.js, programmes.js, seance.js, seance_jour.js, historique.js, graphiques.js, analyse.js, theme.js, chronos.js, drive.js, sauvegarde.js, quick_input.js, quick_logic.js, glisser.js, compteur.js, zoom.js, records.js, trophees.js, langue.js, fiches.js, fiches_en.js, textes_en.js, aide.js, partage.js, retours.js, installation.js, mises-a-jour.js, demarrage.js, security.js, evenements.js, meta.js, periode.js, muscles.js, carte.js, bonhomme.js, chrono_tenu.js, exercices_perso.js, qrcode.js, Chart.js
 ├── css/                # Styles complémentaires (polices)
 ├── fonts/              # Polices embarquées
 └── icons/              # Icônes de l’application et des exercices
@@ -129,7 +156,8 @@ suivi-fitness/
 À chaque release, incrémenter simultanément :
 
 - `version` dans `manifest.json` ;
-- `APP_VERSION` dans `sw.js`.
+- `APP_VERSION` dans `sw.js` ;
+- `DATA_WRITER_VERSION` dans `app.js` (protection contre les régressions de données).
 
 Le changement du Service Worker permet au navigateur de mettre à jour le cache et donc l’application sur les appareils déjà installés. Tenir aussi `CHANGELOG.md` et ce fichier à jour, et lancer les tests concernés (`python3 tests/run_tests.py --auto`, voir `tests/README.md`) avant chaque déploiement sur `dev`.
 
@@ -145,7 +173,7 @@ Copyright (c) 2026 Jean-Philippe Alexander. Code publié sous la licence **[Poly
 - ❌ **Interdit** : redistribuer le code, le modifier, en publier une version dérivée ou l'utiliser à des fins commerciales sans accord écrit.
 - Le nom « Mon Carnet de Salle », l'icône et les illustrations des exercices ne sont concédés sous aucune licence.
 - Les composants tiers (Chart.js, qrcode-generator, jsQR, polices, icône Lucide) restent sous leur propre licence : voir [NOTICE](NOTICE).
-- Les fonds d'écran (`wallpapers/`) viennent de Pexels (Kettlebell, Rack, Disques, Fente, Haltères), d'Unsplash (Barre et Slam ball : Eduardo Cano ; Poigne : Farkas Mario ; Râtelier : Ambitious Studio, Rick Barrett ; Squat : Tyler Raye) ou sont des créations de l'auteur générées par IA (Manus : Squat avant, Salle blanche, Géométrie, Cordes ; ChatGPT : Suspension, Carnet WOD). Ils restent sous la licence de leur source et ne sont pas couverts par celle de l'application. Les illustrations des exercices sont des créations de l'auteur générées avec Meta AI. Détail : [`NOTICE`](NOTICE) et page [Crédits des images](credits.html).
+- Les fonds d'écran (`wallpapers/`) viennent de Pexels (Kettlebell, Rack, Disques, Fente, Haltères), d'Unsplash (Barre et Slam ball : Eduardo Cano ; Poigne : Farkas Mario ; Râtelier : Ambitious Studio, Rick Barrett ; Squat : Tyler Raye) ou sont des créations de l'auteur générées par IA (Manus : Squat avant, Salle blanche, Cordes, Briques, Épure, Géométrie ; Meta AI : Saut, Désert, Turquoise, Salle dorée ; Artlist d'après Manus : Bienvenue). Ils restent sous la licence de leur source et ne sont pas couverts par celle de l'application. Les illustrations des exercices sont des créations de l'auteur générées avec Meta AI. Détail : [`NOTICE`](NOTICE) et page [Crédits des images](credits.html).
 
 Seul le texte du fichier [LICENSE](LICENSE) fait foi. Pour toute autre utilisation, contacter l'auteur via le dépôt.
 

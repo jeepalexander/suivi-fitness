@@ -33,7 +33,7 @@ with Srv() as base, sync_playwright() as p:
     pg.wait_for_timeout(2500)
     check("saisie : chrono lancé et brouillon créé", pg.evaluate("localStorage.getItem('workout_start_time')!==null") and pg.evaluate("Object.keys(localStorage).some(k=>k.indexOf('draft')>=0)"))
 
-    pg.click('#timer-btn'); pg.wait_for_timeout(1200)
+    pg.click('#exercises-list .exercise-item.open .btn-check-set'); pg.wait_for_timeout(1200)  # série validée : pause lancée
     pg.screenshot(path='/tmp/claude-0/timer_running.png', clip={'x':200,'y':0,'width':190,'height':90})
     check("chrono de pause lancé avant l'annulation", pg.evaluate("document.getElementById('timer-btn').classList.contains('running')"))
     pg.click('#cancel-session-btn'); pg.wait_for_timeout(300)
@@ -41,9 +41,10 @@ with Srv() as base, sync_playwright() as p:
     pg.click('#cancel-session-btn'); pg.wait_for_timeout(500)
     check("confirmé : chrono arrêté et supprimé", pg.evaluate("localStorage.getItem('workout_start_time')") is None and pg.evaluate('workoutSeconds') == 0)
     check("confirmé : chrono de pause arrêté, remis à « PAUSE / ADAPTATIVE », rien en mémoire",
-          pg.evaluate("localStorage.getItem('rest_end_time')") is None and pg.evaluate("document.getElementById('timer-btn').className")=='timer-btn' and pg.inner_text('#timer-display').startswith('PAUSE'), pg.inner_text('#timer-display'))
+          pg.evaluate("localStorage.getItem('rest_end_time')") is None and pg.evaluate("document.getElementById('timer-btn').className")=='timer-btn' and pg.text_content('#timer-display').startswith('PAUSE'), pg.text_content('#timer-display'))
     pg.wait_for_timeout(1500)
-    check("le décompte ne repart pas", pg.inner_text('#timer-display').startswith('PAUSE'), pg.inner_text('#timer-display'))
+    check("confirmé : bouton de pause de nouveau caché", pg.evaluate("getComputedStyle(document.getElementById('timer-btn')).visibility") == 'hidden')
+    check("le décompte ne repart pas", pg.text_content('#timer-display').startswith('PAUSE'), pg.text_content('#timer-display'))
     check("confirmé : brouillon supprimé", pg.evaluate("!Object.keys(localStorage).some(k=>k.indexOf('draft')>=0)"))
     check("confirmé : historique inchangé", pg.evaluate("state.history.length") == hist0)
     check("confirmé : retour à l'écran Programme", pg.evaluate("document.getElementById('tab-programme').classList.contains('active')"))

@@ -75,7 +75,7 @@ with Srv() as url, sync_playwright() as p:
             t = pg.evaluate("(()=>({s:JSON.parse(localStorage.getItem('h49_state')).cardioTests,txt:document.querySelector('.meta-test').textContent}))()")
             ok(f'{tag} test de 12 min enregistré et jugé pour l’âge', len(t['s']) == 1 and t['s'][0]['m'] == 2150 and 'Au-dessus de la moyenne' in t['txt'], t)
             pg.set_viewport_size({'width': w, 'height': 5000}); pg.evaluate("renderMeta()"); pg.wait_for_timeout(300)
-            over = pg.evaluate("(()=>{const v=document.getElementById('meta-view').getBoundingClientRect();return [...document.querySelectorAll('#meta-view *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.right>v.right+1||r.left<v.left-1)}).map(e=>e.className.baseVal!==undefined?e.className.baseVal:e.className).slice(0,5)})()")
+            over = pg.evaluate("(()=>{const v=document.getElementById('meta-view').getBoundingClientRect();return [...document.querySelectorAll('#meta-view *')].filter(e=>{const r=e.getBoundingClientRect();if(e.closest('.meta-hero')){return r.width&&(r.right>innerWidth+1||r.left<-1)}return r.width&&(r.right>v.right+1||r.left<v.left-1)}).map(e=>e.className.baseVal!==undefined?e.className.baseVal:e.className).slice(0,5)})()")
             ok(f'{tag} rien ne déborde', not over, over)
             if w == 390:
                 pg.screenshot(path=os.path.join(SHOTS, f'meta-{scheme}.png'), full_page=True)
@@ -94,7 +94,7 @@ with Srv() as url, sync_playwright() as p:
     pg.goto(url + 'index.html'); pg.wait_for_timeout(600)
     pg.evaluate("switchTab('progression'); setStatsScope('meta')"); pg.wait_for_timeout(400)
     blocs = pg.evaluate("[...document.querySelectorAll('.meta-vitesse > div .meta-forme-big')].map(e => e.textContent)")
-    ok('[rythme] deux blocs Vitesse et Régularité', len(blocs) == 2 and blocs[0] in ('Lente', 'Normale', 'Rapide') and blocs[1] in ('Régulière', 'Par paliers', 'Irrégulière'), blocs)
+    ok('[rythme] deux blocs Progression et Régularité', len(blocs) == 2 and blocs[0] in ('Lente', 'Normale', 'Rapide') and blocs[1] in ('Régulière', 'Par paliers', 'Irrégulière'), blocs)
     ok('[rythme] la phrase « gagne environ » est remplacée', 'gagne environ' not in pg.evaluate("document.getElementById('meta-view').textContent"))
     v = pg.evaluate("(() => { const m = metaAnalysis(); return [m.vitesse.k, m.vitesse.cl, m.regularite.paliers, m.regularite.hausses, m.regularite.sur]; })()")
     ok('[rythme] vitesse et régularité calculées', v[0] in (0, 1, 2) and v[1] in (0, 1, 2) and v[2] >= 1 and 0 < v[3] <= v[4], v)
@@ -139,6 +139,49 @@ with Srv() as url, sync_playwright() as p:
     txt = pg.evaluate("document.getElementById('meta-view').textContent")
     ok('[roumain] note du correctif de 25 %', 'abaissés de 25 %' in txt, txt[-400:])
     ok('[roumain] aucune erreur JavaScript', not errs, errs)
+    ctx.close()
+    # 1.8.284 : décharge, semaine en cours, Ascension, « Ta force »
+    ctx, pg, errs = newpage(br, seed=False)
+    pg.add_init_script("localStorage.setItem('h49_state', %s);localStorage.setItem('h49_user_name','Test')" % json.dumps(json.dumps(STATE)))
+    pg.clock.set_fixed_time('2026-12-22T12:00:00')
+    pg.goto(url + 'index.html'); pg.wait_for_timeout(600)
+    # H(semaines) : 2 séances par semaine (lundi, jeudi) jusqu'au dimanche 13 déc. ; f = force de la semaine
+    pg.evaluate("""() => { const D = n => new Date(n * 864e5).toISOString().slice(0, 10);
+      window.S = (n, w, o) => Object.assign({ id: n * 10, date: D(n), type: 'A', exercises: [{ name: 'Développé couché', sets: [{ weight: w, reps: 8 }] }] }, o || {});
+      window.H = fs => { const m0 = mondayNum(dayNumOf('2026-12-07')) - 7 * (fs.length - 1); return fs.flatMap((f, i) => [S(m0 + 7 * i, 100 * f), S(m0 + 7 * i + 3, 100 * f)]); };
+      window.noms = () => metaAnalysis().phases.map(p => p.nom); }""")
+    MONTE = '[1,1.05,1.1,1.1,1.1,1.1,1.1,1.2,1.3,1.4,1.5,1.55]'   # démarrage, palier, reprise de 5 semaines
+    r = pg.evaluate("f => { state.history = H(f); return metaAnalysis().phases.map(p => [p.nom, p.sem]); }", json.loads(MONTE))
+    ok('[1.8.284] Redécollage 3 semaines puis Ascension', [x[0] for x in r] == ['Démarrage', 'Palier', 'Redécollage', 'Ascension'] and r[2][1] == 3, r)
+    STAGNE = json.loads('[1,1.1,1.2,1.3,1.4,1.45,1.45,1.45,1.45]')
+    lundi = "dayNumOf('2026-12-14')"
+    r = pg.evaluate("f => { state.history = H(f).concat([S(%s, 145)]); return noms(); }" % lundi, STAGNE)
+    ok('[1.8.284] palier jugé sur des semaines finies', r[-1] == 'Stabilisation', r)
+    BORD = [1, 1.1, 1.2, 1.3, 1.42, 1.45, 1.45, 1.45]   # une seule semaine finie sous +3 % : la suivante décide
+    for nom, o, clock, attendu in (('semaine finie, sans décharge : palier', '{}', '2026-12-22', 'Stabilisation'), ('semaine en cours : pas de palier', '{}', '2026-12-16', 'Démarrage'),
+                                   ('semaine de décharge : pas de palier', '{isDeload:true}', '2026-12-22', 'Démarrage')):
+        pg.clock.set_fixed_time(clock + 'T12:00:00')
+        r = pg.evaluate("f => { state.history = H(f).concat([S(%s, 145), S(%s + 1, 145, %s)]); return noms(); }" % (lundi, lundi, o), BORD)
+        ok(f'[1.8.284] {nom}', r[-1] == attendu, r)
+    pg.clock.set_fixed_time('2026-12-22T12:00:00')
+    # décharge : le squat bat son record (compte), le développé couché est allégé (ignoré)
+    r = pg.evaluate("""f => { const sq = (n, w, r, o) => S(n, 0, Object.assign({ exercises: [{ name: 'Squat', sets: [{ weight: w - 10, reps: r }, { weight: w, reps: r }] }] }, o || {}));
+      const j = dayNumOf('2026-12-20');
+      state.history = H(f).concat([sq(j - 30, 80, 8), sq(j - 7, 70, 8), sq(j, 90, 12, { isDeload: true })]);
+      state.history[state.history.length - 1].exercises.push({ name: 'Développé couché', sets: [{ weight: 80, reps: 8 }] });
+      state.history.sort(compareSessions); state.deload = { shift: 0, postponedAt: null, every: 0, cycle: 2 };
+      const h = state.history[state.history.length - 1], m = metaAnalysis();
+      state.weights = [{ date: '2026-12-01', weight: 80 }];
+      renderMeta();
+      return { bat: [beatsRecordIn(h, 'Squat'), beatsRecordIn(h, 'Développé couché')], sug: [0, 1].map(i => getSuggestedSetValues('Squat', i, 0, 10).weight), dc: getSuggestedSetValues('Développé couché', 0, 0, 10).weight,
+        gains: m.gains.map(g => [g.n, g.cur.w, g.avant.w]), carte: (document.querySelector('.meta-force') || {}).textContent || '', niveau: metaAnalysis().niveaux.find(x => x.n === 'Squat').reel }; }""", STAGNE)
+    ok('[1.8.284] record en décharge reconnu, exercice allégé ignoré', r['bat'] == [True, False], r)
+    ok('[1.8.284] charges proposées : reprises du record, pas de l’allégé', r['sug'] == [80, 90] and r['dc'] == 145, r)
+    ok('[1.8.284] « Ta force » : squat 90 kg, avant 80 kg, +13 %', r['gains'] == [['Squat', 90, 80]] and 'Tes gains notables des 2 dernières semaines' in r['carte'] and '+13 %' in r['carte'] and '20 déc.' in r['carte'], r)
+    ok('[1.8.284] « Ton niveau » tient compte du record', r['niveau'] == {'w': 90, 'r': 12}, r)
+    r = pg.evaluate("f => { state.history = H(f); renderMeta(); return [metaAnalysis().gains.length, !!document.querySelector('.meta-force')]; }", STAGNE)
+    ok('[1.8.284] aucun gain notable : pas de carte', r == [0, False], r)
+    ok('[1.8.284] aucune erreur JavaScript', not errs, errs)
     ctx.close()
     # Anglais
     ctx, pg, errs = newpage(br, seed=False)

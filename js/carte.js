@@ -432,7 +432,7 @@ async function carteDessiner(o) {
     carteTexte(g, 'MON CARNET', 788, 145, 43, 800, { align: 'left', space: 1 });
     carteTexte(g, 'DE SALLE', 788, 192, 43, 800, { align: 'left', space: 1 });
   });
-  carteTexte(g, 'jeepalexander.github.io/suivi-fitness', 540, 258, 27, 700, { space: 2, max: 640, color: '#B8862B' });
+  carteTexte(g, appShareUrl().replace(/^https?:\/\/|\/$/g, ''), 540, 258, 27, 700, { space: 2, max: 640, color: '#B8862B' });
   bloc(.92, 306, 340, () => {
     const half = carteTexte(g, o.exercice, 540, 315, 58, 800, { space: 4, max: 760 }) / 2 + 28;
     carteTrait(g, 100, 296, 540 - half, 296, 5);
@@ -532,7 +532,7 @@ async function carteEnvoyer(carte) {
   const file = carte.file || await carte.pret.catch(() => null);
   if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
     // le lien (cliquable) accompagne l'image
-    try { await navigator.share({ files: [file], text: 'https://jeepalexander.github.io/suivi-fitness' }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.share({ files: [file], text: appShareUrl().replace(/\/$/, '') }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
   }
   const a = document.createElement('a');
   a.href = carte.canvas.toDataURL('image/png');

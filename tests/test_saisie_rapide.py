@@ -1,6 +1,6 @@
 """Saisie rapide, volet (1.8.92, co-auteur : Claude) : sur un écran tactile, un appui sur un champ de série de Séance ouvre
 le volet ; chaque mode à 390 et 360 px, en clair et en sombre, sans débordement ; « Remplir la série » remplit sans cocher
-et recopie la charge sur les séries suivantes non cochées ; poids de la barre et poids à vide gardés par exercice ;
+et recopie la charge sur les séries suivantes non cochées qui avaient la même charge (elle y reste grise) ; poids de la barre et poids à vide gardés par exercice ;
 pavé numérique (1.8.122) gardé par exercice ; tonnage × 2 avec deux haltères ou deux côtés (Rowing unilatéral, Curl concentration, 1.8.124) ;
 haltère de derrière en quinconce, poignée de taille fixe (1.8.124). Captures dans /tmp/saisie_rapide."""
 import json, os, sys
@@ -95,6 +95,7 @@ with Srv() as url, sync_playwright() as p:
     pg.evaluate("document.querySelector('#exercises-list .exercise-item[data-ex=\"Développé couché\"] .set-row:nth-of-type(3) .btn-check-set') && 0")
     rows = "#exercises-list .exercise-item[data-ex='Développé couché'] .set-row"
     pg.evaluate(f"document.querySelectorAll(\"{rows}\")[2].querySelector('.btn-check-set').click()")   # 3ᵉ série cochée
+    pg.evaluate(f"(r => {{ r[1].querySelector('.weight-input').value = r[0].querySelector('.weight-input').value; }})(document.querySelectorAll(\"{rows}\"))")   # même charge que la 1re
     ouvre(pg, 'Développé couché')
     while pg.locator('#quick-sheet [data-act="unplate"]:not([disabled])').count():
         act(pg, 'unplate')
@@ -297,6 +298,38 @@ with Srv() as url, sync_playwright() as p:
     b.ok('dernières charges renommées', pg.evaluate("'Militaire haltères' in state.lastWeights && !('Développé militaire' in state.lastWeights)"))
     b.ok('modes : Mollets machine = machine chargée de disques, Militaire haltères = deux haltères',
          pg.evaluate("[QuickLogic.quickMode('Mollets machine', exInfo('Mollets machine')), QuickLogic.weightMultiplierFor('Militaire haltères')].join()") == 'platemachine,2')
+    # Montée en charge : la charge ne se recopie que sur les séries suivantes qui avaient la même
+    def series(ex):
+        return pg.evaluate("ex => [...document.querySelectorAll(`#exercises-list .exercise-item[data-ex=\"${ex}\"] .set-row`)].map(r => { const w = r.querySelector('.weight-input'); return [w.value, w.classList.contains('active-input'), getComputedStyle(w).color]; })", ex)
+
+    def remplir(ex, avant, touches, rang=0):
+        ouvrir(pg, SEANCE, 600)
+        pg.evaluate("([ex, v]) => document.querySelectorAll(`#exercises-list .exercise-item[data-ex=\"${ex}\"] .set-row`).forEach((r, i) => { r.querySelector('.weight-input').value = v[i]; })", [ex, avant])
+        ouvre(pg, ex, rang)
+        if not pg.evaluate("QuickInput.state().pad"): act(pg, 'kb')
+        for k in touches: act(pg, 'pad-key', k)
+        act(pg, 'fill')
+        return series(ex)
+
+    TH = 'Tirage horizontal'
+    s = remplir(TH, ['60', '80', '90'], '65')
+    b.ok('montée en charge : 60, 80, 90 devient 65, 80, 90', [x[0] for x in s] == ['65', '80', '90'], s)
+    s = remplir(TH, ['60', '60', '90'], '65')
+    b.ok('60, 60, 90 devient 65, 65, 90', [x[0] for x in s] == ['65', '65', '90'], s)
+    s = remplir(TH, ['60', '80', '80'], '85', 1)
+    b.ok('2e série changée : 60, 80, 80 devient 60, 85, 85', [x[0] for x in s] == ['60', '85', '85'], s)
+    s = remplir(TH, ['', '', ''], '65')
+    b.ok('sans charge proposée : 65 recopié partout', [x[0] for x in s] == ['65'] * 3, s)
+    s = remplir('Tractions', ['+10', '10', '+20'], '15')
+    b.ok('lest : +10 et 10 comptent comme la même charge', [x[0].lstrip('+') for x in s] == ['15', '15', '20'], s)
+    s = remplir(TH, ['60', '60', '60'], '65')
+    b.ok('60, 60, 60 devient 65, 65, 65', [x[0] for x in s] == ['65'] * 3, s)
+    b.ok('charge recopiée : reste grise, celle saisie est marquée', [x[1] for x in s] == [True, False, False] and s[1][2] == s[2][2] != s[0][2], s)
+    pg.reload(); pg.wait_for_timeout(1200); pg.evaluate("switchTab('seance')"); pg.wait_for_timeout(400)
+    s2 = series(TH)
+    b.ok('après rechargement : charges recopiées gardées, toujours grises', [x[:2] for x in s2] == [x[:2] for x in s], s2)
+    ouvre(pg, TH, 1); act(pg, 'fill')
+    b.ok('série validée dans le volet : sa charge n\'est plus grise', [x[1] for x in series(TH)] == [True, True, False], series(TH))
     b.ok('aucune erreur JavaScript', not errs, errs)
     ctx.close()
 

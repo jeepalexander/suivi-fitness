@@ -48,7 +48,9 @@
   --primary: #111114;
   --primary-strong: #131316;   /* fond des boutons */
   --on-strong: #FFFFFF;        /* texte posé sur --primary-strong */
-  --hero-bg: radial-gradient(80% 70% at 100% 0%, rgba(217, 70, 239, 0.55) 0%, rgba(217, 70, 239, 0) 60%), linear-gradient(160deg, #5B3FF0 0%, #3730E3 55%, #1F1A8F 100%);   /* 1.7.29 : indigo profond, reflet magenta */   /* bloc de progression : identique dans les deux thèmes */
+  --hero-line: #3730E3;        /* courbe « Volume cumulé » : indigo (plus clair en sombre) */
+  --hero-glow: #C040F0;        /* reflet magenta en haut de son dégradé */
+  --hero-trend: #B45309;       /* tendance et durée : ambre */
 
   /* Rouge d'action */
   --accent: #E5392B;
@@ -91,7 +93,7 @@
   --update-ink: #3A2E0A;
   --nav-halo-rgb: 255, 255, 255; /* 1.8.6 : halo en bas d'écran sous la barre de navigation (couleur de --bg) */
   --hdr-rim: inset 0 -1px 0 rgba(17, 17, 20, 0.08);  /* 1.8.10 : liseré sous l'en-tête de Séance */
-  --hdr-halo: linear-gradient(to bottom, rgba(17, 17, 20, 0.14) 0%, rgba(17, 17, 20, 0.049) 45%, rgba(17, 17, 20, 0) 100%); /* 1.8.10 : ombre de 40 px sous l'en-tête de Séance */
+  --hdr-halo: linear-gradient(to bottom, rgba(17, 17, 20, 0.14) 0%, rgba(17, 17, 20, 0.049) 45%, rgba(17, 17, 20, 0) 100%); /* 1.8.10 : ombre sous l'en-tête : 21 px sur Séance et Progression, 44 px sur Trophées */
   --sh-chip: 0 1px 2px rgba(17, 17, 20, 0.5), 0 5px 7px -2px rgba(17, 17, 20, 0.4);
   --sh-btn: var(--sh-pill);
   --sh-icon: drop-shadow(0 1px 1px rgba(17, 17, 20, 0.3)) drop-shadow(0 4px 3px rgba(17, 17, 20, 0.2));
@@ -139,9 +141,6 @@
 
   /* 1.7.31 — couleurs jusque-là écrites en dur dans les règles (mêmes valeurs, désormais nommées) */
   --on-color: #FFFFFF;                       /* texte et icônes sur une couleur pleine (pastilles, rouge, danger, sable foncé) */
-  --hero-ink: #3730E3;                       /* texte de la puce active sur la tuile de progression (identique en sombre) */
-  --hero-chip: rgba(255, 255, 255, 0.16);    /* puces et bascule au repos sur la tuile de progression */
-  --hero-axis: rgba(255, 255, 255, 0.8);     /* graduations sur la tuile de progression */
   --warn-icon: #92400E;  --warn-icon-bg: #FDF0DC;   /* volet d'attention, « À compléter » */
   --info: #1B6FD8;       --info-icon-bg: #E3EEFB;   /* message d'information */
   --record: #B45309;                         /* coupe « Nouveau record » */
@@ -164,6 +163,7 @@
 
 /* Thème sombre : noir profond, encre blanc cassé */
 :root[data-theme="dark"] {
+  --hero-line: #8F86FF; --hero-trend: #F6C26B;
   --trophy: #F2C14E;                         /* 1.7.67 : trophées, plus clair sur fond sombre */
   --trophy-stem: rgba(242, 193, 78, 0.35);
   color-scheme: dark;
@@ -256,6 +256,9 @@ html { zoom: var(--ui-zoom); }
 html, body { height: 100%; overflow: hidden; overscroll-behavior-y: none; }
 body { background-color: var(--bg); color: var(--text); font-size: 17px; height: calc(100vh / var(--ui-zoom)); height: var(--app-h); display: flex; flex-direction: column; }
 #app-scroll { overflow-anchor: none; flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding-bottom: 112px; }
+/* 1.8.291 : aucun ascenseur visible sur les bords (signalé sur Android) ; on défile toujours au doigt */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .set-input:focus-visible, select.filter-select:focus-visible { outline: none; } /* 1.8.58 : plus de liseré rouge autour du choix d'exercice (Progression) */
@@ -275,11 +278,13 @@ body { background-color: var(--bg); color: var(--text); font-size: 17px; height:
 :root { --safe-top: calc(env(safe-area-inset-top, 0px) / var(--ui-zoom)); } /* 1.8.34 : taille réelle malgré le zoom */
 header { position: relative; flex: none; width: 100%; z-index: var(--z-header); max-width: 600px; margin: 0 auto; padding: max(28px, var(--safe-top)) var(--gutter) 13px; background: var(--bg); text-align: left; }
 body[data-tab="seance"] header { padding-bottom: 0; box-shadow: var(--hdr-rim); }
-body[data-tab="seance"] header::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 44px; pointer-events: none; background: var(--hdr-halo); } /* 1.8.10 */
-.page-header { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-.app-kicker { font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
+body[data-tab="seance"] header::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 21px; pointer-events: none; background: var(--hdr-halo); } /* 1.8.10 */
+.page-header { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+/* Nom de l'app en 9 px (13 avant) et titres remontés, réglé par elle : tous les titres et flèches de retour à la même hauteur, 8 px sous le nom */
+.app-kicker { font-size: 9px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
 /* 1.7.66 : version de test (…/dev/) — pastille « TEST » à côté du nom, couleurs de la pastille Déload (planche 37) */
-.test-pill { display: inline-flex; align-items: center; height: 24px; margin-left: 8px; padding: 0 8px; box-sizing: border-box; vertical-align: middle; border-radius: 999px; border: 1px solid var(--warn-border); background: var(--warn-tint); color: var(--warn); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; }
+.test-pill { display: inline-flex; align-items: center; height: 16px; margin: -3px 0 -3px 6px; padding: 0 6px; box-sizing: border-box; vertical-align: middle; border-radius: 999px; border: 1px solid var(--warn-border); background: var(--warn-tint); color: var(--warn); font-size: 9px; font-weight: 700; letter-spacing: 0.08em; }
+body[data-tab="programme"] header { padding-bottom: 0; } /* accueil, éditeur, détail, bouton + et « Avec notre aide » : le titre est dans la page, juste sous le nom */
 header h1 { font-family: var(--font-display); font-size: 44px; font-weight: 700; line-height: 1.05; letter-spacing: -0.01em; }
 
 /* Bouton d'en-tête, en haut à droite : roue dentée (Historique) ou « Retour » (Réglages) */
@@ -302,6 +307,8 @@ header h1 { font-family: var(--font-display); font-size: 44px; font-weight: 700;
 .timer-btn:not(.running):not(.finished) svg { flex: none; width: 24px; height: 24px; } /* 1.7.19 : logo du chrono agrandi (18 → 24 px) */
 .timer-btn:not(.running):not(.finished) #timer-display { font-size: 13px; line-height: 1.05; letter-spacing: 0.02em; }
 .timer-btn.finished { background: var(--accent-c); border-color: var(--accent-c); color: var(--on-color); box-shadow: none; animation: pulse 0.8s infinite alternate; }
+/* Au repos, caché jusqu'à la première série validée ; place gardée, le bandeau ne change pas de hauteur */
+.workout-progress.sans-serie .timer-btn:not(.running):not(.finished) { visibility: hidden; }
 
 /* 1.8.261 (co-auteur : Claude) : pause dans le bandeau. Au lancement du décompte, une gélule en verre givré s'ouvre depuis
    le bouton de pause sur toute la largeur (séries, volume et barre de progression s'effacent) : « On se relaxe… reprise
@@ -456,7 +463,6 @@ select.filter-select { -webkit-appearance: none; appearance: none; padding-right
 .deload-pill { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 5px 13px; background: var(--warn-tint); border: 1px solid var(--warn-border); border-radius: 999px; color: var(--warn); font-size: 13px; font-weight: 600; }
 .deload-pill svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-.watch-memo { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 13px; padding: 13px; background: var(--warn-tint); border: 1px solid var(--warn-border); border-radius: var(--radius-field); color: var(--warn); font-size: 15px; font-weight: 600; text-align: center; }
 .warmup-note { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 1.35; color: var(--text-muted); }
 .warmup-note[hidden] { display: none; }
 .submit-hint { text-align: center; color: var(--text-muted); font-size: 13px; margin: 13px 0 -2px; }
@@ -560,10 +566,12 @@ select.filter-select { -webkit-appearance: none; appearance: none; padding-right
 .btn-set-count:active { opacity: 0.7; }
 
 /* Séries */
-.sets-head { display: grid; grid-template-columns: 30px minmax(0, 1fr) minmax(0, 1fr) 52px; gap: 13px; margin-bottom: 8px; padding: 0 8px 5px 5px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+/* « Série » et les numéros sont centrés sous l'image de l'exercice (66,55 px de large) : 23,3 + 20 / 2 = 33,3 px */
+.sets-head { display: grid; grid-template-columns: 20px minmax(0, 1fr) minmax(0, 1fr) 52px; gap: 13px; margin-bottom: 8px; padding: 0 8px 5px 23.3px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+.sets-head span:first-child { justify-self: center; }
 .sets-head span:nth-child(2), .sets-head span:nth-child(3) { text-align: center; }
 .sets-grid { display: flex; flex-direction: column; gap: 5px; }
-.set-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) minmax(0, 1fr) 52px; gap: 13px; align-items: center; padding: 8px 8px 8px 5px; border-radius: 999px; }
+.set-row { display: grid; grid-template-columns: 20px minmax(0, 1fr) minmax(0, 1fr) 52px; gap: 13px; align-items: center; padding: 8px 8px 8px 23.3px; border-radius: 999px; }
 .set-row.current { background: var(--set-row-current); box-shadow: var(--set-row-current-shadow); } /* 1.8.1 */
 
 .set-label { font-family: var(--font-display); font-size: 17px; font-weight: 700; text-align: center; color: var(--set-todo); } /* 1.8.1 : était --todo */
@@ -629,23 +637,24 @@ button.ed-add { background: none; color: var(--text); text-shadow: 0 1px 2px rgb
    ============================================ */
 .progress-analysis { display: flex; flex-direction: column; }
 
-/* Bloc héros indigo */
-.hero-card { position: relative; margin-bottom: 34px; padding: 21px 21px 13px; background: var(--hero-bg); color: var(--on-color); border-radius: 34px; box-shadow: var(--sh-card); }
-.hero-card .hero-label { color: var(--on-color); margin-top: 0; margin-bottom: 0; } /* 1.8.170 : titre et « Tendance » rapprochés */
+/* Bloc « Volume cumulé » : sur le fond de la page, courbe d'un bord à l'autre de l'écran */
+.hero-card { position: relative; margin: 0 calc(-1 * var(--gutter)) 34px; padding: 0 var(--gutter); color: var(--text); }
+.hero-card .hero-label { color: var(--text); margin-top: 0; margin-bottom: 0; } /* 1.8.170 : titre et « Tendance » rapprochés */
 .hero-modes { margin-bottom: 13px; } /* 1.8.150 : gélules Poids / Cardio */
 .hero-unit { font-size: 28px; letter-spacing: 0; } /* 1.8.150 : titre du bloc au format des autres titres (analysis-section-title), en blanc sur l'indigo */
 .hero-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 13px; margin: -4px 0 8px; }
 .hero-index { font-family: var(--font-display); font-weight: 700; font-size: 72px; line-height: 1.05; letter-spacing: -0.02em; }
 /* 1.8.170 : en mode Poids, « Tendance : » (17 px) puis flèche et % en ambre (44 px, une taille sous les 72 px) ; sans donnée : texte de 17 px */
-.hero-trend-label { font-family: var(--font-display); font-size: 22px; font-weight: 700; color: #fbbf24; } /* même taille que le titre du bloc */
-.hero-index.trend { font-size: 22px; color: #fbbf24; } /* même taille que le chiffre du titre */
-.hero-index.plain { color: #fbbf24; font-size: 22px; letter-spacing: 0; line-height: 1.2; } /* 1.8.172 : « Durée totale : … » en Cardio */
-.hero-index.trend-none { color: #B0B0B8; font-size: 17px; font-weight: 600; letter-spacing: 0; line-height: 1.2; }
+.hero-trend-label { font-family: var(--font-display); font-size: 22px; font-weight: 700; color: var(--hero-trend); } /* même taille que le titre du bloc */
+.hero-index.trend { font-size: 22px; color: var(--hero-trend); } /* même taille que le chiffre du titre */
+.hero-index.plain { color: var(--hero-trend); font-size: 22px; letter-spacing: 0; line-height: 1.2; } /* 1.8.172 : « Durée totale : … » en Cardio */
+.hero-index.trend-none { color: var(--text-muted); font-size: 17px; font-weight: 600; letter-spacing: 0; line-height: 1.2; }
 /* Variation vs mois précédent : simple texte (sans fond, pour ne pas ressembler à un bouton), rapproché du chiffre */
 .hero-pill { background: none; padding: 0; margin-top: -8px; font-size: 15px; font-weight: 600; opacity: 0.95; }
-.hero-card .filter-btn { padding: 8px 13px; background: var(--hero-chip); color: var(--on-color); box-shadow: none; }
-.hero-card .filter-btn.active { background: var(--on-color); color: var(--hero-ink); box-shadow: none; }
-.hero-chart { position: relative; margin-top: 13px; }
+.hero-card .filter-btn { padding: 8px 13px; background: var(--fill); color: var(--text-muted); box-shadow: none; }
+:root[data-theme="dark"] .hero-card .filter-btn { background: var(--soft); color: var(--text); }
+.hero-card .filter-btn.active, :root[data-theme="dark"] .hero-card .filter-btn.active { background: #3730E3; color: var(--on-color); box-shadow: none; }
+.hero-chart { position: relative; margin: 13px calc(-1 * var(--gutter)) 0; }
 
 /* 4 derniers mois : barres horizontales */
 .bar-list { display: flex; flex-direction: column; gap: 13px; }
@@ -795,16 +804,17 @@ button.ed-add { background: none; color: var(--text); text-shadow: 0 1px 2px rgb
 .toast strong { display: block; margin-bottom: 5px; font-size: 17px; }
 
 /* Progression globale : bascule « par jour » et défilement horizontal */
-.hero-scroll { position: relative; }
-.hero-scroll.scrollable { margin-left: 48px; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; overscroll-behavior-x: contain; }
+.hero-scroll { position: relative; z-index: 1; }
+.hero-scroll.scrollable { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; overscroll-behavior-x: contain; }
 .hero-scroll.scrollable::-webkit-scrollbar { display: none; }
 .hero-scroll-inner { position: relative; height: 210px; }
 .hero-scroll-inner canvas { display: block; }
 
 /* Axe vertical fixe (vue par jour) : colonne à gauche qui ne défile pas */
-.hero-yaxis { display: none; position: absolute; left: 0; top: 0; width: 44px; height: 210px; pointer-events: none; z-index: var(--z-raised); }
+.hero-yaxis { display: none; position: absolute; right: 0; top: 0; height: 210px; pointer-events: none; }
 .hero-yaxis.on { display: block; }
-.hero-yaxis span { position: absolute; right: 8px; transform: translateY(-50%); font-size: 13px; color: var(--hero-axis); font-variant-numeric: tabular-nums; }
+.hero-yaxis span { position: absolute; right: 13px; transform: translateY(calc(-100% - 2px)); white-space: nowrap; font-size: 12px; color: var(--text-muted); text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg); font-variant-numeric: tabular-nums; }
+.hero-card.cardio .hero-yaxis span { right: 44px; }   /* Cardio : km, puis les minutes au bord */
 
 .btn.btn-danger-text { color: var(--danger); font-weight: 600; }
 
@@ -846,7 +856,7 @@ body[data-tab="programme"][data-pview="detail"] header h1 { display: none; } /* 
 .prog-tile-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* 1.7.25 (planche validée) : tuile active — marges de 12 px, pastille de séance de 40 px dans la colonne des icônes,
    textes alignés sur le nom du programme, trait pointillé de l'icône à « + de détail », boutons en bas */
-.next-card.prog-tile { position: relative; gap: 0; padding: 13px; margin-bottom: 0; } /* 1.7.70 : seul section-gap (28 px) sépare la tuile de « En mémoire », détail ouvert ou fermé */
+.next-card.prog-tile { position: relative; gap: 0; padding: 13px; margin-bottom: 0; } /* 1.7.70 : seule la marge de .prog-mem-title (21 px) sépare la tuile de « En mémoire », détail ouvert ou fermé */
 .prog-tile-line { position: absolute; left: 34px; top: 57px; bottom: 57px; /* 1.8.91 : marge 13 + icône 44 (nombre d'or) */ border-left: 2px dotted color-mix(in srgb, var(--pill-ink) 40%, transparent); pointer-events: none; }
 .prog-tile-next { display: flex; align-items: center; gap: 13px; min-width: 0; margin-top: 8px; } /* 1.8.122 : 8 px (avant 13), tuile plus basse */
 .prog-tile-next .type-pill { position: relative; }
@@ -875,7 +885,7 @@ body[data-tab="programme"][data-pview="detail"] header h1 { display: none; } /* 
 .btn-start.libre { background: var(--sand-ink); box-shadow: var(--sh-sand); }
 .prog-detail { margin-top: 34px; } /* 1.7.70 : 28 px sous la tuile active, comme avant (16 + 12 qui s'additionnaient) */
 
-.prog-mem-title { margin: 34px 0 13px; display: flex; align-items: center; gap: 8px; }
+.prog-mem-title { margin: 21px 0 13px; display: flex; align-items: center; gap: 8px; } /* 1.8.285 (co-auteur : Claude) : 21 px sous le programme actif (avant 34) */
 /* 1.7.19 : symbole pause devant « En mémoire » (couleur des mentions « En pause ») */
 .mem-empty { margin: 0; font-size: 15px; line-height: 1.6; color: var(--text-muted); text-align: center; } /* 1.7.20, centré 1.7.21 */
 .mem-pause-ico { flex: none; display: flex; color: var(--sand-line); }
@@ -907,7 +917,7 @@ button.prog-empty-plus::after { content: ""; position: absolute; inset: -10px; b
 .prog-empty-restore { margin-top: 48px; font-size: 15px; color: var(--text); text-align: center; }
 
 /* --- Écran 4 : choisir --- */
-.ed-top { display: flex; align-items: center; gap: 13px; margin: 5px 0 21px; }
+.ed-top { display: flex; align-items: center; gap: 13px; margin: -8px 0 21px; }
 .ed-back { flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; padding: 0; border: none; border-radius: 50%; background: var(--fill); color: var(--text); cursor: pointer; }
 .ed-back svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .choose-lead { margin: 40px 0 13px; font-size: 17px; color: var(--text-muted); }
@@ -982,6 +992,7 @@ button.prog-empty-plus::after { content: ""; position: absolute; inset: -10px; b
 .sheet-title { font-family: var(--font-display); font-weight: 700; font-size: 28px; line-height: 1.05; margin-bottom: 13px; }
 .sheet-title.small { font-size: 22px; text-align: center; }
 .sheet-title.center, .sheet-text.center { text-align: center; }
+.montre-ask .sheet-title, .montre-ask .sheet-text { text-wrap: balance; } /* rappels pour la montre : lignes équilibrées */
 .sheet-text { margin-bottom: 13px; font-size: 15px; line-height: 1.6; color: var(--text-muted); }
 .sheet-close { flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; padding: 0; border: none; border-radius: 50%; background: var(--fill); color: var(--text); cursor: pointer; }
 .sheet-close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
@@ -1046,7 +1057,7 @@ button.prog-empty-plus::after { content: ""; position: absolute; inset: -10px; b
 .restore-box svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 
 /* --- Séance : saisies à un seul champ, déload reporté, rien d'actif --- */
-.set-row.single, .sets-head.single { grid-template-columns: 30px minmax(0, 1fr) 52px; }
+.set-row.single, .sets-head.single { grid-template-columns: 20px minmax(0, 1fr) 52px; }
 .lest-input::placeholder { color: var(--todo); }
 .deload-btn { align-self: stretch; width: 100%; min-height: 36px; margin: 0 0 13px; padding: 5px 13px 5px 13px; font-family: inherit; font-size: 17px; text-align: left; cursor: pointer; } /* 1.7.96 */
 .deload-btn .deload-btn-label { flex: 1; }
@@ -1167,7 +1178,6 @@ body[data-tab="fond"] #app-wallpaper::after { background: var(--veil-home); }
 #fond-back { display: none; }
 body[data-tab="fond"] #fond-back { display: flex; }
 body[data-tab="fond"] header h1 { font-size: 28px; }
-body[data-tab="fond"] .page-title-row { margin-top: 13px; }
 /* 1.7.41 : icône du type de programme devant le titre de la page Séance */
 #seance-prog-ico { display: none; }
 /* 1.8.95 : en Séance, la flèche retour prend la place de l'icône du programme */
@@ -1215,7 +1225,7 @@ body[data-tab="seance"] #page-title { overflow-wrap: anywhere; }
 /* ============================================
    Accueil Programmes : message manuscrit (1.7.24)
    ============================================ */
-.prog-greet { max-width: 94%; margin: -8px 0 0; /* 1.8.0 : remontée de 16 px vers le nom de l’app */ font-family: var(--font-hand); font-weight: 600; line-height: 1.05; color: var(--text); transform: rotate(-2deg); transform-origin: left top; }
+.prog-greet { max-width: 94%; margin: -3px 0 0; /* 1.8.0 : remontée vers le nom de l’app ; -3 px (-8 avant) : la majuscule du prénom ne touche pas la pastille TEST */ font-family: var(--font-hand); font-weight: 600; line-height: 1.05; color: var(--text); transform: rotate(-2deg); transform-origin: left top; }
 .prog-greet-hello, .prog-greet-line { font-family: inherit; } /* « * » impose la police du texte à chaque élément */
 .prog-greet-hello { display: block; font-size: 44px; }
 .prog-greet-line { display: block; margin-top: 2px; font-size: 28px; }
@@ -1584,7 +1594,7 @@ body[data-pview="aide"]::after { display: none; }
 body[data-pview="aide"] #app-scroll { padding-bottom: calc(21px + var(--safe-bottom)); }
 body[data-tab="programme"][data-pview="aide"] header h1 { display: none; }
 .aide-head { display: flex; flex-direction: column; gap: 8px; margin-bottom: 21px; }
-.aide-head .aide-top { margin: 5px 0 5px; } /* 1.8.140 : flèche de retour devant le titre */
+.aide-head .aide-top { margin: -8px 0 5px; } /* 1.8.140 : flèche de retour devant le titre */
 .aide-bar { display: flex; gap: 5px; }
 .aide-bar span { flex: 1; height: 6px; border-radius: 3px; background: var(--fill); }
 .aide-bar span.on { background: var(--inv-surface); }
@@ -1632,6 +1642,35 @@ body[data-tab="programme"][data-pview="aide"] header h1 { display: none; }
 .sess-time small { font-size: 13px; color: var(--text-muted); }
 .sess-time b { color: var(--text); font-family: var(--font-display); font-weight: 700; font-variant-numeric: tabular-nums; font-size: 22px; white-space: nowrap; }
 .aide-detail-btn { align-self: flex-start; position: relative; z-index: 1; height: 44px; margin-top: 5px; padding: 0 21px; border: none; border-radius: 999px; background: var(--soft); color: var(--text); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+/* Autre organisation et remplacement d'un exercice (co-auteur : Claude) */
+.aide-acts { display: flex; align-items: center; gap: 8px; margin-top: 8px; position: relative; z-index: 1; }
+.aide-acts:not(:has(button)) { display: none; }
+.aide-acts .aide-detail-btn { margin: 0; padding: 0 13px; align-self: auto; white-space: nowrap; }
+.aide-other { display: inline-flex; align-items: center; gap: 8px; }
+.aide-other svg, .aide-undo svg, .aide-swap svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.aide-undo, .aide-swap { flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; padding: 0; border: none; border-radius: 50%; color: var(--text); cursor: pointer; }
+.aide-undo { background: var(--soft); }
+.aide-swap { background: none; }
+.aide-ex { gap: 8px; }
+.aide-ex .ed-row-name { white-space: normal; line-height: 1.2; }
+button.aide-ex { flex: none; width: 100%; border: none; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.aide-eq { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter); }
+.aide-eq-title { font-size: 22px; }
+.aide-eq-h { margin: 13px 0 5px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+.aide-eq-h:first-child { margin-top: 0; }
+/* Remplacer : ombre sous le titre, comme sous l'en-tête de Séance */
+.aide-eq-ombre::before { content: ''; display: block; position: sticky; top: 0; z-index: 1; height: 21px; margin: 0 calc(-1 * var(--gutter)) -21px; pointer-events: none; background: var(--hdr-halo); }
+.aide-eq-ombre > .aide-eq-h:first-child { margin-top: 13px; }
+.aide-org { min-height: 64px; }
+.aide-cur { display: flex; min-height: 64px; padding: 8px 13px; border-radius: 13px; background: var(--soft); }
+.aide-go { flex: none; font-size: 22px; color: var(--text-muted); }
+.aide-cur em, .aide-org em { font-style: normal; font-size: 13px; font-weight: 600; color: var(--success); }
+/* Exercice remplacé ou ajouté pendant la séance (js/seance_jour.js, co-auteur : Claude) */
+.day-tiles .ex-tile { color: var(--text); }
+.day-tiles .ex-tile.danger { color: var(--danger); }
+.day-sub { margin: -5px 0 13px; font-size: 15px; color: var(--text-muted); }
+#day-add-btn { margin: 8px 0 13px; }
+#day-add-btn[hidden] { display: none; }
 /* 1.8.199 : page détail, pointillé jusqu'à l'icône ; 1.8.200 : séance libre alignée sur le programme déplié, le pointillé
    s'arrête au milieu de la dernière image */
 body[data-pview="detail"] .aide-line { top: -13px; }
@@ -1832,14 +1871,16 @@ body[data-tab="progression"] header::after { height: 21px; } /* ombre raccourcie
 .reg-remaining-n { font-family: var(--font-display); font-weight: 700; color: var(--text); }
 
 /* 1.8.148 : graphiques clairs (exercice, cardio, poids) à la période choisie : défilement vers le passé, axe vertical fixe */
-.pc { position: relative; }
-.pc-scroll.scrollable { margin-left: 48px; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; overscroll-behavior-x: contain; }
+.card:has(> .pc), .meta-hero { margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }   /* cartes à graphique : toute la largeur */
+.pc { position: relative; margin-inline: calc(-1 * var(--gutter)); }
+.pc-scroll { position: relative; z-index: 1; }
+.pc-scroll.scrollable { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; overscroll-behavior-x: contain; }
 .pc-scroll.scrollable::-webkit-scrollbar { display: none; }
 .pc-scroll-inner { position: relative; height: var(--pc-h, 180px); }
 .pc-scroll-inner canvas { display: block; }
-.pc-yaxis { display: none; position: absolute; left: 0; top: 0; width: 44px; height: var(--pc-h, 180px); pointer-events: none; z-index: var(--z-raised); }
+.pc-yaxis { display: none; position: absolute; right: 0; top: 0; height: var(--pc-h, 180px); pointer-events: none; }
 .pc-yaxis.on { display: block; }
-.pc-yaxis span { position: absolute; right: 8px; transform: translateY(-50%); font-size: 12px; color: var(--chart-tick); font-variant-numeric: tabular-nums; }
+.pc-yaxis span { position: absolute; right: 13px; transform: translateY(calc(-100% - 2px)); white-space: nowrap; font-size: 12px; color: var(--text-muted); text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg); font-variant-numeric: tabular-nums; }
 
 /* 1.8.152 : le choix du programme reste collé sous le filtre de période (même barre) */
 .period-bar .stats-scope { margin: 8px 0 0; }
@@ -1969,11 +2010,13 @@ body.meta-on[data-tab="progression"] #tab-progression > :not(#meta-view) { displ
 body:not(.meta-on) #meta-view, body:not([data-tab="progression"]) #meta-view { display: none; }
 body.meta-on[data-tab="progression"] #period-bar .seg-group { display: none; }   /* pas de période : tout depuis la 1re séance */
 .meta-hero-sub { margin: -8px 0 0; font-size: 15px; color: var(--text-muted); }
-.meta-chart { display: block; margin: 10px 0 0; overflow: visible; }
+.meta-chart { display: block; margin: 10px calc(-1 * var(--gutter)) 0; max-width: none; overflow: visible; }
 .meta-chart .mg { stroke: var(--chart-grid); stroke-width: 1; }
-.meta-chart .mt { fill: var(--chart-tick); font-size: 12px; font-family: var(--font-body, inherit); }
-.meta-chart .ma.up { fill: color-mix(in srgb, var(--success) 18%, transparent); }
-.meta-chart .ma.flat { fill: color-mix(in srgb, #F6C26B 45%, transparent); }
+.meta-chart .mt { fill: var(--chart-tick); font-size: 12px; font-family: var(--font-body, inherit); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
+.meta-chart .ma.up { fill: url(#mg-up); }
+.meta-chart .ma.flat { fill: url(#mg-flat); }
+.meta-chart .s-up { stop-color: var(--success); }
+.meta-chart .s-flat { stop-color: #E0A33A; }
 .meta-chart .ml { fill: none; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
 .meta-chart .ml.up { stroke: var(--success); } .meta-chart .ml.flat { stroke: #E0A33A; }
 .meta-chart .md.up { fill: var(--success); } .meta-chart .md.flat { fill: #E0A33A; }
@@ -1992,6 +2035,10 @@ body.meta-on[data-tab="progression"] #period-bar .seg-group { display: none; }  
 .meta-ph-text span { font-size: 13px; color: var(--text-muted); }
 .meta-phase.up b { color: var(--success); } .meta-phase.flat b { color: var(--warn); }
 .meta-ph-val { font-family: var(--font-display); font-weight: 700; font-size: 17px; white-space: nowrap; }
+.meta-force .meta-phases { margin-top: 8px; }   /* 1.8.284 : « Ta force » */
+.meta-force .meta-phase { grid-template-columns: 1fr auto; }
+.meta-force .meta-ph-val { text-align: right; line-height: 1.25; }
+.meta-force .meta-ph-val .ok { display: block; color: var(--success); font-family: var(--font-body, inherit); font-weight: 600; }
 .meta-sexe { margin-bottom: 10px; }
 .meta-age { position: relative; margin-bottom: 20px; flex: none; }
 .meta-age-txt { font-size: 15px; color: var(--text-muted); white-space: nowrap; }
@@ -2051,6 +2098,34 @@ body.meta-on[data-tab="progression"] #period-bar .seg-group { display: none; }  
 /* 1.8.229 (co-auteur : Claude) : Méta-analyse, « À ce rythme… » : blocs Vitesse / Régularité et alerte de bond */
 .meta-vitesse { margin: 4px 0 8px; }
 .meta-bond { font-size: 15px; line-height: 1.35; color: var(--warn); margin: 0 0 8px; }
+/* 1.8.280 (co-auteur : Claude) : message de déménagement (js/demenagement.js), plein écran, haut ambre puis vert */
+#dem-ecran { position: fixed; inset: 0; z-index: var(--z-ask); display: flex; flex-direction: column; overflow-y: auto; background: var(--bg); color: var(--text); }
+.dem-haut { flex: none; padding: max(34px, calc(var(--safe-top) + 13px)) var(--gutter) 21px; text-align: center; background: var(--warn-tint); color: var(--warn); border-bottom: 1px solid var(--warn-border); }
+.dem-haut.vert { background: var(--success-tint); color: var(--success); border-color: transparent; }
+.dem-haut h2 { margin: 0; font-family: var(--font-display); font-size: 28px; font-weight: 700; line-height: 1.05; color: var(--text); outline: none; }
+.dem-sur { margin: 0 0 5px; font-size: 13px; font-weight: 700; letter-spacing: 0.12em; }
+.dem-icones { display: flex; align-items: center; justify-content: center; gap: 13px; margin-bottom: 13px; }
+.dem-icones > svg { width: 48px; height: 24px; margin-bottom: 21px; }
+.dem-icones svg { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.dem-icones figure { width: 80px; margin: 0; }
+.dem-icones figcaption { margin-top: 5px; font-size: 13px; color: var(--text); }
+.dem-icones span { position: relative; display: block; width: 72px; height: 72px; margin: 0 auto; }
+.dem-icones img { display: block; width: 72px; height: 72px; border-radius: 50%; box-shadow: var(--sh-card); }
+.dem-icones.iphone img { border-radius: 16px; }
+.dem-icones.arrive figure:first-child { opacity: 0.5; }
+.dem-icones i { position: absolute; right: -6px; bottom: -4px; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--success); color: var(--on-success); }
+.dem-icones i svg { width: 16px; height: 16px; }
+.dem-corps { flex: 1 0 auto; width: 100%; max-width: 600px; margin: 0 auto; padding: 21px var(--gutter) max(21px, var(--safe-bottom)); display: flex; flex-direction: column; }
+.dem-corps p { margin: 0 0 13px; font-size: 15px; line-height: 1.6; }
+.dem-adresse { display: block; margin-bottom: 13px; padding: 13px; border-radius: var(--radius-field); background: var(--fill); color: var(--text); font-size: 17px; font-weight: 700; text-align: center; text-decoration: none; }
+.dem-corps ol { margin: 0 0 13px; padding: 0; display: flex; flex-direction: column; gap: 13px; list-style: none; counter-reset: dem; }
+.dem-corps li { display: flex; align-items: flex-start; gap: 13px; font-size: 15px; line-height: 1.35; counter-increment: dem; }
+.dem-corps li::before { content: counter(dem); flex: none; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--inv-surface); color: var(--inv-text); font-size: 13px; font-weight: 700; }
+.dem-corps li span { padding-top: 3px; }
+.dem-nombres { display: flex; gap: 8px; margin-bottom: 13px; }
+.dem-nombres div { flex: 1; padding: 13px 5px; border-radius: 21px; background: var(--fill); font-size: 13px; color: var(--text-muted); text-align: center; }
+.dem-nombres b { display: block; font-family: var(--font-display); font-size: 28px; line-height: 1.05; color: var(--text); }
+.dem-corps .dem-note { margin: auto 0 0; padding-top: 8px; font-size: 13px; color: var(--text-muted); text-align: center; }
 /* 1.8.247 (co-auteur : Claude, accessibilité) : téléphone réglé sur « Supprimer les animations » : plus de mouvement
    (ouverture des volets, clignotements, fondus) ; tout arrive directement dans son état final. Rien ne change sinon. */
 @media (prefers-reduced-motion: reduce) {

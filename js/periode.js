@@ -70,6 +70,40 @@ function heroCalendar(period = statsPeriod) {
   }
   return out;
 }
+// Graphique violet qui glisse vers le passé (co-auteur : Claude, à sa demande) : les périodes d'avant, depuis la
+// première séance, puis la période en cours (heroCalendar) ; offset = rang de son premier point
+function heroHistory(firstNum, period = statsPeriod) {
+  const cur = heroCalendar(period);
+  if (firstNum === null || firstNum === undefined || !(firstNum < cur[0].start)) return { cal: cur, offset: 0, shown: cur.length };
+  const unit = period === 'week' || period === 'month' ? 'day' : 'month';
+  let s = period === 'week' ? mondayNum(firstNum) : period === 'year' ? Date.UTC(dayDate(firstNum).getUTCFullYear(), 0, 1) / DAY_MS : monthShift(firstNum, 0);
+  const past = [];
+  for (; s < cur[0].start; s = bucketNextNum(s, unit)) {
+    const b = { start: s, endEx: bucketNextNum(s, unit) }, tick = unit === 'month' ? bucketTick(b, 'month', false) : null;
+    const label = period === 'month' ? monthDayLabel(s)
+      : period === 'week' ? dayDate(s).toLocaleDateString(uiLocale(), { weekday: 'short', timeZone: 'UTC' }).replace('.', '').slice(0, 3)
+      : period === 'year' && Array.isArray(tick) ? tick[0] : tick;
+    past.push({ ...b, unit, label, title: bucketTitle(b, unit), future: false, current: false });
+  }
+  return { cal: past.concat(cur), offset: past.length, shown: cur.length };
+}
+// Filigrane : le nom de chaque période au-dessus de ses points (Semestre : « 6 mois » sur les six derniers seulement)
+function heroWatermarks(cal, offset, period = statsPeriod) {
+  if (period === 'semester') return [{ from: offset, to: cal.length - 1, text: heroWatermark(period) }];
+  const name = b => {
+    const d = dayDate(b.start);
+    if (period === 'year') return String(d.getUTCFullYear());
+    if (period === 'week') return isoWeekLabel(b.start);
+    const m = d.toLocaleDateString(uiLocale(), { month: 'short', timeZone: 'UTC' });
+    return m.charAt(0).toUpperCase() + m.slice(1);
+  };
+  const out = [];
+  cal.forEach((b, i) => {
+    const text = name(b), last = out[out.length - 1];
+    if (last && last.text === text) last.to = i; else out.push({ from: i, to: i, text });
+  });
+  return out;
+}
 // 1.8.270 : vue Mois jour par jour (graphique violet et courbes claires) : légende d'un jour ; les lundis ajoutent « S50 »
 function monthDayLabel(num) {
   // un numéro sur deux (1, 3, 5… 31 : son choix parmi tous / un sur deux / lundis seulement), une graduation sous chaque jour
@@ -187,9 +221,12 @@ function periodScrollBox(prefix, count) {
   const spec = chartSpec();
   if (wrap && inner) {
     wrap.classList.add('scrollable');
-    inner.style.width = Math.max(count * ((wrap.clientWidth || 300) / spec.n), wrap.clientWidth || 0) + 'px';
+    wrap.dataset.w = wrap.clientWidth; // largeur au moment du dessin (voir redessinSiLargeurChange)
+    // courbes bord à bord : spec.n points tiennent entre le bord gauche et les graduations (48 px à droite)
+    const step = ((wrap.clientWidth || 300) - 48) / Math.max(1, spec.n - 1);
+    inner.style.width = Math.max((count - 1) * step + 48, wrap.clientWidth || 0) + 'px';
   }
-  return { wrap, spec, many: spec.n > 7 };
+  return { wrap, spec, many: spec.n > 7, single: count < 2 };
 }
 // On arrive sur la période la plus récente ; 1.8.270 : en Mois jour par jour, le 1er du mois en cours au bord gauche
 function periodScrollEnd(box, chart, buckets) {
@@ -200,18 +237,25 @@ function periodScrollEnd(box, chart, buckets) {
   if (k < 0) return;
   const inner = box.wrap.firstElementChild;
   for (let t = 0; t < 3; t++) { // les marges internes du graphique prennent quelques pixels : on élargit d'autant
-    const x = chart.scales.x, half = buckets.length > 1 ? (x.getPixelForValue(1) - x.getPixelForValue(0)) / 2 : 0;
-    const want = x.getPixelForValue(k) - half, room = box.wrap.scrollWidth - box.wrap.clientWidth;
+    const x = chart.scales.x, margin = k > 0 ? 4 : 0; // le « 1 » n'est pas coupé par le bord de l'écran
+    const want = x.getPixelForValue(k) - margin, room = box.wrap.scrollWidth - box.wrap.clientWidth;
     if (want <= room + 0.5 || !inner) { box.wrap.scrollLeft = Math.max(0, want); return; }
     inner.style.width = (parseFloat(inner.style.width) + want - room) + 'px';
     chart.resize();
   }
   box.wrap.scrollLeft = box.wrap.scrollWidth;
 }
+// la 1re étiquette, au ras de l'écran, est un peu décollée du bord
+function edgeLabel(l) {
+  const pad = t => (t ? '\u00a0\u00a0' + t : t);
+  return Array.isArray(l) ? l.map(pad) : pad(l);
+}
 function periodXScale(box, color) {
   // 1.8.270 : en Mois (jour par jour), une graduation sous chaque jour
   const grid = box.spec.monthDays ? { display: true, drawOnChartArea: false, drawTicks: true, tickLength: 5, tickColor: color, offset: false } : { display: false };
-  return { offset: true, ticks: { color, font: { size: box.many ? 9 : 10 }, maxRotation: 0, minRotation: 0, autoSkip: false, padding: 4.5 }, grid, border: { display: false } };
+  return { offset: box.single, afterFit: s => { s.paddingLeft = 0; s.paddingRight = 48; },
+    ticks: { align: box.single ? 'center' : 'inner', color, font: { size: box.many ? 9 : 10 }, maxRotation: 0, minRotation: 0, autoSkip: false, padding: 4.5,
+      callback: function (v, i) { const l = this.getLabelForValue(v); return i === 0 && !box.single ? edgeLabel(l) : l; } }, grid, border: { display: false } };
 }
 
 // 1.8.152 : temps d'entraînement de la période (durées des séances du périmètre choisi), affiché sous le nom du programme

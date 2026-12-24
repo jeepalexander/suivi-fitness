@@ -44,7 +44,7 @@ with Srv() as base, sync_playwright() as p:
             pg.evaluate("switchTab('reglages')"); pg.wait_for_timeout(200)
             titles = pg.evaluate("[...document.querySelectorAll('#tab-reglages .card-title')].map(e=>e.textContent)")
             i = titles.index('Une idée ? Un souci ?') if 'Une idée ? Un souci ?' in titles else -9
-            check(f"{t} carte « Une idée ? Un souci ? » juste avant « Soutenir l'app »", titles[i + 1:i + 2] == ["Soutenir l'app"], titles)
+            check(f"{t} carte « Une idée ? Un souci ? » juste avant « Compteur d'usagers » (1.8.282) et « Soutenir l'app »", titles[i + 1:i + 3] == ["Compteur d'usagers", "Soutenir l'app"], titles)
             check(f"{t} bouton gris « Écrire un message »", pg.evaluate("(b=>b.textContent.trim()==='Écrire un message'&&b.classList.contains('btn-secondary'))(document.getElementById('feedback-btn'))"))
             ouvre_fenetre(pg)
             info = pg.evaluate("""(()=>{const s=document.querySelector('#sheet-overlay .sheet');return {

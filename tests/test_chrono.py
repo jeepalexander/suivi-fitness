@@ -37,6 +37,9 @@ with Srv() as base, sync_playwright() as p:
     names = pg.evaluate("[...document.querySelectorAll('#exercises-list .exercise-item')].map(i=>i.dataset.ex)")
     print('  exercices de la séance :', names)
 
+    # bouton caché tant qu'aucune série n'est validée : une série cochée (sans lancer la pause) pour le voir au repos
+    check('avant la première série : bouton de pause caché', not pg.is_visible('#timer-btn'))
+    pg.evaluate("(()=>{const r=[...document.querySelectorAll('#exercises-list .set-row')].pop();r.classList.add('done');updateSetsProgress()})()"); pg.wait_for_timeout(150)
     check('au repos : « PAUSE » / « ADAPTATIVE » sur 2 lignes, sans durée, gélule plus étroite (124 × 44), logo agrandi (24 px)',
           pg.inner_text('#timer-display').split('\n') == ['PAUSE', 'ADAPTATIVE']
           and pg.evaluate("(()=>{const r=document.getElementById('timer-btn').getBoundingClientRect();return Math.round(r.width)===124&&Math.round(r.height)===44&&Math.round(document.querySelector('#timer-btn svg').getBoundingClientRect().width)===24})()"),
@@ -92,7 +95,7 @@ with Srv() as base, sync_playwright() as p:
 
     # progression automatique : valider toutes les séries du 1er exercice → l'exercice suivant s'ouvre et le repos
     # se lance avec la durée de cet exercice (une série cochée lance toujours le chrono, voir test_rameur)
-    pg.evaluate("switchTab('seance')")
+    pg.evaluate("clearDraft(); switchTab('seance')")  # sans la série cochée plus haut
     pg.reload(); pg.wait_for_timeout(900); pg.evaluate("switchTab('seance')"); pg.wait_for_timeout(300)
     pg.evaluate("document.querySelectorAll('#exercises-list .exercise-item')[0].querySelectorAll('.set-row .btn-check-set').forEach(b=>b.click())"); pg.wait_for_timeout(400)
     ouvert = pg.evaluate("document.querySelector('#exercises-list .exercise-item.open').dataset.ex")

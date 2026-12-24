@@ -103,7 +103,7 @@ const STAR_LIGHT = '#FFE08A', STAR_DARK = '#D9A21B', STAR_RIM = '#B88600';
 const STAR_SVG = '<svg class="star3d" viewBox="0 0 24 24" aria-hidden="true"><path d="' + STAR_PATH + '" fill="' + STAR_RIM + '" stroke="' + STAR_RIM + '" stroke-width="1.6" stroke-linejoin="round"/>'
   + STAR_FACETS_LIGHT.map(p => '<path d="' + p + '" fill="' + STAR_LIGHT + '"/>').join('')
   + STAR_FACETS_DARK.map(p => '<path d="' + p + '" fill="' + STAR_DARK + '"/>').join('') + '</svg>';
-function recordMarksPlugin(maxIdx, rmIdx, color) {
+function recordMarksPlugin(maxIdx, rmIdx, color, dots) {
   return {
     id: 'recordMarks',
     afterDatasetsDraw(chart) {
@@ -114,7 +114,9 @@ function recordMarksPlugin(maxIdx, rmIdx, color) {
         const meta = chart.getDatasetMeta(ds);
         const pt = meta && meta.data ? meta.data[i] : null;
         if (i < 0 || !pt || pt.skip || !isFinite(pt.x) || !isFinite(pt.y)) return null;
-        return { x: pt.x - S / 2, y: Math.max(pt.y - gap - S, chartArea.top - S) };
+        // au-dessus des pastilles de séance quand il y en a (dots) ; elles ne portent que sur la première courbe
+        const up = ds === 0 ? sessionDotsHeight(dots, i) : 0;
+        return { x: pt.x - S / 2, y: Math.max(pt.y - (up ? up + 1 : gap) - S, chartArea.top - S - up) };
       };
       const draw = (p, fn) => { if (!p) return; c.save(); c.translate(p.x, p.y); c.scale(k, k); fn(); c.restore(); };
       c.save();
@@ -138,7 +140,51 @@ function recordMarksPlugin(maxIdx, rmIdx, color) {
   };
 }
 
-function deloadMarksPlugin(flags, color) {
+// Pastilles A, B, C… (« 1× » pour une séance libre) à la place des points des graphiques, en vues Semaine et Mois (co-auteur : Claude).
+// groups : séances de chaque tranche ; plusieurs le même jour s'empilent vers le haut. Fond de la couleur de la courbe (fill),
+// lettre et fin contour ink. bars : dans le haut de la barre, ou au-dessus si elle est trop courte.
+const SESSION_DOT_R = 6, SESSION_DOT_STEP = 14;
+function sessionDotText(h) {
+  if (h.kind === 'libre') return '1×';
+  return SESSION_KEYS.includes(h.sessionKey || h.type) ? (h.sessionKey || h.type) : 'A';
+}
+// Place prise au-dessus du point par la pile de pastilles de la tranche i (0 sans pastille)
+function sessionDotsHeight(groups, i) {
+  const n = groups && groups[i] ? groups[i].length : 0;
+  return n ? SESSION_DOT_R + 1 + (n - 1) * SESSION_DOT_STEP : 0;
+}
+// La pile tient-elle dans la barre, avec la plume du déload en dessous ?
+function sessionDotsFit(bar, n) { return bar.base - bar.y >= n * SESSION_DOT_STEP + 22; }
+function sessionDotsPlugin(groups, { fill, ink, bars = false }) {
+  return {
+    id: 'sessionDots',
+    afterDatasetsDraw(chart) {
+      if (!groups) return;
+      const c = chart.ctx;
+      c.save();
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      chart.getDatasetMeta(0).data.forEach((pt, i) => {
+        const g = groups[i];
+        if (!g || !g.length || !pt || pt.skip || !isFinite(pt.x) || !isFinite(pt.y)) return;
+        // centre de la pastille du bas (première séance du jour)
+        const y0 = !bars ? pt.y
+          : sessionDotsFit(pt, g.length) ? pt.y + SESSION_DOT_R + 4 + (g.length - 1) * SESSION_DOT_STEP
+          : pt.y - SESSION_DOT_R - 3;
+        g.forEach((h, j) => {
+          const y = y0 - j * SESSION_DOT_STEP, txt = sessionDotText(h);
+          c.beginPath(); c.arc(pt.x, y, SESSION_DOT_R + 1, 0, 2 * Math.PI); c.fillStyle = ink; c.fill();
+          c.beginPath(); c.arc(pt.x, y, SESSION_DOT_R, 0, 2 * Math.PI); c.fillStyle = fill; c.fill();
+          c.fillStyle = ink; c.font = `700 ${txt.length > 1 ? 7.5 : 9}px 'Saira Semi Condensed', 'Figtree', system-ui, sans-serif`;
+          c.fillText(txt, pt.x, y + 0.5);
+        });
+      });
+      c.restore();
+    }
+  };
+}
+
+// dots : pastilles de séance à ne pas recouvrir ; barInk(i) : couleur de la plume posée sur la barre i (blanc sur blanc, elle ne se voyait pas)
+function deloadMarksPlugin(flags, color, { dots = null, barInk = null } = {}) {
   return {
     id: 'deloadMarks',
     afterDatasetsDraw(chart) {
@@ -146,16 +192,22 @@ function deloadMarksPlugin(flags, color) {
       const meta = chart.getDatasetMeta(0);
       if (!meta || !meta.data) return;
       const { ctx: c, chartArea } = chart;
-      const S = 14, k = S / 24, gap = 6; // 1.8.16 : 12 → 14 px
+      const gap = 6;
       const paths = DELOAD_PATHS.map(d => new Path2D(d));
       c.save();
-      c.strokeStyle = color; c.lineWidth = 1.3 / k; c.lineCap = 'round'; c.lineJoin = 'round'; // 1.8.16 : trait 2,2 → 1,3 px, le trait intérieur se distingue
+      c.lineCap = 'round'; c.lineJoin = 'round'; // 1.8.16 : trait 2,2 → 1,3 px, le trait intérieur se distingue
       meta.data.forEach((pt, i) => {
         if (!flags[i] || !pt || pt.skip || !isFinite(pt.x) || !isFinite(pt.y)) return;
         // à l'aplomb du point, en bas de la zone du graphique (ne chevauche pas la courbe) ;
         // au-dessus du point seulement si celui-ci est tout en bas
-        let y = chartArea.bottom - S - 4;
-        if (pt.y > y - gap) y = pt.y - gap - S;
+        const S = barInk ? Math.min(14, pt.width - 1) : 14, k = S / 24; // 1.8.16 : 12 → 14 px ; réduite aux barres étroites du Cardio
+        const up = sessionDotsHeight(dots, i);
+        let y = chartArea.bottom - S - 4, stroke = color;
+        if (barInk) {
+          if (sessionDotsFit(pt, dots && dots[i] ? dots[i].length : 0)) stroke = barInk(i);
+          else y = pt.y - 2 * up - gap - S; // barre trop courte : au-dessus, après les pastilles
+        } else if (pt.y > y - (up || gap)) y = pt.y - (up ? up + 3 : gap) - S;
+        c.strokeStyle = stroke; c.lineWidth = 1.3 / k;
         c.save(); c.translate(pt.x - S / 2, y); c.scale(k, k);
         paths.forEach(p => c.stroke(p));
         c.restore();
@@ -332,7 +384,7 @@ let lastUpdateCheck = 0;
 // 1.8.211 (co-auteur : Claude) : chaque écriture note la version qui l'a faite (`writtenBy`). Test et production partagent
 // le même stockage : une version plus ancienne qui trouve des données d'une version plus récente les affiche sans les
 // réécrire (ni sur l'appareil ni sur Drive), pour ne rien perdre de ce que la plus récente y a mis.
-const DATA_WRITER_VERSION = '1.8.277'; // mis à jour par tools/release.py, comme APP_VERSION de sw.js
+const DATA_WRITER_VERSION = '1.8.294'; // mis à jour par tools/release.py, comme APP_VERSION de sw.js
 let dataLockedBy = null; // version plus récente qui a écrit les données (null = écriture permise)
 function isNewerDataVersion(v) {
   if (typeof v !== 'string' || !/^\d+\.\d+\.\d+$/.test(v)) return false;
@@ -812,6 +864,31 @@ function isPerformedSet(set) {
   return w > 0 && r > 0;
 }
 
+// 1.8.284 (co-auteur : Claude) : un exercice qui bat son record pendant une séance de décharge compte comme en séance
+// normale (méta-analyse, charges proposées) ; le reste de la séance, allégé, reste ignoré.
+// Série la plus lourde d'un exercice (puis le plus de répétitions) ; au poids du corps : plus fort lest, puis répétitions
+function topSetOf(h, name) {
+  const mode = exMode(name);
+  if (mode !== 'weight' && mode !== 'bw') return null;
+  const sets = [];
+  ((h && h.exercises) || []).forEach(x => { if (!x.cardio && canonicalExerciseName(x.name || '') === name) (x.sets || []).forEach(t => { if (isPerformedSet(t)) sets.push(t); }); });
+  if (mode === 'bw') { const b = bestBodyweightSet(sets); return b ? { w: b.lest, r: b.reps } : null; }
+  return sets.reduce((b, t) => {
+    const c = { w: parseFloat(t.weight) || 0, r: Math.round(parseFloat(t.reps) || 0) };
+    return c.w > 0 && c.r > 0 && beatsTopSet(c, b) ? c : b;
+  }, null);
+}
+function beatsTopSet(a, b) { return !!a && (!b || a.w > b.w || (a.w === b.w && a.r > b.r)); }
+function compareSessions(a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.id || 0) - (b.id || 0); }
+// Record battu dans la séance h (il faut avoir déjà fait l'exercice avant)
+function beatsRecordIn(h, exName) {
+  const name = canonicalExerciseName(exName || ''), top = topSetOf(h, name);
+  if (!top) return false;
+  let best = null;
+  state.history.forEach(x => { if (x !== h && x.date && compareSessions(x, h) < 0) { const t = topSetOf(x, name); if (beatsTopSet(t, best)) best = t; } });
+  return !!best && beatsTopSet(top, best);
+}
+
 // Poids corporel le plus récent (onglet Progression), ou null
 function latestBodyWeight() {
   const w = state && Array.isArray(state.weights) ? state.weights.filter(x => (parseFloat(x.weight) || 0) > 0) : [];
@@ -1079,8 +1156,11 @@ function leaveSeance() {
 // « C'est parti » : la séance s'ouvre et son chrono démarre tout de suite (déjà lancé : il continue).
 function startSeance() {
   if (editingOriginalId !== null) clearEditState(); // 1.8.137 : jamais l'ancienne séance en cours de modification
+  const nouvelle = !seanceInProgress(); // reprise d'une séance déjà lancée : pas de rappel
   switchTab('seance');
-  if (workoutDef) startWorkoutTimer();
+  if (!workoutDef) return;
+  startWorkoutTimer();
+  if (nouvelle && montreRappels()) montreRappel(false);
 }
 
 // 1.8.137 (co-auteur : Claude) : une séance lancée par « C'est parti » continue quand le téléphone recharge l'app
@@ -1136,12 +1216,13 @@ async function maybeExplainPersist() {
   persistExplainPending = false;
   try { localStorage.setItem(PERSIST_SEEN_KEY, '1'); } catch (e) {}
   await askSheet({ tone: 'info', title: 'Garder tes séances sur ce téléphone',
-    text: "Firefox va te demander d'« autoriser jeepalexander.github.io à conserver des données dans le stockage persistant ».\n\nCette formulation hasardeuse ne signifie pas que le site va enregistrer quelque chose. Elle signifie que cette application sera autorisée à mémoriser dans TON téléphone les données que tu saisis au cours de tes séances, pour éviter qu'elles ne se perdent si ton navigateur est saturé et décide de les purger. Elles sont ainsi protégées : n'hésite donc pas à autoriser !\n\nPar ailleurs, il est fortement recommandé de lier ton compte Google Drive dans les Réglages pour des sauvegardes automatiques.",
+    text: "Firefox va te demander d'« autoriser " + location.hostname + " à conserver des données dans le stockage persistant ».\n\nCette formulation hasardeuse ne signifie pas que le site va enregistrer quelque chose. Elle signifie que cette application sera autorisée à mémoriser dans TON téléphone les données que tu saisis au cours de tes séances, pour éviter qu'elles ne se perdent si ton navigateur est saturé et décide de les purger. Elles sont ainsi protégées : n'hésite donc pas à autoriser !\n\nPar ailleurs, il est fortement recommandé de lier ton compte Google Drive dans les Réglages pour des sauvegardes automatiques.",
     ok: "J'ai compris" });
   try { await navigator.storage.persist(); } catch (e) {}
 }
 
 async function initApp() {
+  if (await demenagementArrivee()) return; // 1.8.280 : carnet venu de l'ancienne adresse, la page se recharge
   if (!document.body.dataset.tab) document.body.dataset.tab = 'programme';
   requestPersistentStorage();
   initDefaultWallpaper();
@@ -1246,6 +1327,7 @@ async function initApp() {
 
   // Ajout de la vérification du déload au chargement
   displayDeloadNotificationIfNeeded();
+  if (!driveReturn) demenagementMontrer(); // 1.8.280 : message de déménagement, ou carnet arrivé
   receiveProgramFromLocation(); // 1.7.52 : app ouverte par le lien d'un programme partagé
   setTimeout(() => { if (typeof offerStateRecovery === 'function') offerStateRecovery(); }, 2500); // 1.8.193 : données mises de côté
   if (dataLockedBy) setTimeout(showDataLocked, 800); // 1.8.211

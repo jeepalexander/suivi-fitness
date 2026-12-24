@@ -8,6 +8,150 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.294] - 2026-12-24
+### Nouveautés (co-auteur : Claude Sonnet 5.6)
+- Phrases de nouveautés de la production, relues par elle ; celle du bouton « Dézoomer » (1.8.262) est déplacée ici pour être vue.
+- Règles de confidentialité : date de mise à jour.
+
+---
+
+## [1.8.293] - 2026-12-24
+### Progression (co-auteur : Claude Sonnet 5.6)
+- Le graphique violet glisse vers le passé, comme les courbes par exercice ; le titre et la tendance restent ceux de la période en cours.
+- Les graphiques se redessinent quand leur largeur change (le « 31 » ne tombe plus sur les unités).
+- La bande de palier d'un exercice suit le programme choisi, comme la liste « Paliers détectés ».
+
+---
+
+## [1.8.292] - 2026-12-24
+### Séance (co-auteur : Claude Sonnet 5.6)
+- Feuille « Remplacer » (en séance et dans « Avec notre aide ») : flèche en bout de chaque ligne
+- Ombre sous le titre de cette feuille, comme sous l'en-tête de Séance
+
+---
+
+## [1.8.291] - 2026-12-24
+### Style (co-auteur : Claude Sonnet 5.6)
+- Plus d'ascenseur visible sur les bords des écrans et des fenêtres ; le défilement au doigt ne change pas.
+
+---
+
+## [1.8.290] - 2026-12-24
+### « Avec notre aide » (co-auteur : Claude Sonnet 5.6)
+- « Autre organisation » : ta proposition actuelle est à part dans un encadré, sans coche, puis « Changer pour » avec les autres
+
+---
+
+## [1.8.289] - 2026-12-24
+### Séance (co-auteur : Claude Sonnet 5.6)
+- Gainage et exercices chronométrés : quand le chrono va au bout (les deux côtés s’il y en a), la série est validée d’office ; arrêté avant la fin, elle reste à cocher
+
+---
+
+## [1.8.288] - 2026-12-24
+### « Avec notre aide » (co-auteur : Claude Sonnet 5.6)
+- « Autre organisation » remplace « Autre chose » : une liste des autres répartitions possibles selon le nombre de séances ; rien ne change tant qu’on n’en touche pas une
+- Le remplacement d’un exercice ne change pas
+
+---
+
+## [1.8.287] - 2026-12-24
+### Progression (co-auteur : Claude Sonnet 5.6)
+- Progression : les courbes vont d'un bord à l'autre de l'écran, sans bloc de couleur, avec les graduations à droite dans le graphique ; dégradé sous la courbe, ambre pour la durée en Cardio ; le dernier jour du mois s'arrête avant les chiffres.
+- Méta-analyse : courbe « Force globale » d'un bord à l'autre, point au départ, toute l'histoire sur un écran.
+
+---
+
+## [1.8.286] - 2026-12-23
+### Compteur d'usagers (co-auteur : Claude Sonnet 5.6)
+- Compteur relié (`https://compteur.jeepalex.workers.dev/`) : le « +1 » mensuel part désormais, seulement depuis la vraie adresse de l'app ; la version de test et les essais en local n'envoient rien.
+
+---
+
+## [1.8.285] - 2026-12-23
+### Séance (co-auteur : Claude Opus 5.6)
+- Remplacer un exercice pour la séance du jour : en séance, l'appui sur la vignette propose « Voir la fiche » ou « Remplacer l'exercice » ; « Remettre « … » » pour revenir à l'exercice prévu. Les séries déjà validées restent sur l'exercice prévu. Le programme enregistré ne change pas (`js/seance_jour.js`)
+- Ajouter un exercice pour la séance du jour : bouton « Ajouter un exercice » en bas de la séance, « Retirer de la séance » sur la vignette d'un exercice ajouté
+- Saisie rapide : la charge modifiée n'est recopiée que sur les séries suivantes, non cochées, qui avaient la même (60, 60, 60 → 65, 65, 65 ; 60, 80, 90 → 65, 80, 90) ; la charge recopiée reste grise tant qu'elle n'est ni modifiée ni validée
+- Bouton de pause caché jusqu'à la première série validée
+- « Série » et les numéros de série centrés sous l'image de l'exercice
+- Ombre sous l'encart du haut raccourcie (21 px au lieu de 44, comme Progression)
+### Rappels pour la montre (co-auteur : Claude Opus 5.6)
+- Un volet au début de la séance (démarrer le suivi) et un à la fin (l'arrêter), à la place de la phrase fixe en bas de la séance
+- Réglages : carte « Rappels pour la montre » (Affichés / Masqués), masqués par défaut
+### Avec notre aide (co-auteur : Claude Opus 5.6)
+- « Autre chose » : une autre proposition, en commençant par les exercices les moins vus, avec une flèche pour revenir à la précédente
+- Remplacer un exercice de la proposition (« Même mouvement » ou « Même zone »)
+- À 6 séances par semaine, les séances D, E, F ont d'autres exercices que A, B, C (sauf en force) ; les 85 exercices du catalogue peuvent maintenant être proposés en salle complète
+### Progression (co-auteur : Claude Opus 5.6)
+- Semaine et Mois : pastilles A à F (« 1× » pour une séance libre) à la place des points, sur le graphique violet, les courbes par exercice et le Suivi cardio ; empilées quand il y a deux séances le même jour
+- Repère de décharge visible aussi en Semaine
+- Graphique violet en Cardio : « km » et « min » sous le 0 des deux axes
+### Présentation (co-auteur : Claude Opus 5.6)
+- Nom de l'app plus petit en haut des pages (9 px au lieu de 13) ; titres, flèches de retour et phrase d'accueil remontés, à la même hauteur sur toutes les pages
+- Programmes : espace réduit avant « En mémoire » (21 px au lieu de 34)
+
+---
+
+## [1.8.284] - 2026-12-22
+### Méta-analyse (co-auteur : Claude Opus 5.6)
+- Séance de décharge : un exercice qui bat son record (charge, ou répétitions à cette charge) compte désormais, dans la méta-analyse comme dans les charges proposées à la séance suivante ; les exercices allégés restent ignorés
+- Palier : une semaine pas encore finie, ou qui contient une séance de décharge, n'est plus jugée ; elle prolonge la phase en cours
+- « Ton parcours » : une reprise s'appelle « Redécollage » pendant 3 semaines, puis « Ascension »
+- Nouvelle section « Ta force », avant « À ce rythme… » : jusqu'à 3 exercices dont la force estimée a gagné au moins 10 % en 2 semaines ; rien ne s'affiche sans gain notable
+- L'encart « Vitesse » s'appelle « Progression »
+
+---
+
+## [1.8.283] - 2026-12-22
+### Réglages (co-auteur : Claude Opus 5.6)
+- Carte « Compteur d'usagers » : « , mais c'est utile pour me motiver ! » ajouté à la fin du texte, en français et en anglais.
+
+---
+
+## [1.8.282] - 2026-12-22
+### Compteur d'usagers (co-auteur : Claude Opus 5.6)
+- Compteur anonyme : à la 1re séance validée du mois, l'app enverra un « +1 » vide, sans identifiant ni contenu du carnet. Le téléphone retient seulement le mois déjà compté. **Pas encore relié** (`COMPTEUR_URL` vide dans `js/compteur.js`) : rien n'est envoyé pour l'instant.
+- Réglages : carte « Compteur d'usagers » (Participer / Refuser).
+- Sans réseau ou compteur en panne, rien ne change dans l'app ; nouvel essai aux ouvertures suivantes du même mois. La version de test n'envoie jamais rien, et un téléphone qui l'a ouverte n'est pas compté.
+- Mini-programme du compteur et mise en place : `tools/compteur/`.
+### Textes (co-auteur : Claude Opus 5.6)
+- Règles de confidentialité, présentation, accueil et carte de soutien mis à jour, en français et en anglais, d'après les textes validés.
+### Tests (co-auteur : Claude Opus 5.6)
+- `test_compteur.py`.
+
+---
+
+## [1.8.281] - 2026-12-22
+### Icône (co-auteur : Claude Opus 5.6)
+- L'app garde son icône d'origine jusqu'à la migration : retour de l'ancienne sur la version de test. La nouvelle icône et ses versions maskable sont rangées dans `icons/nouvelle/`, réservées à app.moncarnetdesalle.fr (`tools/assembler_site.py --nouvelle`).
+
+---
+
+## [1.8.280] - 2026-12-22
+### Déménagement (co-auteur : Claude Opus 5.6)
+- Message de déménagement vers app.moncarnetdesalle.fr, d'après la maquette validée : cinq écrans avec l'ancienne icône qui pointe vers la nouvelle, à chaque ouverture de l'ancienne app jusqu'à « Oui, tout y est », jamais pendant une séance. **Masqué pour l'instant** (`DEMENAGEMENT = 'non'` dans `js/demenagement.js`).
+- « Déménager mon carnet » ouvre la nouvelle adresse avec le carnet et les réglages, sans passer par un serveur ; sur iPhone, par le fichier de sauvegarde. Un carnet différent déjà présent n'est jamais remplacé.
+- L'ancienne adresse gardera l'ancienne icône ; `tools/assembler_site.py --nouvelle` prépare le site de la nouvelle.
+- Test `test_demenagement.py`.
+
+---
+
+## [1.8.279] - 2026-12-22
+### Adresse de l'app (co-auteur : Claude Opus 5.6)
+- Préparation du passage à app.moncarnetdesalle.fr : l'adresse des affiches de record, le lien joint au partage et le message de Firefox sur le stockage viennent de la page ouverte, au lieu d'être écrits en dur. Rien ne change à l'adresse actuelle.
+- Test `test_nouvelle_adresse.py` : les deux adresses, et un carnet sauvegardé à l'ancienne puis restauré à la nouvelle.
+
+---
+
+## [1.8.278] - 2026-12-22
+### Icônes (co-auteur : Vibe Code (Mistral))
+- Nouvelle icône : disque de 10 kg courbé avec câble orange, sur fond clair (remplace le disque rouillé).
+- Icônes **maskable** 192 et 512 ajoutées : contenu dans la zone de sécurité 80 %, fond étendu aux bords (exigence PWABuilder/Play Store).
+- `manifest.json` : entrées `purpose: maskable` ; `apple-touch-icon.png` mis à jour (iOS). Sources dans `icons/source/`.
+
+---
+
 ## [1.8.277] - 2026-12-21
 ### Outils (co-auteur : Vibe Code (Mistral))
 - release.py : « --production » passe désormais par une pull request dev -> main (main est protégée : plus de push direct), attend le check « tests », fusionne, puis crée la GitHub Release v<version> avec l'entrée du CHANGELOG.

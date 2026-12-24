@@ -3,7 +3,8 @@
 
 // Chrono des exercices tenus (1.8.202, co-auteur : Claude) : planche, gainage latéral, corde à sauter et exercices
 // saisis en « Durée ». La gélule de la série porte « Démarrer » tant qu'aucun temps n'est inscrit. Plein écran :
-// décompte de 3 s, durée réglable, son et vibration, 2e côté, temps reporté dans la série (jamais validée d'office).
+// décompte de 3 s, durée réglable, son et vibration, 2e côté, temps reporté dans la série. Un chrono mené au bout (les deux côtés s'il y en a) valide la série
+// (sa demande) ; arrêté avant, la série reste à cocher.
 // Un temps déjà inscrit se touche : volet « Refaire / Corriger le temps / Fermer ».
 
 const HOLD_STEPS = [10, 15, 30, 60];
@@ -137,7 +138,10 @@ function holdFinish() {
   holdReport(hold.duration);
   holdSound(880, 3, 0.15, [200, 100, 200]);
   if (hold.side < hold.sides) { hold.first = hold.duration; hold.phase = 'sideDone'; }
-  else hold.phase = 'finished';
+  else {
+    hold.phase = 'finished';
+    if (!hold.row.classList.contains('done')) toggleSetDone(hold.row.querySelector('.btn-check-set'));
+  }
   holdRender();
 }
 function holdPaintTime() {
