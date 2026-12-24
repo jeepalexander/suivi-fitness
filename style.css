@@ -48,7 +48,9 @@
   --primary: #111114;
   --primary-strong: #131316;   /* fond des boutons */
   --on-strong: #FFFFFF;        /* texte posé sur --primary-strong */
-  --hero-bg: radial-gradient(80% 70% at 100% 0%, rgba(217, 70, 239, 0.55) 0%, rgba(217, 70, 239, 0) 60%), linear-gradient(160deg, #5B3FF0 0%, #3730E3 55%, #1F1A8F 100%);   /* 1.7.29 : indigo profond, reflet magenta */   /* bloc de progression : identique dans les deux thèmes */
+  --hero-line: #3730E3;        /* courbe « Volume cumulé » : indigo (plus clair en sombre) */
+  --hero-glow: #C040F0;        /* reflet magenta en haut de son dégradé */
+  --hero-trend: #B45309;       /* tendance et durée : ambre */
 
   /* Rouge d'action */
   --accent: #E5392B;
@@ -139,9 +141,6 @@
 
   /* 1.7.31 — couleurs jusque-là écrites en dur dans les règles (mêmes valeurs, désormais nommées) */
   --on-color: #FFFFFF;                       /* texte et icônes sur une couleur pleine (pastilles, rouge, danger, sable foncé) */
-  --hero-ink: #3730E3;                       /* texte de la puce active sur la tuile de progression (identique en sombre) */
-  --hero-chip: rgba(255, 255, 255, 0.16);    /* puces et bascule au repos sur la tuile de progression */
-  --hero-axis: rgba(255, 255, 255, 0.8);     /* graduations sur la tuile de progression */
   --warn-icon: #92400E;  --warn-icon-bg: #FDF0DC;   /* volet d'attention, « À compléter » */
   --info: #1B6FD8;       --info-icon-bg: #E3EEFB;   /* message d'information */
   --record: #B45309;                         /* coupe « Nouveau record » */
@@ -164,6 +163,7 @@
 
 /* Thème sombre : noir profond, encre blanc cassé */
 :root[data-theme="dark"] {
+  --hero-line: #8F86FF; --hero-trend: #F6C26B;
   --trophy: #F2C14E;                         /* 1.7.67 : trophées, plus clair sur fond sombre */
   --trophy-stem: rgba(242, 193, 78, 0.35);
   color-scheme: dark;
@@ -634,23 +634,24 @@ button.ed-add { background: none; color: var(--text); text-shadow: 0 1px 2px rgb
    ============================================ */
 .progress-analysis { display: flex; flex-direction: column; }
 
-/* Bloc héros indigo */
-.hero-card { position: relative; margin-bottom: 34px; padding: 21px 21px 13px; background: var(--hero-bg); color: var(--on-color); border-radius: 34px; box-shadow: var(--sh-card); }
-.hero-card .hero-label { color: var(--on-color); margin-top: 0; margin-bottom: 0; } /* 1.8.170 : titre et « Tendance » rapprochés */
+/* Bloc « Volume cumulé » : sur le fond de la page, courbe d'un bord à l'autre de l'écran */
+.hero-card { position: relative; margin: 0 calc(-1 * var(--gutter)) 34px; padding: 0 var(--gutter); color: var(--text); }
+.hero-card .hero-label { color: var(--text); margin-top: 0; margin-bottom: 0; } /* 1.8.170 : titre et « Tendance » rapprochés */
 .hero-modes { margin-bottom: 13px; } /* 1.8.150 : gélules Poids / Cardio */
 .hero-unit { font-size: 28px; letter-spacing: 0; } /* 1.8.150 : titre du bloc au format des autres titres (analysis-section-title), en blanc sur l'indigo */
 .hero-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 13px; margin: -4px 0 8px; }
 .hero-index { font-family: var(--font-display); font-weight: 700; font-size: 72px; line-height: 1.05; letter-spacing: -0.02em; }
 /* 1.8.170 : en mode Poids, « Tendance : » (17 px) puis flèche et % en ambre (44 px, une taille sous les 72 px) ; sans donnée : texte de 17 px */
-.hero-trend-label { font-family: var(--font-display); font-size: 22px; font-weight: 700; color: #fbbf24; } /* même taille que le titre du bloc */
-.hero-index.trend { font-size: 22px; color: #fbbf24; } /* même taille que le chiffre du titre */
-.hero-index.plain { color: #fbbf24; font-size: 22px; letter-spacing: 0; line-height: 1.2; } /* 1.8.172 : « Durée totale : … » en Cardio */
-.hero-index.trend-none { color: #B0B0B8; font-size: 17px; font-weight: 600; letter-spacing: 0; line-height: 1.2; }
+.hero-trend-label { font-family: var(--font-display); font-size: 22px; font-weight: 700; color: var(--hero-trend); } /* même taille que le titre du bloc */
+.hero-index.trend { font-size: 22px; color: var(--hero-trend); } /* même taille que le chiffre du titre */
+.hero-index.plain { color: var(--hero-trend); font-size: 22px; letter-spacing: 0; line-height: 1.2; } /* 1.8.172 : « Durée totale : … » en Cardio */
+.hero-index.trend-none { color: var(--text-muted); font-size: 17px; font-weight: 600; letter-spacing: 0; line-height: 1.2; }
 /* Variation vs mois précédent : simple texte (sans fond, pour ne pas ressembler à un bouton), rapproché du chiffre */
 .hero-pill { background: none; padding: 0; margin-top: -8px; font-size: 15px; font-weight: 600; opacity: 0.95; }
-.hero-card .filter-btn { padding: 8px 13px; background: var(--hero-chip); color: var(--on-color); box-shadow: none; }
-.hero-card .filter-btn.active { background: var(--on-color); color: var(--hero-ink); box-shadow: none; }
-.hero-chart { position: relative; margin-top: 13px; }
+.hero-card .filter-btn { padding: 8px 13px; background: var(--fill); color: var(--text-muted); box-shadow: none; }
+:root[data-theme="dark"] .hero-card .filter-btn { background: var(--soft); color: var(--text); }
+.hero-card .filter-btn.active, :root[data-theme="dark"] .hero-card .filter-btn.active { background: #3730E3; color: var(--on-color); box-shadow: none; }
+.hero-chart { position: relative; margin: 13px calc(-1 * var(--gutter)) 0; }
 
 /* 4 derniers mois : barres horizontales */
 .bar-list { display: flex; flex-direction: column; gap: 13px; }
@@ -800,16 +801,17 @@ button.ed-add { background: none; color: var(--text); text-shadow: 0 1px 2px rgb
 .toast strong { display: block; margin-bottom: 5px; font-size: 17px; }
 
 /* Progression globale : bascule « par jour » et défilement horizontal */
-.hero-scroll { position: relative; }
-.hero-scroll.scrollable { margin-left: 48px; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; overscroll-behavior-x: contain; }
+.hero-scroll { position: relative; z-index: 1; }
+.hero-scroll.scrollable { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; overscroll-behavior-x: contain; }
 .hero-scroll.scrollable::-webkit-scrollbar { display: none; }
 .hero-scroll-inner { position: relative; height: 210px; }
 .hero-scroll-inner canvas { display: block; }
 
 /* Axe vertical fixe (vue par jour) : colonne à gauche qui ne défile pas */
-.hero-yaxis { display: none; position: absolute; left: 0; top: 0; width: 44px; height: 210px; pointer-events: none; z-index: var(--z-raised); }
+.hero-yaxis { display: none; position: absolute; right: 0; top: 0; height: 210px; pointer-events: none; }
 .hero-yaxis.on { display: block; }
-.hero-yaxis span { position: absolute; right: 8px; transform: translateY(-50%); font-size: 13px; color: var(--hero-axis); font-variant-numeric: tabular-nums; }
+.hero-yaxis span { position: absolute; right: 13px; transform: translateY(calc(-100% - 2px)); white-space: nowrap; font-size: 12px; color: var(--text-muted); text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg); font-variant-numeric: tabular-nums; }
+.hero-card.cardio .hero-yaxis span { right: 44px; }   /* Cardio : km, puis les minutes au bord */
 
 .btn.btn-danger-text { color: var(--danger); font-weight: 600; }
 
@@ -1859,14 +1861,16 @@ body[data-tab="progression"] header::after { height: 21px; } /* ombre raccourcie
 .reg-remaining-n { font-family: var(--font-display); font-weight: 700; color: var(--text); }
 
 /* 1.8.148 : graphiques clairs (exercice, cardio, poids) à la période choisie : défilement vers le passé, axe vertical fixe */
-.pc { position: relative; }
-.pc-scroll.scrollable { margin-left: 48px; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; overscroll-behavior-x: contain; }
+.card:has(> .pc), .meta-hero { margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }   /* cartes à graphique : toute la largeur */
+.pc { position: relative; margin-inline: calc(-1 * var(--gutter)); }
+.pc-scroll { position: relative; z-index: 1; }
+.pc-scroll.scrollable { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; overscroll-behavior-x: contain; }
 .pc-scroll.scrollable::-webkit-scrollbar { display: none; }
 .pc-scroll-inner { position: relative; height: var(--pc-h, 180px); }
 .pc-scroll-inner canvas { display: block; }
-.pc-yaxis { display: none; position: absolute; left: 0; top: 0; width: 44px; height: var(--pc-h, 180px); pointer-events: none; z-index: var(--z-raised); }
+.pc-yaxis { display: none; position: absolute; right: 0; top: 0; height: var(--pc-h, 180px); pointer-events: none; }
 .pc-yaxis.on { display: block; }
-.pc-yaxis span { position: absolute; right: 8px; transform: translateY(-50%); font-size: 12px; color: var(--chart-tick); font-variant-numeric: tabular-nums; }
+.pc-yaxis span { position: absolute; right: 13px; transform: translateY(calc(-100% - 2px)); white-space: nowrap; font-size: 12px; color: var(--text-muted); text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg); font-variant-numeric: tabular-nums; }
 
 /* 1.8.152 : le choix du programme reste collé sous le filtre de période (même barre) */
 .period-bar .stats-scope { margin: 8px 0 0; }
@@ -1996,11 +2000,13 @@ body.meta-on[data-tab="progression"] #tab-progression > :not(#meta-view) { displ
 body:not(.meta-on) #meta-view, body:not([data-tab="progression"]) #meta-view { display: none; }
 body.meta-on[data-tab="progression"] #period-bar .seg-group { display: none; }   /* pas de période : tout depuis la 1re séance */
 .meta-hero-sub { margin: -8px 0 0; font-size: 15px; color: var(--text-muted); }
-.meta-chart { display: block; margin: 10px 0 0; overflow: visible; }
+.meta-chart { display: block; margin: 10px calc(-1 * var(--gutter)) 0; max-width: none; overflow: visible; }
 .meta-chart .mg { stroke: var(--chart-grid); stroke-width: 1; }
-.meta-chart .mt { fill: var(--chart-tick); font-size: 12px; font-family: var(--font-body, inherit); }
-.meta-chart .ma.up { fill: color-mix(in srgb, var(--success) 18%, transparent); }
-.meta-chart .ma.flat { fill: color-mix(in srgb, #F6C26B 45%, transparent); }
+.meta-chart .mt { fill: var(--chart-tick); font-size: 12px; font-family: var(--font-body, inherit); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
+.meta-chart .ma.up { fill: url(#mg-up); }
+.meta-chart .ma.flat { fill: url(#mg-flat); }
+.meta-chart .s-up { stop-color: var(--success); }
+.meta-chart .s-flat { stop-color: #E0A33A; }
 .meta-chart .ml { fill: none; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
 .meta-chart .ml.up { stroke: var(--success); } .meta-chart .ml.flat { stroke: #E0A33A; }
 .meta-chart .md.up { fill: var(--success); } .meta-chart .md.flat { fill: #E0A33A; }

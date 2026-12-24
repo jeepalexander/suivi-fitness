@@ -8,6 +8,13 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.287] - 2026-12-24
+### Progression (co-auteur : Claude Sonnet 5.6)
+- Progression : les courbes vont d'un bord à l'autre de l'écran, sans bloc de couleur, avec les graduations à droite dans le graphique ; dégradé sous la courbe, ambre pour la durée en Cardio ; le dernier jour du mois s'arrête avant les chiffres.
+- Méta-analyse : courbe « Force globale » d'un bord à l'autre, point au départ, toute l'histoire sur un écran.
+
+---
+
 ## [1.8.286] - 2026-12-23
 ### Compteur d'usagers (co-auteur : Claude Sonnet 5.6)
 - Compteur relié (`https://compteur.jeepalex.workers.dev/`) : le « +1 » mensuel part désormais, seulement depuis la vraie adresse de l'app ; la version de test et les essais en local n'envoient rien.

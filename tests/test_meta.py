@@ -75,7 +75,7 @@ with Srv() as url, sync_playwright() as p:
             t = pg.evaluate("(()=>({s:JSON.parse(localStorage.getItem('h49_state')).cardioTests,txt:document.querySelector('.meta-test').textContent}))()")
             ok(f'{tag} test de 12 min enregistré et jugé pour l’âge', len(t['s']) == 1 and t['s'][0]['m'] == 2150 and 'Au-dessus de la moyenne' in t['txt'], t)
             pg.set_viewport_size({'width': w, 'height': 5000}); pg.evaluate("renderMeta()"); pg.wait_for_timeout(300)
-            over = pg.evaluate("(()=>{const v=document.getElementById('meta-view').getBoundingClientRect();return [...document.querySelectorAll('#meta-view *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.right>v.right+1||r.left<v.left-1)}).map(e=>e.className.baseVal!==undefined?e.className.baseVal:e.className).slice(0,5)})()")
+            over = pg.evaluate("(()=>{const v=document.getElementById('meta-view').getBoundingClientRect();return [...document.querySelectorAll('#meta-view *')].filter(e=>{const r=e.getBoundingClientRect();if(e.closest('.meta-hero')){return r.width&&(r.right>innerWidth+1||r.left<-1)}return r.width&&(r.right>v.right+1||r.left<v.left-1)}).map(e=>e.className.baseVal!==undefined?e.className.baseVal:e.className).slice(0,5)})()")
             ok(f'{tag} rien ne déborde', not over, over)
             if w == 390:
                 pg.screenshot(path=os.path.join(SHOTS, f'meta-{scheme}.png'), full_page=True)
