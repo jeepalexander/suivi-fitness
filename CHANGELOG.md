@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.297] - 2026-12-25
+### Réglages (co-auteur : Claude Sonnet 5.6)
+- « Offrir un café » (Réglages) : nouvelle adresse buymeacoffee.com/jpalex.
+
+---
+
 ## [1.8.296] - 2026-12-25
 ### Icône (co-auteur : Claude Sonnet 5.6)
 - Écran « Bienvenue » : image à part (`icons/bienvenue.webp`). Sur la future adresse (et l'essai Cloudflare), la nouvelle icône s'y affiche sans fond blanc (`icons/nouvelle/bienvenue.webp`) ; les icônes du téléphone ne changent pas. Rien de visible à l'adresse actuelle.
