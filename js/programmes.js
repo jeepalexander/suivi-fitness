@@ -85,7 +85,7 @@ function welcomeHtml() {
   return `
     <section class="wel">
       <div class="wel-scroll">
-        <img class="wel-icon" src="icons/icon-512.png" alt="">
+        <img class="wel-icon" src="icons/bienvenue.webp" alt="">
         <h1 class="onb-title"><span class="onb-hello">Bienvenue dans</span><span class="onb-app">Mon Carnet de Salle</span></h1>
         <ul class="wel-list">${WELCOME_ITEMS.map(([t, d]) => `<li><b>${t}</b><span>${d}</span></li>`).join('')}</ul>
       </div>

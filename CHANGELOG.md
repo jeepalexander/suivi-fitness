@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.296] - 2026-12-25
+### Icône (co-auteur : Claude Sonnet 5.6)
+- Écran « Bienvenue » : image à part (`icons/bienvenue.webp`). Sur la future adresse (et l'essai Cloudflare), la nouvelle icône s'y affiche sans fond blanc (`icons/nouvelle/bienvenue.webp`) ; les icônes du téléphone ne changent pas. Rien de visible à l'adresse actuelle.
+
+---
+
 ## [1.8.295] - 2026-12-25
 ### Programmes (co-auteur : Claude Sonnet 5.6)
 - Tuiles de l'écran Programmes, nouveau réglage fait par elle : tuile active à 60 % en clair et 40 % en sombre (flou 4 px), tuiles « En mémoire » à 70 % sans flou.

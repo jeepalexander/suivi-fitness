@@ -384,7 +384,7 @@ let lastUpdateCheck = 0;
 // 1.8.211 (co-auteur : Claude) : chaque écriture note la version qui l'a faite (`writtenBy`). Test et production partagent
 // le même stockage : une version plus ancienne qui trouve des données d'une version plus récente les affiche sans les
 // réécrire (ni sur l'appareil ni sur Drive), pour ne rien perdre de ce que la plus récente y a mis.
-const DATA_WRITER_VERSION = '1.8.295'; // mis à jour par tools/release.py, comme APP_VERSION de sw.js
+const DATA_WRITER_VERSION = '1.8.296'; // mis à jour par tools/release.py, comme APP_VERSION de sw.js
 let dataLockedBy = null; // version plus récente qui a écrit les données (null = écriture permise)
 function isNewerDataVersion(v) {
   if (typeof v !== 'string' || !/^\d+\.\d+\.\d+$/.test(v)) return false;
