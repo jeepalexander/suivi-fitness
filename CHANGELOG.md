@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.297] - 2026-12-25
+### Réglages (co-auteur : Claude Sonnet 5.6)
+- « Offrir un café » (Réglages) : nouvelle adresse buymeacoffee.com/jpalex.
+
+---
+
 ## [1.8.294] - 2026-12-24
 ### Nouveautés (co-auteur : Claude Sonnet 5.6)
 - Phrases de nouveautés de la production, relues par elle ; celle du bouton « Dézoomer » (1.8.262) est déplacée ici pour être vue.

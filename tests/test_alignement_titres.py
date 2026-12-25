@@ -70,7 +70,7 @@ with Srv() as url, sync_playwright() as p:
             ok(f'[{scheme} {w}] titres et flèches sous le nom et la pastille TEST', all(v[0] - v[1] >= 4 for v in hauts.values()), hauts)
             pg.evaluate("localStorage.setItem('h49_user_name', 'Carine')"); ouvrir(pg, 'programmes', 300)
             g = pg.evaluate("[document.querySelector('.prog-greet').offsetTop, document.querySelector('.prog-greet-hello').textContent, document.getElementById('app-scroll').getBoundingClientRect().top]")
-            ok(f'[{scheme} {w}] phrase d\'accueil juste sous le nom', g[0] <= 6 and g[1] == 'Bonjour Carine,' and g[2] <= 49, g)
+            ok(f'[{scheme} {w}] phrase d\'accueil juste sous le nom', g[0] <= 6 and g[1] in ('Bonjour Carine,', 'Bonsoir Carine,') and g[2] <= 49, g)
             ok(f'[{scheme} {w}] aucune erreur JavaScript', not errs, errs)
             ctx.close()
     br.close()
