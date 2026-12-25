@@ -9,7 +9,7 @@ Usage : python3 tools/assembler_site.py <dossier main> <dossier dev> <dossier si
 """
 import json, os, shutil, sys
 
-IGNORE = shutil.ignore_patterns('.git', '.github', 'tests', 'tools', 'docs', 'CLAUDE.md', '__pycache__', '*.pyc', '.gitignore')
+IGNORE = shutil.ignore_patterns('.git', '.github', 'tests', 'tools', 'docs', 'CLAUDE.md', 'wrangler.jsonc', '__pycache__', '*.pyc', '.gitignore')
 
 
 def copy(src, dst):
@@ -41,6 +41,9 @@ def main(prod, test, site, option=''):
     if option == '--nouvelle':
         nouvelle_icone(site)
         nouvelle_icone(os.path.join(site, 'dev'))
+        # Cloudflare avec html_handling "none" : il faut dire quel fichier répond aux adresses de dossier
+        with open(os.path.join(site, '_redirects'), 'w', encoding='utf-8') as f:
+            f.write('/ /index.html 200\n/dev/ /dev/index.html 200\n/dev /dev/ 301\n')
     for d in (site, os.path.join(site, 'dev')):
         shutil.rmtree(os.path.join(d, 'icons', 'nouvelle'), ignore_errors=True)
     man = os.path.join(site, 'dev', 'manifest.json')

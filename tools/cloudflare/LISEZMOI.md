@@ -1,0 +1,14 @@
+# Publication sur Cloudflare (essai)
+
+Réglages du Worker (tableau de bord Cloudflare, connecté au dépôt GitHub) :
+
+| Réglage | Valeur |
+|---|---|
+| Nom | `mon-carnet-de-salle` (le même que dans `wrangler.jsonc`) |
+| Branche de production | `dev` pendant l'essai |
+| Commande de build | `sh tools/cloudflare/construire.sh` |
+| Commande de déploiement | `npx wrangler deploy` |
+| Builds des autres branches | désactivés |
+
+Le script reprend `main` (racine) et `dev` (dossier `dev/`) sur GitHub. Un envoi sur `main` seul ne relance
+rien tant que la branche de production est `dev`.

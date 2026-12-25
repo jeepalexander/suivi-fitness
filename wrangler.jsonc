@@ -1,0 +1,10 @@
+{
+  // Essai sur Cloudflare (co-auteur : Claude) : site statique assemblé par tools/cloudflare/construire.sh
+  // (production à la racine, version de test dans dev/). Voir tools/cloudflare/LISEZMOI.md.
+  "name": "mon-carnet-de-salle",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // "none" : sinon Cloudflare redirige /index.html vers /, et l'app (start_url ./index.html) ne s'ouvre plus
+  "assets": { "directory": "./site", "html_handling": "none" }
+}
