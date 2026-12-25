@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.299] - 2026-12-25
+### Sauvegarde (co-auteur : Claude Sonnet 5.6)
+- À app.moncarnetdesalle.fr, juste après la connexion à Google Drive, un appareil sans aucune séance se voit proposer de reprendre la sauvegarde la plus récente.
+
+---
+
 ## [1.8.298] - 2026-12-25
 ### Sauvegarde (co-auteur : Claude Sonnet 5.6)
 - À app.moncarnetdesalle.fr seulement : les sauvegardes Google Drive vont dans un espace réservé à l'application (`drive.appdata`) ; les 5 dernières et la copie de la semaine du dossier « MON CARNET DE SALLE » y sont recopiées à la première connexion, sans rien effacer.

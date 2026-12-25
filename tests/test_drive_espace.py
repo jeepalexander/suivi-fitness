@@ -119,6 +119,7 @@ with sync_playwright() as p:
     ok('ancienne adresse : autorisation inchangée', autorisation(pg) == ([FICHIER], 'true'), autorisation(pg))
     ok('ancienne adresse : texte inchangé', 'dossier « MON CARNET DE SALLE »' in pg.evaluate("document.getElementById('drive-hint').textContent"))
     etat = pg.evaluate("JSON.stringify(state)")
+    n_seances = len(json.loads(etat)['history'])
     ctx.close()
 
     d = Drive(); dossier_visible(d, etat)
@@ -176,6 +177,18 @@ with sync_playwright() as p:
     jeton(pg, APPDATA + ' ' + FICHIER)
     r = pg.evaluate("async () => (await syncDriveBackup()).reason")
     ok('téléphone vide : sauvegardes protégées', r == 'conflict' and sorted(d.files) == avant, r)
+    vus, reponse = [], [False]
+    pg.on('dialog', lambda x: (vus.append(x.message), x.accept() if reponse[0] or x.type == 'alert' else x.dismiss()))
+    pg.wait_for_timeout(500)
+    ok('sans connexion demandée : rien n’est proposé', not vus, vus)
+    pg.evaluate("async () => { driveOfferPending = true; await offerDriveRecovery(); }")
+    ok('après connexion : proposition, « Plus tard » ne touche à rien',
+       len(vus) == 1 and vus[0].startswith('Retrouver tes 62 séances ?'.replace('62', str(n_seances))) and pg.evaluate("state.history.length") == 0, vus)
+    reponse[0] = True; vus.clear()
+    pg.evaluate("async () => { driveOfferPending = true; await offerDriveRecovery(); }"); pg.wait_for_timeout(500)
+    n = pg.evaluate("state.history.length")
+    ok('« Restaurer » : séances reprises en un appui', n == n_seances and not any('Restaurer la sauvegarde du' in v for v in vus), (n, vus))
+    ok('après reprise : plus de blocage', pg.evaluate("!getDriveConflict()"))
     ctx.close()
 
     # Case « espace réservé » décochée chez Google : pas de connexion
