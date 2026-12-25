@@ -8,6 +8,28 @@
 // ============================================================
 let driveTokenClient = null;
 
+// --- Espace réservé à l'application (nouvelle adresse seulement) ------------------------------------------
+// À app.moncarnetdesalle.fr, les sauvegardes vont dans « appDataFolder » : un espace du Drive invisible,
+// réservé à l'application (autorisation drive.appdata). Tant que les sauvegardes du dossier visible n'ont pas
+// été reprises, drive.file est demandé aussi, pour les lire ; il ne l'est plus ensuite. Rien n'est effacé ni
+// modifié dans le dossier visible. L'ancienne adresse ne change pas.
+const DRIVE_HIDDEN_HOSTS = ['app.moncarnetdesalle.fr'];
+const DRIVE_HIDDEN_SPACE = 'appDataFolder';
+const DRIVE_APPDATA_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
+const DRIVE_REPRISE_KEY = 'h49_drive_reprise';           // '1' une fois les sauvegardes du dossier visible reprises
+const DRIVE_HIDDEN_HINT = 'Chaque séance validée se sauvegarde sur ton Drive dans un espace invisible réservé à l\'application : 5 sauvegardes y sont conservées. Pour en reprendre une, va dans « Progression », icône « Historique », puis bouton « Restaurer ».';
+function driveHidden() { return DRIVE_HIDDEN_HOSTS.includes(location.hostname); }
+function driveRepriseDone() {
+  try { return localStorage.getItem(DRIVE_REPRISE_KEY) === '1'; } catch (e) { return false; }
+}
+function driveScope() {
+  if (!driveHidden()) return DRIVE_SCOPE;
+  return driveRepriseDone() ? DRIVE_APPDATA_SCOPE : DRIVE_APPDATA_SCOPE + ' ' + DRIVE_SCOPE;
+}
+// Autorisation accordée ? (Google permet de décocher une case ; sans liste dans la réponse, on suppose oui)
+function driveScopeGranted(granted, scope) { return !granted || String(granted).split(' ').includes(scope); }
+function driveSpaces() { return driveHidden() ? '&spaces=' + DRIVE_HIDDEN_SPACE : ''; }
+
 function getDriveToken() {
   try {
     const raw = localStorage.getItem(DRIVE_TOKEN_KEY);
@@ -25,6 +47,7 @@ function setDriveToken(tokenResponse) {
     access_token: tokenResponse.access_token,
     expires_at: Date.now() + (Number(tokenResponse.expires_in || 3600) * 1000)
   };
+  if (tokenResponse.scope) t.scope = String(tokenResponse.scope);
   localStorage.setItem(DRIVE_TOKEN_KEY, JSON.stringify(t));
   return t;
 }
@@ -180,7 +203,7 @@ async function probeDriveAccess() {
   if (!t || driveProbing) return;
   driveProbing = true;
   try {
-    const res = await fetch('https://www.googleapis.com/drive/v3/files?pageSize=1&fields=files(id)', {
+    const res = await fetch('https://www.googleapis.com/drive/v3/files?pageSize=1&fields=files(id)' + driveSpaces(), {
       headers: { Authorization: 'Bearer ' + t.access_token }
     });
     if (res.ok) clearDriveError(); else setDriveError(await driveErrorText(res));
@@ -213,6 +236,8 @@ function updateDriveUI() {
   const restoreBtn = document.getElementById('drive-restore-btn');
   const replaceBtn = document.getElementById('drive-replace-btn');
   if (!statusEl) return;
+  const hint = document.getElementById('drive-hint');
+  if (hint && driveHidden() && !hint.dataset.hidden) { hint.dataset.hidden = '1'; hint.textContent = DRIVE_HIDDEN_HINT; }
   const account = getDriveAccount();
   const conflict = getDriveConflict();
   const last = localStorage.getItem(DRIVE_LAST_BACKUP_KEY);
@@ -340,8 +365,10 @@ function initDriveTokenClient() {
   if (driveTokenClient) return;
   driveTokenClient = google.accounts.oauth2.initTokenClient({
     client_id: GOOGLE_CLIENT_ID,
-    scope: DRIVE_SCOPE,
+    scope: driveScope(),
+    ...(driveHidden() ? { include_granted_scopes: false } : {}),
     callback: (resp) => {
+      if (!resp.error && driveHidden() && !driveScopeGranted(resp.scope, DRIVE_APPDATA_SCOPE)) resp = { error: 'access_denied' };
       if (resp.error) {
         console.warn('Drive auth error', resp);
         if (driveRenewPending) { driveRenewPending.finish(false); updateDriveUI(); return; } // renouvellement silencieux : pas d'alerte
@@ -397,8 +424,8 @@ function connectDriveByRedirect() {
     client_id: GOOGLE_CLIENT_ID,
     redirect_uri: driveRedirectUri(),
     response_type: 'token',
-    scope: DRIVE_SCOPE,
-    include_granted_scopes: 'true',
+    scope: driveScope(),
+    include_granted_scopes: driveHidden() ? 'false' : 'true',
     state: state
   });
   const account = getDriveAccount();
@@ -485,7 +512,11 @@ function handleDriveRedirectReturn() {
       driveRedirectError = params.get('error') || 'réponse vide';
       return 'error';
     }
-    setDriveToken({ access_token: params.get('access_token'), expires_in: params.get('expires_in') });
+    if (driveHidden() && !driveScopeGranted(params.get('scope'), DRIVE_APPDATA_SCOPE)) {
+      driveRedirectError = 'autorisation non accordée';
+      return 'error';
+    }
+    setDriveToken({ access_token: params.get('access_token'), expires_in: params.get('expires_in'), scope: params.get('scope') });
     localStorage.setItem(DRIVE_WANTED_KEY, '1');
     clearDriveError();
     driveRedirectError = '';
@@ -537,7 +568,8 @@ function connectGoogleDrive() {
 
 function disconnectGoogleDrive() {
   const t = getDriveToken();
-  if (t && t.access_token) {
+  // Espace réservé : retirer l'autorisation chez Google pourrait effacer les sauvegardes qu'il contient.
+  if (t && t.access_token && !driveHidden()) {
     // 1.7.65 : le script Google peut ne pas être chargé ; on le charge pour révoquer l'accès
     loadGoogleIdentity().then((ok) => { if (ok) { try { google.accounts.oauth2.revoke(t.access_token, () => {}); } catch (e) { /* ignoré */ } } });
   }
@@ -579,6 +611,7 @@ async function renameDriveFolderIfNeeded(accessToken, folderId, currentName) {
 }
 
 async function ensureDriveFolderOnce(accessToken) {
+  if (driveHidden()) { await recoverVisibleBackups(accessToken); return DRIVE_HIDDEN_SPACE; }
   let folderId = localStorage.getItem(DRIVE_FOLDER_ID_KEY);
   if (folderId) { await renameDriveFolderIfNeeded(accessToken, folderId); return folderId; }
 
@@ -622,6 +655,76 @@ async function ensureDriveFolderOnce(accessToken) {
   return folderId;
 }
 
+// --- Espace réservé : écriture, suppression et reprise ----------------------------------------------------
+async function uploadDriveFile(accessToken, metadata, body) {
+  const form = new FormData();
+  form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+  form.append('file', new Blob([body], { type: 'application/json' }));
+  return fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + accessToken },
+    body: form
+  });
+}
+// Copie d'un fichier dans l'espace réservé, avec sa date : Google ne permet pas de déplacer d'un espace à l'autre.
+async function copyIntoHiddenSpace(accessToken, file, name, appProperties) {
+  const dl = await downloadDriveBackup(accessToken, file.id);
+  if (!dl.ok) throw new Error('Lecture de la sauvegarde ' + file.name + ' échouée (' + dl.status + ')');
+  const metadata = { name, parents: [DRIVE_HIDDEN_SPACE], mimeType: 'application/json', appProperties };
+  if (file.modifiedTime) metadata.modifiedTime = file.modifiedTime;
+  const res = await uploadDriveFile(accessToken, metadata, dl.text);
+  if (!res.ok) throw await driveFolderError('Copie de la sauvegarde ' + file.name + ' échouée', res);
+  return res;
+}
+// Retire une sauvegarde en trop : à la corbeille dans le dossier visible ; l'espace réservé n'a pas de corbeille.
+async function discardDriveFile(accessToken, fileId) {
+  const url = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}`;
+  if (driveHidden()) return fetch(url, { method: 'DELETE', headers: { Authorization: 'Bearer ' + accessToken } });
+  return fetch(url + '?fields=id', {
+    method: 'PATCH',
+    headers: { Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ trashed: true })
+  });
+}
+async function searchDriveFiles(accessToken, query, spaces) {
+  const res = await fetch('https://www.googleapis.com/drive/v3/files?q=' + encodeURIComponent(query)
+    + '&fields=files(id,name,modifiedTime,appProperties)&orderBy=modifiedTime%20desc&pageSize=100' + (spaces || ''), {
+    headers: { Authorization: 'Bearer ' + accessToken }
+  });
+  if (!res.ok) throw await driveFolderError('Recherche des sauvegardes Drive échouée', res);
+  return (await res.json()).files || [];
+}
+// Une fois : copie dans l'espace réservé les 5 dernières sauvegardes et la copie de la semaine du dossier visible.
+// Le dossier visible reste intact. Interrompue (réseau...), elle reprend où elle en était au prochain accès.
+async function recoverVisibleBackups(accessToken) {
+  if (driveRepriseDone()) return;
+  const t = getDriveToken();
+  if (t && !driveScopeGranted(t.scope, DRIVE_SCOPE)) return; // lecture du dossier visible non accordée : plus tard
+  const already = await searchDriveFiles(accessToken, `'${DRIVE_HIDDEN_SPACE}' in parents and trashed=false`, driveSpaces());
+  // Une sauvegarde écrite directement dans l'espace réservé : la reprise a déjà eu lieu (autre appareil)
+  if (!already.some(f => !(f.appProperties && f.appProperties.repris))) {
+    const names = [DRIVE_FOLDER_NAME].concat(DRIVE_FOLDER_LEGACY_NAMES).map(n => `name='${n}'`).join(' or ');
+    const folders = await searchDriveFiles(accessToken, `(${names}) and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+    const backups = [], weekly = [];
+    for (const folder of folders) {
+      const files = await searchDriveFiles(accessToken, `'${folder.id}' in parents and trashed=false`);
+      files.forEach(f => {
+        if (isDriveBackupName(f.name)) backups.push(f);
+        else if (f.name === DRIVE_WEEKLY_NAME) weekly.push(f);
+      });
+    }
+    const newest = (a, b) => new Date(b.modifiedTime || 0) - new Date(a.modifiedTime || 0);
+    const wanted = backups.sort(newest).slice(0, DRIVE_BACKUP_KEEP).concat(weekly.sort(newest).slice(0, 1)).reverse();
+    const have = new Set(already.map(f => f.name));
+    for (const f of wanted) {
+      if (have.has(f.name)) continue;
+      await copyIntoHiddenSpace(accessToken, f, f.name, { ...(f.appProperties || {}), repris: '1' });
+    }
+  }
+  localStorage.setItem(DRIVE_REPRISE_KEY, '1');
+  driveTokenClient = null; // les prochaines connexions ne demandent plus que l'espace réservé
+}
+
 // --- Sauvegarde complète unique ------------------------------------------------------------------
 // UN seul fichier, « sauvegarde_complete.json », contient tout l'état de l'application (historique,
 // poids corporel, dernières charges) : c'est exactement le format du bouton « Restaurer » de l'Historique.
@@ -649,7 +752,7 @@ function isDriveBackupName(name) {
 // quiet : en cas d'échec, ne pas afficher d'erreur dans Réglages (nettoyage des anciennes versions).
 async function listDriveBackups(accessToken, folderId, quiet) {
   const q = encodeURIComponent(`'${folderId}' in parents and trashed=false and (name contains '${DRIVE_BACKUP_PREFIX}' or name='${DRIVE_BACKUP_NAME}')`);
-  const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime,appProperties)&orderBy=modifiedTime%20desc&pageSize=100`, {
+  const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime,appProperties)&orderBy=modifiedTime%20desc&pageSize=100${driveSpaces()}`, {
     headers: { Authorization: 'Bearer ' + accessToken }
   });
   if (!res.ok) {
@@ -682,11 +785,7 @@ async function pruneDriveBackups(accessToken, folderId) {
   catch (e) { console.warn('Drive : liste des anciennes sauvegardes impossible', e); return; }
   for (const f of files.slice(DRIVE_BACKUP_KEEP)) {
     try {
-      const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(f.id)}?fields=id`, {
-        method: 'PATCH',
-        headers: { Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ trashed: true })
-      });
+      const res = await discardDriveFile(accessToken, f.id);
       if (!res.ok) console.warn('Drive : suppression de l\'ancienne sauvegarde ' + f.name + ' échouée (' + res.status + ')');
     } catch (e) {
       console.warn('Drive : suppression de l\'ancienne sauvegarde ' + f.name + ' échouée', e);
@@ -715,7 +814,7 @@ function driveWeekKey(now = new Date()) {
 // Copies de la semaine du dossier (en principe une seule), la plus récente d'abord
 async function listDriveWeekly(accessToken, folderId) {
   const q = encodeURIComponent(`'${folderId}' in parents and trashed=false and name='${DRIVE_WEEKLY_NAME}'`);
-  const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime,appProperties)&orderBy=modifiedTime%20desc&pageSize=10`, {
+  const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime,appProperties)&orderBy=modifiedTime%20desc&pageSize=10${driveSpaces()}`, {
     headers: { Authorization: 'Bearer ' + accessToken }
   });
   if (!res.ok) throw new Error('Recherche de la copie de la semaine échouée (' + res.status + ')');
@@ -736,7 +835,9 @@ async function rotateDriveWeekly(accessToken, folderId) {
   if (!latest) return false;
   const props = { semaine: week, source: latest.modifiedTime || '' };
   if (latest.sessions != null) props.seances = String(latest.sessions);
-  const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(latest.id)}/copy?fields=id`, {
+  const res = driveHidden()
+    ? await copyIntoHiddenSpace(accessToken, latest, DRIVE_WEEKLY_NAME, props)
+    : await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(latest.id)}/copy?fields=id`, {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
     body: JSON.stringify({ name: DRIVE_WEEKLY_NAME, parents: [folderId], appProperties: props, ...(latest.modifiedTime ? { modifiedTime: latest.modifiedTime } : {}) })
@@ -745,13 +846,7 @@ async function rotateDriveWeekly(accessToken, folderId) {
   const made = await res.json().catch(() => ({}));
   if (!made || typeof made.id !== 'string') throw new Error('Copie de la semaine sans identifiant');
   for (const old of weekly) {
-    try {
-      await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(old.id)}?fields=id`, {
-        method: 'PATCH',
-        headers: { Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ trashed: true })
-      });
-    } catch (e) { /* l'ancienne copie reste : sans gravité */ }
+    try { await discardDriveFile(accessToken, old.id); } catch (e) { /* l'ancienne copie reste : sans gravité */ }
   }
   return true;
 }
@@ -781,14 +876,7 @@ async function writeDriveBackup(accessToken, folderId, payload) {
   let n = null;
   try { const h = JSON.parse(payload).history; if (Array.isArray(h)) n = h.length; } catch (e) { /* ignoré */ }
   if (n != null) metadata.appProperties = { seances: String(n) };
-  const form = new FormData();
-  form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
-  form.append('file', new Blob([payload], { type: 'application/json' }));
-  const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name', {
-    method: 'POST',
-    headers: { Authorization: 'Bearer ' + accessToken },
-    body: form
-  });
+  const res = await uploadDriveFile(accessToken, metadata, payload);
   if (res.ok) {
     try { const f = await res.clone().json(); if (f && typeof f.id === 'string') setDriveBackupId(f.id); if (f && typeof f.name === 'string') driveLastWrittenName = f.name; } catch (e) { /* ignoré */ }
   }
@@ -812,7 +900,7 @@ async function syncDriveBackup(opts) {
   if (!state || !getDriveToken()) return { reason: 'no-token' };
   if (typeof dataLockedBy !== 'undefined' && dataLockedBy) return { reason: 'locked' }; // 1.8.211 : données d'une version plus récente
   if (getDriveConflict()) return { reason: 'conflict' };
-  if (!force && !driveNeedsBackup()) return { ok: true, unchanged: true };
+  if (!force && !driveNeedsBackup() && !(driveHidden() && !driveRepriseDone())) return { ok: true, unchanged: true };
   if (driveSyncing) { driveSyncAgain = true; return { reason: 'busy' }; }
   driveSyncing = true;
   updateDriveUI();
@@ -996,7 +1084,7 @@ function renderBackupRestoreSheet() {
     drive = `<div class="sheet-section">Google Drive · ${DRIVE_BACKUP_KEEP} dernières</div>`;
     if (st.files === null) drive += `<p class="sheet-text">Recherche de tes sauvegardes…</p>`;
     else if (st.error) drive += `<p class="sheet-text">${escapeHtml(st.error)}</p>`;
-    else if (!st.files.length) drive += `<p class="sheet-text">Aucune sauvegarde dans le dossier « ${escapeHtml(DRIVE_FOLDER_NAME)} » de ton Drive.</p>`;
+    else if (!st.files.length) drive += `<p class="sheet-text">${driveHidden() ? 'Aucune sauvegarde dans l’espace réservé à l’application sur ton Drive.' : `Aucune sauvegarde dans le dossier « ${escapeHtml(DRIVE_FOLDER_NAME)} » de ton Drive.`}</p>`;
     else {
       const row = (f) => backupRestoreRow(st.files.indexOf(f), formatBackupDayLabel(f.modifiedTime), backupSessionsLabel(f), true, !!f.weekly);
       const recent = st.files.filter(f => !f.weekly), weekly = st.files.filter(f => f.weekly);

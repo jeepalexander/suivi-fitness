@@ -29,7 +29,7 @@ function renderBackupSaveSheet() {
   if (!backupSave) return;
   const wanted = isDriveWanted(), token = !!getDriveToken();
   const rows = [];
-  if (token || wanted) rows.push(backupSaveRow('drive', 'Sur Google Drive', `Nouvelle version maintenant, dans « ${DRIVE_FOLDER_NAME} »`, true));
+  if (token || wanted) rows.push(backupSaveRow('drive', 'Sur Google Drive', driveHidden() ? 'Nouvelle version maintenant, dans l’espace réservé à l’application' : `Nouvelle version maintenant, dans « ${DRIVE_FOLDER_NAME} »`, true));
   rows.push(backupSaveRow('file', 'Sur ce téléphone', 'Fichier dans le dossier Téléchargements', false));
   const connect = (token || wanted) ? '' : `<p class="sheet-text small">Pour sauvegarder aussi sur ton Drive : <button type="button" class="link-btn" data-onclick="connectDriveFromSave()">Se connecter à Google Drive</button></p>`;
   const go = backupSave.sel === 'drive' ? 'Sauvegarder sur le Drive' : 'Sauvegarder le fichier';
@@ -112,7 +112,7 @@ async function saveBackupToDriveNow() {
   showToast('Envoi de la sauvegarde sur Google Drive…', 4000);
   const r = await syncDriveBackup({ force: true });
   updateDriveUI();
-  if (r && r.ok) showToast(`Sauvegarde envoyée sur Google Drive : «\u00a0${driveLastWrittenName || driveBackupFileName()}\u00a0», dans le dossier «\u00a0${DRIVE_FOLDER_NAME}\u00a0».`, 8000);
+  if (r && r.ok) showToast(`Sauvegarde envoyée sur Google Drive : «\u00a0${driveLastWrittenName || driveBackupFileName()}\u00a0»` + (driveHidden() ? '.' : `, dans le dossier «\u00a0${DRIVE_FOLDER_NAME}\u00a0».`), 8000);
   else if (r && r.reason === 'conflict') showToast('Rien n’a été envoyé : la sauvegarde du Drive contient des séances absentes de ce téléphone. Voir Réglages › Google Drive.', 9000);
   else if (r && r.reason === 'busy') showToast('Une sauvegarde est déjà en cours d’envoi : elle part dans un instant.', 6000);
   else if (r && (r.reason === 'token' || r.reason === 'no-token')) showToast('Connexion Google expirée : rien n’a été envoyé. Touche «\u00a0Reconnecter maintenant\u00a0» dans Réglages, puis recommence.', 8000);
