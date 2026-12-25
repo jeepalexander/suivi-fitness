@@ -91,7 +91,7 @@ async function demenagementArrivee() {
   try {
     const recu = JSON.parse(await demDecompresser(code));
     if (!recu || recu.v !== 1 || !recu.carnet) throw new Error('format inconnu');
-    if (isNewerDataVersion(recu.carnet.writtenBy)) {
+    if (isNewerData(recu.carnet)) {
       return refus("Mets d'abord l'app à jour", "Ce carnet vient d'une version plus récente de l'app. Ferme cette page, rouvre-la, puis recommence depuis l'ancienne app. Rien n'a été modifié.");
     }
     const mig = migrateState(window.sanitizeImportedState(recu.carnet));

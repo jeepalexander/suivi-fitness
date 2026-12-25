@@ -385,6 +385,14 @@ let lastUpdateCheck = 0;
 // le même stockage : une version plus ancienne qui trouve des données d'une version plus récente les affiche sans les
 // réécrire (ni sur l'appareil ni sur Drive), pour ne rien perdre de ce que la plus récente y a mis.
 const DATA_WRITER_VERSION = '1.8.296'; // mis à jour par tools/release.py, comme APP_VERSION de sw.js
+// Format des données (champ `schema` du carnet) : ne change que lorsqu'une information nouvelle (ou rangée autrement)
+// entre dans le carnet, pas à chaque version. C'est lui qui décide du blocage ; `writtenBy` ne sert plus que pour un
+// carnet sans `schema`. Le changer demande de compléter tests/test_format_donnees.py, qui échoue quand un champ apparaît.
+const DATA_SCHEMA = 2;
+function isNewerData(d) {
+  if (d && Number.isInteger(d.schema)) return d.schema > DATA_SCHEMA;
+  return isNewerDataVersion(d && d.writtenBy);
+}
 let dataLockedBy = null; // version plus récente qui a écrit les données (null = écriture permise)
 function isNewerDataVersion(v) {
   if (typeof v !== 'string' || !/^\d+\.\d+\.\d+$/.test(v)) return false;
@@ -405,7 +413,7 @@ const LOCAL_SPARE_KEYS = ['h49_state_avant_restauration', 'h49_state_v1_backup',
 const localWrite = { ok: true, failedSince: null, lastError: '' };
 function writeLocalState(data) {
   if (dataLockedBy) throw dataLockedError();
-  if (data && typeof data === 'object') data.writtenBy = DATA_WRITER_VERSION;
+  if (data && typeof data === 'object') { data.writtenBy = DATA_WRITER_VERSION; if (data.schema >= 2) data.schema = DATA_SCHEMA; }
   const text = JSON.stringify(data);
   const attempt = () => { localStorage.setItem('h49_state', text); };
   try {
@@ -1261,7 +1269,7 @@ async function initApp() {
   if (saved) {
     try {
       state = JSON.parse(saved);
-      if (state && isNewerDataVersion(state.writtenBy)) dataLockedBy = state.writtenBy; // 1.8.211
+      if (state && isNewerData(state)) dataLockedBy = state.writtenBy || 'format ' + state.schema; // 1.8.211
       // 1.8.191 : un état rangé par une ancienne version (ou importé avant l'assainissement) passe par la même couche de sécurité
       if (typeof window.sanitizeImportedState === 'function') state = window.sanitizeImportedState(state);
     } catch (e) {

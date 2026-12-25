@@ -192,7 +192,7 @@ function importData(event) {
         return;
       }
       // Sauvegarde faite par une version plus récente : cette version la lirait mal
-      if (typeof isNewerDataVersion === 'function' && isNewerDataVersion(importedState.writtenBy)) {
+      if (typeof isNewerData === 'function' && isNewerData(importedState)) {
         appAlert('Sauvegarde plus récente', "Cette sauvegarde vient d'une version plus récente de l'app : mets l'app à jour pour la restaurer. Rien n'a été modifié.", 'warn');
         return;
       }
