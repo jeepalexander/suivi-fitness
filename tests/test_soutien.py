@@ -32,8 +32,8 @@ with Srv() as base, sync_playwright() as p:
             check(f"{t} « Soutenir l'app » entre « Une idée ? Un souci ? » et « Application »",
                   titles[i + 1:i + 5] == ['Une idée ? Un souci ?', "Compteur d'usagers", "Soutenir l'app", 'Application'], titles)
             a = pg.evaluate("(a=>({href:a.href,target:a.target,rel:a.rel,txt:a.textContent.trim(),img:(a.querySelector('.bmc-cup img')||{}).naturalWidth||0,steam:a.querySelectorAll('.bmc-steam svg').length}))(document.getElementById('support-btn'))")
-            check(f"{t} lien vers buymeacoffee.com/jeepalexander, nouvel onglet, noopener",
-                  a['href'] == 'https://buymeacoffee.com/jeepalexander' and a['target'] == '_blank' and 'noopener' in a['rel'], a)
+            check(f"{t} lien vers buymeacoffee.com/jpalex, nouvel onglet, noopener",
+                  a['href'] == 'https://buymeacoffee.com/jpalex' and a['target'] == '_blank' and 'noopener' in a['rel'], a)
             check(f"{t} libellé « Offrir un café », tasse officielle chargée, 3 volutes de fumée", a['txt'] == 'Offrir un café' and a['img'] > 0 and a['steam'] == 3, a)
             s1 = pg.evaluate(STYLE + "(document.getElementById('support-btn'))")
             s2 = pg.evaluate(STYLE + "(document.getElementById('invite-btn'))")
