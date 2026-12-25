@@ -7,6 +7,7 @@
 // 15b. SAUVEGARDE GOOGLE DRIVE (co-auteur : Grok)
 // ============================================================
 let driveTokenClient = null;
+let driveOfferPending = false; // connexion demandée par l'usager : un appareil vide se verra proposer ses séances
 
 // --- Espace réservé à l'application (nouvelle adresse seulement) ------------------------------------------
 // À app.moncarnetdesalle.fr, les sauvegardes vont dans « appDataFolder » : un espace du Drive invisible,
@@ -377,6 +378,7 @@ function initDriveTokenClient() {
       }
       setDriveToken(resp);
       driveFullConnectNext = false;
+      if (!driveRenewPending) driveOfferPending = true;
       localStorage.setItem(DRIVE_WANTED_KEY, '1');
       updateDriveUI();
       if (!getDriveAccount()) fetchDriveAccount();
@@ -520,6 +522,7 @@ function handleDriveRedirectReturn() {
     localStorage.setItem(DRIVE_WANTED_KEY, '1');
     clearDriveError();
     driveRedirectError = '';
+    driveOfferPending = true;
     // Retour dans un onglet Chrome (et non dans l'application plein écran) : on l'indique, l'application reprendra le jeton.
     if (!isInstalledApp()) setTimeout(() => showToast('Connexion à Google Drive réussie ✅\nTu peux fermer cet onglet et revenir à l\'application plein écran.', 15000), 1200);
     return 'ok';
@@ -969,6 +972,7 @@ async function syncDriveBackup(opts) {
   } finally {
     driveSyncing = false;
     updateDriveUI();
+    if (driveOfferPending && getDriveConflict()) setTimeout(offerDriveRecovery, 300);
     if (driveSyncAgain) { driveSyncAgain = false; setTimeout(syncDriveBackup, 0); }
   }
 }
@@ -984,6 +988,23 @@ function scheduleDriveSync() {
 // Conflit : la sauvegarde du Drive contient des séances absentes de cet appareil. L'utilisateur choisit de
 // la remplacer par les données de cet appareil (ce bouton) ou de la restaurer (restoreFromDrive).
 function isDeviceEmpty() { return !!state && Array.isArray(state.history) && state.history.length === 0; }
+
+// Nouvelle adresse, juste après la connexion, appareil sans aucune séance : proposer de reprendre la sauvegarde.
+// Rien n'est fait sans l'appui sur « Restaurer » ; « Plus tard » laisse la carte Drive comme elle est.
+async function offerDriveRecovery() {
+  const c = getDriveConflict();
+  if (!driveOfferPending || !c) return;
+  driveOfferPending = false;
+  if (!driveHidden() || !isDeviceEmpty() || !c.sessions) return;
+  const d = new Date(c.modified);
+  const when = isNaN(d.getTime()) ? '' : ' du ' + d.toLocaleDateString(uiLocale(), { day: '2-digit', month: '2-digit' })
+    + ' à ' + d.toLocaleTimeString(uiLocale(), { hour: '2-digit', minute: '2-digit' });
+  const ok = await askSheet({ tone: 'cloud',
+    title: c.sessions > 1 ? 'Retrouver tes ' + c.sessions + ' séances ?' : 'Retrouver ta séance ?',
+    text: 'Ta sauvegarde Google Drive' + when + (c.sessions > 1 ? ' les contient' : ' la contient') + ', et cet appareil n’en a encore aucune.',
+    ok: 'Restaurer', cancel: 'Plus tard' });
+  if (ok) await restoreDriveBackup({ id: c.id, modifiedTime: c.modified }, { confirmed: true });
+}
 
 // Conflit enregistré sans date (versions antérieures) : on la lit une fois sur le Drive.
 let driveConflictDateAsked = false;
@@ -1164,7 +1185,7 @@ function openBackupRestore() { loadGoogleIdentity(); restoreFromDrive(); }
 
 // Restaure les données depuis une sauvegarde du Drive (n'importe laquelle de la liste), par le même chemin que
 // le bouton « Restaurer » de l'Historique (importData, avec l'assainissement de security.js).
-async function restoreDriveBackup(file) {
+async function restoreDriveBackup(file, opts) {
   const token = getDriveToken();
   if (!token) {
     appAlert('Google Drive', isInstalledApp() ? 'Accès Google expiré : touche d\'abord « Reconnecter maintenant ».' : 'Connecte-toi d\'abord à Google Drive.', 'cloud');
@@ -1189,7 +1210,7 @@ async function restoreDriveBackup(file) {
       return;
     }
     const local = state && Array.isArray(state.history) ? state.history.length : 0;
-    if (!await askSheet({ tone: 'cloud', danger: true, title: 'Restaurer la sauvegarde du ' + when + ' ?',   // 1.8.140 : rouge, remplace les données
+    if (!(opts && opts.confirmed) && !await askSheet({ tone: 'cloud', danger: true, title: 'Restaurer la sauvegarde du ' + when + ' ?',   // 1.8.140 : rouge, remplace les données
       text: 'Elle contient ' + n + ' séance' + (n > 1 ? 's' : '') + ' et remplace les données de cet appareil (' + local + ' séance' + (local > 1 ? 's' : '') + ').',
       ok: 'Restaurer', cancel: 'Annuler' })) return;
     const f = new File([dl.text], file.name || DRIVE_BACKUP_NAME, { type: 'application/json' });
