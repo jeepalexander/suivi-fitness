@@ -8,6 +8,13 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.298] - 2026-12-25
+### Sauvegarde (co-auteur : Claude Sonnet 5.6)
+- À app.moncarnetdesalle.fr seulement : les sauvegardes Google Drive vont dans un espace réservé à l'application (`drive.appdata`) ; les 5 dernières et la copie de la semaine du dossier « MON CARNET DE SALLE » y sont recopiées à la première connexion, sans rien effacer.
+- Restauration : le refus « sauvegarde plus récente » suit le format du carnet (`schema`), plus le numéro de version de l'application.
+
+---
+
 ## [1.8.297] - 2026-12-25
 ### Réglages (co-auteur : Claude Sonnet 5.6)
 - « Offrir un café » (Réglages) : nouvelle adresse buymeacoffee.com/jpalex.
