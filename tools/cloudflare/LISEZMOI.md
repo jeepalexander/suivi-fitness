@@ -12,3 +12,5 @@ Réglages du Worker (tableau de bord Cloudflare, connecté au dépôt GitHub) :
 
 Le script reprend `main` (racine) et `dev` (dossier `dev/`) sur GitHub. Un envoi sur `main` seul ne relance
 rien tant que la branche de production est `dev`.
+
+Essai lancé le 25 déc. 2026.
