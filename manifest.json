@@ -1,7 +1,7 @@
 {
   "name": "Mon Carnet de Salle",
   "short_name": "Mon Carnet",
-  "version": "1.8.294",
+  "version": "1.8.295",
   "start_url": "./index.html",
   "display": "fullscreen",
   "background_color": "#0E0E11",

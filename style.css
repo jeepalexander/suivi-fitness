@@ -1167,11 +1167,16 @@ body[data-tab="fond"] #app-wallpaper::after { background: var(--veil-home); }
 /* Séance (1.7.18, planche 22a) : en-tête fixe sur fond uni, l'image ne se voit que sous les exercices */
 :root[data-wallpaper] body[data-tab="seance"] header { background: var(--bg); }
 /* Tuile du programme (ou de la séance libre) active : légèrement transparente, l'image floutée dessous (1.7.8) */
-:root[data-wallpaper] .prog-tile { background: color-mix(in srgb, var(--pill-bg) 60%, transparent); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); } /* 1.8.246 : 60 % et 4 px (1.8.235 : 72 % ; avant : 84 % et 8 px), réglé par elle avec l'outil « Transparence des tuiles » */
+:root[data-wallpaper] .prog-tile { background: color-mix(in srgb, var(--pill-bg) 60%, transparent); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); } /* 1.8.295 : 60 % en clair, 40 % en sombre, flou 4 px (1.8.246 : 60 % partout), réglé par elle avec l'outil « Transparence des tuiles » */
 :root[data-wallpaper] .prog-tile.libre { background: color-mix(in srgb, var(--sand) 60%, transparent); }
-/* 1.8.235 (60 % depuis la 1.8.246) : tuiles en mémoire aussi transparentes (avant opaques), mêmes valeurs que la tuile active, en clair et en sombre */
-:root[data-wallpaper] .mem-tile { background: color-mix(in srgb, var(--pill-bg) 60%, transparent); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
-:root[data-wallpaper] .mem-tile.libre { background: color-mix(in srgb, var(--sand) 60%, transparent); }
+:root[data-wallpaper][data-theme="dark"] .prog-tile { background: color-mix(in srgb, var(--pill-bg) 40%, transparent); }
+:root[data-wallpaper][data-theme="dark"] .prog-tile.libre { background: color-mix(in srgb, var(--sand) 40%, transparent); }
+/* 1.8.295 : « + de détail » et archive opaques sur la tuile active (même teinte que sur une tuile opaque), pour rester lisibles */
+:root[data-wallpaper] .prog-tile .prog-detail-btn, :root[data-wallpaper] .prog-tile .prog-pause-btn { background: linear-gradient(var(--pill-ico), var(--pill-ico)) var(--pill-bg); }
+:root[data-wallpaper] .prog-tile.libre .prog-detail-btn, :root[data-wallpaper] .prog-tile.libre .prog-pause-btn { background: linear-gradient(var(--sand-ico), var(--sand-ico)) var(--sand); }
+/* 1.8.295 : tuiles en mémoire à 70 %, sans flou (1.8.246 : 60 % et 4 px ; avant 1.8.235 : opaques), en clair et en sombre */
+:root[data-wallpaper] .mem-tile { background: color-mix(in srgb, var(--pill-bg) 70%, transparent); }
+:root[data-wallpaper] .mem-tile.libre { background: color-mix(in srgb, var(--sand) 70%, transparent); }
 
 /* En-tête : bouton retour à gauche du titre, sur la page Fond d'écran seulement */
 .page-title-row { display: flex; align-items: center; gap: 13px; min-width: 0; } /* 1.7.74 : 12 px entre l'icône (ou la flèche retour) et le titre, comme la ligne de la séance et l'éditeur */

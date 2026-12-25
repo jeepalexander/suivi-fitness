@@ -8,6 +8,13 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.295] - 2026-12-25
+### Programmes (co-auteur : Claude Sonnet 5.6)
+- Tuiles de l'écran Programmes, nouveau réglage fait par elle : tuile active à 60 % en clair et 40 % en sombre (flou 4 px), tuiles « En mémoire » à 70 % sans flou.
+- « + de détail » et le bouton archive de la tuile active sont opaques, pour rester lisibles sur le fond d'écran.
+
+---
+
 ## [1.8.294] - 2026-12-24
 ### Nouveautés (co-auteur : Claude Sonnet 5.6)
 - Phrases de nouveautés de la production, relues par elle ; celle du bouton « Dézoomer » (1.8.262) est déplacée ici pour être vue.
