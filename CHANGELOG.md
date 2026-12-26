@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.303] - 2026-12-26
+### Pages légales (co-auteur : Claude Sonnet 5.6)
+- Règles de confidentialité : le « je » partout.
+
+---
+
 ## [1.8.302] - 2026-12-26
 ### Pages légales (co-auteur : Claude Sonnet 5.6)
 - Règles de confidentialité : nouvelle adresse, espace Drive réservé à l'application, hébergement Cloudflare, responsable de l'application.
