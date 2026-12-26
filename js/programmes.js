@@ -47,6 +47,7 @@ const GRID_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" 
 function setProgramView(view) {
   programView = view;
   document.body.dataset.pview = view;
+  if (typeof demMaj === 'function') demMaj();
   updateProgramHeader();
   renderProgramOverview();
   const scroller = document.getElementById('app-scroll');

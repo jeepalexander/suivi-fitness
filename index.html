@@ -125,6 +125,8 @@
   <main id="app-scroll" tabindex="0"><!-- 1.8.247 : défilement au clavier même sur un écran sans bouton (Trophées) -->
 
   <div id="tab-programme" class="container active">
+    <!-- Rappel de déménagement (js/demenagement.js), maquette validée le 26 déc. 2026 -->
+    <button type="button" id="dem-bandeau" data-onclick="demReprendre()" hidden><span class="dem-point" aria-hidden="true"></span><span class="dem-bandeau-texte"><b></b><br><span></span></span><span class="dem-chevron" aria-hidden="true">›</span></button>
     <div id="program-overview"></div>
   </div>
 
@@ -237,6 +239,7 @@
   </div>
 
   <div id="tab-reglages" class="container">
+    <button type="button" id="dem-bouton" class="btn" data-onclick="demReprendre()" hidden><span class="dem-bouton-texte"></span><span class="dem-point" aria-hidden="true"></span></button>
     <div class="card install-card" id="install-card" hidden>
       <div class="card-title">Installer l'app</div>
       <p class="theme-hint">Ajoute Mon Carnet de Salle à ton écran d'accueil : elle s'ouvrira en plein écran, comme une vraie app, même sans connexion. Cette carte disparaît une fois l'app installée.</p>
@@ -384,6 +387,7 @@
     <button data-onclick="switchTab('reglages')" id="nav-reglages" aria-label="Réglages"><!-- 1.8.95 : Réglages dans le menu, à la place de Séance -->
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
       Réglages
+      <span id="dem-nav-point" class="dem-point" aria-hidden="true" hidden></span>
     </button>
   </nav>
 

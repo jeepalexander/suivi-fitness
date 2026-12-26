@@ -2147,3 +2147,16 @@ body.meta-on[data-tab="progression"] #period-bar .seg-group { display: none; }  
 #zoom-reset[hidden] { display: none; }
 #zoom-reset { transition: opacity var(--t-fast) ease; }
 #zoom-reset.zr-cache { opacity: 0; transition: none; pointer-events: none; } /* 1.8.265 : caché pendant que l'écran bouge */
+
+/* Rappel de déménagement (maquette validée le 26 déc. 2026) : bandeau sur l'accueil, bouton dans Réglages, pastille rouge */
+.dem-point { flex: none; width: 11px; height: 11px; border-radius: 50%; background: var(--danger-strong); }
+.dem-point[hidden], #dem-bandeau[hidden], #dem-bouton[hidden] { display: none; }
+#dem-bandeau { display: flex; align-items: center; gap: 13px; width: 100%; margin: 34px 0 13px; padding: 13px 17px; border: 0; border-radius: 21px; background: var(--danger-tint); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+body[data-pview]:not([data-pview="home"]) #dem-bandeau { display: none; }
+.dem-bandeau-texte { flex: 1; font-size: 15px; line-height: 1.35; }
+.dem-chevron { font-size: 22px; }
+#dem-bouton { position: relative; margin-bottom: 13px; }
+#dem-bouton .dem-point, #dem-nav-point { position: absolute; box-shadow: 0 0 0 2px var(--bg); }
+#dem-bouton .dem-point { top: -2px; right: 10px; width: 13px; height: 13px; }
+nav button#nav-reglages { position: relative; }
+#dem-nav-point { top: 6px; right: 18px; }

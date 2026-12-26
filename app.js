@@ -1118,6 +1118,7 @@ function switchTab(tabName) {
   }
 
   document.body.dataset.tab = tabName;
+  if (typeof demMaj === 'function') demMaj();
   const seanceBack = document.getElementById('seance-back');
   if (seanceBack) seanceBack.setAttribute('aria-label', seanceFrom === 'historique' ? "Retour à l'historique" : 'Retour aux programmes');
   updateStickyOffsets();
