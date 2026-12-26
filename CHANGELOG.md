@@ -8,6 +8,14 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.300] - 2026-12-26
+### Déménagement (version de test seulement) (co-auteur : Claude Sonnet 5.6)
+- Les écrans de déménagement vers app.moncarnetdesalle.fr s'affichent dans la version de test.
+- Écran « Ton carnet est arrivé » : phrase sur l'ancien dossier Drive, pour ceux qui utilisaient Google Drive.
+- Nouvelle icône agrandie, sans découpe.
+
+---
+
 ## [1.8.299] - 2026-12-25
 ### Sauvegarde (co-auteur : Claude Sonnet 5.6)
 - À app.moncarnetdesalle.fr, juste après la connexion à Google Drive, un appareil sans aucune séance se voit proposer de reprendre la sauvegarde la plus récente.

@@ -72,8 +72,11 @@ with sync_playwright() as p:
         ok(f'[{theme}] écran 1 : annonce', titre(pg) == "L'application change d'adresse" and not deborde(pg), titre(pg)); photo(pg, f'1-{theme}')
         pg.click('#dem-ecran .btn-secondary'); ok(f'[{theme}] « Plus tard » ferme le message', titre(pg) == '')
         pg.reload(); attendre(pg); ok(f"[{theme}] il revient à l'ouverture suivante", titre(pg) == "L'application change d'adresse")
+        if theme == 'dark':
+            pg.evaluate("localStorage.setItem('h49_drive_wanted','1')")
         pg.click('#dem-ecran .btn'); pg.wait_for_url(NOUVELLE + '**'); attendre(pg, 1500)
         ok(f'[{theme}] écran 3 : carnet arrivé, mêmes nombres', titre(pg) == 'Ton carnet est arrivé' and nb(pg) == avant and avant[0] > 0 and not deborde(pg), (titre(pg), avant, nb(pg))); photo(pg, f'3-{theme}')
+        ok(f"[{theme}] phrase sur l'ancien dossier Drive seulement si Drive était utilisé", ('MON CARNET DE SALLE' in pg.inner_text('#dem-ecran').replace('\xa0', ' ')) == (theme == 'dark'))
         ok(f'[{theme}] séances identiques une à une', pg.evaluate('JSON.stringify(state.history)') == histoire)
         ok(f'[{theme}] prénom, thème, fond et langue ont suivi', pg.evaluate("[userName(), getThemePreference(), getWallpaper(), getLang()]") == ['Alex', theme, 'salle', 'fr'], pg.evaluate("[userName(), getThemePreference(), getWallpaper(), getLang()]"))
         ok(f"[{theme}] le carnet n'est plus dans l'adresse", pg.url == NOUVELLE, pg.url[:80])

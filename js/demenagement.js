@@ -16,11 +16,12 @@
 // qu'il contient se trouve aussi, à l'identique, dans celui qui arrive.
 
 // 'non' : message masqué ; 'test' : dans la version de test seulement ; 'oui' : partout (quand elle l'aura décidé)
-const DEMENAGEMENT = 'non';
+const DEMENAGEMENT = 'test';
 const DEM_ANCIEN_HOTE = 'jeepalexander.github.io';
 const DEM_NOUVELLE = 'https://app.moncarnetdesalle.fr/';
 const DEM_ETAT_KEY = 'h49_demenagement';          // ancienne adresse : 'parti' (à confirmer) ou 'fait'
 const DEM_ARRIVE_KEY = 'h49_carnet_arrive';       // nouvelle adresse (session) : écran 3 à montrer
+const DEM_DRIVE_KEY = 'h49_carnet_drive';        // nouvelle adresse : Google Drive était utilisé avant le départ
 const DEM_LIEN_MAX = 1500000;                     // au-delà, un lien n'est plus sûr : on passe par le fichier
 const DEM_TEXTE_MAX = 20 * 1024 * 1024;
 // Réglages du téléphone qui suivent le carnet, avec les seules valeurs acceptées à l'arrivée
@@ -64,7 +65,7 @@ async function demDecompresser(code) {
 async function demLien() {
   const reglages = {};
   Object.keys(DEM_REGLAGES).forEach(k => { try { const v = localStorage.getItem(k); if (v !== null) reglages[k] = v; } catch (e) { /* facultatif */ } });
-  const code = await demCompresser(JSON.stringify({ v: 1, installee: isInstalledApp(), reglages, carnet: state }));
+  const code = await demCompresser(JSON.stringify({ v: 1, installee: isInstalledApp(), drive: localStorage.getItem('h49_drive_wanted') === '1', reglages, carnet: state }));
   return demAdresse() + '#carnet=' + code;
 }
 
@@ -120,6 +121,7 @@ async function demenagementArrivee() {
       });
     }
     try { localStorage.setItem(INSTALL_SEEN_KEY, '1'); } catch (e) { /* facultatif */ }
+    if (recu.drive === true) { try { localStorage.setItem(DEM_DRIVE_KEY, '1'); } catch (e) { /* facultatif */ } }
     sessionStorage.setItem(DEM_ARRIVE_KEY, recu.installee === true ? 'installee' : '1');
     location.reload();
     return true;
@@ -228,14 +230,18 @@ function demEcranFait() {
 }
 // Écran 3 (nouvelle adresse)
 function demEcranArrive() {
-  const fini = () => { try { sessionStorage.removeItem(DEM_ARRIVE_KEY); } catch (e) { /* ignoré */ } demFermer(); };
+  const fini = () => { try { sessionStorage.removeItem(DEM_ARRIVE_KEY); localStorage.removeItem(DEM_DRIVE_KEY); } catch (e) { /* ignoré */ } demFermer(); };
+  let avaitDrive = false;
+  try { avaitDrive = localStorage.getItem(DEM_DRIVE_KEY) === '1'; } catch (e) { /* ignoré */ }
+  const dossier = !avaitDrive ? '' : `<p>${demL('Ton dossier «&nbsp;MON CARNET DE SALLE&nbsp;» reste dans ton Drive. Une fois Google Drive reconnecté ici et ton historique vérifié, tu peux le supprimer.',
+    'Your “MON CARNET DE SALLE” folder stays in your Drive. Once Google Drive is reconnected here and your history checked, you can delete it.')}</p>`;
   demOuvrir({
     vert: true, sur: demL('NOUVELLE ADRESSE', 'NEW ADDRESS'), titre: demL('Ton carnet est arrivé', 'Your logbook has arrived'),
     corps: `<p>${demL("Compare avec l'ancienne app : tu dois retrouver les mêmes nombres.", 'Compare with the old app: you should find the same numbers.')}</p>${demNombres()}` + demEtapes([
       demL("Installe l'app : une nouvelle icône s'ajoute à ton écran d'accueil.", 'Install the app: a new icon is added to your home screen.'),
       demL("Reconnecte Google Drive dans les Réglages, si tu l'utilisais.", 'Reconnect Google Drive in Settings, if you used it.'),
       demL("Enlève l'ancienne icône quand tout est vérifié, sans effacer les données du navigateur.", "Remove the old icon once everything is checked, without clearing your browser's data."),
-    ]),
+    ]) + dossier,
     note: demL("Ton prénom, ton thème et ton fond d'écran ont suivi aussi.", 'Your name, theme and wallpaper came along too.'),
     boutons: [[demL("Installer l'app", 'Install the app'), () => {
       // Venu de l'app installée : la page est dans une vue intégrée qui ne sait pas installer. Le carnet est déjà dans
