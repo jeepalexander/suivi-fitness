@@ -22,6 +22,7 @@ const DEM_NOUVELLE = 'https://app.moncarnetdesalle.fr/';
 const DEM_ETAT_KEY = 'h49_demenagement';          // ancienne adresse : 'parti' (à confirmer) ou 'fait'
 const DEM_ARRIVE_KEY = 'h49_carnet_arrive';       // nouvelle adresse (session) : écran 3 à montrer
 const DEM_DRIVE_KEY = 'h49_carnet_drive';        // nouvelle adresse : Google Drive était utilisé avant le départ
+const DEM_VU_KEY = 'h49_dem_vu';                 // jour du dernier écran plein montré (une fois par jour au retour dans l'app)
 const DEM_LIEN_MAX = 1500000;                     // au-delà, un lien n'est plus sûr : on passe par le fichier
 const DEM_TEXTE_MAX = 20 * 1024 * 1024;
 // Réglages du téléphone qui suivent le carnet, avec les seules valeurs acceptées à l'arrivée
@@ -36,7 +37,11 @@ function demAncienneAdresse() { return location.hostname === DEM_ANCIEN_HOTE; }
 function demActif() { return demAncienneAdresse() && (DEMENAGEMENT === 'oui' || (DEMENAGEMENT === 'test' && isTestVersion())); }
 function demAdresse() { return DEM_NOUVELLE + (isTestVersion() ? 'dev/' : ''); }
 function demEtat() { try { return localStorage.getItem(DEM_ETAT_KEY) || ''; } catch (e) { return ''; } }
-function demNoter(v) { try { localStorage.setItem(DEM_ETAT_KEY, v); } catch (e) { /* le message reviendra */ } }
+function demNoter(v) { try { localStorage.setItem(DEM_ETAT_KEY, v); } catch (e) { /* le message reviendra */ } demMaj(); }
+// Jamais d'écran plein sur une séance, même ouverte sans chrono démarré
+function demEnSeance() { return seanceInProgress() || editingOriginalId !== null || document.body.dataset.tab === 'seance'; }
+function demAujourdhui() { return new Date().toDateString(); }
+function demVuAujourdhui() { try { return localStorage.getItem(DEM_VU_KEY) === demAujourdhui(); } catch (e) { return true; } }
 
 // --- Carnet dans le lien ---------------------------------------------------------------------------------------
 function demParFichier() {
@@ -152,6 +157,7 @@ function demLienAdresse() { return `<a class="dem-adresse" href="${demAdresse()}
 // Écran plein : { vert, sur, titre, corps, note, boutons: [[texte, action], …] } ; le premier bouton est le principal
 function demOuvrir(o) {
   demFermer();
+  if (demActif()) { try { localStorage.setItem(DEM_VU_KEY, demAujourdhui()); } catch (e) { /* facultatif */ } }
   const el = document.createElement('div');
   el.id = 'dem-ecran';
   el.lang = getLang();                            // textes déjà dans la bonne langue : pas de traduction automatique
@@ -253,10 +259,36 @@ function demEcranArrive() {
   });
 }
 
+// --- Rappel tant que le carnet n'est pas déménagé ---------------------------------------------------------------
+// Pour les apps jamais fermées (26 déc. 2026) : bandeau sur l'accueil hors séance, bouton dans Réglages et pastille rouge.
+function demReprendre() { if (demEtat() === 'parti') demEcranConfirmer(); else demEcranAnnonce(); }
+function demMaj() {
+  const bandeau = document.getElementById('dem-bandeau'), bouton = document.getElementById('dem-bouton'), point = document.getElementById('dem-nav-point');
+  if (!bandeau || !bouton || !point) return;
+  const actif = !!state && demActif() && demEtat() !== 'fait' && !isOnboarding();
+  const parti = demEtat() === 'parti';
+  bandeau.hidden = !actif || demEnSeance();
+  bouton.hidden = !actif;
+  point.hidden = !actif;
+  if (!actif) return;
+  bandeau.lang = bouton.lang = getLang();
+  bandeau.querySelector('b').textContent = parti ? demL('Ton carnet est bien arrivé\u00a0?', 'Did your logbook arrive?') : demL("L'application change d'adresse", 'The app is moving to a new address');
+  bandeau.querySelector('.dem-bandeau-texte > span').textContent = parti ? demL('Réponds pour terminer.', 'Answer to finish.') : demL('Déménage ton carnet.', 'Move your logbook.');
+  bouton.querySelector('.dem-bouton-texte').textContent = parti ? demL('Terminer le déménagement', 'Finish moving') : demL('Déménager mon carnet', 'Move my logbook');
+}
+// Retour dans l'app : « bien arrivé ? » à chaque fois après le départ ; l'annonce, au plus une fois par jour
+function demAuRetour() {
+  demMaj();
+  if (!state || !demActif() || demEnSeance() || isOnboarding()) return;
+  if (demEtat() === 'parti') demEcranConfirmer();
+  else if (!demEtat() && !demOuvert() && !demVuAujourdhui() && !dataLockedBy) demEcranAnnonce();
+}
+
 // --- Quand les montrer --------------------------------------------------------------------------------------------
 function demenagementMontrer() {
   if (demAncienneAdresse()) {
-    if (!demActif() || dataLockedBy || seanceInProgress() || editingOriginalId !== null) return;
+    demMaj();
+    if (!demActif() || dataLockedBy || demEnSeance()) return;
     if (isOnboarding()) {
       // Nouvel usager arrivé par un ancien lien : rien à déménager, il commence directement à la nouvelle adresse
       if (!isInstalledApp()) location.replace(demAdresse() + location.hash);
@@ -279,9 +311,7 @@ function demenagementMontrer() {
   demEcranArrive();
 }
 // Retour dans l'ancienne app après le départ du carnet : on demande s'il est bien arrivé
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && state && demActif() && demEtat() === 'parti' && !seanceInProgress()) demEcranConfirmer();
-});
-window.addEventListener('pageshow', ev => { if (ev.persisted && state && demActif() && demEtat() === 'parti' && !seanceInProgress()) demEcranConfirmer(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) demAuRetour(); });
+window.addEventListener('pageshow', ev => { if (ev.persisted) demAuRetour(); });
 // Nouvelle adresse déjà ouverte dans cet onglet quand le carnet arrive
 window.addEventListener('hashchange', () => { if (state) demenagementArrivee(); });

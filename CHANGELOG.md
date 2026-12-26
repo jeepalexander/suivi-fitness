@@ -8,6 +8,13 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.301] - 2026-12-26
+### Déménagement (version de test seulement) (co-auteur : Claude Sonnet 5.6)
+- Rappel tant que le carnet n'est pas déménagé : bandeau sur l'accueil hors séance, bouton dans Réglages, pastille rouge.
+- L'annonce revient aussi au retour dans l'app, au plus une fois par jour ; jamais sur une séance ouverte.
+
+---
+
 ## [1.8.300] - 2026-12-26
 ### Déménagement (version de test seulement) (co-auteur : Claude Sonnet 5.6)
 - Les écrans de déménagement vers app.moncarnetdesalle.fr s'affichent dans la version de test.

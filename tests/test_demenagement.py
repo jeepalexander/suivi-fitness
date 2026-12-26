@@ -124,6 +124,26 @@ with sync_playwright() as p:
     pg.reload(); attendre(pg); ok('ouverture suivante : écran 4', titre(pg) == 'Ton carnet est bien arrivé ?')
     ctx.close()
 
+    # Rappel pour les apps jamais fermées
+    vis = lambda pg, i: pg.is_visible(i)
+    retour = "document.dispatchEvent(new Event('visibilitychange'))"
+    ctx, pg, errs = contexte(br, theme='dark', zoom=None); pg.goto(ANCIENNE); attendre(pg)
+    pg.click('#dem-ecran .btn-secondary')
+    ok('rappel : bandeau sur l\'accueil et pastille sur Réglages', vis(pg, '#dem-bandeau') and vis(pg, '#dem-nav-point')); photo(pg, 'rappel-accueil')
+    pg.evaluate(retour); ok("retour le même jour : pas de nouvel écran plein", titre(pg) == '')
+    pg.evaluate("localStorage.setItem('h49_dem_vu','hier')"); pg.evaluate(retour); ok("retour un autre jour : l'annonce revient", titre(pg) == "L'application change d'adresse")
+    pg.click('#dem-ecran .btn-secondary'); pg.click('#dem-bandeau'); ok('le bandeau ouvre l\'annonce', titre(pg) == "L'application change d'adresse"); pg.click('#dem-ecran .btn-secondary')
+    pg.evaluate("switchTab('reglages')"); ok('Réglages : bouton, sans bandeau', vis(pg, '#dem-bouton') and not vis(pg, '#dem-bandeau')); photo(pg, 'rappel-reglages')
+    pg.click('#dem-bouton'); ok('le bouton ouvre l\'annonce', titre(pg) == "L'application change d'adresse"); pg.click('#dem-ecran .btn-secondary')
+    pg.evaluate("localStorage.setItem('h49_dem_vu','hier'); switchTab('seance')"); pg.evaluate(retour)
+    ok('séance ouverte : ni écran plein ni bandeau, pastille seule', titre(pg) == '' and not vis(pg, '#dem-bandeau') and vis(pg, '#dem-nav-point')); photo(pg, 'rappel-seance')
+    pg.evaluate("localStorage.removeItem('workout_start_time'); navProgramme(); switchTab('programme'); setProgramView('home'); demNoter('parti')")
+    ok('après le départ : bandeau « bien arrivé ? »', vis(pg, '#dem-bandeau') and 'bien arrivé' in pg.inner_text('#dem-bandeau')); photo(pg, 'rappel-parti')
+    pg.evaluate("demNoter('fait')"); ok('carnet déménagé : plus de rappel', not vis(pg, '#dem-bandeau') and not vis(pg, '#dem-nav-point'))
+    ok('rappel : aucune erreur JavaScript', not errs, errs); ctx.close()
+    ctx, pg, errs = contexte(br, 'non'); pg.goto(ANCIENNE); attendre(pg)
+    ok('réglage « non » : aucun rappel', not vis(pg, '#dem-bandeau') and not vis(pg, '#dem-nav-point')); ctx.close()
+
     # Anglais, petit écran
     ctx, pg, errs = contexte(br, langue='en', w=360, h=640); pg.goto(ANCIENNE); attendre(pg)
     ok('anglais, 360 × 640 : écran 1', titre(pg) == 'The app is moving to a new address' and not deborde(pg), titre(pg))

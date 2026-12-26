@@ -384,7 +384,7 @@ let lastUpdateCheck = 0;
 // 1.8.211 (co-auteur : Claude) : chaque écriture note la version qui l'a faite (`writtenBy`). Test et production partagent
 // le même stockage : une version plus ancienne qui trouve des données d'une version plus récente les affiche sans les
 // réécrire (ni sur l'appareil ni sur Drive), pour ne rien perdre de ce que la plus récente y a mis.
-const DATA_WRITER_VERSION = '1.8.300'; // mis à jour par tools/release.py, comme APP_VERSION de sw.js
+const DATA_WRITER_VERSION = '1.8.301'; // mis à jour par tools/release.py, comme APP_VERSION de sw.js
 // Format des données (champ `schema` du carnet) : ne change que lorsqu'une information nouvelle (ou rangée autrement)
 // entre dans le carnet, pas à chaque version. C'est lui qui décide du blocage ; `writtenBy` ne sert plus que pour un
 // carnet sans `schema`. Le changer demande de compléter tests/test_format_donnees.py, qui échoue quand un champ apparaît.
@@ -1118,6 +1118,7 @@ function switchTab(tabName) {
   }
 
   document.body.dataset.tab = tabName;
+  if (typeof demMaj === 'function') demMaj();
   const seanceBack = document.getElementById('seance-back');
   if (seanceBack) seanceBack.setAttribute('aria-label', seanceFrom === 'historique' ? "Retour à l'historique" : 'Retour aux programmes');
   updateStickyOffsets();
