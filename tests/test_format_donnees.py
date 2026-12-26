@@ -56,17 +56,20 @@ def champs(v, chemin=''):
 with sync_playwright() as p:
     br = p.chromium.launch()
     base = (REPO / 'index.html').as_uri()
-    ctx, pg, errs = newpage(br)
+    ctx, pg, errs = newpage(br, seed=False)
     pg.on('dialog', lambda d: d.accept())
-    pg.goto(base); pg.wait_for_timeout(600)
-    ids = pg.evaluate("""() => { const vus = {}; Object.values(CATALOGUE_BY_ID).forEach(c => {
+    # Le catalogue d'abord, sur une page à part : le carnet d'essai est ensuite posé avant le démarrage de l'app (le
+    # poser puis recharger laissait parfois l'ancien carnet le recouvrir, sur une machine chargée).
+    c2, p2, _ = newpage(br, seed=False); p2.goto(base); p2.wait_for_timeout(600)
+    ids = p2.evaluate("""() => { const vus = {}; Object.values(CATALOGUE_BY_ID).forEach(c => {
         const k = exMode(c.name) + (isCardioName(c.name) ? '+cardio' : ''); if (!(k in vus)) vus[k] = c.id; }); return vus; }""")
+    c2.close()
     carnet = {k: copy.deepcopy(v) for k, v in DATA.items() if k not in ('history', 'weights', 'lastWeights')}
     carnet.update(history=[], weights=[], lastWeights={})
     carnet['programs'] = [{'id': 'pf', 'name': 'Format', 'kind': 'program', 'status': 'active', 'nextKey': 'A', 'createdAt': '2026-12-01T10:00:00.000Z',
                            'sessions': [{'key': 'A', 'name': 'A', 'exercises': [{'exId': i, 'sets': 1} for i in ids.values()]}]}]
-    pg.evaluate("(t) => localStorage.setItem('h49_state', t)", json.dumps(carnet))
-    pg.reload()
+    pg.add_init_script("if(!sessionStorage.getItem('carnet')){localStorage.setItem('h49_state',%s);sessionStorage.setItem('carnet','1')}" % json.dumps(json.dumps(carnet)))
+    pg.goto(base)
     attendre(pg, "typeof state !== 'undefined' && state && getProgram('pf')"); pg.wait_for_timeout(600)
     pg.evaluate("switchTab('progression'); document.getElementById('new-weight').value='70'; addWeight()")
     pg.evaluate("switchTab('seance')")
