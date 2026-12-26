@@ -8,6 +8,14 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.302] - 2026-12-26
+### Pages légales (co-auteur : Claude Sonnet 5.6)
+- Règles de confidentialité : nouvelle adresse, espace Drive réservé à l'application, hébergement Cloudflare, responsable de l'application.
+- Contact : adresse du groupe mon-carnet-de-salle@googlegroups.com sur les quatre pages.
+- Crédits : « l'auteur de l'application » à la place du nom sur les images.
+
+---
+
 ## [1.8.301] - 2026-12-26
 ### Déménagement (version de test seulement) (co-auteur : Claude Sonnet 5.6)
 - Rappel tant que le carnet n'est pas déménagé : bandeau sur l'accueil hors séance, bouton dans Réglages, pastille rouge.
