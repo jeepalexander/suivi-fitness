@@ -570,12 +570,9 @@ function connectGoogleDrive() {
 }
 
 function disconnectGoogleDrive() {
-  const t = getDriveToken();
-  // Espace réservé : retirer l'autorisation chez Google pourrait effacer les sauvegardes qu'il contient.
-  if (t && t.access_token && !driveHidden()) {
-    // 1.7.65 : le script Google peut ne pas être chargé ; on le charge pour révoquer l'accès
-    loadGoogleIdentity().then((ok) => { if (ok) { try { google.accounts.oauth2.revoke(t.access_token, () => {}); } catch (e) { /* ignoré */ } } });
-  }
+  // « Déconnecter » oublie la connexion sur cet appareil, sans retirer l'autorisation chez Google (choix du 26 déc. 2026) :
+  // l'ancienne et la nouvelle adresse partagent la même autorisation, et la retirer pourrait effacer les sauvegardes de
+  // l'espace réservé.
   clearDriveToken();
   updateDriveUI();
 }

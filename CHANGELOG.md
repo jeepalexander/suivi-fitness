@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.304] - 2026-12-26
+### Sauvegarde (co-auteur : Claude Sonnet 5.6)
+- « Déconnecter » oublie la connexion sur l'appareil sans retirer l'autorisation chez Google, à l'ancienne adresse comme à la nouvelle (les sauvegardes de l'espace réservé ne risquent rien).
+
+---
+
 ## [1.8.303] - 2026-12-26
 ### Pages légales (co-auteur : Claude Sonnet 5.6)
 - Règles de confidentialité : le « je » partout.
