@@ -86,7 +86,7 @@ function carteLoadAssets() {
     carteAssets = Promise.all([
       Promise.all(CARTE_FONTS.map(([family, weight, file]) => new FontFace(family, `url(fonts/${file}.woff2)`, { weight: String(weight) })
         .load().then(f => { document.fonts.add(f); }))),
-      Promise.all(['carte/casque.png', 'carte/lion.png', 'carte/calendrier.png', 'carte/kettle.png', 'icons/icon-512.png'].map(carteImage))
+      Promise.all(['carte/casque.png', 'carte/lion.png', 'carte/calendrier.png', 'carte/kettle.png', 'carte/logo.webp'].map(carteImage))
     ]).then(r => ({ autres: r[1] })).catch(e => { carteAssets = null; throw e; });
   }
   return carteAssets;

@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.309] - 2026-12-27
+### Progression (co-auteur : Claude Sonnet 5.6)
+- Cartes à partager : la nouvelle icône de l’app, sans fond blanc.
+
+---
+
 ## [1.8.308] - 2026-12-27
 ### Progression (co-auteur : Claude Sonnet 5.6)
 - Carte à partager « Ma progression » : bouton à droite de « Volume cumulé », en vue Année.

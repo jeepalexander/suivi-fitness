@@ -35,6 +35,11 @@ with Srv() as url, sync_playwright() as p:
     b_.ok('vue Mois : pas de bouton', not visible())
     pg.evaluate("() => { statsPeriod = 'year'; state.history = []; renderCharts(); }")
     b_.ok('rien soulevé cette année : pas de bouton', not visible())
+    b_.ok('logo de la carte sans fond blanc (nouvelle icône, coins transparents)', pg.evaluate("""async () => {
+        const i = (await carteLoadAssets()).autres[4], c = document.createElement('canvas'); c.width = i.width; c.height = i.height;
+        const g = c.getContext('2d'); g.drawImage(i, 0, 0);
+        return i.src.endsWith('carte/logo.webp') && g.getImageData(2, 2, 1, 1).data[3] === 0;
+    }"""))
     b_.ok('aucune erreur', not errs, errs)
     br.close()
 sys.exit(b_.fin())
