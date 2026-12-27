@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.311] - 2026-12-27
+### Progression (co-auteur : Claude Sonnet 5.6)
+- Sans bilan à montrer, Progression ne garde plus de zone vide entre le graphique et « Muscles travaillés ».
+
+---
+
 ## [1.8.310] - 2026-12-27
 ### Progression (co-auteur : Claude Sonnet 5.6)
 - Bilan de l’année : un post-it « Bilan » sur l’accueil en janvier, 5 écrans puis une carte à partager ; ensuite dans Progression, vue Année. À partir de 6 séances.

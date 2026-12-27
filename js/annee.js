@@ -353,8 +353,11 @@ function anneeAccueilHtml(now = new Date()) {
   const a = anneeDuBilan(now);
   return (now.getMonth() === 0 || isTestVersion()) && anneeDisponible(a) ? anneePostitHtml(a) : '';
 }
-// Progression, vue Année : toute l'année
+// Progression, vue Année : toute l'année. La zone n'existe que quand il y a un bilan à montrer.
 function anneeProgressionMaj() {
-  const zone = document.getElementById('annee-progression');
-  if (zone) zone.innerHTML = statsPeriod === 'year' && anneeDisponible() ? anneeBoutonHtml() : '';
+  const suite = document.getElementById('muscle-card');
+  let zone = document.getElementById('annee-progression');
+  if (!suite || !(statsPeriod === 'year' && anneeDisponible())) { if (zone) zone.remove(); return; }
+  if (!zone) { zone = document.createElement('div'); zone.id = 'annee-progression'; suite.before(zone); }
+  zone.innerHTML = anneeBoutonHtml();
 }
