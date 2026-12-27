@@ -118,6 +118,22 @@ with Srv() as base, sync_playwright() as p:
     pg.screenshot(path=f'{OUT}/android_dark.png')
     ctx.close()
 
+    # --- 1.8.307 : Brave sur Android : les gestes du menu, même si le navigateur propose d'installer ---
+    for lang in ('fr-FR', 'en-GB'):
+        ctx, pg, errs = page(br, UA['androidGuide'])
+        pg.add_init_script("Object.defineProperty(navigator, 'brave', { value: { isBrave: async () => true } });")
+        if lang == 'en-GB':
+            pg.add_init_script("localStorage.setItem('h49_lang', 'en')")
+        pg.goto(base + 'index.html'); pg.wait_for_timeout(1300)
+        passer_bienvenue(pg, 1000)
+        pg.evaluate("openInstallSheet('reglages'); 0"); pg.wait_for_timeout(400)
+        pg.evaluate(FAUX_SIGNAL); pg.wait_for_timeout(300)
+        texte = pg.inner_text('#ask-overlay')
+        attendus = ('menu de Brave', 'Ajouter à l', 'Continuer sans installer') if lang == 'fr-FR' else ('the Brave menu', 'Add to Home screen', 'With Brave')
+        check(f'[Brave {lang}] guide par le menu, aucun bouton « Installer l\'app »', all(a in texte for a in attendus) and pg.locator('#ask-overlay .inst-steps').count() == 1 and pg.evaluate('window.__prompted || 0') == 0, texte)
+        check(f'[Brave {lang}] aucune erreur', not errs, errs)
+        ctx.close()
+
     # --- 1.8.133 : après l'installation (appinstalled), « C'est installé ! » avec l'icône ---
     ctx, pg, errs = page(br, UA['androidGuide'])
     pg.goto(base + 'index.html'); pg.wait_for_timeout(1300)
