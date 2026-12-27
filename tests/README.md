@@ -127,7 +127,7 @@ Un test seul : `python3 tests/test_validation.py` ou `python3 tests/run_tests.py
 | `test_credits.py` | 26 | Page « Crédits des images » : mêmes fonds que l'app et même ordre, une source par image, vignettes, sans débordement (clair, sombre, 390 et 360 px) ; liens depuis conditions et confidentialité ; NOTICE complet (1.8.70) |
 
 ## Quand les lancer
-Automatiquement : GitHub les exécute à chaque envoi de code et à chaque demande de fusion (`.github/workflows/tests.yml`, onglet **Actions** du dépôt) ; un échec apparaît en rouge sur le commit.
+Automatiquement : à chaque envoi sur `dev`, GitHub exécute les tests concernés (`.github/workflows/tests-dev.yml`) ; avant la production (demande de fusion vers `main`), la série complète (`tests.yml`). Onglet **Actions** du dépôt ; un échec apparaît en rouge sur le commit.
 
 À la main, avant chaque commit sur `dev` qui touche le code (`app.js`, un fichier de `js/`, `index.html` ou `style.css`) : `python3 tests/run_tests.py --auto` suffit ; la suite complète quand on déplace du code d'un fichier à l'autre. Si un test échoue après une modification, le message dit lequel et pourquoi.
 

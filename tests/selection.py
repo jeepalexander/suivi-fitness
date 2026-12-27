@@ -130,10 +130,19 @@ def sections_app(ref):
     touchees = set()
     for m in re.finditer(r'^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@', _git('diff', '-U0', ref, '--', 'app.js'), re.M):
         debut, n = int(m.group(1)), int(m.group(2) or 1)
+        if n == 1 and debut <= len(lignes) and lignes[debut - 1].startswith('const DATA_WRITER_VERSION ='):
+            continue  # numéro de version changé par tools/release.py : aucun test à lui seul
         for i in range(max(1, debut), debut + max(n, 1)):
             if i - 1 < len(titres) and titres[i - 1]:
                 touchees.add(titres[i - 1])
     return sorted(touchees)
+
+
+def numero_seul(ref):
+    """Vrai si la seule ligne changée de app.js est le numéro de version écrit par tools/release.py."""
+    changees = [l[1:] for l in _git('diff', '-U0', ref, '--', 'app.js').splitlines()
+                if l[:1] in '+-' and not l.startswith(('+++', '---'))]
+    return bool(changees) and all(l.startswith('const DATA_WRITER_VERSION =') for l in changees)
 
 
 def choisir(ref=None):
@@ -152,6 +161,9 @@ def choisir(ref=None):
 
     for f in fichiers_modifies(ref):
         if f == 'app.js':
+            if numero_seul(ref):
+                raisons.append('app.js -> numéro de version seul, aucun test')
+                continue
             for s in sections_app(ref) or ['(section inconnue)']:
                 cib = next((c for k, c in SECTIONS if k in s), ['seance', 'programmes'])
                 ajoute(cib, f'app.js « {s} »')

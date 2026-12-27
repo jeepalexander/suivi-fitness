@@ -1,9 +1,11 @@
-name: Tests
+name: Tests complets
 
-# Lance les tests automatiques à chaque envoi de code et à chaque demande de fusion.
+# Série complète : avant la production (demande de fusion vers main), ou à la demande (27/12/2026 : sur dev, seuls les
+# tests concernés tournent, voir tests-dev.yml).
 on:
-  push:
   pull_request:
+    branches: [main]
+  workflow_dispatch:
 
 jobs:
   tests:
