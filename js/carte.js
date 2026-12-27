@@ -4,6 +4,8 @@
 // de séance ou depuis Progression par exercice. Dessins (dossier carte/) tirés de la maquette de l'autrice ; textes sans accents, à sa demande.
 
 const CARTE_INK = '#101012', CARTE_PAPER = '#F8F7F3';
+// 1.8.308 : toutes les cartes donnent la nouvelle adresse de l'app, quelle que soit celle d'où l'on partage
+const CARTE_ADRESSE = 'https://app.moncarnetdesalle.fr';
 const CARTE_FONTS = [['CarteB', 900, 'barlow-latin-900-normal'], ['CarteC', 700, 'barlow-condensed-latin-700-normal'], ['CarteC', 800, 'barlow-condensed-latin-800-normal'], ['CarteS', 700, 'old-standard-tt-latin-700-normal']];
 // Dessin central selon le matériel de l'exercice (maquettes de l'autrice) : place { x, y, l } sur la carte de 1080 × 1920
 const CARTE_VISUELS = {
@@ -84,7 +86,7 @@ function carteLoadAssets() {
     carteAssets = Promise.all([
       Promise.all(CARTE_FONTS.map(([family, weight, file]) => new FontFace(family, `url(fonts/${file}.woff2)`, { weight: String(weight) })
         .load().then(f => { document.fonts.add(f); }))),
-      Promise.all(['carte/casque.png', 'carte/lion.png', 'carte/calendrier.png', 'carte/kettle.png', 'icons/icon-512.png'].map(carteImage))
+      Promise.all(['carte/casque.png', 'carte/lion.png', 'carte/calendrier.png', 'carte/kettle.png', 'carte/logo.webp'].map(carteImage))
     ]).then(r => ({ autres: r[1] })).catch(e => { carteAssets = null; throw e; });
   }
   return carteAssets;
@@ -432,7 +434,6 @@ async function carteDessiner(o) {
     carteTexte(g, 'MON CARNET', 788, 145, 43, 800, { align: 'left', space: 1 });
     carteTexte(g, 'DE SALLE', 788, 192, 43, 800, { align: 'left', space: 1 });
   });
-  carteTexte(g, appShareUrl().replace(/^https?:\/\/|\/$/g, ''), 540, 258, 27, 700, { space: 2, max: 640, color: '#B8862B' });
   bloc(.92, 306, 340, () => {
     const half = carteTexte(g, o.exercice, 540, 315, 58, 800, { space: 4, max: 760 }) / 2 + 28;
     carteTrait(g, 100, 296, 540 - half, 296, 5);
@@ -453,7 +454,7 @@ async function carteDessiner(o) {
     cartePinceau(g, 660 + dx, 1052 + dy, 1010, 1020 + dy, 96);
     carteQuad(g, o.plus, '800 200px CarteC', [[708 + dx, 1012 + dy], [950, 990 + dy], [950, 1068 + dy], [708 + dx, 1092 + dy]]);
   });
-  bloc(.9, 1740, 1748, () => {
+  bloc(.9, 1740, 1716, () => {
     carteTrait(g, 386, 1605, 386, 1788, 3);
     carteTrait(g, 694, 1590, 694, 1795, 3);
     g.drawImage(calendrier, 170, 1626, 70, 62);
@@ -471,14 +472,165 @@ async function carteDessiner(o) {
     carteTrait(g, 92, 1855, 240, 1855, 3);
     carteTrait(g, 840, 1855, 988, 1855, 3);
   });
+  carteTexte(g, CARTE_ADRESSE.replace('https://', ''), 540, 1888, 29, 700, { space: 2, max: 640, color: '#B8862B' });
   return c;
+}
+
+// ---- 1.8.308 (co-auteur : Claude) : carte « Ma progression » (maquette choisie par l'autrice) : le volume de l'année,
+// sa courbe et sa tendance sur la photo « barre posée », voilée comme l'onglet Progression en thème sombre
+const CARTE_BLANC = '#F2F2F5', CARTE_OR = '#BC8D31', CARTE_OR_CLAIR = '#D2A94C';
+
+// Les chiffres du bloc « Volume cumulé » en vue Année, avec le programme choisi ; null sans poids soulevé cette année
+function carteDataProgression() {
+  const cal = heroCalendar('year');
+  const seances = statsHistory().filter(h => {
+    if (!h.date) return false;
+    const x = dayNumOf(h.date);
+    return x >= cal[0].start && x < cal[cal.length - 1].endEx;
+  });
+  const kg = cal.map(() => 0);
+  seances.forEach(h => { const i = cal.findIndex(b => dayNumOf(h.date) >= b.start && dayNumOf(h.date) < b.endEx); if (i >= 0) kg[i] += parseFloat(h.tonnage) || 0; });
+  const total = kg.reduce((t, v) => t + v, 0);
+  if (!(total > 0)) return null;
+  const trend = heroTrend(cal, kg), tonnes = total >= 1000, minutes = seances.reduce((t, h) => t + sessionMinutes(h), 0);
+  const d = dayDate(periodTodayNum());
+  return {
+    progression: true,
+    nom: userName().toLocaleUpperCase(uiLocale()),
+    titre: `${carteMajuscules('Ma progression')} ${d.getUTCFullYear()}`,
+    total: tonnes ? carteNombre(total / 1000, 1) : carteNombre(Math.round(total), 0),
+    unite: tonnes ? carteMajuscules('Tonnes') : 'KG',
+    tonnes,
+    mois: cal.map(b => String(b.label)),
+    kg,
+    finis: cal.filter(b => !b.future && !b.current).length,
+    courant: cal.findIndex(b => b.current),
+    droite: trend.values,
+    tendance: trend.pct === null ? '' : `${trend.pct > 0 ? '+' : ''}${trend.pct} %`,
+    seances: String(seances.length),
+    duree: minutes > 0 ? carteMajuscules(fmtHM(minutes)) : '',
+    slogan: carteMajuscules('Toujours plus haut !')
+  };
+}
+
+// Courbe lissée sans dépassement (comme « monotone » du graphique)
+function carteCourbe(g, pts) {
+  const n = pts.length, d = [], m = [];
+  for (let i = 0; i < n - 1; i++) d.push((pts[i + 1][1] - pts[i][1]) / (pts[i + 1][0] - pts[i][0]));
+  m[0] = d[0]; m[n - 1] = d[n - 2];
+  for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+  for (let i = 0; i < n - 1; i++) {
+    if (!d[i]) { m[i] = m[i + 1] = 0; continue; }
+    const a = m[i] / d[i], b = m[i + 1] / d[i], s = a * a + b * b;
+    if (s > 9) { const t = 3 / Math.sqrt(s); m[i] = t * a * d[i]; m[i + 1] = t * b * d[i]; }
+  }
+  g.moveTo(...pts[0]);
+  for (let i = 0; i < n - 1; i++) {
+    const h = (pts[i + 1][0] - pts[i][0]) / 3;
+    g.bezierCurveTo(pts[i][0] + h, pts[i][1] + m[i] * h, pts[i + 1][0] - h, pts[i + 1][1] - m[i + 1] * h, ...pts[i + 1]);
+  }
+}
+
+async function carteDessinerProgression(o) {
+  const [{ autres: [casque, lion, calendrier, kettle, logo] }, fond] = await Promise.all([carteLoadAssets(), carteImage('wallpapers/minimal.jpg')]);
+  const toile = () => { const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; return [c, c.getContext('2d', { willReadFrequently: true })]; };
+  const [c, g] = toile();
+  const k = Math.max(1080 / fond.width, 1920 / fond.height);
+  g.drawImage(fond, (1080 - fond.width * k) / 2, (1920 - fond.height * k) / 2, fond.width * k, fond.height * k);
+  const voile = g.createLinearGradient(0, 0, 0, 1920);
+  [[0, 1], [.30, .95], [.72, .76], [1, 1]].forEach(([p, a]) => voile.addColorStop(p, `rgba(14,14,17,${a})`));
+  g.fillStyle = voile; g.fillRect(0, 0, 1080, 1920);
+  const entete = (x, draw) => { x.save(); x.translate(540, 158); x.scale(.9, .9); x.translate(-540, -152); draw(x); x.restore(); };
+
+  // tout ce qui est à l'encre est dessiné sur un calque, puis teinté en blanc d'un coup
+  const [calque, l] = toile();
+  entete(l, x => {
+    if (o.nom) { carteTrait(x, 262, 95, 262, 213, 3); carteTexte(x, o.nom, 402, 178, 66, 800, { max: 250 }); }
+    carteTrait(x, 542, 95, 542, 213, 3);
+    carteTexte(x, 'MON CARNET', 788, 145, 43, 800, { align: 'left', space: 1 });
+    carteTexte(x, 'DE SALLE', 788, 192, 43, 800, { align: 'left', space: 1 });
+  });
+  const demi = carteTexte(l, o.titre, 540, 348, 54, 800, { space: 4, max: 760 }) / 2 + 28;
+  carteTrait(l, 100, 330, 540 - demi, 330, 5);
+  carteTrait(l, 540 + demi, 330, 980, 330, 5);
+  carteQuad(l, o.total, '900 300px CarteB', [[100, 400], [980, 400], [980, 720], [100, 790]]);
+  // « TONNES » remplit la largeur ; « KG » reste à sa taille
+  carteQuad(l, o.unite, '900 300px CarteB', o.tonnes ? [[100, 808], [980, 740], [980, 920], [100, 1000]] : [[320, 806], [760, 772], [760, 941], [320, 975]]);
+  const pied = [[carteMajuscules('Séances'), o.seances], [carteMajuscules('Entraînement'), o.duree], [carteMajuscules('Tendance'), o.tendance]];
+  pied.forEach(([titre, valeur], i) => {
+    if (!valeur) return;
+    carteTexte(l, titre, [205, 540, 870][i], 1743, 40, 700, { max: 290 });
+    carteTexte(l, valeur, [205, 540, 870][i], 1795, 62, 800, { max: 290 });
+  });
+  carteTrait(l, 386, 1625, 386, 1788, 3);
+  carteTrait(l, 694, 1610, 694, 1795, 3);
+  carteTexte(l, o.slogan, 540, 1869, 38, 700, { space: 9, max: 560 });
+  carteTrait(l, 92, 1855, 240, 1855, 3);
+  carteTrait(l, 840, 1855, 988, 1855, 3);
+  l.globalCompositeOperation = 'source-in'; l.fillStyle = CARTE_BLANC; l.fillRect(0, 0, 1080, 1920);
+
+  // la courbe : mois terminés reliés, mois en cours isolé derrière un trait pointillé
+  const haut = 1070, bas = 1484, max = 1.07 * Math.max(...o.kg, ...(o.droite || []).map(v => v || 0));
+  const X = i => 100 + 880 * i / 11, Y = v => bas - (bas - haut) * v / max;
+  const pts = o.kg.slice(0, o.finis).map((v, i) => [X(i), Y(v)]);
+  g.lineJoin = g.lineCap = 'round';
+  if (pts.length > 1) {
+    g.beginPath(); carteCourbe(g, pts); g.lineTo(X(o.finis - 1), bas); g.lineTo(X(0), bas); g.closePath();
+    g.fillStyle = 'rgba(188,141,49,.30)'; g.fill();
+    g.beginPath(); carteCourbe(g, pts); g.strokeStyle = CARTE_BLANC; g.lineWidth = 9; g.stroke();
+  }
+  if (o.droite) {
+    const d = o.droite.map((v, i) => (v === null ? null : [X(i), Y(v)])).filter(Boolean);
+    g.setLineDash([22, 18]); g.strokeStyle = CARTE_OR_CLAIR; g.lineWidth = 6.3;
+    g.beginPath(); g.moveTo(...d[0]); g.lineTo(...d[d.length - 1]); g.stroke(); g.setLineDash([]);
+  }
+  o.kg.slice(0, o.finis).forEach((v, i) => { if (v > 0) { g.beginPath(); g.arc(X(i), Y(v), 12, 0, 7); g.fillStyle = CARTE_OR; g.fill(); } });
+  if (o.courant >= 0) {
+    const x = X(o.courant), v = o.kg[o.courant];
+    g.setLineDash([10, 10]); g.strokeStyle = 'rgba(242,242,245,.45)'; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(x, haut); g.lineTo(x, bas); g.stroke(); g.setLineDash([]);
+    if (v > 0) { g.beginPath(); g.arc(x, Y(v), 11.7, 0, 7); g.fillStyle = '#141417'; g.fill(); g.lineWidth = 5; g.strokeStyle = CARTE_BLANC; g.stroke(); }
+  }
+  g.font = '700 30px CarteC'; g.fillStyle = CARTE_BLANC; g.textAlign = 'center';
+  o.mois.forEach((t, i) => g.fillText(t, X(i), bas + 46));
+
+  g.drawImage(calque, 0, 0, 1080, 1600, 0, 0, 1080, 1600);
+  g.drawImage(calque, 0, 1600, 1080, 320, 0, 1564, 1080, 320);
+  g.filter = 'invert(1)';
+  entete(g, x => x.drawImage(casque, 92, 62, 138, 180));
+  g.drawImage(calendrier, 170, 1590, 70, 62);
+  if (o.duree) g.drawImage(lion, 487, 1560, 106, 106);
+  if (o.tendance) g.drawImage(kettle, 838, 1566, 63, 86);
+  g.filter = 'none';
+  entete(g, x => x.drawImage(logo, 590, 78, 152, 152));
+  carteTexte(g, CARTE_ADRESSE.replace('https://', ''), 540, 1888, 29, 700, { space: 2, max: 640, color: CARTE_OR_CLAIR });
+  if (o.tendance) {
+    cartePinceau(g, 130, 1190, 560, 1155, 118);
+    g.save(); g.translate(345, 1205); g.rotate(-.075); carteTexte(g, o.tendance, 0, 0, 96, 800); g.restore();
+  }
+  return c;
+}
+
+// Le bouton à droite de « Volume cumulé » : vue Année, « Poids », avec du poids soulevé cette année
+function carteProgressionBouton() {
+  const b = document.getElementById('hero-share');
+  if (!b) return;
+  b.hidden = !(statsPeriod === 'year' && heroMode !== 'cardio' && carteDataProgression());
+  if (!b.hidden) cartePrecharger();
+}
+
+function partagerProgression() {
+  const data = carteDataProgression();
+  if (!data) return;
+  cartePreparer(data);
+  openCarte();
 }
 
 // Préparée dès la fin de séance : le partage doit partir tout de suite au toucher (règle des navigateurs).
 // 1.8.225 (co-auteur : Claude) : l'aperçu montre le canvas lui-même ; le PNG (lent à fabriquer sur téléphone) est
 // fait ensuite, en tâche de fond, pour « Envoyer » ; l'image en data: n'est plus faite qu'au téléchargement.
 function cartePreparer(data) {
-  const promise = carteDessiner(data).then(canvas => {
+  const promise = (data.bilan ? anneeCarte(data) : data.progression ? carteDessinerProgression(data) : carteDessiner(data)).then(canvas => {
     const carte = { canvas, file: null };
     carte.pret = new Promise((ok, ko) => canvas.toBlob(blob => {
       if (!blob) return ko(new Error('toBlob'));
@@ -532,7 +684,7 @@ async function carteEnvoyer(carte) {
   const file = carte.file || await carte.pret.catch(() => null);
   if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
     // le lien (cliquable) accompagne l'image
-    try { await navigator.share({ files: [file], text: appShareUrl().replace(/\/$/, '') }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.share({ files: [file], text: CARTE_ADRESSE }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
   }
   const a = document.createElement('a');
   a.href = carte.canvas.toDataURL('image/png');

@@ -565,6 +565,8 @@ function renderTonnageChart() {
       }
     }, sessionDotsPlugin(dots, { fill: LINE, ink: bgInk, bars: asBars })]
   });
+  carteProgressionBouton();
+  anneeProgressionMaj();
   tonnageChart.trendData = trend; tonnageChart.trendPct = th.pct; tonnageChart.watermark = watermark; tonnageChart.heroCal = cal; tonnageChart.heroOffset = offset; tonnageChart.sessionDots = shown.map(v => v > 0); tonnageChart.dotGroups = dots; // pour les tests
   // au-delà de 1000 kg, tout l'axe passe en tonnes (comme le total du titre), l'unité derrière le 0 de l'axe
   if (wrap) wrap.scrollLeft = offset ? Math.max(0, wrap.scrollWidth - wrap.clientWidth - 6) : 0; // le « 1 » n'est pas coupé par le bord

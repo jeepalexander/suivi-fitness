@@ -155,10 +155,13 @@
         <button type="button" class="filter-btn active" data-hero="weight" data-onclick="setHeroMode('weight')"><svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(-45 12 12)" d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Poids</button>
         <button type="button" class="filter-btn" data-hero="cardio" data-onclick="setHeroMode('cardio')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Cardio</button>
       </div>
-      <h2 class="analysis-section-title hero-label">Volume cumulé (kg)</h2>
-      <div class="hero-row">
-        <span id="hero-trend-label" class="hero-trend-label" hidden>Tendance :</span>
-        <span id="hero-index" class="hero-index">–</span>
+      <div class="hero-head">
+        <h2 class="analysis-section-title hero-label">Volume cumulé (kg)</h2>
+        <div class="hero-row">
+          <span id="hero-trend-label" class="hero-trend-label" hidden>Tendance :</span>
+          <span id="hero-index" class="hero-index">–</span>
+        </div>
+        <button type="button" id="hero-share" class="hero-share" aria-label="Partager ma progression" data-onclick="partagerProgression()" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
       </div>
       <div class="hero-chart"><div id="hero-yaxis" class="hero-yaxis" aria-hidden="true"></div><div id="hero-scroll" class="hero-scroll" tabindex="0" role="region" aria-label="Graphique du volume, défile de côté"><div id="hero-scroll-inner" class="hero-scroll-inner"><canvas id="tonnageChart" height="200"></canvas></div></div></div>
     </div>
@@ -408,6 +411,7 @@
   <script src="js/meta.js"></script>
   <script src="js/muscles.js"></script>
   <script src="js/carte.js"></script>
+  <script src="js/annee.js"></script>
   <script src="js/drive.js"></script>
   <script src="js/sauvegarde.js"></script>
   <script src="js/mises-a-jour.js"></script>
