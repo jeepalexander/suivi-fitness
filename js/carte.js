@@ -434,7 +434,6 @@ async function carteDessiner(o) {
     carteTexte(g, 'MON CARNET', 788, 145, 43, 800, { align: 'left', space: 1 });
     carteTexte(g, 'DE SALLE', 788, 192, 43, 800, { align: 'left', space: 1 });
   });
-  carteTexte(g, CARTE_ADRESSE.replace('https://', ''), 540, 258, 27, 700, { space: 2, max: 640, color: '#B8862B' });
   bloc(.92, 306, 340, () => {
     const half = carteTexte(g, o.exercice, 540, 315, 58, 800, { space: 4, max: 760 }) / 2 + 28;
     carteTrait(g, 100, 296, 540 - half, 296, 5);
@@ -455,7 +454,7 @@ async function carteDessiner(o) {
     cartePinceau(g, 660 + dx, 1052 + dy, 1010, 1020 + dy, 96);
     carteQuad(g, o.plus, '800 200px CarteC', [[708 + dx, 1012 + dy], [950, 990 + dy], [950, 1068 + dy], [708 + dx, 1092 + dy]]);
   });
-  bloc(.9, 1740, 1748, () => {
+  bloc(.9, 1740, 1716, () => {
     carteTrait(g, 386, 1605, 386, 1788, 3);
     carteTrait(g, 694, 1590, 694, 1795, 3);
     g.drawImage(calendrier, 170, 1626, 70, 62);
@@ -473,6 +472,7 @@ async function carteDessiner(o) {
     carteTrait(g, 92, 1855, 240, 1855, 3);
     carteTrait(g, 840, 1855, 988, 1855, 3);
   });
+  carteTexte(g, CARTE_ADRESSE.replace('https://', ''), 540, 1888, 29, 700, { space: 2, max: 640, color: '#B8862B' });
   return c;
 }
 
@@ -570,7 +570,7 @@ async function carteDessinerProgression(o) {
   l.globalCompositeOperation = 'source-in'; l.fillStyle = CARTE_BLANC; l.fillRect(0, 0, 1080, 1920);
 
   // la courbe : mois terminés reliés, mois en cours isolé derrière un trait pointillé
-  const haut = 1080, bas = 1520, max = 1.07 * Math.max(...o.kg, ...(o.droite || []).map(v => v || 0));
+  const haut = 1070, bas = 1484, max = 1.07 * Math.max(...o.kg, ...(o.droite || []).map(v => v || 0));
   const X = i => 100 + 880 * i / 11, Y = v => bas - (bas - haut) * v / max;
   const pts = o.kg.slice(0, o.finis).map((v, i) => [X(i), Y(v)]);
   g.lineJoin = g.lineCap = 'round';
@@ -594,15 +594,16 @@ async function carteDessinerProgression(o) {
   g.font = '700 30px CarteC'; g.fillStyle = CARTE_BLANC; g.textAlign = 'center';
   o.mois.forEach((t, i) => g.fillText(t, X(i), bas + 46));
 
-  g.drawImage(calque, 0, 0);
+  g.drawImage(calque, 0, 0, 1080, 1600, 0, 0, 1080, 1600);
+  g.drawImage(calque, 0, 1600, 1080, 320, 0, 1564, 1080, 320);
   g.filter = 'invert(1)';
   entete(g, x => x.drawImage(casque, 92, 62, 138, 180));
-  g.drawImage(calendrier, 170, 1626, 70, 62);
-  if (o.duree) g.drawImage(lion, 487, 1596, 106, 106);
-  if (o.tendance) g.drawImage(kettle, 838, 1602, 63, 86);
+  g.drawImage(calendrier, 170, 1590, 70, 62);
+  if (o.duree) g.drawImage(lion, 487, 1560, 106, 106);
+  if (o.tendance) g.drawImage(kettle, 838, 1566, 63, 86);
   g.filter = 'none';
   entete(g, x => x.drawImage(logo, 590, 78, 152, 152));
-  carteTexte(g, CARTE_ADRESSE.replace('https://', ''), 540, 258, 27, 700, { space: 2, max: 640, color: CARTE_OR_CLAIR });
+  carteTexte(g, CARTE_ADRESSE.replace('https://', ''), 540, 1888, 29, 700, { space: 2, max: 640, color: CARTE_OR_CLAIR });
   if (o.tendance) {
     cartePinceau(g, 130, 1190, 560, 1155, 118);
     g.save(); g.translate(345, 1205); g.rotate(-.075); carteTexte(g, o.tendance, 0, 0, 96, 800); g.restore();
@@ -629,7 +630,7 @@ function partagerProgression() {
 // 1.8.225 (co-auteur : Claude) : l'aperçu montre le canvas lui-même ; le PNG (lent à fabriquer sur téléphone) est
 // fait ensuite, en tâche de fond, pour « Envoyer » ; l'image en data: n'est plus faite qu'au téléchargement.
 function cartePreparer(data) {
-  const promise = (data.progression ? carteDessinerProgression(data) : carteDessiner(data)).then(canvas => {
+  const promise = (data.bilan ? anneeCarte(data) : data.progression ? carteDessinerProgression(data) : carteDessiner(data)).then(canvas => {
     const carte = { canvas, file: null };
     carte.pret = new Promise((ok, ko) => canvas.toBlob(blob => {
       if (!blob) return ko(new Error('toBlob'));

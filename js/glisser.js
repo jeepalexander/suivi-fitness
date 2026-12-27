@@ -25,7 +25,7 @@ function swipeTabIndex() {
 function swipeBlocked(target) {
   if (swipeBusy || swipeTabIndex() < 0) return true;
   if (window.visualViewport && visualViewport.scale > 1.01) return true;   // écran zoomé à deux doigts : le geste déplace la vue
-  if (document.querySelector('.sheet-overlay.open, #ask-overlay.open, #fiche-overlay.open, .finish-overlay:not([hidden]):not([style*="none"]), .carte-overlay:not([hidden]):not([style*="none"])')) return true;
+  if (document.querySelector('.sheet-overlay.open, #ask-overlay.open, #fiche-overlay.open, .finish-overlay:not([hidden]):not([style*="none"]), .carte-overlay:not([hidden]):not([style*="none"]), .annee-overlay')) return true;
   if (!target || !target.closest) return true;
   if (target.closest('input, select, textarea, [contenteditable], .wallpaper-grid, .add-chips')) return true;
   // une zone qui défile déjà de côté garde son geste

@@ -8,6 +8,13 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.310] - 2026-12-27
+### Progression (co-auteur : Claude Sonnet 5.6)
+- Bilan de l’année : un post-it « Bilan » sur l’accueil en janvier, 5 écrans puis une carte à partager ; ensuite dans Progression, vue Année. À partir de 6 séances.
+- Cartes à partager : l’adresse de l’app est tout en bas.
+
+---
+
 ## [1.8.309] - 2026-12-27
 ### Progression (co-auteur : Claude Sonnet 5.6)
 - Cartes à partager : la nouvelle icône de l’app, sans fond blanc.
