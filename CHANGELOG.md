@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.305] - 2026-12-27
+### Déménagement (version de test seulement) (co-auteur : Claude Sonnet 5.6)
+- Date limite : à partir du 9 janvier 2027, l'ancienne adresse n'ouvre plus que les écrans de déménagement (on peut toujours déménager ; rien n'est effacé). Avant, l'annonce et le bandeau indiquent l'échéance.
+
+---
+
 ## [1.8.304] - 2026-12-26
 ### Sauvegarde (co-auteur : Claude Sonnet 5.6)
 - « Déconnecter » oublie la connexion sur l'appareil sans retirer l'autorisation chez Google, à l'ancienne adresse comme à la nouvelle (les sauvegardes de l'espace réservé ne risquent rien).

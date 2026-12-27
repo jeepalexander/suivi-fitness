@@ -17,6 +17,9 @@
 
 // 'non' : message masqué ; 'test' : dans la version de test seulement ; 'oui' : partout (quand elle l'aura décidé)
 const DEMENAGEMENT = 'test';
+// Date limite (maquette validée le 27 déc. 2026) : à partir de ce jour, l'ancienne adresse n'ouvre plus que les écrans de
+// déménagement. Rien n'est effacé : on peut toujours déménager après.
+const DEM_LIMITE = new Date(2027, 0, 9);
 const DEM_ANCIEN_HOTE = 'jeepalexander.github.io';
 const DEM_NOUVELLE = 'https://app.moncarnetdesalle.fr/';
 const DEM_ETAT_KEY = 'h49_demenagement';          // ancienne adresse : 'parti' (à confirmer) ou 'fait'
@@ -35,6 +38,12 @@ let demArriveeInstallee = false;                  // le carnet vient de l'app in
 
 function demAncienneAdresse() { return location.hostname === DEM_ANCIEN_HOTE; }
 function demActif() { return demAncienneAdresse() && (DEMENAGEMENT === 'oui' || (DEMENAGEMENT === 'test' && isTestVersion())); }
+function demBloque() { return demActif() && Date.now() >= DEM_LIMITE.getTime(); }
+// Après la date : remet l'écran de déménagement, sauf sur une séance ouverte ou la fenêtre de fin de séance
+function demImposer() {
+  if (!state || !demBloque() || dataLockedBy || demOuvert() || demEnSeance() || isOnboarding() || document.getElementById('finish-overlay')) return;
+  if (demEtat() === 'fait') demEcranFait(); else if (demEtat() === 'parti') demEcranConfirmer(); else demEcranAnnonce();
+}
 function demAdresse() { return DEM_NOUVELLE + (isTestVersion() ? 'dev/' : ''); }
 function demEtat() { try { return localStorage.getItem(DEM_ETAT_KEY) || ''; } catch (e) { return ''; } }
 function demNoter(v) { try { localStorage.setItem(DEM_ETAT_KEY, v); } catch (e) { /* le message reviendra */ } demMaj(); }
@@ -178,9 +187,20 @@ function demEcranAnnonce(parFichier = demParFichier()) {
   const verifier = demL(`Vérifie ton nombre de séances : <b>${n}</b>.`, `Check your number of workouts: <b>${n}</b>.`);
   const plusTard = [demL('Plus tard', 'Later'), demFermer];
   const ios = installIsIos();
+  const bloque = demBloque();
+  const intro = bloque
+    ? demL('Depuis le 9 janvier, elle ne fonctionne plus à cette adresse. Emporte ton carnet pour continuer :', 'Since January 9, it no longer works at this address. Take your logbook with you to keep going:')
+    : demL('Pour continuer à recevoir les mises à jour, emporte ton carnet à la nouvelle adresse :', 'To keep getting updates, take your logbook to the new address:');
+  const limite = bloque ? '' : `<p class="dem-limite">${demL("À partir du 9 janvier, l'application ne fonctionnera plus à cette adresse.", 'From January 9, the app will no longer work at this address.')}</p>`;
+  const sauver = async () => {
+    const avant = JSON.stringify(getLastBackup());
+    await exportData();
+    if (JSON.stringify(getLastBackup()) !== avant) demNoter('parti');   // partage fermé sans rien garder : on ne note rien
+  };
   demOuvrir({
-    sur: demL('MESSAGE IMPORTANT', 'IMPORTANT MESSAGE'), titre: demL("L'application change d'adresse", 'The app is moving to a new address'),
-    corps: `<p>${demL('Pour continuer à recevoir les mises à jour, emporte ton carnet à la nouvelle adresse :', 'To keep getting updates, take your logbook to the new address:')}</p>${demLienAdresse()}` + demEtapes(parFichier ? [
+    sur: demL('MESSAGE IMPORTANT', 'IMPORTANT MESSAGE'),
+    titre: bloque ? demL("L'application a déménagé", 'The app has moved') : demL("L'application change d'adresse", 'The app is moving to a new address'),
+    corps: `<p>${intro}</p>${demLienAdresse()}${limite}` + demEtapes(parFichier ? [
       ios ? demL('Touche <b>Sauvegarder mon carnet</b>, puis «&nbsp;Enregistrer dans Fichiers&nbsp;».', 'Tap <b>Back up my logbook</b>, then “Save to Files”.')
         : demL('Touche <b>Sauvegarder mon carnet</b> et garde le fichier sur ton téléphone.', 'Tap <b>Back up my logbook</b> and keep the file on your phone.'),
       ios ? demL("Ouvre la nouvelle adresse dans <b>Safari</b> et ajoute-la à ton écran d'accueil.", 'Open the new address in <b>Safari</b> and add it to your home screen.')
@@ -190,13 +210,10 @@ function demEcranAnnonce(parFichier = demParFichier()) {
       demL("Touche <b>Déménager mon carnet</b> : la nouvelle app s'ouvre avec tes séances.", 'Tap <b>Move my logbook</b>: the new app opens with your workouts.'), verifier,
       demL('Installe la nouvelle app, puis note tes séances seulement là-bas.', 'Install the new app, then log your workouts only there.'),
     ]),
-    note: demL("Rien n'est effacé ici : ton carnet actuel reste en place.", 'Nothing is deleted here: your current logbook stays in place.'),
-    boutons: parFichier ? [[demL('Sauvegarder mon carnet', 'Back up my logbook'), async () => {
-      const avant = JSON.stringify(getLastBackup());
-      await exportData();
-      if (JSON.stringify(getLastBackup()) !== avant) demNoter('parti');   // partage fermé sans rien garder : on ne note rien
-    }], plusTard]
-      : [[demL('Déménager mon carnet', 'Move my logbook'), demPartir], plusTard],
+    note: bloque ? demL("Rien n'est effacé : ton carnet est toujours sur ce téléphone.", 'Nothing is deleted: your logbook is still on this phone.')
+      : demL("Rien n'est effacé ici : ton carnet actuel reste en place.", 'Nothing is deleted here: your current logbook stays in place.'),
+    boutons: parFichier ? [[demL('Sauvegarder mon carnet', 'Back up my logbook'), sauver], ...(bloque ? [] : [plusTard])]
+      : [[demL('Déménager mon carnet', 'Move my logbook'), demPartir], bloque ? [demL('Sauvegarder dans un fichier', 'Save to a file'), sauver] : plusTard],
   });
 }
 async function demPartir(bouton) {
@@ -220,7 +237,7 @@ function demEcranConfirmer() {
       <p>${demL("Tant que tu n'as pas répondu oui, ce message revient à chaque ouverture.", 'Until you answer yes, this message comes back every time you open the app.')}</p>`,
     note: demL("Rien n'est effacé ici : ton carnet actuel reste en place.", 'Nothing is deleted here: your current logbook stays in place.'),
     boutons: [[demL('Oui, tout y est', "Yes, it's all there"), () => { demNoter('fait'); demEcranFait(); }],
-      [demL('Non, recommencer', 'No, start again'), () => demEcranAnnonce()], [demL('Plus tard', 'Later'), demFermer]],
+      [demL('Non, recommencer', 'No, start again'), () => demEcranAnnonce()], ...(demBloque() ? [] : [[demL('Plus tard', 'Later'), demFermer]])],
   });
 }
 // Écran 5
@@ -231,7 +248,7 @@ function demEcranFait() {
       <p>${demL("Ouvre la nouvelle app par son icône. Si tu ne l'as pas encore installée, le bouton ci-dessous t'y emmène.", "Open the new app from its icon. If you haven't installed it yet, the button below takes you there.")}</p>
       <p>${demL("Tu peux enlever l'ancienne icône de ton écran d'accueil, sans effacer les données du navigateur.", "You can remove the old icon from your home screen, without clearing your browser's data.")}</p>`,
     note: demL('Ton ancien carnet est toujours sur ce téléphone.', 'Your old logbook is still on this phone.'),
-    boutons: [[demL('Ouvrir la nouvelle app', 'Open the new app'), () => navigateTo(demAdresse())], [demL("Consulter l'ancien carnet", 'View the old logbook'), demFermer]],
+    boutons: [[demL('Ouvrir la nouvelle app', 'Open the new app'), () => navigateTo(demAdresse())], ...(demBloque() ? [] : [[demL("Consulter l'ancien carnet", 'View the old logbook'), demFermer]])],
   });
 }
 // Écran 3 (nouvelle adresse)
@@ -270,16 +287,18 @@ function demMaj() {
   bandeau.hidden = !actif || demEnSeance();
   bouton.hidden = !actif;
   point.hidden = !actif;
+  if (demBloque()) setTimeout(demImposer, 0);       // après la fin du geste en cours (fenêtre de fin de séance comprise)
   if (!actif) return;
   bandeau.lang = bouton.lang = getLang();
   bandeau.querySelector('b').textContent = parti ? demL('Ton carnet est bien arrivé\u00a0?', 'Did your logbook arrive?') : demL("L'application change d'adresse", 'The app is moving to a new address');
-  bandeau.querySelector('.dem-bandeau-texte > span').textContent = parti ? demL('Réponds pour terminer.', 'Answer to finish.') : demL('Déménage ton carnet.', 'Move your logbook.');
+  bandeau.querySelector('.dem-bandeau-texte > span').textContent = parti ? demL('Réponds pour terminer.', 'Answer to finish.') : demL('Avant le 9 janvier.', 'Before January 9.');
   bouton.querySelector('.dem-bouton-texte').textContent = parti ? demL('Terminer le déménagement', 'Finish moving') : demL('Déménager mon carnet', 'Move my logbook');
 }
 // Retour dans l'app : « bien arrivé ? » à chaque fois après le départ ; l'annonce, au plus une fois par jour
 function demAuRetour() {
   demMaj();
   if (!state || !demActif() || demEnSeance() || isOnboarding()) return;
+  if (demBloque()) { demImposer(); return; }
   if (demEtat() === 'parti') demEcranConfirmer();
   else if (!demEtat() && !demOuvert() && !demVuAujourdhui() && !dataLockedBy) demEcranAnnonce();
 }
@@ -291,7 +310,7 @@ function demenagementMontrer() {
     if (!demActif() || dataLockedBy || demEnSeance()) return;
     if (isOnboarding()) {
       // Nouvel usager arrivé par un ancien lien : rien à déménager, il commence directement à la nouvelle adresse
-      if (!isInstalledApp()) location.replace(demAdresse() + location.hash);
+      if (!isInstalledApp() || demBloque()) location.replace(demAdresse() + location.hash);
       return;
     }
     const etat = demEtat();

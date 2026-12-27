@@ -2122,6 +2122,7 @@ body.meta-on[data-tab="progression"] #period-bar .seg-group { display: none; }  
 .dem-icones i svg { width: 16px; height: 16px; }
 .dem-corps { flex: 1 0 auto; width: 100%; max-width: 600px; margin: 0 auto; padding: 21px var(--gutter) max(21px, var(--safe-bottom)); display: flex; flex-direction: column; }
 .dem-corps p { margin: 0 0 13px; font-size: 15px; line-height: 1.6; }
+.dem-corps .dem-limite { color: var(--danger-strong); font-weight: 700; }
 .dem-adresse { display: block; margin-bottom: 13px; padding: 13px; border-radius: var(--radius-field); background: var(--fill); color: var(--text); font-size: 17px; font-weight: 700; text-align: center; text-decoration: none; }
 .dem-corps ol { margin: 0 0 13px; padding: 0; display: flex; flex-direction: column; gap: 13px; list-style: none; counter-reset: dem; }
 .dem-corps li { display: flex; align-items: flex-start; gap: 13px; font-size: 15px; line-height: 1.35; counter-increment: dem; }
