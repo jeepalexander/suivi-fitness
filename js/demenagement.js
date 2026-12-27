@@ -269,9 +269,11 @@ function demEcranArrive() {
     boutons: [[demL("Installer l'app", 'Install the app'), () => {
       // Venu de l'app installée : la page est dans une vue intégrée qui ne sait pas installer. Le carnet est déjà dans
       // la mémoire de Chrome : on rouvre la même page dans le vrai Chrome, qui propose l'installation.
-      if (demArriveeInstallee && !installPromptEvent && isChromeAndroid()) { navigateTo(chromeIntentUrl(installAppUrl() + '?carnet=arrive')); return; }
+      // Brave : jamais d'envoi vers Chrome, le carnet est dans Brave
+      const brave = installIsBrave();
+      if (!brave && demArriveeInstallee && !installPromptEvent && isChromeAndroid()) { navigateTo(chromeIntentUrl(installAppUrl() + '?carnet=arrive')); return; }
       fini();
-      openInstallSheet('reglages');
+      openInstallSheet('reglages', brave ? 'brave' : '');
     }], [demL('Ouvrir mon carnet', 'Open my logbook'), fini]],
   });
 }

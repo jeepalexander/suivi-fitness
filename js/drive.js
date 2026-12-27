@@ -454,7 +454,8 @@ function isChromeAndroid() {
 }
 function openGoogleAuth(url) {
   if (!isInstalledApp() || !isAndroid()) { navigateTo(url); return; }
-  if (isChromeAndroid()) { navigateTo(chromeIntentUrl(url)); return; }
+  // 1.8.307 : Brave se présente comme Chrome, mais son carnet est chez lui : onglet de Brave, comme Firefox
+  if (isChromeAndroid() && !navigator.brave) { navigateTo(chromeIntentUrl(url)); return; }
   if (!openBrowserTab(url)) {
     // ouverture refusée (fenêtres bloquées, ex. reconnexion automatique sans appui) : rien n'est perdu
     showToast('Connexion Google non ouverte : touche « Reconnecter maintenant » dans Réglages.', 6000);

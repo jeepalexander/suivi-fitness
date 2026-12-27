@@ -71,6 +71,13 @@ with Srv() as base, sync_playwright() as p:
     check("retour OAuth dans un onglet Chrome : jeton mémorisé et message « fermer cet onglet »", pg.evaluate("JSON.parse(localStorage.getItem('h49_drive_token')).access_token") == 'tokB' and 'fermer cet onglet' in pg.inner_text('#toast'), pg.inner_text('#toast') if pg.evaluate("!!document.getElementById('toast')") else 'pas de toast')
     ctx.close()
 
+    # 1.8.307 : Brave se présente comme Chrome : onglet de Brave, jamais d'intent vers Chrome
+    ctx, pg, errs = page(br, base, ua=UA, installed=True)
+    pg.evaluate("Object.defineProperty(navigator, 'brave', { value: {} }); connectDriveByRedirect()"); pg.wait_for_timeout(500)
+    nav, tabs = pg.evaluate("window.__nav"), pg.evaluate("window.__tabs")
+    check("Brave + application installée : page Google dans un onglet Brave, aucun intent vers Chrome", nav == [] and len(tabs) == 1 and tabs[0][0].startswith('https://accounts.google.com/') and not errs, (nav, tabs, errs))
+    ctx.close()
+
     # Firefox (cas réel : application installée avec Firefox) : la connexion s'ouvre dans un onglet Firefox, jamais dans Chrome
     ctx, pg, errs = page(br, base, ua=UA_FF, installed=True)
     pg.evaluate("switchTab('reglages')"); pg.wait_for_timeout(300)

@@ -17,3 +17,5 @@ rien tant que la branche de production est `dev`.
 Essai lancé le 25 déc. 2026.
 
 Secret `CLE_GITHUB` ajouté dans Cloudflare le 27 déc. 2026. La première ligne du journal de construction dit si la clé est utilisée.
+
+Production 1.8.306 (27 déc. 2026) : cet envoi sur `dev` reconstruit aussi la racine depuis `main`.

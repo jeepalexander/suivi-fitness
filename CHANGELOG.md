@@ -8,6 +8,14 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.307] - 2026-12-27
+### Installation (co-auteur : Claude Sonnet 5.6)
+- Brave sur Android : l'écran d'installation donne les gestes du menu (« Ajouter à l'écran d'accueil ») au lieu du bouton « Installer l'app », qui ne faisait rien ; après un déménagement, plus de renvoi vers Chrome.
+### Sauvegarde (co-auteur : Claude Sonnet 5.6)
+- Brave sur Android : « Connecter Google Drive » depuis l'app installée ouvre la page Google dans Brave (plus de choix Brave ou Chrome).
+
+---
+
 ## [1.8.306] - 2026-12-27
 ### Déménagement (co-auteur : Claude Sonnet 5.6)
 - Les écrans de déménagement vers app.moncarnetdesalle.fr sont activés pour tous (production comprise).

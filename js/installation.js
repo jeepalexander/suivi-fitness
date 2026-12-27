@@ -48,6 +48,8 @@ function installIsAndroid() {
   return /X11; Linux/.test(ua) && (navigator.maxTouchPoints || 0) > 1 && !!window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
 }
 function installIsPhone() { return installIsIos() || installIsAndroid(); }
+// 1.8.307 : Brave sur Android se présente comme Chrome, mais son installation peut ne rien faire : on donne les gestes
+function installIsBrave() { return installIsAndroid() && !!navigator.brave; }
 function installIsInstalled() { return typeof isInstalledApp === 'function' ? isInstalledApp() : false; }
 
 // Messagerie ou réseau social qui ouvre les liens dans son propre navigateur : l'installation y est impossible
@@ -83,6 +85,7 @@ function installKind() {
     if (b === 'autre') return 'iosAutre';
     return installSafariVersion() >= 26 ? 'safari26' : 'safari';
   }
+  if (installIsBrave()) return 'brave';
   if (installPromptEvent) return 'android';
   if (installIsAndroid()) return 'androidGuide';
   return '';
@@ -109,6 +112,9 @@ function installSheetOptions(kind) {
     case 'android': return { tone: 'info', icon: I.head, title: "Installe l'app", text: "Ajoute Mon Carnet de Salle à ton écran d'accueil : elle s'ouvrira en plein écran, comme une vraie app, même sans connexion.", ok: "Installer l'app", cancel: 'Plus tard' };
     case 'androidGuide': return guide("Installe l'app", 'En 4 étapes dans ton navigateur :',
       [`Touche ${I.kebab} le menu du navigateur`, 'Choisis « Installer » ou « Ajouter à l\'écran d\'accueil »', 'Confirme avec « Ajouter »'],
+      'Cette fenêtre reste ouverte pendant que tu suis les étapes.');
+    case 'brave': return guide("Installe l'app", 'Avec Brave, ajoute-la depuis le menu du navigateur :',
+      [`Touche ${I.kebab} le menu de Brave`, 'Choisis « Ajouter à l\'écran d\'accueil »', 'Confirme avec « Ajouter »'],
       'Cette fenêtre reste ouverte pendant que tu suis les étapes.');
     case 'safari26': return guide("Installe l'app sur ton iPhone", 'En 5 étapes dans Safari :',
       [`Touche ${I.more} en bas à droite`, `Touche ${I.share} Partager`, `Choisis ${I.plus} « Sur l'écran d'accueil »`, 'Touche « Ajouter »'], noteIos);
