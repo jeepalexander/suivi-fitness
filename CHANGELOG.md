@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.306] - 2026-12-27
+### Déménagement (co-auteur : Claude Sonnet 5.6)
+- Les écrans de déménagement vers app.moncarnetdesalle.fr sont activés pour tous (production comprise).
+
+---
+
 ## [1.8.305] - 2026-12-27
 ### Déménagement (version de test seulement) (co-auteur : Claude Sonnet 5.6)
 - Date limite : à partir du 9 janvier 2027, l'ancienne adresse n'ouvre plus que les écrans de déménagement (on peut toujours déménager ; rien n'est effacé). Avant, l'annonce et le bandeau indiquent l'échéance.

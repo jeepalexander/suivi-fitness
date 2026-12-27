@@ -16,7 +16,7 @@
 // qu'il contient se trouve aussi, à l'identique, dans celui qui arrive.
 
 // 'non' : message masqué ; 'test' : dans la version de test seulement ; 'oui' : partout (quand elle l'aura décidé)
-const DEMENAGEMENT = 'test';
+const DEMENAGEMENT = 'oui';
 // Date limite (maquette validée le 27 déc. 2026) : à partir de ce jour, l'ancienne adresse n'ouvre plus que les écrans de
 // déménagement. Rien n'est effacé : on peut toujours déménager après.
 const DEM_LIMITE = new Date(2027, 0, 9);
