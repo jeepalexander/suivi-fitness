@@ -126,8 +126,8 @@ with Srv() as base, sync_playwright() as p:
           d.posts == 6 and len(live) == 5 and d.trashes == 1 and all(f['id'] != 'BK1' for f in live) and (d.content() or {}).get('history', [{}])[4].get('tonnage') == local_state(pg)['history'][4]['tonnage'], f'posts={d.posts} présents={len(live)} corbeille={d.trashes}')
     # 8) déconnexion : tout est oublié, accès révoqué
     pg.evaluate("disconnectGoogleDrive()"); pg.wait_for_timeout(200)
-    check("« Déconnecter » : jeton, dossier, fichier, empreinte, conflit effacés ; accès révoqué",
-          all(ls(pg, k) is None for k in ('h49_drive_token', 'h49_drive_folder_id', 'h49_drive_backup_id', 'h49_drive_last_hash', 'h49_drive_last_backup', 'h49_drive_conflict', 'h49_drive_wanted')) and pg.evaluate("window.__revoked") == 'tok1')
+    check("« Déconnecter » : jeton, dossier, fichier, empreinte, conflit effacés ; autorisation Google conservée",
+          all(ls(pg, k) is None for k in ('h49_drive_token', 'h49_drive_folder_id', 'h49_drive_backup_id', 'h49_drive_last_hash', 'h49_drive_last_backup', 'h49_drive_conflict', 'h49_drive_wanted')) and not pg.evaluate("window.__revoked"))
     ctx.close()
 
     # 9) accès expiré dans le navigateur : renouvellement silencieux (fenêtre) puis envoi

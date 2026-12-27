@@ -24,6 +24,8 @@ def contexte(br, relie=True, langue='fr', theme='light', w=390):
         corps = f.read_bytes()
         if relie and chemin == 'js/compteur.js':
             corps, n = re.subn(rb"const COMPTEUR_URL = '[^']*'", b"const COMPTEUR_URL = '%s'" % COMPTEUR.encode(), corps); assert n == 1
+        if chemin == 'js/demenagement.js':   # l'écran de déménagement couvrirait l'app : il a ses propres tests
+            corps, n = re.subn(rb"const DEMENAGEMENT = '\w+'", b"const DEMENAGEMENT = 'non'", corps); assert n == 1
         if relie and chemin == 'index.html':
             corps = corps.replace(b"connect-src 'self'", b"connect-src 'self' " + COMPTEUR.encode())
         route.fulfill(status=200, body=corps, content_type=mimetypes.guess_type(f.name)[0] or 'application/octet-stream')

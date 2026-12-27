@@ -1,13 +1,14 @@
 """Déménagement du carnet vers app.moncarnetdesalle.fr (1.8.280) : les 5 écrans, le transfert par le lien, le passage
 par le fichier sur iPhone, les refus (carnet différent déjà présent, lien abîmé) et l'icône de chaque adresse.
 Les deux adresses sont simulées ; --captures <dossier> enregistre les écrans."""
-import hashlib, json, mimetypes, os, subprocess, sys, tempfile
+import datetime, hashlib, json, mimetypes, os, subprocess, sys, tempfile
 from urllib.parse import unquote, urlparse
 from harness import DATA, REPO, sync_playwright
 
 ANCIENNE = 'https://jeepalexander.github.io/suivi-fitness/'
 NOUVELLE = 'https://app.moncarnetdesalle.fr/'
 IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
+AVANT, APRES = datetime.datetime(2026, 12, 27, 12), datetime.datetime(2027, 1, 10, 12)
 CAPTURES = sys.argv[sys.argv.index('--captures') + 1] if '--captures' in sys.argv else None
 res = []
 
@@ -16,7 +17,7 @@ def ok(n, c, extra=''):
     res.append(bool(c)); print(('OK   ' if c else 'FAIL ') + n, '' if c else str(extra)[:300])
 
 
-def contexte(br, mode='oui', theme='light', langue='fr', w=390, h=844, zoom=1, **kw):
+def contexte(br, mode='oui', theme='light', langue='fr', w=390, h=844, zoom=1, jour=AVANT, **kw):
     ctx = br.new_context(locale='fr-FR', viewport={'width': w, 'height': h}, device_scale_factor=2, service_workers='block', accept_downloads=True, **kw)
     ctx.route('**/accounts.google.com/**', lambda r: r.fulfill(status=200, content_type='application/javascript', body=''))
     for base in (ANCIENNE, NOUVELLE):
@@ -35,6 +36,7 @@ def contexte(br, mode='oui', theme='light', langue='fr', w=390, h=844, zoom=1, *
             route.fulfill(status=200, body=corps, content_type=mimetypes.guess_type(f.name)[0] or 'application/octet-stream')
         ctx.route(base + '**', rep)
     ctx.set_default_timeout(8000)
+    ctx.clock.set_fixed_time(jour)          # la date limite ne doit pas dépendre du jour où le test tourne
     pg = ctx.new_page()
     errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
@@ -72,8 +74,11 @@ with sync_playwright() as p:
         ok(f'[{theme}] écran 1 : annonce', titre(pg) == "L'application change d'adresse" and not deborde(pg), titre(pg)); photo(pg, f'1-{theme}')
         pg.click('#dem-ecran .btn-secondary'); ok(f'[{theme}] « Plus tard » ferme le message', titre(pg) == '')
         pg.reload(); attendre(pg); ok(f"[{theme}] il revient à l'ouverture suivante", titre(pg) == "L'application change d'adresse")
+        if theme == 'dark':
+            pg.evaluate("localStorage.setItem('h49_drive_wanted','1')")
         pg.click('#dem-ecran .btn'); pg.wait_for_url(NOUVELLE + '**'); attendre(pg, 1500)
         ok(f'[{theme}] écran 3 : carnet arrivé, mêmes nombres', titre(pg) == 'Ton carnet est arrivé' and nb(pg) == avant and avant[0] > 0 and not deborde(pg), (titre(pg), avant, nb(pg))); photo(pg, f'3-{theme}')
+        ok(f"[{theme}] phrase sur l'ancien dossier Drive seulement si Drive était utilisé", ('MON CARNET DE SALLE' in pg.inner_text('#dem-ecran').replace('\xa0', ' ')) == (theme == 'dark'))
         ok(f'[{theme}] séances identiques une à une', pg.evaluate('JSON.stringify(state.history)') == histoire)
         ok(f'[{theme}] prénom, thème, fond et langue ont suivi', pg.evaluate("[userName(), getThemePreference(), getWallpaper(), getLang()]") == ['Alex', theme, 'salle', 'fr'], pg.evaluate("[userName(), getThemePreference(), getWallpaper(), getLang()]"))
         ok(f"[{theme}] le carnet n'est plus dans l'adresse", pg.url == NOUVELLE, pg.url[:80])
@@ -119,6 +124,59 @@ with sync_playwright() as p:
         ok('le fichier contient tout le carnet', len(json.load(f)['history']) == nb(pg)[0])
     ok('les étapes restent affichées après la sauvegarde', titre(pg) == "L'application change d'adresse")
     pg.reload(); attendre(pg); ok('ouverture suivante : écran 4', titre(pg) == 'Ton carnet est bien arrivé ?')
+    ctx.close()
+
+    # Rappel pour les apps jamais fermées
+    vis = lambda pg, i: pg.is_visible(i)
+    retour = "document.dispatchEvent(new Event('visibilitychange'))"
+    ctx, pg, errs = contexte(br, theme='dark', zoom=None); pg.goto(ANCIENNE); attendre(pg)
+    pg.click('#dem-ecran .btn-secondary')
+    ok('rappel : bandeau sur l\'accueil et pastille sur Réglages', vis(pg, '#dem-bandeau') and vis(pg, '#dem-nav-point')); photo(pg, 'rappel-accueil')
+    pg.evaluate(retour); ok("retour le même jour : pas de nouvel écran plein", titre(pg) == '')
+    pg.evaluate("localStorage.setItem('h49_dem_vu','hier')"); pg.evaluate(retour); ok("retour un autre jour : l'annonce revient", titre(pg) == "L'application change d'adresse")
+    pg.click('#dem-ecran .btn-secondary'); pg.click('#dem-bandeau'); ok('le bandeau ouvre l\'annonce', titre(pg) == "L'application change d'adresse"); pg.click('#dem-ecran .btn-secondary')
+    pg.evaluate("switchTab('reglages')"); ok('Réglages : bouton, sans bandeau', vis(pg, '#dem-bouton') and not vis(pg, '#dem-bandeau')); photo(pg, 'rappel-reglages')
+    pg.click('#dem-bouton'); ok('le bouton ouvre l\'annonce', titre(pg) == "L'application change d'adresse"); pg.click('#dem-ecran .btn-secondary')
+    pg.evaluate("localStorage.setItem('h49_dem_vu','hier'); switchTab('seance')"); pg.evaluate(retour)
+    ok('séance ouverte : ni écran plein ni bandeau, pastille seule', titre(pg) == '' and not vis(pg, '#dem-bandeau') and vis(pg, '#dem-nav-point')); photo(pg, 'rappel-seance')
+    pg.evaluate("localStorage.removeItem('workout_start_time'); navProgramme(); switchTab('programme'); setProgramView('home'); demNoter('parti')")
+    ok('après le départ : bandeau « bien arrivé ? »', vis(pg, '#dem-bandeau') and 'bien arrivé' in pg.inner_text('#dem-bandeau')); photo(pg, 'rappel-parti')
+    pg.evaluate("demNoter('fait')"); ok('carnet déménagé : plus de rappel', not vis(pg, '#dem-bandeau') and not vis(pg, '#dem-nav-point'))
+    ok('rappel : aucune erreur JavaScript', not errs, errs); ctx.close()
+    ctx, pg, errs = contexte(br, 'non'); pg.goto(ANCIENNE); attendre(pg)
+    ok('réglage « non » : aucun rappel', not vis(pg, '#dem-bandeau') and not vis(pg, '#dem-nav-point')); ctx.close()
+
+    # Avant la date limite : l'échéance est annoncée ; à partir du 9 janvier, l'ancienne adresse n'ouvre plus l'app
+    ctx, pg, errs = contexte(br, zoom=None); pg.goto(ANCIENNE); attendre(pg)
+    ok('avant la date : la limite est annoncée, « Plus tard » reste', '9 janvier' in pg.inner_text('#dem-ecran') and 'Plus tard' in pg.inner_text('#dem-ecran'))
+    pg.click('#dem-ecran .btn-secondary'); ok('avant la date : bandeau avec l\'échéance', 'Avant le 9 janvier' in pg.inner_text('#dem-bandeau'))
+    pg.clock.set_fixed_time(APRES); pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+    ok('date passée, app restée ouverte : écran bloquant au retour', titre(pg) == "L'application a déménagé", titre(pg)); photo(pg, 'limite-bloque')
+    boutons = pg.locator('#dem-ecran button').all_inner_texts()
+    ok('bloqué : déménager ou sauvegarder, pas de « Plus tard »', boutons == ['Déménager mon carnet', 'Sauvegarder dans un fichier'] and not deborde(pg), boutons)
+    ok('aucune erreur JavaScript (date limite)', not errs, errs); ctx.close()
+
+    ctx, pg, errs = contexte(br, jour=APRES); pg.goto(ANCIENNE); attendre(pg)
+    ok('après la date, à l\'ouverture : écran bloquant', titre(pg) == "L'application a déménagé", titre(pg))
+    with pg.expect_download():
+        pg.evaluate('navigator.canShare = undefined'); pg.click('#dem-ecran .btn-secondary')
+    pg.reload(); attendre(pg); boutons = pg.locator('#dem-ecran button').all_inner_texts()
+    ok('après la sauvegarde : « bien arrivé ? » sans « Plus tard »', titre(pg) == 'Ton carnet est bien arrivé ?' and len(boutons) == 2, (titre(pg), boutons))
+    pg.click('#dem-ecran .btn >> nth=1'); ok('« Non » : retour à l\'écran bloquant', titre(pg) == "L'application a déménagé")
+    pg.click('#dem-ecran .btn'); pg.wait_for_url(NOUVELLE + '**'); attendre(pg, 1500)
+    ok('après la date, on peut toujours déménager', titre(pg) == 'Ton carnet est arrivé' and nb(pg)[0] > 0, (titre(pg), nb(pg)))
+    pg.goto(ANCIENNE); attendre(pg); pg.click('#dem-ecran .btn'); boutons = pg.locator('#dem-ecran button').all_inner_texts()
+    ok('déménagé, après la date : plus de « Consulter l\'ancien carnet »', boutons == ['Ouvrir la nouvelle app'], boutons); photo(pg, 'limite-fait')
+    ctx.close()
+
+    ctx, pg, errs = contexte(br, jour=APRES); pg.goto(ANCIENNE); pg.evaluate("localStorage.setItem('workout_start_time', String(Date.now()))"); pg.reload(); attendre(pg)
+    ok('après la date : une séance ouverte peut se terminer', titre(pg) == '', titre(pg))
+    pg.evaluate("localStorage.removeItem('workout_start_time'); switchTab('programme')"); attendre(pg, 200)
+    ok('séance terminée : écran bloquant', titre(pg) == "L'application a déménagé", titre(pg)); ctx.close()
+
+    ctx, pg, errs = contexte(br, jour=APRES, user_agent=IPHONE, has_touch=True, is_mobile=True, zoom=None); pg.goto(ANCIENNE); attendre(pg)
+    boutons = pg.locator('#dem-ecran button').all_inner_texts()
+    ok('après la date, iPhone : par le fichier, sans « Plus tard »', boutons == ['Sauvegarder mon carnet'] and pg.locator('#dem-ecran li').count() == 4, boutons)
     ctx.close()
 
     # Anglais, petit écran

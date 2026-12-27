@@ -8,9 +8,82 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.306] - 2026-12-27
+### Déménagement (co-auteur : Claude Sonnet 5.6)
+- Les écrans de déménagement vers app.moncarnetdesalle.fr sont activés pour tous (production comprise).
+
+---
+
+## [1.8.305] - 2026-12-27
+### Déménagement (version de test seulement) (co-auteur : Claude Sonnet 5.6)
+- Date limite : à partir du 9 janvier 2027, l'ancienne adresse n'ouvre plus que les écrans de déménagement (on peut toujours déménager ; rien n'est effacé). Avant, l'annonce et le bandeau indiquent l'échéance.
+
+---
+
+## [1.8.304] - 2026-12-26
+### Sauvegarde (co-auteur : Claude Sonnet 5.6)
+- « Déconnecter » oublie la connexion sur l'appareil sans retirer l'autorisation chez Google, à l'ancienne adresse comme à la nouvelle (les sauvegardes de l'espace réservé ne risquent rien).
+
+---
+
+## [1.8.303] - 2026-12-26
+### Pages légales (co-auteur : Claude Sonnet 5.6)
+- Règles de confidentialité : le « je » partout.
+
+---
+
+## [1.8.302] - 2026-12-26
+### Pages légales (co-auteur : Claude Sonnet 5.6)
+- Règles de confidentialité : nouvelle adresse, espace Drive réservé à l'application, hébergement Cloudflare, responsable de l'application.
+- Contact : adresse du groupe mon-carnet-de-salle@googlegroups.com sur les quatre pages.
+- Crédits : « l'auteur de l'application » à la place du nom sur les images.
+
+---
+
+## [1.8.301] - 2026-12-26
+### Déménagement (version de test seulement) (co-auteur : Claude Sonnet 5.6)
+- Rappel tant que le carnet n'est pas déménagé : bandeau sur l'accueil hors séance, bouton dans Réglages, pastille rouge.
+- L'annonce revient aussi au retour dans l'app, au plus une fois par jour ; jamais sur une séance ouverte.
+
+---
+
+## [1.8.300] - 2026-12-26
+### Déménagement (version de test seulement) (co-auteur : Claude Sonnet 5.6)
+- Les écrans de déménagement vers app.moncarnetdesalle.fr s'affichent dans la version de test.
+- Écran « Ton carnet est arrivé » : phrase sur l'ancien dossier Drive, pour ceux qui utilisaient Google Drive.
+- Nouvelle icône agrandie, sans découpe.
+
+---
+
+## [1.8.299] - 2026-12-25
+### Sauvegarde (co-auteur : Claude Sonnet 5.6)
+- À app.moncarnetdesalle.fr, juste après la connexion à Google Drive, un appareil sans aucune séance se voit proposer de reprendre la sauvegarde la plus récente.
+
+---
+
+## [1.8.298] - 2026-12-25
+### Sauvegarde (co-auteur : Claude Sonnet 5.6)
+- À app.moncarnetdesalle.fr seulement : les sauvegardes Google Drive vont dans un espace réservé à l'application (`drive.appdata`) ; les 5 dernières et la copie de la semaine du dossier « MON CARNET DE SALLE » y sont recopiées à la première connexion, sans rien effacer.
+- Restauration : le refus « sauvegarde plus récente » suit le format du carnet (`schema`), plus le numéro de version de l'application.
+
+---
+
 ## [1.8.297] - 2026-12-25
 ### Réglages (co-auteur : Claude Sonnet 5.6)
 - « Offrir un café » (Réglages) : nouvelle adresse buymeacoffee.com/jpalex.
+
+---
+
+## [1.8.296] - 2026-12-25
+### Icône (co-auteur : Claude Sonnet 5.6)
+- Écran « Bienvenue » : image à part (`icons/bienvenue.webp`). Sur la future adresse (et l'essai Cloudflare), la nouvelle icône s'y affiche sans fond blanc (`icons/nouvelle/bienvenue.webp`) ; les icônes du téléphone ne changent pas. Rien de visible à l'adresse actuelle.
+
+---
+
+## [1.8.295] - 2026-12-25
+### Programmes (co-auteur : Claude Sonnet 5.6)
+- Tuiles de l'écran Programmes, nouveau réglage fait par elle : tuile active à 60 % en clair et 40 % en sombre (flou 4 px), tuiles « En mémoire » à 70 % sans flou.
+- « + de détail » et le bouton archive de la tuile active sont opaques, pour rester lisibles sur le fond d'écran.
 
 ---
 

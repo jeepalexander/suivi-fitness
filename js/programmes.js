@@ -47,6 +47,7 @@ const GRID_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" 
 function setProgramView(view) {
   programView = view;
   document.body.dataset.pview = view;
+  if (typeof demMaj === 'function') demMaj();
   updateProgramHeader();
   renderProgramOverview();
   const scroller = document.getElementById('app-scroll');
@@ -85,7 +86,7 @@ function welcomeHtml() {
   return `
     <section class="wel">
       <div class="wel-scroll">
-        <img class="wel-icon" src="icons/icon-512.png" alt="">
+        <img class="wel-icon" src="icons/bienvenue.webp" alt="">
         <h1 class="onb-title"><span class="onb-hello">Bienvenue dans</span><span class="onb-app">Mon Carnet de Salle</span></h1>
         <ul class="wel-list">${WELCOME_ITEMS.map(([t, d]) => `<li><b>${t}</b><span>${d}</span></li>`).join('')}</ul>
       </div>

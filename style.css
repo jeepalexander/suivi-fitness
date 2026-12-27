@@ -1167,11 +1167,16 @@ body[data-tab="fond"] #app-wallpaper::after { background: var(--veil-home); }
 /* Séance (1.7.18, planche 22a) : en-tête fixe sur fond uni, l'image ne se voit que sous les exercices */
 :root[data-wallpaper] body[data-tab="seance"] header { background: var(--bg); }
 /* Tuile du programme (ou de la séance libre) active : légèrement transparente, l'image floutée dessous (1.7.8) */
-:root[data-wallpaper] .prog-tile { background: color-mix(in srgb, var(--pill-bg) 60%, transparent); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); } /* 1.8.246 : 60 % et 4 px (1.8.235 : 72 % ; avant : 84 % et 8 px), réglé par elle avec l'outil « Transparence des tuiles » */
+:root[data-wallpaper] .prog-tile { background: color-mix(in srgb, var(--pill-bg) 60%, transparent); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); } /* 1.8.295 : 60 % en clair, 40 % en sombre, flou 4 px (1.8.246 : 60 % partout), réglé par elle avec l'outil « Transparence des tuiles » */
 :root[data-wallpaper] .prog-tile.libre { background: color-mix(in srgb, var(--sand) 60%, transparent); }
-/* 1.8.235 (60 % depuis la 1.8.246) : tuiles en mémoire aussi transparentes (avant opaques), mêmes valeurs que la tuile active, en clair et en sombre */
-:root[data-wallpaper] .mem-tile { background: color-mix(in srgb, var(--pill-bg) 60%, transparent); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
-:root[data-wallpaper] .mem-tile.libre { background: color-mix(in srgb, var(--sand) 60%, transparent); }
+:root[data-wallpaper][data-theme="dark"] .prog-tile { background: color-mix(in srgb, var(--pill-bg) 40%, transparent); }
+:root[data-wallpaper][data-theme="dark"] .prog-tile.libre { background: color-mix(in srgb, var(--sand) 40%, transparent); }
+/* 1.8.295 : « + de détail » et archive opaques sur la tuile active (même teinte que sur une tuile opaque), pour rester lisibles */
+:root[data-wallpaper] .prog-tile .prog-detail-btn, :root[data-wallpaper] .prog-tile .prog-pause-btn { background: linear-gradient(var(--pill-ico), var(--pill-ico)) var(--pill-bg); }
+:root[data-wallpaper] .prog-tile.libre .prog-detail-btn, :root[data-wallpaper] .prog-tile.libre .prog-pause-btn { background: linear-gradient(var(--sand-ico), var(--sand-ico)) var(--sand); }
+/* 1.8.295 : tuiles en mémoire à 70 %, sans flou (1.8.246 : 60 % et 4 px ; avant 1.8.235 : opaques), en clair et en sombre */
+:root[data-wallpaper] .mem-tile { background: color-mix(in srgb, var(--pill-bg) 70%, transparent); }
+:root[data-wallpaper] .mem-tile.libre { background: color-mix(in srgb, var(--sand) 70%, transparent); }
 
 /* En-tête : bouton retour à gauche du titre, sur la page Fond d'écran seulement */
 .page-title-row { display: flex; align-items: center; gap: 13px; min-width: 0; } /* 1.7.74 : 12 px entre l'icône (ou la flèche retour) et le titre, comme la ligne de la séance et l'éditeur */
@@ -2117,6 +2122,7 @@ body.meta-on[data-tab="progression"] #period-bar .seg-group { display: none; }  
 .dem-icones i svg { width: 16px; height: 16px; }
 .dem-corps { flex: 1 0 auto; width: 100%; max-width: 600px; margin: 0 auto; padding: 21px var(--gutter) max(21px, var(--safe-bottom)); display: flex; flex-direction: column; }
 .dem-corps p { margin: 0 0 13px; font-size: 15px; line-height: 1.6; }
+.dem-corps .dem-limite { color: var(--danger-strong); font-weight: 700; }
 .dem-adresse { display: block; margin-bottom: 13px; padding: 13px; border-radius: var(--radius-field); background: var(--fill); color: var(--text); font-size: 17px; font-weight: 700; text-align: center; text-decoration: none; }
 .dem-corps ol { margin: 0 0 13px; padding: 0; display: flex; flex-direction: column; gap: 13px; list-style: none; counter-reset: dem; }
 .dem-corps li { display: flex; align-items: flex-start; gap: 13px; font-size: 15px; line-height: 1.35; counter-increment: dem; }
@@ -2142,3 +2148,16 @@ body.meta-on[data-tab="progression"] #period-bar .seg-group { display: none; }  
 #zoom-reset[hidden] { display: none; }
 #zoom-reset { transition: opacity var(--t-fast) ease; }
 #zoom-reset.zr-cache { opacity: 0; transition: none; pointer-events: none; } /* 1.8.265 : caché pendant que l'écran bouge */
+
+/* Rappel de déménagement (maquette validée le 26 déc. 2026) : bandeau sur l'accueil, bouton dans Réglages, pastille rouge */
+.dem-point { flex: none; width: 11px; height: 11px; border-radius: 50%; background: var(--danger-strong); }
+.dem-point[hidden], #dem-bandeau[hidden], #dem-bouton[hidden] { display: none; }
+#dem-bandeau { display: flex; align-items: center; gap: 13px; width: 100%; margin: 34px 0 13px; padding: 13px 17px; border: 0; border-radius: 21px; background: var(--danger-tint); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+body[data-pview]:not([data-pview="home"]) #dem-bandeau { display: none; }
+.dem-bandeau-texte { flex: 1; font-size: 15px; line-height: 1.35; }
+.dem-chevron { font-size: 22px; }
+#dem-bouton { position: relative; margin-bottom: 13px; }
+#dem-bouton .dem-point, #dem-nav-point { position: absolute; box-shadow: 0 0 0 2px var(--bg); }
+#dem-bouton .dem-point { top: -2px; right: 10px; width: 13px; height: 13px; }
+nav button#nav-reglages { position: relative; }
+#dem-nav-point { top: 6px; right: 18px; }
