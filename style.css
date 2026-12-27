@@ -642,6 +642,10 @@ button.ed-add { background: none; color: var(--text); text-shadow: 0 1px 2px rgb
 .hero-card .hero-label { color: var(--text); margin-top: 0; margin-bottom: 0; } /* 1.8.170 : titre et « Tendance » rapprochés */
 .hero-modes { margin-bottom: 13px; } /* 1.8.150 : gélules Poids / Cardio */
 .hero-unit { font-size: 28px; letter-spacing: 0; } /* 1.8.150 : titre du bloc au format des autres titres (analysis-section-title), en blanc sur l'indigo */
+.hero-head { position: relative; } /* 1.8.308 : « Partager ma progression » à droite de « Volume cumulé » */
+.hero-share { position: absolute; right: 0; top: 50%; display: flex; align-items: center; justify-content: center; width: 32px; height: 44px; margin: -24px 0 0; padding: 0; border: 0; background: none; color: var(--success); cursor: pointer; }
+.hero-share svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hero-share[hidden] { display: none; }
 .hero-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 13px; margin: -4px 0 8px; }
 .hero-index { font-family: var(--font-display); font-weight: 700; font-size: 72px; line-height: 1.05; letter-spacing: -0.02em; }
 /* 1.8.170 : en mode Poids, « Tendance : » (17 px) puis flèche et % en ambre (44 px, une taille sous les 72 px) ; sans donnée : texte de 17 px */

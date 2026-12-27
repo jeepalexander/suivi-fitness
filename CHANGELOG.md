@@ -8,6 +8,13 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.308] - 2026-12-27
+### Progression (co-auteur : Claude Sonnet 5.6)
+- Carte à partager « Ma progression » : bouton à droite de « Volume cumulé », en vue Année.
+- Toutes les cartes à partager donnent la nouvelle adresse, app.moncarnetdesalle.fr.
+
+---
+
 ## [1.8.307] - 2026-12-27
 ### Installation (co-auteur : Claude Sonnet 5.6)
 - Brave sur Android : l'écran d'installation donne les gestes du menu (« Ajouter à l'écran d'accueil ») au lieu du bouton « Installer l'app », qui ne faisait rien ; après un déménagement, plus de renvoi vers Chrome.

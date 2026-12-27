@@ -36,7 +36,7 @@ with sync_playwright() as p:
     attendu = None
     for base in (ANCIENNE, NOUVELLE):
         nom = urlparse(base).hostname
-        affiche = base.removeprefix('https://').rstrip('/')
+        affiche = 'app.moncarnetdesalle.fr'   # 1.8.308 : les cartes donnent toujours la nouvelle adresse
         ctx, pg, errs = newpage(br, seed=base == ANCIENNE)
         servir(ctx, base)
         pg.goto(base); pg.wait_for_timeout(700)
@@ -59,7 +59,7 @@ with sync_playwright() as p:
             await carteEnvoyer({ file: new File(['x'], 'record.png', { type: 'image/png' }) });
             return t;
         }""")
-        ok(f'{nom} : lien joint au partage', lien == base.rstrip('/'), lien)
+        ok(f'{nom} : lien joint au partage (nouvelle adresse)', lien == 'https://app.moncarnetdesalle.fr', lien)
         if base == ANCIENNE:
             attendu = pg.evaluate("[state.history.length, getPrograms().length, state.weights.length]")
             sauvegarde.write_text(pg.evaluate("JSON.stringify(state, null, 2)"), encoding='utf-8')
