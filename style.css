@@ -1171,6 +1171,15 @@ body[data-pview="aide"] #app-wallpaper::after, body[data-pview="detail"] #app-wa
 :root[data-wallpaper="kbrouge"] #app-wallpaper { background-image: url('wallpapers/kbrouge.jpg'); background-position: 30% center; }
 :root[data-wallpaper="doree"] #app-wallpaper { background-image: url('wallpapers/doree.jpg'); background-position: center center; }
 :root[data-wallpaper="turquoise"] #app-wallpaper { background-image: url('wallpapers/turquoise.jpg'); background-position: 45% center; }
+/* 1.8.318 : 8 nouveaux fonds */
+:root[data-wallpaper="encre"] #app-wallpaper { background-image: url('wallpapers/encre.jpg'); background-position: center center; }
+:root[data-wallpaper="cercle"] #app-wallpaper { background-image: url('wallpapers/cercle.jpg'); background-position: center center; }
+:root[data-wallpaper="jaguar"] #app-wallpaper { background-image: url('wallpapers/jaguar.jpg'); background-position: 65% center; }
+:root[data-wallpaper="louve"] #app-wallpaper { background-image: url('wallpapers/louve.jpg'); background-position: 65% center; }
+:root[data-wallpaper="brasier"] #app-wallpaper { background-image: url('wallpapers/brasier.jpg'); background-position: 65% center; }
+:root[data-wallpaper="comete"] #app-wallpaper { background-image: url('wallpapers/comete.jpg'); background-position: 65% center; }
+:root[data-wallpaper="curl"] #app-wallpaper { background-image: url('wallpapers/curl.jpg'); background-position: 72% center; }
+:root[data-wallpaper="magnesie"] #app-wallpaper { background-image: url('wallpapers/magnesie.jpg'); background-position: 55% center; }
 /* Page Fond d'écran (1.7.19) : voile de l'accueil Programmes, pour voir le fond choisi */
 body[data-tab="fond"] #app-wallpaper::after { background: var(--veil-home); -webkit-backdrop-filter: none; backdrop-filter: none; } /* 1.8.314 : couleurs non atténuées, comme Programmes */
 :root[data-wallpaper] header, :root[data-wallpaper] .ed-row { background: transparent; }

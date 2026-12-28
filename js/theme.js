@@ -82,6 +82,14 @@ const WALLPAPERS = [
   { id: 'salle', name: 'Salle blanche', pos: 'right center' },
   { id: 'cordes', name: 'Cordes', pos: 'center 50%' },
   { id: 'turquoise', name: 'Turquoise', pos: '45% center' },
+  // 1.8.318 : 8 fonds faits par elle avec Meta AI
+  { id: 'encre', name: 'Encre', pos: 'center center' },
+  { id: 'cercle', name: 'Cercle d’encre', pos: 'center center' },
+  { id: 'jaguar', name: 'Jaguar', pos: '65% center' },
+  { id: 'louve', name: 'Louve', pos: '65% center' },
+  { id: 'brasier', name: 'Brasier', pos: '65% center' },
+  { id: 'comete', name: 'Comète', pos: '65% center' },
+  { id: 'curl', name: 'Curl', pos: '72% center' },
   // Salles seules
   { id: 'kbrouge', name: 'Briques', pos: '30% center' },
   { id: 'doree', name: 'Salle dorée', pos: 'center center' },
@@ -90,6 +98,7 @@ const WALLPAPERS = [
   { id: 'barre', name: 'Barre', pos: 'center 55%' },
   { id: 'geometrie', name: 'Géométrie', pos: 'center 50%' },
   // Gros plans
+  { id: 'magnesie', name: 'Magnésie', pos: '55% center' },
   { id: 'kettlebell', name: 'Kettlebell', pos: 'center 45%' },
   { id: 'halteres', name: 'Haltères', pos: 'center 45%' },
   { id: 'squat', name: 'Squat', pos: 'center 40%' },

@@ -11,8 +11,8 @@ def check(label, cond, detail=''):
     OK = OK and bool(cond)
 
 SHOTS = REPO / 'tests' / 'captures'
-# 1.8.236 : les 21 fonds, dans l'ordre du choix
-FONDS = ['bienvenue', 'fente', 'saut', 'desert', 'frontsquat', 'salle', 'cordes', 'turquoise', 'kbrouge', 'doree', 'minimal', 'ratelier', 'barre', 'geometrie', 'kettlebell', 'halteres', 'squat', 'poigne', 'disques', 'rack', 'slamball']
+# 1.8.236 : les 29 fonds, dans l'ordre du choix
+FONDS = ['bienvenue', 'fente', 'saut', 'desert', 'frontsquat', 'salle', 'cordes', 'turquoise', 'encre', 'cercle', 'jaguar', 'louve', 'brasier', 'comete', 'curl', 'kbrouge', 'doree', 'minimal', 'ratelier', 'barre', 'geometrie', 'magnesie', 'kettlebell', 'halteres', 'squat', 'poigne', 'disques', 'rack', 'slamball']
 
 def main():
     shots = '--captures' in sys.argv
@@ -40,15 +40,15 @@ def main():
         miss = pg.evaluate("""(idx)=>{const css=[...document.styleSheets].flatMap(s=>{try{return [...s.cssRules].map(r=>r.cssText)}catch(e){return []}}).join(' ');
           return WALLPAPERS.filter(w=>w.id!=='none').filter(w=>!css.includes('data-wallpaper="'+w.id+'"')||!new RegExp('[(|]'+w.id+'[|)]').test(idx)).map(w=>w.id)}""", demarrage)
         check("1.7.94 : chaque fond a sa règle CSS et son entrée dans le script de démarrage", not miss, miss)
-        check("22 choix (21 images rangées par style + Aucun), « Aucun » coché (1.7.94 ; 1.8.236 : 6 ajoutés, Suspension et Carnet WOD retirés)", len(opts) == 22 and [o[0] for o in opts] == FONDS + ['none']
+        check("30 choix (29 images rangées par style + Aucun), « Aucun » coché (1.7.94 ; 1.8.236 : 6 ajoutés, Suspension et Carnet WOD retirés)", len(opts) == 30 and [o[0] for o in opts] == FONDS + ['none']
               and opts[-1][1] == 'true' and sum(o[1] == 'true' for o in opts) == 1, opts)
         # 1.7.55 : 17 vignettes (19 depuis la 1.7.94) en chargement différé ; on fait défiler la rangée jusqu'au bout pour toutes les charger
         pg.evaluate("document.getElementById('wallpaper-grid').scrollTo(0, 0)"); pg.wait_for_timeout(200)
-        for _ in range(12):
+        for _ in range(18):
             pg.evaluate("document.getElementById('wallpaper-grid').scrollBy(200, 0)"); pg.wait_for_timeout(120)
         pg.wait_for_timeout(500)
         thumbs = pg.evaluate("[...document.querySelectorAll('#wallpaper-grid img')].map(i=>[i.getAttribute('src'),i.complete&&i.naturalWidth>0])")
-        check("les 21 vignettes se chargent", len(thumbs) == 21 and all(ok for _, ok in thumbs), thumbs)
+        check("les 29 vignettes se chargent", len(thumbs) == 29 and all(ok for _, ok in thumbs), thumbs)
         pg.evaluate("document.getElementById('wallpaper-grid').scrollTo(0, 0)")
         if shots: pg.screenshot(path=str(SHOTS / 'fond_grille_aucun.png'))
 
@@ -104,7 +104,7 @@ def main():
         check("le fond d'écran ne fait pas partie des données sauvegardées", 'wallpaper' not in exported)
 
         sw = (REPO / 'sw.js').read_text(encoding='utf-8')
-        check("les 42 images sont mises en cache par le service worker (hors connexion)",
+        check("les 58 images sont mises en cache par le service worker (hors connexion)",
               all(f"'./wallpapers/{k}{s}.jpg'" in sw for k in FONDS for s in ['', '-mini'])
               and all((REPO / 'wallpapers' / f'{k}{s}.jpg').exists() for k in FONDS for s in ['', '-mini']))
         sw_gone = [k for k in ['course', 'cuivre', 'silhouette', 'escaliers'] if f"'./wallpapers/{k}" in sw or (REPO / 'wallpapers' / f'{k}.jpg').exists()]

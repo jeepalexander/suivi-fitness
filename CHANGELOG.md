@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.318] - 2026-12-28
+### Fonds d'écran (co-auteur : Claude Sonnet 5.6)
+- 8 nouveaux fonds d’écran faits par elle avec Meta AI : Encre, Cercle d’encre, Jaguar, Louve, Brasier, Comète, Curl (avec personnage) et Magnésie (gros plan).
+
+---
+
 ## [1.8.317] - 2026-12-28
 ### Présentation (co-auteur : Claude Sonnet 5.6)
 - Ombre sous le bandeau du haut, sur Séance et Progression : 8 px au lieu de 21, même intensité
