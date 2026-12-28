@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.314] - 2026-12-28
+### Fond d’écran (co-auteur : Claude Sonnet 5.6)
+- Fond d’écran : nouveau voile sur Séance, Progression, Trophées, Réglages et les pages autres que Programmes, en clair (blanc) et en sombre (noir), image un peu floutée (2 px) et couleurs à 90 % ; réglé par elle avec l’outil « Calque du fond ».
+
+---
+
 ## [1.8.313] - 2026-12-28
 ### Séance (co-auteur : Claude Sonnet 5.6)
 - Exercice en cours : ombre sous l'athlète (le rond reste sans ombre).

@@ -158,7 +158,7 @@
   --sh-toast: 0 10px 30px rgba(0, 0, 0, 0.28);
   /* voiles des fonds d'écran : Programmes et page Fond d'écran / autres écrans */
   --veil-home: linear-gradient(180deg, rgba(238, 243, 248, 1) 3%, rgba(238, 243, 248, 0.49) 23%, rgba(238, 243, 248, 0.16) 48%, rgba(238, 243, 248, 0.42) 73%, rgba(238, 243, 248, 1) 100%); /* 1.8.215 : réglé par elle (outil « Calque du fond clair ») */
-  --veil-page: linear-gradient(180deg, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0.95) 30%, rgba(255, 255, 255, 0.76) 72%, rgba(255, 255, 255, 1) 100%);
+  --veil-page: linear-gradient(180deg, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0.86) 30%, rgba(255, 255, 255, 0.65) 72%, rgba(255, 255, 255, 1) 88%); /* 1.8.314 : réglé par elle (outil « Calque du fond ») */
 }
 
 /* Thème sombre : noir profond, encre blanc cassé */
@@ -233,7 +233,7 @@
   --warn-icon: #F5B862;  --warn-icon-bg: #3A2A12;
   --info: #7FB0F0;       --info-icon-bg: #16263D;
   --veil-home: linear-gradient(180deg, rgba(14, 14, 17, 0.95) 0%, rgba(14, 14, 17, 0.82) 22%, rgba(14, 14, 17, 0.15) 42%, rgba(14, 14, 17, 0.6) 72%, rgba(14, 14, 17, 0.88) 100%);
-  --veil-page: linear-gradient(180deg, rgba(14, 14, 17, 1) 0%, rgba(14, 14, 17, 0.95) 30%, rgba(14, 14, 17, 0.76) 72%, rgba(14, 14, 17, 1) 100%);
+  --veil-page: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.86) 30%, rgba(0, 0, 0, 0.65) 72%, rgba(0, 0, 0, 1) 88%); /* 1.8.314 : réglé par elle (outil « Calque du fond ») */
 }
 
 @media (max-width: 380px) { :root { --gutter: 20px; } }
@@ -1147,7 +1147,7 @@ body[data-pview="choose"] .prog-spacer { min-height: 0; }
    autres onglets (1.7.13) et éditeur de programme (1.7.15) : 100/95/76/100 % à 0/30/72/100 %. Mêmes opacités en noir pour le thème sombre.
    1.8.215 : Programmes en clair réglé par elle, bleuté #EEF3F8 : 100/49/16/42/100 % à 3/23/48/73/100 % (le sombre ne change pas). */
 body:not([data-tab="programme"]) #app-wallpaper::after, body[data-pview="editor"] #app-wallpaper::after,
-body[data-pview="aide"] #app-wallpaper::after, body[data-pview="detail"] #app-wallpaper::after { background: var(--veil-page); } /* 1.8.85 : « Avec notre aide » comme l'éditeur (sous-textes gris lisibles en clair) */
+body[data-pview="aide"] #app-wallpaper::after, body[data-pview="detail"] #app-wallpaper::after { background: var(--veil-page); -webkit-backdrop-filter: blur(2px) saturate(90%); backdrop-filter: blur(2px) saturate(90%); } /* 1.8.85 : « Avec notre aide » comme l'éditeur (sous-textes gris lisibles en clair) */
 :root[data-wallpaper] #app-wallpaper { display: block; }
 :root[data-wallpaper="barre"] #app-wallpaper { background-image: url('wallpapers/barre.jpg'); background-position: center 55%; }
 :root[data-wallpaper="halteres"] #app-wallpaper { background-image: url('wallpapers/halteres.jpg'); background-position: center 45%; }
@@ -1172,7 +1172,7 @@ body[data-pview="aide"] #app-wallpaper::after, body[data-pview="detail"] #app-wa
 :root[data-wallpaper="doree"] #app-wallpaper { background-image: url('wallpapers/doree.jpg'); background-position: center center; }
 :root[data-wallpaper="turquoise"] #app-wallpaper { background-image: url('wallpapers/turquoise.jpg'); background-position: 45% center; }
 /* Page Fond d'écran (1.7.19) : voile de l'accueil Programmes, pour voir le fond choisi */
-body[data-tab="fond"] #app-wallpaper::after { background: var(--veil-home); }
+body[data-tab="fond"] #app-wallpaper::after { background: var(--veil-home); -webkit-backdrop-filter: none; backdrop-filter: none; } /* 1.8.314 : ni flou ni couleurs atténuées, comme Programmes */
 :root[data-wallpaper] header, :root[data-wallpaper] .ed-row { background: transparent; }
 /* Séance (1.7.18, planche 22a) : en-tête fixe sur fond uni, l'image ne se voit que sous les exercices */
 :root[data-wallpaper] body[data-tab="seance"] header { background: var(--bg); }
