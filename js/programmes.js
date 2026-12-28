@@ -218,8 +218,8 @@ function renderProgramOverview() {
   const active = getActiveProgram();
   const others = programs.filter(p => p !== active);
   // Les tuiles sont alignées vers le bas de l'écran, au-dessus de la barre de navigation (maquette)
-  let html = programGreetingHtml(active) + '<div class="prog-spacer" aria-hidden="true"></div>';
-  html += typeof bonhommeZoneHtml === 'function' ? bonhommeZoneHtml(anneeAccueilHtml()) : anneeAccueilHtml(); // 1.7.50 : post-it du bilan du mois, du 1er au 10 ; 1.8.97 : zone du petit bonhomme autour
+  let html = programGreetingHtml(active) + anneeAccueilHtml() + '<div class="prog-spacer" aria-hidden="true"></div>';
+  html += typeof bonhommeZoneHtml === 'function' ? bonhommeZoneHtml('') : ''; // 1.7.50 : post-it du bilan du mois, du 1er au 10 ; 1.8.97 : zone du petit bonhomme autour
   // 1.8.118 : page « détail » ; 1.8.198 : pour tout programme (actif par « + de détail », en mémoire en touchant sa tuile)
   if (programDetailOpen) {
     const shown = detailProgram();
