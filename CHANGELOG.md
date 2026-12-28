@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.315] - 2026-12-28
+### Fond d’écran (co-auteur : Claude Sonnet 5.6)
+- Fond d’écran : les quatre voiles revus par elle avec l’outil « Calque du fond » (Programmes et autres écrans, clair et sombre) : gris très clair ou noir ; hors Programmes, plus de flou, couleurs de l’image à 90 %.
+
+---
+
 ## [1.8.314] - 2026-12-28
 ### Fond d’écran (co-auteur : Claude Sonnet 5.6)
 - Fond d’écran : nouveau voile sur Séance, Progression, Trophées, Réglages et les pages autres que Programmes, en clair (blanc) et en sombre (noir), image un peu floutée (2 px) et couleurs à 90 % ; réglé par elle avec l’outil « Calque du fond ».

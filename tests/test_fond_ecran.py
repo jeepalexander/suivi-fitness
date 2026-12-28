@@ -87,7 +87,7 @@ def main():
 
         pg.evaluate("setThemePreference('dark')"); pg.evaluate("switchTab('programme')"); pg.wait_for_timeout(300)
         veil = pg.evaluate("getComputedStyle(document.getElementById('app-wallpaper'),'::after').backgroundImage")
-        check("thème sombre : voile sombre sur l'image", 'rgba(14, 14, 17' in veil, veil)
+        check("thème sombre : voile sombre sur l'image", 'rgba(0, 0, 0' in veil, veil)
         if shots: pg.screenshot(path=str(SHOTS / 'fond_programme_sombre.png'))
         pg.evaluate("setThemePreference('light')")
 
