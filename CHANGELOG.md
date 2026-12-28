@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.313] - 2026-12-28
+### Séance (co-auteur : Claude Sonnet 5.6)
+- Exercice en cours : ombre sous l'athlète (le rond reste sans ombre).
+
+---
+
 ## [1.8.312] - 2026-12-28
 ### Séance (co-auteur : Claude Sonnet 5.6)
 - Exercice en cours : image agrandie, nom entier, « Dernière fois » dessous, − au-dessus de + à la hauteur de l'image.

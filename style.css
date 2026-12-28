@@ -559,6 +559,8 @@ select.filter-select { -webkit-appearance: none; appearance: none; padding-right
    la hauteur de − au-dessus de +), nom entier (deux lignes au besoin), « Dernière fois » dessous */
 .exercise-item.open .ex-icon-badge { width: 93px; height: 93px; }
 .exercise-item.open .ex-toggle { gap: 18px; }
+/* 1.8.313 (co-auteur : Claude) : ombre sous l'athlète de l'exercice en cours, pas sous le rond */
+.exercise-item.open .ex-icon-badge img { filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.6)); }
 .ex-body { margin-top: 13px; }
 .ex-body[hidden], .ex-controls[hidden] { display: none; }
 
