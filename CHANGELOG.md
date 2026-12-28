@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.317] - 2026-12-28
+### Présentation (co-auteur : Claude Sonnet 5.6)
+- Ombre sous le bandeau du haut, sur Séance et Progression : 8 px au lieu de 21, même intensité
+
+---
+
 ## [1.8.316] - 2026-12-28
 ### Accueil (co-auteur : Claude Sonnet 5.6)
 - Sur l'accueil, le post-it « Bilan » est placé juste sous le message d'accueil.
