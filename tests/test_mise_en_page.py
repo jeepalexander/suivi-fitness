@@ -25,7 +25,8 @@ with Srv() as url, sync_playwright() as p:
                 if o['docW'] > o['vw'] or o['out']:
                     bad.append((tab, o))
             check(f'{w} px, {th} : aucun débordement sur les 5 pages', not bad, str(bad)[:200])
-            # chaque exercice ouvert tour à tour : le nom tient sur une ligne
+            # chaque exercice ouvert tour à tour : ces noms courts tiennent sur une ligne (1.8.312 : texte plus grand,
+            # une ligne fait 25 px ; les noms longs peuvent passer sur deux lignes)
             pg.evaluate("switchTab('seance')"); pg.wait_for_timeout(300)
             n = pg.evaluate("document.querySelectorAll('.exercise-item').length")
             wrap = []
@@ -33,7 +34,7 @@ with Srv() as url, sync_playwright() as p:
                 pg.evaluate("i=>{const t=document.querySelectorAll('.exercise-item')[i];if(!t.classList.contains('open'))t.querySelector('.ex-toggle').click()}", i)
                 pg.wait_for_timeout(120)
                 r = pg.evaluate("i=>{const nm=document.querySelectorAll('.exercise-item')[i].querySelector('.ex-name');return [nm.textContent,Math.round(nm.getBoundingClientRect().height),nm.scrollWidth>nm.clientWidth+1]}", i)
-                if r[1] > 24 or r[2]:
+                if r[1] > 30 or r[2]:
                     wrap.append(r)
             check(f'{w} px, {th} : nom des {n} exercices sur une seule ligne', not wrap, str(wrap))
             check(f'{w} px, {th} : aucune erreur JavaScript', not errs, str(errs))

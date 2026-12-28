@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.312] - 2026-12-28
+### Séance (co-auteur : Claude Sonnet 5.6)
+- Exercice en cours : image agrandie, nom entier, « Dernière fois » dessous, − au-dessus de + à la hauteur de l'image.
+
+---
+
 ## [1.8.311] - 2026-12-27
 ### Progression (co-auteur : Claude Sonnet 5.6)
 - Sans bilan à montrer, Progression ne garde plus de zone vide entre le graphique et « Muscles travaillés ».
