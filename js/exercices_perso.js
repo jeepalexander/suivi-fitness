@@ -457,9 +457,9 @@ async function startReassign(id) {
   if (!reassignTargets(source).length) { appAlert('Aucun exercice compatible', 'Aucun autre exercice ne se note de la même façon.', 'info'); return; }
   const name = source.name;
   const where = scope.libre ? 'dans cette séance libre' : `dans la séance ${scope.key} de ce programme`;
-  const after = source.custom && !usedOutside(source, scope) ? `« ${name} » est ensuite retiré de ta liste.` : 'Tes autres séances ne changent pas.';
+  const after = source.custom && !usedOutside(source, scope) ? `« ${name} » est ensuite retiré de ta liste.` : '';
   if (!await askSheet({ tone: 'info', title: 'Réattribuer', ok: 'Choisir l’exercice', cancel: 'Annuler',
-    text: `Ce que tu as noté sous « ${name} » ${where} passe sur un autre exercice.\n\n${after} Tu ne pourras pas revenir en arrière.` })) return;
+    text: `Toutes les saisies de « ${name} » réalisées jusqu’à présent ${where} et uniquement celles-ci vont être réattribuées à un nouvel exercice qui remplace alors « ${name} » pour la suite.${after ? `\n\n${after}` : ''}` })) return;
   openReassignPicker(id, scope);
 }
 
@@ -468,7 +468,7 @@ async function chooseReassignTarget(targetId) {
   if (!source || !target) return;
   const from = source.name, to = target.name, scope = reassignState.scope, n = sessionsWith(from, scope);
   if (!await askSheet({ tone: 'danger', danger: true, title: `Transférer vers « ${to} » ?`, ok: 'Transférer', cancel: 'Annuler',
-    text: `${n} séance${n > 1 ? 's' : ''} : de « ${from} » vers « ${to} ». Tu ne pourras pas revenir en arrière.`
+    text: `${n} séance${n > 1 ? 's' : ''} : de « ${from} » vers « ${to} ».`
       + (source.mode === target.mode && source.unit === target.unit ? '' : `\n\n« ${to} » ne se note pas de la même façon : tes chiffres pourraient ne plus avoir de sens.`) })) return;
   if (CATALOGUE_BY_ID[source.id] !== source) return;
   reassignState = null;

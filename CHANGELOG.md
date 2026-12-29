@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.321] - 2026-12-29
+### Programmes (co-auteur : Claude Sonnet 5.6)
+- « Réattribuer » : texte d’explication réécrit ; la mention « Tu ne pourras pas revenir en arrière » est retirée des deux fenêtres.
+
+---
+
 ## [1.8.320] - 2026-12-29
 ### Séance (co-auteur : Claude Sonnet 5.6)
 - Ouverture d'un exercice plus fluide : la page monte seule, puis l'exercice s'ouvre sans la faire bouger ; image et titre agrandis par mise à l'échelle.
