@@ -177,16 +177,23 @@ async function anneeEcran(b, ecran) {
     const t = b.tonnage / 1000, tonnes = b.tonnage >= 1000;
     anneeQuad(g, tonnes ? carteNombre(t, t < 100 ? 1 : 0) : anneeNombre(Math.round(b.tonnage)), [[100, 320], [980, 320], [980, 660], [100, 730]]);
     anneeQuad(g, tonnes ? 'TONNES' : 'KG', tonnes ? [[100, 750], [980, 685], [980, 875], [100, 955]] : [[320, 748], [760, 718], [760, 890], [320, 920]]);
-    // un éléphant : 6 t ; une voiture : 1,3 t
-    const comme = t >= 12 ? anneeL(`= ${anneeNombre(Math.round(t / 6))} ÉLÉPHANTS`, `= ${anneeNombre(Math.round(t / 6))} ELEPHANTS`)
-      : t >= 2.6 ? anneeL(`= ${Math.round(t / 1.3)} VOITURES`, `= ${Math.round(t / 1.3)} CARS`) : '';
-    if (comme) {
-      anneePinceau(g, 150, 1120, 930, 1080, 180);
-      anneeT(g, comme, 540, 1130, 82, 800, { color: CARTE_INK, max: 640 });
+    // 1.8 : une seule comparaison, toujours un animal, avec son image (dessins : Noto Emoji, licence OFL).
+    // [poids en tonnes, à partir de, image, singulier, pluriel, singulier anglais, pluriel anglais]
+    const [poids, , image, un, des, one, many] = [
+      [150, 150, 'baleine', 'BALEINE BLEUE', 'BALEINES BLEUES', 'BLUE WHALE', 'BLUE WHALES'],
+      [6, 12, 'elephant', 'ÉLÉPHANT', 'ÉLÉPHANTS', 'ELEPHANT', 'ELEPHANTS'],
+      [2, 4, 'rhinoceros', 'RHINOCÉROS', 'RHINOCÉROS', 'RHINO', 'RHINOS'],
+      [.5, 1, 'cheval', 'CHEVAL', 'CHEVAUX', 'HORSE', 'HORSES'],
+      [.17, 0, 'gorille', 'GORILLE', 'GORILLES', 'GORILLA', 'GORILLAS'],
+    ].find(a => t >= a[1]);
+    const n = image === 'baleine' ? Math.floor(t / poids) : Math.round(t / poids);
+    if (n >= 1) {
+      anneePinceau(g, 150, 1090, 930, 1050, 160);
+      anneeT(g, `= ${anneeNombre(n)} ${anneeL(n > 1 ? des : un, n > 1 ? many : one)}`, 540, 1095, 76, 800, { color: CARTE_INK, max: 660 });
+      const dessin = await carteImage(`carte/${image}.webp`);
+      const k = Math.min(420 / dessin.width, 210 / dessin.height);
+      g.drawImage(dessin, 540 - dessin.width * k / 2, 1180, dessin.width * k, dessin.height * k);
     }
-    const plus = t >= 575 ? anneeL('ou plus qu\'un A380 au décollage (575 t)', 'or more than an A380 at take-off (575 t)')
-      : t >= 150 ? anneeL('ou plus qu\'une baleine bleue (150 t)', 'or more than a blue whale (150 t)') : '';
-    if (plus) anneeT(g, plus, 540, 1275, 42, 700, { color: ANNEE_GRIS, max: 900 });
     [[anneeNombre(b.series), anneeL('SÉRIES', 'SETS')], [anneeNombre(b.reps), anneeL('RÉPÉTITIONS', 'REPS')],
       [b.meilleure >= 1000 ? `${anneeNombre(Math.round(b.meilleure / 1000))} T` : `${anneeNombre(Math.round(b.meilleure))} KG`, anneeL('MEILLEURE SÉANCE', 'BEST WORKOUT')]]
       .forEach(([v, l], i) => { const x = [230, 540, 850][i]; anneeT(g, v, x, 1500, 84, 800, { max: 270 }); anneeT(g, l, x, 1555, 34, 700, { max: 290, color: ANNEE_GRIS }); });
