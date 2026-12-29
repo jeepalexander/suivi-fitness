@@ -457,9 +457,9 @@ async function startReassign(id) {
   if (!reassignTargets(source).length) { appAlert('Aucun exercice compatible', 'Aucun autre exercice ne se note de la même façon.', 'info'); return; }
   const name = source.name;
   const where = scope.libre ? 'dans cette séance libre' : `dans la séance ${scope.key} de ce programme`;
-  const after = source.custom && !usedOutside(source, scope) ? `« ${name} » est ensuite retiré de ta liste.` : 'Tes autres séances ne changent pas.';
+  const after = source.custom && !usedOutside(source, scope) ? `« ${name} » est ensuite retiré de ta liste. ` : '';
   if (!await askSheet({ tone: 'info', title: 'Réattribuer', ok: 'Choisir l’exercice', cancel: 'Annuler',
-    text: `Ce que tu as noté sous « ${name} » ${where} passe sur un autre exercice.\n\n${after} Tu ne pourras pas revenir en arrière.` })) return;
+    text: `Toutes les saisies de « ${name} » réalisées jusqu’à présent ${where} et uniquement celles-ci vont être réattribuées à un nouvel exercice qui remplace alors « ${name} » pour la suite.\n\n${after}Tu ne pourras pas revenir en arrière.` })) return;
   openReassignPicker(id, scope);
 }
 
