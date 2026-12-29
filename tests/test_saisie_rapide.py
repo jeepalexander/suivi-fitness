@@ -211,6 +211,20 @@ with Srv() as url, sync_playwright() as p:
     act(pg, 'fill')
     ouvre(pg, 'Presse à cuisses', 1)
     b.ok('poids à vide retrouvé sur une autre série', pg.locator('#quick-sheet .qs-empty input').input_value() == '40')
+    # Animation des disques sur les machines : le disque ajouté se glisse, le disque retiré repart, la barre olympique ne bouge pas
+    glisse = "document.querySelectorAll('#quick-sheet .qs-load-svg .qs-plate, #quick-sheet .qs-load-svg g:not([class])').length && [...document.querySelectorAll('#quick-sheet .qs-load-svg g')].flatMap(g => g.getAnimations()).length"
+    pg.wait_for_timeout(900)
+    act(pg, 'plate', 15)
+    b.ok('presse : le disque ajouté se glisse sur la barre', pg.evaluate(glisse) > 0)
+    pg.wait_for_timeout(900)
+    act(pg, 'unplate')
+    b.ok('presse : le disque retiré reste le temps de repartir', pg.locator('#quick-sheet .qs-load-svg g[data-kg="15"]').count() == 1)
+    pg.wait_for_timeout(900)
+    b.ok('presse : puis il disparaît', pg.locator('#quick-sheet .qs-load-svg g[data-kg="15"]').count() == 0)
+    act(pg, 'close')
+    ouvre(pg, 'Développé couché')
+    act(pg, 'plate', 10)
+    b.ok('barre olympique : pas d\'animation (non demandée)', not pg.evaluate(glisse))
     act(pg, 'close')
     ouvre(pg, 'Mollets assis')
     while pg.locator('#quick-sheet [data-act="unplate"]:not([disabled])').count():

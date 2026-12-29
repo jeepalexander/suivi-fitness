@@ -33,7 +33,7 @@ const QuickInput = (() => {
   }
   function plateSvg(kg, x, w, h, i) {
     const y = 59.5 - h / 2, id = `qs-pg${String(kg).replace('.', '_')}`;
-    let s = `<g class="qs-plate" data-act="plate-at" data-i="${i}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.5" fill="url(#${id})"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.5" fill="url(#qs-cyl)"/>`;
+    let s = `<g class="qs-plate" data-act="plate-at" data-i="${i}" data-kg="${kg}" data-x="${x}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.5" fill="url(#${id})"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.5" fill="url(#qs-cyl)"/>`;
     if (h >= 60) s += `<rect x="${x + 0.5}" y="${y + 1}" width="${w - 1}" height="5" rx="2" fill="#fff" opacity="0.12"/><rect x="${x + 0.5}" y="${y + h - 6}" width="${w - 1}" height="5" rx="2" fill="#000" opacity="0.18"/><rect x="${x + w * 0.3}" y="${y + 18}" width="${w * 0.18}" height="${h - 36}" rx="1" fill="#fff" opacity="0.14"/>`;
     return s + `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.5" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="0.8"/></g>`;
   }
@@ -47,7 +47,7 @@ const QuickInput = (() => {
     sorted.forEach((p, i) => { const w = dims[i][0] * k; out += plateSvg(p, Math.round(x * 10) / 10, Math.round(w * 10) / 10, dims[i][1], i); x += w + 0.8 * k; });
     return { svg: out, end: x };
   }
-  const grads = plates => [...new Set(plates)].map(plateGrad).join('');
+  const grads = plates => [...new Set([...plates, ...Object.keys(PLATE).map(Number)])].map(plateGrad).join('');
   const SPRING = '<path d="M70.4 49.5 L70.4 69.5" stroke="#1E1E23" stroke-width="1.6" stroke-linecap="round"/><path d="M73.0 49.5 L73.0 69.5" stroke="#1E1E23" stroke-width="1.6" stroke-linecap="round"/><path d="M75.6 49.5 L75.6 69.5" stroke="#1E1E23" stroke-width="1.6" stroke-linecap="round"/><path d="M78.2 49.5 L78.2 69.5" stroke="#1E1E23" stroke-width="1.6" stroke-linecap="round"/><path d="M80.8 49.5 L80.8 69.5" stroke="#1E1E23" stroke-width="1.6" stroke-linecap="round"/><path d="M83.4 49.5 L83.4 69.5" stroke="#1E1E23" stroke-width="1.6" stroke-linecap="round"/>'
     + [69.1, 71.7, 74.3, 76.9, 79.5, 82.1].map(x => `<path d="M${x} 69.5 Q${(x - 1.2).toFixed(1)} 59.5 ${x} 49.5" fill="none" stroke="#2A2A30" stroke-width="2.4" stroke-linecap="round"/><path d="M${(x - 0.5).toFixed(1)} 66.5 Q${(x - 1.4).toFixed(1)} 59.5 ${(x - 0.5).toFixed(1)} 52.5" fill="none" stroke="#9A9AA3" stroke-width="0.7" stroke-linecap="round" opacity="0.9"/>`).join('')
     + '<path d="M69.1 49.5 L83.6 30.5 M82.1 49.5 L67.6 30.5" stroke="#2A2A30" stroke-width="2.2" stroke-linecap="round"/><path d="M69.1 49.5 L83.6 30.5 M82.1 49.5 L67.6 30.5" stroke="#9A9AA3" stroke-width="0.6" stroke-linecap="round" opacity="0.8" transform="translate(-0.5 0)"/><rect x="80.6" y="20.5" width="6" height="12" rx="3" fill="#C62B35" transform="rotate(37.3 83.6 30.5)"/><rect x="81.6" y="22.0" width="1.6" height="8" rx="0.8" fill="#FFFFFF" opacity="0.35" transform="rotate(37.3 83.6 30.5)"/><rect x="64.6" y="20.5" width="6" height="12" rx="3" fill="#C62B35" transform="rotate(-37.3 67.6 30.5)"/><rect x="65.6" y="22.0" width="1.6" height="8" rx="0.8" fill="#FFFFFF" opacity="0.35" transform="rotate(-37.3 67.6 30.5)"/>';
@@ -127,8 +127,35 @@ const QuickInput = (() => {
   }
 
   // ── Rendu ─────────────────────────────────────────────────────────────────
+  // 1.8.x (co-auteur : Claude) : sur les machines à disques, les disques se glissent comme à la salle : nouveaux depuis le bout du manchon, retirés par le même chemin
+  const PLATE_END = 182;
+  function slidePlates(sheet, before) {
+    if (st.mode !== 'platemachine' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const svg = sheet.querySelector('.qs-load-svg');
+    if (!svg) return;
+    const left = before.slice(), fresh = [];
+    svg.querySelectorAll('.qs-plate').forEach(g => {
+      const i = left.findIndex(o => o.kg === g.dataset.kg);
+      if (i < 0) { fresh.push(g); return; }
+      const dx = left.splice(i, 1)[0].x - Number(g.dataset.x);
+      if (dx) g.animate([{ transform: `translateX(${dx}px)` }, { transform: 'translateX(0)' }], { duration: 260, easing: 'ease-out' });
+    });
+    fresh.forEach((g, n) => {
+      const dx = PLATE_END - Number(g.dataset.x);
+      g.animate([{ transform: `translateX(${dx}px)`, opacity: 0 }, { opacity: 1, offset: 0.15 }, { transform: 'translateX(0)', offset: 0.84, easing: 'ease-out' },
+        { transform: 'translateX(2.5px)', offset: 0.92 }, { transform: 'translateX(0)', opacity: 1 }],
+        { duration: 460, delay: n * 260, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'backwards' });
+    });
+    left.forEach(o => {
+      const g = o.node; g.style.pointerEvents = 'none'; g.removeAttribute('class'); g.removeAttribute('data-act'); svg.appendChild(g);
+      const a = g.animate([{ transform: 'translateX(0)', opacity: 1 }, { opacity: 1, offset: 0.75 }, { transform: `translateX(${PLATE_END - o.x}px)`, opacity: 0 }],
+        { duration: 340, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'forwards' });
+      a.onfinish = () => g.remove();
+    });
+  }
   function render() {
     const sheet = $('quick-sheet');
+    const before = [...sheet.querySelectorAll('.qs-load-svg .qs-plate')].map(g => ({ kg: g.dataset.kg, x: Number(g.dataset.x), node: g }));
     const name = st.exName;
     let main;
     const [num, unit] = chargeText();
@@ -146,6 +173,7 @@ const QuickInput = (() => {
     sheet.innerHTML = `<div class="qs-head"><span class="ex-icon-badge">${getIcon(name, true)}</span><b class="qs-name">${escapeHtml(name)}</b></div>${main}
       <div class="qs-act">${sw}<button type="button" class="btn qs-fill" data-act="fill">Remplir la série</button>${rb('close', 0, I.close, { aria: 'Fermer' })}</div>`;
     sheet.setAttribute('aria-label', `Saisie rapide : ${name}`);
+    slidePlates(sheet, before);
   }
   function loadHtml() {
     const machine = st.mode === 'platemachine';
@@ -296,6 +324,7 @@ const QuickInput = (() => {
     st = { row, item, exName, info, mode, input };
     setup(wIn ? wIn.value : '', rIn ? rIn.value : '');
     if (Q.padFor(mem, exName)) padFromQuick();                        // dernier mode choisi pour cet exercice (1.8.122)
+    $('quick-sheet').innerHTML = '';
     render();
     $('quick-overlay').classList.add('open');
     document.body.classList.add('qs-open');
