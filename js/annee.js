@@ -138,10 +138,12 @@ async function anneeEcran(b, ecran) {
   const nom = anneeMaj(userName());
   if (ecran === 1) {
     g.drawImage(anneeBlanc(x => x.drawImage(casque, 0, 0, 230, 300), 230, 300), 425, 250);
-    anneeT(g, nom ? `${nom}, ${anneeL('VOILÀ', 'HERE IS')}` : anneeL('VOILÀ', 'HERE IS'), 540, 680, 58, 700, { space: 8, max: 940 });
-    anneeQuad(g, String(b.annee), [[110, 740], [970, 740], [970, 1140], [110, 1200]]);
+    const la = anneeL(`${b.annee + 1} EST LÀ.`, `${b.annee + 1} IS HERE.`);
+    anneeT(g, nom ? `${nom}, ${la}` : la, 540, 650, 58, 700, { space: 8, max: 940 });
+    anneeT(g, anneeL('C’EST LE MOMENT DE REVOIR ET PARTAGER', 'TIME TO LOOK BACK AND SHARE'), 540, 732, 44, 700, { space: 3, color: ANNEE_GRIS, max: 940 });
+    anneeQuad(g, String(b.annee), [[110, 780], [970, 780], [970, 1150], [110, 1210]]);
     anneePinceau(g, 200, 1330, 880, 1290, 150);
-    anneeT(g, anneeL('TON ANNÉE À LA SALLE', 'YOUR YEAR AT THE GYM'), 540, 1335, 58, 800, { color: CARTE_INK, max: 560 });
+    anneeT(g, anneeL('EN CHIFFRES !', 'IN NUMBERS!'), 540, 1335, 66, 800, { color: CARTE_INK, max: 560 });
     anneeImage(g, await carteDessin('barre'), 270, 1400, 540);
     anneePied(g, anneeL('TOUCHE POUR CONTINUER', 'TAP TO CONTINUE'));
   } else if (ecran === 2) {
