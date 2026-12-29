@@ -2205,3 +2205,38 @@ nav button#nav-reglages { position: relative; }
 .exf-perso { display: flex; flex-direction: column; align-items: center; gap: 5px; margin: 0 0 13px; }
 .exf-perso span { height: 32px; padding: 0 21px; border: 2px solid var(--text); border-radius: 999px; color: var(--text); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; }
 .exf-perso small { font-size: 13px; color: var(--text-muted); }
+
+/* Saisie rapide, exercices à pile de plaques (co-auteur : Claude) : appoints, pile, réglage, gélule des façons de saisir */
+.qs-head .sheet-close { margin-left: auto; align-self: flex-start; }
+.qs-head .sheet-close ~ .qs-name, .qs-head .qs-name { flex: 1; }
+.qs-apps { display: flex; gap: 8px; min-height: 44px; }
+.qs-apps button { min-width: 62px; height: 44px; padding: 0 8px; border: 0; border-radius: 999px; background: var(--qs-key); color: var(--text); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.qs-apps button.on { box-shadow: inset 0 0 0 2px var(--text), inset 0 0 0 4px var(--card-bg); }
+.qs-stack { width: 100%; display: flex; justify-content: center; border-radius: 13px; background: var(--qs-scene); overflow: hidden; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.qs-stack svg { display: block; width: 100%; max-width: 150px; aspect-ratio: 1; touch-action: none; }
+.qs-set { min-height: 28px; padding: 0; border: 0; background: none; color: var(--text-muted); font: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.qs-act.pill { display: flex; }
+.qs-act.pill .btn.qs-fill { flex: 1; min-width: 0; white-space: nowrap; }
+.qs-pill { display: flex; align-items: center; flex: none; height: 56px; padding: 0 8px 0 4px; border-radius: 999px; background: var(--qs-key); color: var(--text); }
+.qs-pill button { width: 44px; height: 48px; padding: 0; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 999px; background: none; color: inherit; opacity: 0.55; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.qs-pill button.on { opacity: 1; background: var(--card-bg); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
+.qs-pill button.turn { width: 24px; opacity: 0.6; }
+.qs-pill button.turn svg { width: 20px; height: 20px; }
+.qs-pill svg { width: 24px; height: 24px; }
+.qs-config { display: flex; flex-direction: column; gap: 8px; }
+.qs-hint { margin: 0; font-size: 13px; line-height: 1.35; color: var(--text-muted); }
+.qs-f { display: flex; align-items: center; justify-content: space-between; gap: 13px; font-size: 15px; font-weight: 600; }
+.qs-f > span { display: flex; align-items: center; gap: 8px; }
+.qs-f i { width: 18px; font-style: normal; font-size: 13px; color: var(--text-muted); }
+.qs-f .set-input { width: 88px; }
+.qs-f > .qs-units { gap: 2px; padding: 4px; border-radius: 999px; background: var(--qs-key); }
+.qs-units button { width: 56px; height: 44px; border: 0; border-radius: 999px; background: none; color: var(--text-muted); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.qs-units button.on { background: var(--inv-surface); color: var(--inv-text); }
+.qs-act.save { display: flex; }
+.qs-act.save .btn.qs-fill { flex: 1; }
+
+/* Machine à disques, thème sombre : le bloc noir se détachait mal du fond gris */
+:root[data-theme="dark"] #qs-frame stop:nth-child(1) { stop-color: #4E4E58; }
+:root[data-theme="dark"] #qs-frame stop:nth-child(2) { stop-color: #80808C; }
+:root[data-theme="dark"] #qs-frame stop:nth-child(3) { stop-color: #5C5C67; }
+:root[data-theme="dark"] .qs-block { stroke: rgba(255, 255, 255, 0.35); stroke-width: 1.2; }

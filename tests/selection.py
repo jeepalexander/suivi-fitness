@@ -50,6 +50,7 @@ FICHIERS = [
     ('js/seance_jour.js', ['test_seance_jour.py', 'test_brouillon.py', 'test_fiches.py']),
     ('js/seance.js', ['seance', 'test_fin_seance.py', 'test_rappel_montre.py', 'test_sauvegarde_historique.py']),
     ('js/quick_logic.js', ['test_saisie_logique.py', 'test_saisie_rapide.py']),
+    ('js/quick_pile.js', ['test_saisie_rapide.py']),
     ('js/quick_input.js', ['test_saisie_rapide.py']),
     ('tests/quick_logic.test.mjs', ['test_saisie_logique.py']),
     ('js/historique.js', ['historique']),

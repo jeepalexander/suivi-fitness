@@ -8,6 +8,14 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.325] - 2026-12-29
+### Séance (co-auteur : Claude Sonnet 5.6)
+- Exercices à pile de plaques (poulies et machines à goupille) : la pile est dessinée, on la fait glisser ou on touche une plaque ; un ou deux petits poids d'appoint ; « Régler la pile » (kg ou lb, première plaque, écart, appoints), gardé pour l'exercice. Une gélule passe de la pile aux boutons plus et moins ou au pavé ; la croix est en haut à droite.
+- Les disques se glissent aussi sur la barre olympique et la barre courte.
+- Thème sombre : le bloc de la machine à disques se détache mieux du fond.
+
+---
+
 ## [1.8.324] - 2026-12-29
 ### Exercices (co-auteur : Claude Sonnet 5.6)
 - Exercice personnalisé : champs « Bien faire » et « À éviter » à la création, affichés sur sa fiche avec la mention « Exercice personnalisé ». Format des données 3.
