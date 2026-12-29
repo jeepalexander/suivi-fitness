@@ -1,5 +1,5 @@
-"""Ouverture animée d'un exercice (1.8.319, co-auteur : Claude) : la page monte, puis l'image grandit, puis la liste
-se déploie ; à la fin tout est comme sans animation."""
+"""Ouverture animée d'un exercice (1.8.322, co-auteur : Claude) : la page remonte d'un coup, l'image grandit, la liste
+se déploie peu après ; à la fin tout est comme sans animation."""
 import sys
 from harness import Srv, newpage, ouvrir, sync_playwright, Bilan
 
@@ -17,12 +17,12 @@ with Srv() as url, sync_playwright() as p:
     pg.goto(url); pg.wait_for_timeout(600)
     ouvrir(pg, 'seance', 1600)
     pg.evaluate("toggleExercise(document.querySelectorAll('#exercises-list .ex-toggle')[2])")
-    pg.wait_for_timeout(150)
+    pg.wait_for_timeout(40)
     a = pg.evaluate(ETAT, 2)
-    b.ok('pendant la montée : image encore petite, liste pas encore déployée', a['badge'] == 67 and a['liste'] == 0, a)
-    pg.wait_for_timeout(500)
+    b.ok('tout de suite : l\'exercice est en haut, l\'image grandit, la liste presque fermée', a['badge'] == 93 and a['anims'] > 0 and a['liste'] < 40 and 0 <= a['haut'] <= 16, a)
+    pg.wait_for_timeout(300)
     m = pg.evaluate(ETAT, 2)
-    b.ok('ensuite : l\'image grandit, l\'exercice est déjà en haut', m['badge'] == 93 and m['anims'] > 0 and 0 <= m['haut'] <= 16, m)
+    b.ok('ensuite : la liste se déploie, l\'exercice reste en haut', m['liste'] > a['liste'] and m['anims'] > 0 and 0 <= m['haut'] <= 16, m)
     pg.wait_for_timeout(1100)
     f = pg.evaluate(ETAT, 2)
     b.ok('à la fin : image de 93 px, liste déployée, un seul exercice ouvert, plus d\'animation',

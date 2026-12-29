@@ -406,12 +406,12 @@ function exerciseLastTimeText(exName, occ = 0) {
   return `Première fois · ${n} × ${activePrescription(exName).reps}${info.mode === 'time' ? '' : ' réps'}`;
 }
 
-// 1.8.320 (co-auteur : Claude) : ouverture d'un exercice en deux temps, réglée par elle : la page monte d'abord
-// (sauf s'il est déjà presque en haut), puis l'image et le titre grandissent, et la liste des séries se déploie juste
-// avant la fin. Pour rester fluide : rien ne bouge en hauteur pendant la montée ; l'ancien exercice, quand il est
-// au-dessus (donc hors de l'écran), se replie d'un coup sans que rien ne bouge ; image et titre grandissent par
-// « transform » (sans recalcul de la page)
-const OPEN_ANIM = { scroll: 450, grow: 500, listAt: 380, list: 550, near: 60, easing: 'cubic-bezier(.3,.7,.2,1)' };
+// 1.8.322 (co-auteur : Claude) : ouverture d'un exercice, réglée par elle avec sa page de réglages : la page remonte
+// d'un coup jusqu'à lui (s'il est déjà presque en haut, elle se recale pendant l'agrandissement), l'image et le titre
+// grandissent, et la liste des séries se déploie peu après, en accélérant. Pour rester fluide : l'ancien exercice,
+// quand il est au-dessus (donc hors de l'écran), se replie d'un coup sans que rien ne bouge ; image et titre
+// grandissent par « transform » (sans recalcul de la page)
+const OPEN_ANIM = { grow: 300, listAt: 100, list: 460, near: 60, easing: 'cubic-bezier(.3,.7,.2,1)', listEasing: 'cubic-bezier(.8,0,.7,.3)' };
 let openAnim = null; // { target, stop } tant que l'ouverture est en cours
 
 function canAnimateOpening() {
@@ -430,7 +430,7 @@ function glide(scroller, delta, duration, done) {
   let frame = 0;
   const step = () => {
     const p = Math.min(1, (performance.now() - start) / duration);
-    scroller.scrollTop = from + delta * (p < .5 ? 4 * p * p * p : 1 - Math.pow(2 - 2 * p, 3) / 2);
+    scroller.scrollTop = from + delta * p;
     if (p < 1) frame = requestAnimationFrame(step);
     else if (done) done();
   };
@@ -482,7 +482,7 @@ function startOpening(items, target) {
       if (Math.abs(moved) < .5) break;
       scroller.scrollTop += moved / scrollZoom(scroller);
     }
-    const run = (el, frames, delay, duration) => anims.push(el.animate(frames, { delay, duration, easing: OPEN_ANIM.easing, fill: 'backwards' }));
+    const run = (el, frames, delay, duration, easing = OPEN_ANIM.easing) => anims.push(el.animate(frames, { delay, duration, easing, fill: 'backwards' }));
     const zoom = scrollZoom(scroller);
     const shift = (was.text - text.getBoundingClientRect().left) / zoom;
     const small = was.badge / badge.offsetWidth, letters = was.font / parseFloat(getComputedStyle(name).fontSize);
@@ -497,7 +497,7 @@ function startOpening(items, target) {
     const list = (body, from, to, delay, duration) => {
       const margin = getComputedStyle(body).marginTop;
       const frame = h => ({ height: h + 'px', opacity: h ? 1 : 0, marginTop: h ? margin : '0px', overflow: 'hidden' });
-      run(body, [frame(from), frame(to)], delay, duration);
+      run(body, [frame(from), frame(to)], delay, duration, OPEN_ANIM.listEasing);
     };
     const body = item.querySelector('.ex-body');
     list(body, 0, body.offsetHeight, OPEN_ANIM.listAt, OPEN_ANIM.list);
@@ -509,14 +509,14 @@ function startOpening(items, target) {
     }
     const rest = (item.getBoundingClientRect().top - goal()) / zoom;
     if (Math.abs(rest) > 1) stopGlide = glide(scroller, rest, OPEN_ANIM.grow);
-    timer = setTimeout(stop, OPEN_ANIM.listAt + OPEN_ANIM.list + 30);
+    timer = setTimeout(stop, Math.max(OPEN_ANIM.grow, OPEN_ANIM.listAt + OPEN_ANIM.list) + 30);
   };
 
   openAnim = { target, stop };
   scroller.addEventListener('touchstart', release, { passive: true });
   scroller.addEventListener('wheel', release, { passive: true });
-  if (near) grow();
-  else stopGlide = glide(scroller, delta, OPEN_ANIM.scroll, grow);
+  if (!near) scroller.scrollTop += delta;
+  grow();
 }
 
 // Ouvre un seul exercice à la fois, met en évidence la série en cours et met à jour les libellés
