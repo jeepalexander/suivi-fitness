@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.324] - 2026-12-29
+### Exercices (co-auteur : Claude Sonnet 5.6)
+- Exercice personnalisé : champs « Bien faire » et « À éviter » à la création, affichés sur sa fiche avec la mention « Exercice personnalisé ». Format des données 3.
+
+---
+
 ## [1.8.323] - 2026-12-29
 ### Séance (co-auteur : Claude Sonnet 5.6)
 - Saisie rapide des machines à disques : les disques se glissent sur la machine comme à la salle (à l'ouverture et à chaque disque ajouté) et repartent par le même chemin quand on les retire. Rien ne bouge si le téléphone demande de réduire les animations.

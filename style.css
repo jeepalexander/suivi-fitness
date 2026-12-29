@@ -2196,3 +2196,12 @@ nav button#nav-reglages { position: relative; }
 .annee-avant { left: 0; width: 33%; }
 .annee-apres { right: 0; width: 67%; }
 .annee-fermer { position: absolute; top: 3.5%; right: 2%; width: 48px; height: 48px; border: 0; background: transparent; color: rgba(242,242,245,.8); font-size: 22px; cursor: pointer; }
+
+/* Fiche d'un exercice personnalisé : saisie et mention */
+.perso-sub { display: block; margin: 8px 0; font-size: 15px; font-weight: 700; }
+.perso-area { display: block; width: 100%; box-sizing: border-box; margin: 0 0 13px; padding: 13px 21px; border: none; border-radius: 21px; background: var(--soft); color: var(--text); font: inherit; font-size: 15px; line-height: 1.6; resize: none; outline: none; }
+.perso-area::placeholder { color: var(--text-muted); }
+.perso-area:focus-visible { box-shadow: 0 0 0 2px var(--text); }
+.exf-perso { display: flex; flex-direction: column; align-items: center; gap: 5px; margin: 0 0 13px; }
+.exf-perso span { height: 32px; padding: 0 21px; border: 2px solid var(--text); border-radius: 999px; color: var(--text); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; }
+.exf-perso small { font-size: 13px; color: var(--text-muted); }
