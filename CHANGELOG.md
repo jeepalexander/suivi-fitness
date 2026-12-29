@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.327] - 2026-12-29
+### Séance (co-auteur : Claude Sonnet 5.6)
+- Ouverture d'un exercice : la liste des séries se déploie en même temps que l'image grandit, à vitesse régulière (ses réglages).
+
+---
+
 ## [1.8.326] - 2026-12-29
 ### Séance (co-auteur : Claude Sonnet 5.6)
 - Saisie rapide : la gélule des façons de saisir est sur tous les exercices (dessin ou boutons, pavé ; la pile en plus sur les exercices à pile), sans flèche, avec la croix en haut à droite.

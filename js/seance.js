@@ -408,10 +408,10 @@ function exerciseLastTimeText(exName, occ = 0) {
 
 // 1.8.322 (co-auteur : Claude) : ouverture d'un exercice, réglée par elle avec sa page de réglages : la page remonte
 // d'un coup jusqu'à lui (s'il est déjà presque en haut, elle se recale pendant l'agrandissement), l'image et le titre
-// grandissent, et la liste des séries se déploie peu après, en accélérant. Pour rester fluide : l'ancien exercice,
+// grandissent pendant que la liste des séries se déploie, à vitesse régulière. Pour rester fluide : l'ancien exercice,
 // quand il est au-dessus (donc hors de l'écran), se replie d'un coup sans que rien ne bouge ; image et titre
 // grandissent par « transform » (sans recalcul de la page)
-const OPEN_ANIM = { grow: 300, listAt: 100, list: 460, near: 60, easing: 'cubic-bezier(.3,.7,.2,1)', listEasing: 'cubic-bezier(.8,0,.7,.3)' };
+const OPEN_ANIM = { grow: 300, listAt: 0, list: 460, near: 60, easing: 'cubic-bezier(.3,.7,.2,1)', listEasing: 'linear' };
 let openAnim = null; // { target, stop } tant que l'ouverture est en cours
 
 function canAnimateOpening() {
