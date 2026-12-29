@@ -406,91 +406,117 @@ function exerciseLastTimeText(exName, occ = 0) {
   return `Première fois · ${n} × ${activePrescription(exName).reps}${info.mode === 'time' ? '' : ' réps'}`;
 }
 
-// 1.8.319 (co-auteur : Claude) : ouverture d'un exercice en deux temps, réglée par elle : la page monte d'abord
-// (sauf s'il est déjà presque en haut), puis l'image et le titre grandissent pendant que le précédent se replie,
-// et la liste des séries se déploie juste avant la fin
-const OPEN_ANIM = { scroll: 400, grow: 500, listAt: 380, list: 550, near: 60, easing: 'cubic-bezier(.3,.7,.2,1)' };
-let stopOpenAnim = null;
+// 1.8.320 (co-auteur : Claude) : ouverture d'un exercice en deux temps, réglée par elle : la page monte d'abord
+// (sauf s'il est déjà presque en haut), puis l'image et le titre grandissent, et la liste des séries se déploie juste
+// avant la fin. Pour rester fluide : rien ne bouge en hauteur pendant la montée ; l'ancien exercice, quand il est
+// au-dessus (donc hors de l'écran), se replie d'un coup sans que rien ne bouge ; image et titre grandissent par
+// « transform » (sans recalcul de la page)
+const OPEN_ANIM = { scroll: 450, grow: 500, listAt: 380, list: 550, near: 60, easing: 'cubic-bezier(.3,.7,.2,1)' };
+let openAnim = null; // { target, stop } tant que l'ouverture est en cours
 
 function canAnimateOpening() {
   return !window.__noOpenAnim && typeof Element.prototype.animate === 'function'
     && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-// Tailles d'un exercice avant le changement (liste repliée : hauteur 0)
-function openingSizes(item) {
-  const body = item.querySelector('.ex-body');
-  return {
-    badge: getComputedStyle(item.querySelector('.ex-icon-badge')).width,
-    font: getComputedStyle(item.querySelector('.ex-name')).fontSize,
-    body: body.hidden ? 0 : body.offsetHeight,
+function stopOpening() { if (openAnim) openAnim.stop(); }
+
+// Agrandissement de l'interface (html { zoom }) : les positions lues sont agrandies, le défilement non
+function scrollZoom(scroller) { return scroller.getBoundingClientRect().height / scroller.offsetHeight || 1; }
+
+// Fait défiler de delta (px de défilement) en durée ms, sans rien lire pendant le mouvement
+function glide(scroller, delta, duration, done) {
+  const from = scroller.scrollTop, start = performance.now();
+  let frame = 0;
+  const step = () => {
+    const p = Math.min(1, (performance.now() - start) / duration);
+    scroller.scrollTop = from + delta * (p < .5 ? 4 * p * p * p : 1 - Math.pow(2 - 2 * p, 3) / 2);
+    if (p < 1) frame = requestAnimationFrame(step);
+    else if (done) done();
   };
+  frame = requestAnimationFrame(step);
+  return () => cancelAnimationFrame(frame);
 }
 
-// Appelée juste après le changement d'état (déjà fait : seul l'affichage est retardé)
-function animateOpening(item, before, old, oldBefore, top0) {
-  const scroller = document.getElementById('app-scroll');
-  const goal = () => scroller.getBoundingClientRect().top + (parseFloat(getComputedStyle(item).scrollMarginTop) || 0);
-  const near = Math.abs(top0 - goal()) < OPEN_ANIM.near;
-  const wait = near ? 0 : OPEN_ANIM.scroll;
-  const anims = [];
-  const run = (el, frames, delay, duration) => anims.push(el.animate(frames, { delay, duration, easing: OPEN_ANIM.easing, fill: 'both' }));
-  const resize = (it, from) => {
-    const to = openingSizes(it);
-    run(it.querySelector('.ex-icon-badge'), [{ width: from.badge, height: from.badge }, { width: to.badge, height: to.badge }], wait, OPEN_ANIM.grow);
-    run(it.querySelector('.ex-name'), [{ fontSize: from.font }, { fontSize: to.font }], wait, OPEN_ANIM.grow);
-    return to;
-  };
-  const list = (body, from, to, delay, duration) => {
-    const frame = h => ({ height: h + 'px', opacity: h ? 1 : 0, marginTop: h ? getComputedStyle(body).marginTop : '0px', overflow: 'hidden' });
-    run(body, [frame(from), frame(to)], delay, duration);
-  };
+function startOpening(items, target) {
+  const item = items[target];
+  const scroller = document.getElementById('app-scroll'), tab = document.getElementById('tab-seance');
+  // De la place sous la liste, pour que même le dernier exercice puisse monter en haut (rendue à la fin)
+  tab.style.paddingBottom = scroller.clientHeight + 'px';
+  const goal = () => scroller.getBoundingClientRect().top + (parseFloat(getComputedStyle(item).scrollMarginTop) || 0) * scrollZoom(scroller);
+  const delta = (item.getBoundingClientRect().top - goal()) / scrollZoom(scroller);
+  const near = Math.abs(delta) < OPEN_ANIM.near;
+  let stopGlide = null, timer = 0, anims = [], oldBody = null, grown = false;
 
-  const body = item.querySelector('.ex-body');
-  const height = body.offsetHeight;
-  resize(item, before);
-  list(body, 0, height, wait + OPEN_ANIM.listAt, OPEN_ANIM.list);
-  const controls = item.querySelector('.ex-controls');
-  if (!controls.hidden) run(controls, [{ opacity: 0 }, { opacity: 1 }], wait, OPEN_ANIM.grow);
-  let oldBody = null;
-  if (old) {
-    resize(old, oldBefore);
-    if (oldBefore.body) {
-      oldBody = old.querySelector('.ex-body');
-      oldBody.hidden = false; // le temps de se replier
-      list(oldBody, oldBefore.body, 0, wait, OPEN_ANIM.grow);
-    }
-  }
-
-  // La page suit : l'exercice choisi glisse jusqu'en haut et y reste pendant que les hauteurs changent
-  const start = performance.now();
-  const move = near ? OPEN_ANIM.grow : OPEN_ANIM.scroll;
-  const end = wait + OPEN_ANIM.listAt + OPEN_ANIM.list;
-  let frame = 0, follow = true;
-  const release = () => { follow = false; }; // elle fait défiler elle-même : on la laisse faire
-  const place = t => {
-    if (!follow || !item.offsetParent) return;
-    const p = Math.min(1, t / move);
-    const e = near ? 1 - Math.pow(1 - p, 3) : Math.sin(p * Math.PI / 2);
-    const g = goal();
-    scroller.scrollTop += item.getBoundingClientRect().top - (top0 + (g - top0) * e);
+  const trim = () => { // on ne garde que la place nécessaire pour ne pas faire sauter la page
+    const spare = scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop;
+    tab.style.paddingBottom = Math.max(0, parseFloat(tab.style.paddingBottom) - spare) + 'px';
   };
+  const release = () => { if (!grown) grow(); else if (stopGlide) stopGlide(); }; // elle touche l'écran : on lui laisse la main
   const stop = () => {
-    cancelAnimationFrame(frame);
     clearTimeout(timer);
-    scroller.removeEventListener('touchstart', release);
-    scroller.removeEventListener('wheel', release);
+    if (stopGlide) stopGlide();
     anims.forEach(a => a.cancel());
     if (oldBody) oldBody.hidden = !oldBody.closest('.exercise-item').classList.contains('open');
-    stopOpenAnim = null;
+    scroller.removeEventListener('touchstart', release);
+    scroller.removeEventListener('wheel', release);
+    openAnim = null;
+    if (grown) trim(); else tab.style.paddingBottom = '';
   };
-  const tick = () => { place(performance.now() - start); frame = requestAnimationFrame(tick); };
-  const timer = setTimeout(() => { stop(); place(end); }, end + 30);
+
+  const grow = () => {
+    if (grown) return;
+    grown = true;
+    if (stopGlide) stopGlide();
+    if (!item.isConnected || !item.offsetParent) { grown = false; stop(); return; }
+    const old = items.find(it => it.classList.contains('open')) || null;
+    const above = old && items.indexOf(old) < target;
+    const head = item.querySelector('.ex-header'), badge = item.querySelector('.ex-icon-badge');
+    const text = item.querySelector('.ex-text'), name = item.querySelector('.ex-name');
+    const was = { top: item.getBoundingClientRect().top, head: head.offsetHeight, badge: badge.offsetWidth,
+      text: text.getBoundingClientRect().left, font: parseFloat(getComputedStyle(name).fontSize) };
+    const oldHeight = old ? old.querySelector('.ex-body').offsetHeight : 0;
+    applyExerciseStates(items, target);
+    for (let k = 0; k < 3; k++) { // ce qui s'est replié au-dessus ne doit rien déplacer à l'écran
+      const moved = item.getBoundingClientRect().top - was.top;
+      if (Math.abs(moved) < .5) break;
+      scroller.scrollTop += moved / scrollZoom(scroller);
+    }
+    const run = (el, frames, delay, duration) => anims.push(el.animate(frames, { delay, duration, easing: OPEN_ANIM.easing, fill: 'backwards' }));
+    const zoom = scrollZoom(scroller);
+    const shift = (was.text - text.getBoundingClientRect().left) / zoom;
+    const small = was.badge / badge.offsetWidth, letters = was.font / parseFloat(getComputedStyle(name).fontSize);
+    badge.style.transformOrigin = 'left center';
+    name.style.transformOrigin = 'left center';
+    run(head, [{ height: was.head + 'px' }, { height: head.offsetHeight + 'px' }], 0, OPEN_ANIM.grow);
+    run(badge, [{ transform: `scale(${small})` }, { transform: 'none' }], 0, OPEN_ANIM.grow);
+    run(text, [{ transform: `translateX(${shift}px)` }, { transform: 'none' }], 0, OPEN_ANIM.grow);
+    run(name, [{ transform: `scale(${letters})` }, { transform: 'none' }], 0, OPEN_ANIM.grow);
+    const controls = item.querySelector('.ex-controls');
+    if (!controls.hidden) run(controls, [{ opacity: 0 }, { opacity: 1 }], 0, OPEN_ANIM.grow);
+    const list = (body, from, to, delay, duration) => {
+      const margin = getComputedStyle(body).marginTop;
+      const frame = h => ({ height: h + 'px', opacity: h ? 1 : 0, marginTop: h ? margin : '0px', overflow: 'hidden' });
+      run(body, [frame(from), frame(to)], delay, duration);
+    };
+    const body = item.querySelector('.ex-body');
+    list(body, 0, body.offsetHeight, OPEN_ANIM.listAt, OPEN_ANIM.list);
+    if (old && !above && oldHeight) { // en dessous : sa liste se replie sous les yeux
+      oldBody = old.querySelector('.ex-body');
+      oldBody.hidden = false;
+      list(oldBody, oldHeight, 0, 0, OPEN_ANIM.grow);
+      anims[anims.length - 1].onfinish = () => { oldBody.hidden = true; };
+    }
+    const rest = (item.getBoundingClientRect().top - goal()) / zoom;
+    if (Math.abs(rest) > 1) stopGlide = glide(scroller, rest, OPEN_ANIM.grow);
+    timer = setTimeout(stop, OPEN_ANIM.listAt + OPEN_ANIM.list + 30);
+  };
+
+  openAnim = { target, stop };
   scroller.addEventListener('touchstart', release, { passive: true });
   scroller.addEventListener('wheel', release, { passive: true });
-  stopOpenAnim = stop;
-  place(0);
-  frame = requestAnimationFrame(tick);
+  if (near) grow();
+  else stopGlide = glide(scroller, delta, OPEN_ANIM.scroll, grow);
 }
 
 // Ouvre un seul exercice à la fois, met en évidence la série en cours et met à jour les libellés
@@ -505,15 +531,30 @@ function refreshExerciseStates() {
     openIdx = items[manualOpenExercise] ? manualOpenExercise : -1;
   }
 
-  // Un autre exercice vient d'être choisi (appui, ou passage automatique au suivant) : on note l'affichage d'avant
+  // Un autre exercice vient d'être choisi (appui, ou passage automatique au suivant) : l'affichage change après la montée
+  const shown = items.findIndex(it => it.classList.contains('open'));
   const next = items[openIdx];
-  let opening = null;
-  if (scrollOnNextRefresh && next && !next.classList.contains('open') && next.offsetParent && canAnimateOpening()) {
-    if (stopOpenAnim) stopOpenAnim();
-    const old = items.find(it => it.classList.contains('open')) || null;
-    opening = { before: openingSizes(next), old, oldBefore: old && openingSizes(old), top0: next.getBoundingClientRect().top };
+  const animate = scrollOnNextRefresh && next && openIdx !== shown && next.offsetParent && canAnimateOpening();
+  const waiting = openAnim && openAnim.target === openIdx && openIdx !== shown && items[openIdx];
+  if (animate || waiting) {
+    applyExerciseStates(items, shown);
+    if (!waiting) { stopOpening(); startOpening(items, openIdx); }
+  } else {
+    if (openAnim && openAnim.target !== openIdx) stopOpening();
+    applyExerciseStates(items, openIdx);
+    // Passage automatique à l'exercice suivant : on le ramène dans l'écran
+    if (scrollOnNextRefresh && openIdx !== -1 && openIdx !== lastOpenExerciseIdx) {
+      items[openIdx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
 
+  // Le chrono de repos suit l'exercice ouvert
+  refreshRestTimerIdle();
+  scrollOnNextRefresh = false;
+  lastOpenExerciseIdx = openIdx;
+}
+
+function applyExerciseStates(items, openIdx) {
   items.forEach((item, i) => {
     const open = i === openIdx;
     const rows = Array.from(item.querySelectorAll('.set-row'));
@@ -530,18 +571,6 @@ function refreshExerciseStates() {
     }
     item.querySelector('.ex-sub').textContent = open ? exerciseLastTimeText(item.dataset.ex, exOccOf(item.dataset)) : exerciseSummaryText(item);
   });
-
-  // Le chrono de repos suit l'exercice ouvert
-  refreshRestTimerIdle();
-
-  // Passage automatique à l'exercice suivant : on le ramène dans l'écran
-  if (opening) {
-    animateOpening(next, opening.before, opening.old, opening.oldBefore, opening.top0);
-  } else if (scrollOnNextRefresh && openIdx !== -1 && openIdx !== lastOpenExerciseIdx) {
-    items[openIdx].scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-  scrollOnNextRefresh = false;
-  lastOpenExerciseIdx = openIdx;
 }
 
 // Appui sur l'en-tête d'un exercice : l'ouvre (en repliant l'autre) ou le replie
@@ -768,6 +797,9 @@ function placeWarmupNote() {
 
 function initWorkoutForm(customSession = null, freshWeights = false) {
   resetWorkoutTimer();
+  stopOpening();
+  const tabSeance = document.getElementById('tab-seance');
+  if (tabSeance) tabSeance.style.paddingBottom = '';
   if(!state) return;
 
   const def = customSession ? workoutDefFromHistory(customSession) : buildWorkoutDef();

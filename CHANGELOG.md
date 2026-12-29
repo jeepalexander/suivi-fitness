@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.320] - 2026-12-29
+### Séance (co-auteur : Claude Sonnet 5.6)
+- Ouverture d'un exercice plus fluide : la page monte seule, puis l'exercice s'ouvre sans la faire bouger ; image et titre agrandis par mise à l'échelle.
+
+---
+
 ## [1.8.319] - 2026-12-28
 ### Séance (co-auteur : Claude Sonnet 5.6)
 - Ouvrir un exercice : la page monte, puis l'image et le titre grandissent, puis la liste des séries se déploie (aussi au passage automatique au suivant).
