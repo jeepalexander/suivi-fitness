@@ -8,6 +8,14 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.326] - 2026-12-29
+### Séance (co-auteur : Claude Sonnet 5.6)
+- Saisie rapide : la gélule des façons de saisir est sur tous les exercices (dessin ou boutons, pavé ; la pile en plus sur les exercices à pile), sans flèche, avec la croix en haut à droite.
+- Pavé : + et − à la place de ± et de la flèche (ajoutent ou retirent 1 ; au poids du corps, lest ou assistance).
+- Les disques se posent et se dessinent dans l'ordre où ils sont choisis.
+
+---
+
 ## [1.8.325] - 2026-12-29
 ### Séance (co-auteur : Claude Sonnet 5.6)
 - Exercices à pile de plaques (poulies et machines à goupille) : la pile est dessinée, on la fait glisser ou on touche une plaque ; un ou deux petits poids d'appoint ; « Régler la pile » (kg ou lb, première plaque, écart, appoints), gardé pour l'exercice. Une gélule passe de la pile aux boutons plus et moins ou au pavé ; la croix est en haut à droite.

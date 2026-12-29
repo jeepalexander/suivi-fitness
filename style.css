@@ -2206,7 +2206,7 @@ nav button#nav-reglages { position: relative; }
 .exf-perso span { height: 32px; padding: 0 21px; border: 2px solid var(--text); border-radius: 999px; color: var(--text); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; }
 .exf-perso small { font-size: 13px; color: var(--text-muted); }
 
-/* Saisie rapide, exercices à pile de plaques (co-auteur : Claude) : appoints, pile, réglage, gélule des façons de saisir */
+/* Saisie rapide (co-auteur : Claude) : croix en haut, gélule des façons de saisir ; appoints, pile et réglage des exercices à pile */
 .qs-head .sheet-close { margin-left: auto; align-self: flex-start; }
 .qs-head .sheet-close ~ .qs-name, .qs-head .qs-name { flex: 1; }
 .qs-apps { display: flex; gap: 8px; min-height: 44px; }
@@ -2220,8 +2220,6 @@ nav button#nav-reglages { position: relative; }
 .qs-pill { display: flex; align-items: center; flex: none; height: 56px; padding: 0 8px 0 4px; border-radius: 999px; background: var(--qs-key); color: var(--text); }
 .qs-pill button { width: 44px; height: 48px; padding: 0; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 999px; background: none; color: inherit; opacity: 0.55; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .qs-pill button.on { opacity: 1; background: var(--card-bg); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
-.qs-pill button.turn { width: 24px; opacity: 0.6; }
-.qs-pill button.turn svg { width: 20px; height: 20px; }
 .qs-pill svg { width: 24px; height: 24px; }
 .qs-config { display: flex; flex-direction: column; gap: 8px; }
 .qs-hint { margin: 0; font-size: 13px; line-height: 1.35; color: var(--text-muted); }

@@ -93,7 +93,7 @@ const QuickLogic = (() => {
   const rackFor = mode => (mode === 'shortbar' ? SHORT_RACK : OLYMPIC_RACK);
   const shortBar = id => SHORT_BARS.find(b => b.id === id) || SHORT_BARS.find(b => b.id === DEFAULT_SHORT_BAR);
 
-  // Disques posés : gardés dans l'ordre d'ajout (le bouton « retirer » enlève le dernier) ; sortedPlates pour le dessin.
+  // Disques posés : gardés dans l'ordre d'ajout (le bouton « retirer » enlève le dernier) ; le dessin suit ce même ordre.
   const addPlate = (plates, p) => (plates.length >= MAX_PLATES ? plates.slice() : [...plates, p]);
   const removeLastPlate = plates => plates.slice(0, -1);
   const removePlateAt = (plates, i) => plates.filter((_, j) => j !== i);

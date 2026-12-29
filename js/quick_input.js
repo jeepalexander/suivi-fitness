@@ -37,9 +37,9 @@ const QuickInput = (() => {
     if (h >= 60) s += `<rect x="${x + 0.5}" y="${y + 1}" width="${w - 1}" height="5" rx="2" fill="#fff" opacity="0.12"/><rect x="${x + 0.5}" y="${y + h - 6}" width="${w - 1}" height="5" rx="2" fill="#000" opacity="0.18"/><rect x="${x + w * 0.3}" y="${y + 18}" width="${w * 0.18}" height="${h - 36}" rx="1" fill="#fff" opacity="0.14"/>`;
     return s + `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.5" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="0.8"/></g>`;
   }
-  // Disques posés, du plus lourd au plus léger ; resserrés s'ils dépassent le manchon
+  // Disques posés dans l'ordre où ils ont été choisis ; resserrés s'ils dépassent le manchon
   function platesSvg(plates, x0, room, small) {
-    const sorted = Q.sortedPlates(plates);
+    const sorted = plates;
     const dims = sorted.map(p => { const [, w, h] = PLATE[p]; return small ? [w - 1, Math.round(h * 0.8)] : [w, h]; });
     const total = dims.reduce((s, d) => s + d[0] + 0.8, 0);
     const k = total > room ? room / total : 1;
@@ -173,11 +173,7 @@ const QuickInput = (() => {
     else if (st.mode === 'time') main = zones(`<div class="qs-zone c">${head('Durée', formatDurationMS(st.sec))}<div class="qs-g2">${[-30, 30, -15, 15, -5, 5].map(d => rb('sec', d, `${sign(d)}${Math.abs(d)} s`, { dis: d < 0 && st.sec <= 0 })).join('')}</div></div>`);
     else main = zones(cardioDur(), cardioDist());
     if (st.pad) main = padHtml();
-    if (st.mode === 'machine') return renderMachine(sheet, name, main);
-    const sw = st.pad ? rb('pills', 0, I.db, { aria: 'Revenir aux pastilles' }) : rb('kb', 0, I.kb, { aria: 'Passer au pavé numérique' });
-    sheet.innerHTML = `<div class="qs-head"><span class="ex-icon-badge">${getIcon(name, true)}</span><b class="qs-name">${escapeHtml(name)}</b></div>${main}
-      <div class="qs-act">${sw}<button type="button" class="btn qs-fill" data-act="fill">Remplir la série</button>${rb('close', 0, I.close, { aria: 'Fermer' })}</div>`;
-    sheet.setAttribute('aria-label', `Saisie rapide : ${name}`);
+    renderSheet(sheet, name, main);
     slidePlates(sheet, before);
   }
   function loadHtml() {
@@ -189,14 +185,13 @@ const QuickInput = (() => {
     const hint = st.sides === 2 ? 'Ajouter un disque de chaque côté' : 'Ajouter un disque';
     return `<div class="qs-col"><div class="qs-load">${loadSvg()}${lever}</div><div class="qs-g4" aria-label="${hint}" role="group">${rack}${rb('unplate', 0, I.down, { aria: 'Retirer le dernier disque', dis: !st.plates.length })}</div></div>`;
   }
-  // ── Exercices à pile (co-auteur : Claude) : gélule des trois façons de saisir, croix en haut à droite ──
+  // ── Cadre du volet (co-auteur : Claude) : gélule des façons de saisir propres à l'exercice, croix en haut à droite ──
   const ICON_PILE = ico('<rect x="4" y="3.5" width="16" height="4.5" rx="1.5"/><rect x="4" y="10" width="16" height="4.5" rx="1.5"/><rect x="4" y="16.5" width="16" height="4.5" rx="1.5"/>');
-  const ICON_TURN = ico('<path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 5v6h-6"/>');
-  const STACK_MODES = [['pile', ICON_PILE, 'Pile de plaques'], ['keys', I.db, 'Boutons plus et moins'], ['pad', I.kb, 'Pavé numérique']];
-  function renderMachine(sheet, name, main) {
-    const cur = st.pad ? 'pad' : st.sub;
-    const next = STACK_MODES[(STACK_MODES.findIndex(m => m[0] === cur) + 1) % STACK_MODES.length];
-    const pill = `<div class="qs-pill" role="group" aria-label="Façon de saisir">${STACK_MODES.map(([v, ic, aria]) => `<button type="button" class="${v === cur ? 'on' : ''}" data-act="input-mode" data-v="${v}" aria-label="${aria}" aria-pressed="${v === cur}">${ic}</button>`).join('')}<button type="button" class="turn" data-act="input-mode" data-v="${next[0]}" aria-label="Façon suivante">${ICON_TURN}</button></div>`;
+  const KEYS_LABEL = { barbell: 'Barre et disques', shortbar: 'Barre et disques', platemachine: 'Machine et disques', dumbbell: 'Haltères', machine: 'Boutons plus et moins' };
+  const sheetModes = () => [...(st.mode === 'machine' ? [['pile', ICON_PILE, 'Pile de plaques']] : []), ['keys', I.db, KEYS_LABEL[st.mode] || 'Boutons'], ['pad', I.kb, 'Pavé numérique']];
+  function renderSheet(sheet, name, main) {
+    const cur = st.pad ? 'pad' : st.mode === 'machine' ? st.sub : 'keys';
+    const pill = `<div class="qs-pill" role="group" aria-label="Façon de saisir">${sheetModes().map(([v, ic, aria]) => `<button type="button" class="${v === cur ? 'on' : ''}" data-act="input-mode" data-v="${v}" aria-label="${aria}" aria-pressed="${v === cur}">${ic}</button>`).join('')}</div>`;
     const top = `<div class="qs-head"><span class="ex-icon-badge">${getIcon(name, true)}</span><b class="qs-name">${escapeHtml(name)}</b>${st.config ? '' : `<button type="button" class="sheet-close" data-act="close" aria-label="Fermer">${I.close}</button>`}</div>`;
     sheet.innerHTML = top + (st.config ? stackForm() : `${main}<div class="qs-act pill">${pill}<button type="button" class="btn qs-fill" data-act="fill">Remplir la série</button></div>`);
     sheet.setAttribute('aria-label', `Saisie rapide : ${name}`);
@@ -319,21 +314,29 @@ const QuickInput = (() => {
     const fs = padFields(), P = st.pad;
     const box = f => { const [n, u] = padShow(f); return `<button type="button" class="qs-pf${P.active === f.k ? ' on' : ''}" data-act="pad-field" data-v="${f.k}" aria-pressed="${P.active === f.k}"><span class="qs-lbl">${f.label}</span><span class="qs-w"><span class="qs-num">${escapeHtml(n)}</span>${u ? `<span class="qs-unit">${u}</span>` : ''}</span></button>`; };
     const f = padField(P.active), key = (v, label, dis, aria) => `<button type="button" class="qs-key" data-act="pad-key" data-v="${v}"${dis ? ' disabled' : ''}${aria ? ` aria-label="${aria}"` : ''}>${label}</button>`;
-    const digits = [1, 2, 3, 'del', 4, 5, 6, '.', 7, 8, 9, '+-'].map(d => {
+    const digits = [1, 2, 3, 'del', 4, 5, 6, '.', 7, 8, 9, '+'].map(d => {
       if (d === 'del') return key('del', I.del, !(P[P.active] || '').length, 'Effacer');
       if (d === '.') return key('.', '.', !['dec', 'lest', 'time'].includes(f.kind), f.kind === 'time' ? 'Point : minutes, puis secondes' : 'Point');
-      if (d === '+-') return key('+-', '±', f.kind !== 'lest', 'Lest ou assistance');
+      if (d === '+') return key('+', '+', false, f.kind === 'lest' ? 'Lest' : 'Un de plus');
       return key(d, d);
     }).join('');
-    const next = fs.length > 1 ? fs[(fs.findIndex(x => x.k === P.active) + 1) % fs.length] : null;
     return `<div class="qs-pfs${fs.length > 1 ? '' : ' one'}">${fs.map(box).join('')}</div>
-      <div class="qs-pad">${digits}<button type="button" class="qs-key zero" data-act="pad-key" data-v="0">0</button>${key('next', I.right, !next, next ? `Aller à ${next.label}` : 'Champ suivant')}</div>`;
+      <div class="qs-pad">${digits}<button type="button" class="qs-key zero" data-act="pad-key" data-v="0">0</button>${key('-', MINUS, false, f.kind === 'lest' ? 'Assistance' : 'Un de moins')}</div>`;
+  }
+  // Touches + et − : ajoutent ou retirent 1 ; pour le lest, elles choisissent lest (+) ou assistance (−)
+  function padStep(f, d) {
+    const P = st.pad;
+    if (f.kind === 'lest') { P.sign = d; P.fresh = false; return; }
+    if (f.kind === 'time') {
+      const s = Math.max(0, padSec(P[f.k]) + d);
+      P[f.k] = `${Math.floor(s / 60)}.${String(s % 60).padStart(2, '0')}`;
+    } else P[f.k] = String(Math.max(0, Math.round(((Q.parseQuickNum(P[f.k]) || 0) + d) * 100) / 100));
+    P.fresh = true;
   }
   function padKey(v) {
     const P = st.pad, f = padField(P.active);
     let t = P.fresh ? '' : (P[P.active] || '');
-    if (v === 'next') { const fs = padFields(); P.active = fs[(fs.findIndex(x => x.k === P.active) + 1) % fs.length].k; P.fresh = true; return; }
-    if (v === '+-') { P.sign = -P.sign; P.fresh = false; return; }
+    if (v === '+' || v === '-') { padStep(f, v === '+' ? 1 : -1); return; }
     if (v === 'del') { t = (P[P.active] || '').slice(0, -1); P[P.active] = t; P.fresh = false; return; }
     if (v === '.') { if (t.includes('.')) return; t = (t || '0') + '.'; }
     else {
@@ -442,8 +445,7 @@ const QuickInput = (() => {
       case 'unplate': plateTouch(); st.plates = Q.removeLastPlate(st.plates); break;
       case 'plate-at': {
         plateTouch();
-        const kg = Q.sortedPlates(st.plates)[Number(b.dataset.i)], j = st.plates.lastIndexOf(kg);
-        if (j >= 0) st.plates = Q.removePlateAt(st.plates, j);
+        st.plates = Q.removePlateAt(st.plates, Number(b.dataset.i));
         break;
       }
       case 'chooser': st.chooser = true; break;
@@ -460,7 +462,9 @@ const QuickInput = (() => {
       case 'input-mode':
         if (st.pad && v !== 'pad') padToQuick();
         else if (!st.pad && v === 'pad') padFromQuick();
-        st.sub = v; Q.rememberStackMode(mem, st.exName, v); break;
+        if (st.mode === 'machine') { st.sub = v; Q.rememberStackMode(mem, st.exName, v); }
+        else Q.rememberPad(mem, st.exName, v === 'pad');
+        break;
       case 'stack-add': {
         const adds = st.pos.adds.includes(v) ? st.pos.adds.filter(k => k !== v) : [...st.pos.adds, v];
         st.weight = Q.stackTotal(st.stack, st.pos.n, adds); st.pos = { n: st.pos.n, adds, exact: true, weight: st.weight }; break;
@@ -473,8 +477,6 @@ const QuickInput = (() => {
         box.closest('form').querySelectorAll('.qs-f i').forEach(i => { i.textContent = v; });
         return;
       }
-      case 'kb': padFromQuick(); Q.rememberPad(mem, st.exName, true); break;
-      case 'pills': padToQuick(); Q.rememberPad(mem, st.exName, false); break;
       case 'pad-field': st.pad.active = v; st.pad.fresh = true; break;
       case 'pad-key': padKey(v); break;
       case 'close': return close();
