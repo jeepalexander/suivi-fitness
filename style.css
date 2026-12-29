@@ -2238,3 +2238,6 @@ nav button#nav-reglages { position: relative; }
 :root[data-theme="dark"] #qs-frame stop:nth-child(2) { stop-color: #80808C; }
 :root[data-theme="dark"] #qs-frame stop:nth-child(3) { stop-color: #5C5C67; }
 :root[data-theme="dark"] .qs-block { stroke: rgba(255, 255, 255, 0.35); stroke-width: 1.2; }
+/* Icônes de la gélule : la barre et le bloc machine vont jusqu'au bord du rond */
+.qs-pill button { width: 48px; overflow: hidden; }
+.qs-pill button svg { overflow: visible; }

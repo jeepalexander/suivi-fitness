@@ -187,8 +187,17 @@ const QuickInput = (() => {
   }
   // ── Cadre du volet (co-auteur : Claude) : gélule des façons de saisir propres à l'exercice, croix en haut à droite ──
   const ICON_PILE = ico('<rect x="4" y="3.5" width="16" height="4.5" rx="1.5"/><rect x="4" y="10" width="16" height="4.5" rx="1.5"/><rect x="4" y="16.5" width="16" height="4.5" rx="1.5"/>');
-  const KEYS_LABEL = { barbell: 'Barre et disques', shortbar: 'Barre et disques', platemachine: 'Machine et disques', dumbbell: 'Haltères', machine: 'Boutons plus et moins' };
-  const sheetModes = () => [...(st.mode === 'machine' ? [['pile', ICON_PILE, 'Pile de plaques']] : []), ['keys', I.db, KEYS_LABEL[st.mode] || 'Boutons'], ['pad', I.kb, 'Pavé numérique']];
+  // Icônes par matériel : la demi-barre et le bloc de la machine partent du bord du rond ; ± là où l'on n'a que des boutons
+  const ICON_BAR = ico('<path d="M-10 12h21.5M11.5 4.5v15M15.5 6.5v11M15.5 12h7"/>');
+  const ICON_PLATES = ico('<rect x="-16" y="3" width="22" height="18" fill="currentColor" stroke="none"/><path d="M6 12h5.5M11.5 4.5v15M15.5 6.5v11M15.5 12h7"/>');
+  const ICON_PM = ico('<path d="M3.5 8h7M7 4.5v7M13.5 16h7M18.5 5l-13 14"/>');
+  const KEYS = { barbell: [ICON_BAR, 'Barre et disques'], shortbar: [ICON_BAR, 'Barre et disques'], platemachine: [ICON_PLATES, 'Machine et disques'], dumbbell: [I.db, 'Haltères'] };
+  function sheetModes() {
+    const [icon, label] = KEYS[st.native] || [ICON_PM, 'Boutons plus et moins'];
+    const keys = ['keys', icon, label], pile = ['pile', ICON_PILE, 'Pile de plaques'], pad = ['pad', I.kb, 'Pavé numérique'];
+    if (st.native === 'machine') return [pile, keys, pad];
+    return Q.hasStackToo(st.exName) ? [keys, pile, pad] : [keys, pad];
+  }
   function renderSheet(sheet, name, main) {
     const cur = st.pad ? 'pad' : st.mode === 'machine' ? st.sub : 'keys';
     const pill = `<div class="qs-pill" role="group" aria-label="Façon de saisir">${sheetModes().map(([v, ic, aria]) => `<button type="button" class="${v === cur ? 'on' : ''}" data-act="input-mode" data-v="${v}" aria-label="${aria}" aria-pressed="${v === cur}">${ic}</button>`).join('')}</div>`;
@@ -374,8 +383,10 @@ const QuickInput = (() => {
     const info = exInfo(exName), mode = Q.quickMode(exName, info);
     const wIn = row.querySelector('.weight-input'), rIn = row.querySelector('.reps-input');
     st = { row, item, exName, info, mode, input };
+    st.native = mode;
+    if (mode === 'platemachine' && Q.hasStackToo(exName) && Q.stackModeFor(mem, exName) === 'pile') st.mode = 'machine';
     setup(wIn ? wIn.value : '', rIn ? rIn.value : '');
-    if (mode === 'machine') { st.sub = Q.stackModeFor(mem, exName); if (st.sub === 'pad') padFromQuick(); }
+    if (st.mode === 'machine') { st.sub = Q.stackModeFor(mem, exName); if (st.sub === 'pad') padFromQuick(); }
     else if (Q.padFor(mem, exName)) padFromQuick();                   // dernier mode choisi pour cet exercice (1.8.122)
     $('quick-sheet').innerHTML = '';
     render();
@@ -384,7 +395,7 @@ const QuickInput = (() => {
   }
   // Valeurs du volet à partir du texte des champs Kg / Réps (ou Durée / Distance)
   function setup(wText, rText) {
-    const { exName, info, mode } = st;
+    const { exName, info, mode } = st;                                // mode : 'machine' pendant la pile de Mollets machine
     const num = v => Q.parseQuickNum(v);
     Object.assign(st, { wText, rText, chooser: false, pad: null, reps: Math.max(0, Math.round(num(rText) || 0)) });
     const w = Math.max(0, num(wText) || 0);
@@ -459,12 +470,19 @@ const QuickInput = (() => {
       case 'db': st.unit = Math.min(Q.DUMBBELL_MAX_KG, Math.max(0, st.unit + n)); st.rackStart = Q.computeDumbbellRackStart(st.unit); break;
       case 'db-set': st.unit = n; break;
       case 'rack': st.rackStart = Q.shiftDumbbellRackStart(st.rackStart, n); break;
-      case 'input-mode':
-        if (st.pad && v !== 'pad') padToQuick();
+      case 'input-mode': {
+        const alt = Q.hasStackToo(st.exName) && st.native === 'platemachine';
+        if (alt && (v === 'pile') !== (st.mode === 'machine') && v !== 'pad') {   // disques ↔ pile : la charge suit
+          const now = st.pad ? { w: padOut('w'), r: padOut('r') } : values();
+          st.mode = v === 'pile' ? 'machine' : st.native;
+          setup(now.w != null ? now.w : st.wText, now.r != null ? now.r : st.rText);
+        } else if (st.pad && v !== 'pad') padToQuick();
         else if (!st.pad && v === 'pad') padFromQuick();
-        if (st.mode === 'machine') { st.sub = v; Q.rememberStackMode(mem, st.exName, v); }
+        if (st.mode === 'machine' && v !== 'pad') st.sub = v;
+        if (st.native === 'machine' || alt) Q.rememberStackMode(mem, st.exName, v);
         else Q.rememberPad(mem, st.exName, v === 'pad');
         break;
+      }
       case 'stack-add': {
         const adds = st.pos.adds.includes(v) ? st.pos.adds.filter(k => k !== v) : [...st.pos.adds, v];
         st.weight = Q.stackTotal(st.stack, st.pos.n, adds); st.pos = { n: st.pos.n, adds, exact: true, weight: st.weight }; break;

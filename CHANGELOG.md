@@ -8,6 +8,13 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.328] - 2026-12-29
+### Séance (co-auteur : Claude Sonnet 5.6)
+- Gélule de la saisie : une icône selon le matériel (demi-barre, bloc de la machine à charger, haltère, ±, pile).
+- Mollets machine : la pile de plaques est proposée en plus des disques.
+
+---
+
 ## [1.8.327] - 2026-12-29
 ### Séance (co-auteur : Claude Sonnet 5.6)
 - Ouverture d'un exercice : la liste des séries se déploie en même temps que l'image grandit, à vitesse régulière (ses réglages).

@@ -10,7 +10,7 @@ OUT = '/tmp/saisie_rapide'
 os.makedirs(OUT, exist_ok=True)
 EXOS = ['Développé couché', 'Curl barre EZ', 'Presse à cuisses', 'Mollets assis', 'Curl biceps', 'Rowing unilatéral', 'Tirage horizontal',
         'Tractions', 'Pompes', 'Planche', 'Rameur']
-MODES = {'Développé couché': 'barbell', 'Curl barre EZ': 'shortbar', 'Presse à cuisses': 'platemachine', 'Mollets assis': 'platemachine',
+MODES = {'Développé couché': 'barbell', 'Curl barre EZ': 'shortbar', 'Presse à cuisses': 'platemachine', 'Mollets assis': 'platemachine', 'Mollets machine': 'platemachine',
          'Curl biceps': 'dumbbell', 'Rowing unilatéral': 'dumbbell', 'Tirage horizontal': 'machine', 'Tractions': 'bw', 'Pompes': 'reps', 'Planche': 'time', 'Rameur': 'cardio'}
 SEANCE = """(names => {
   const s = state.programs[0].sessions[0];
@@ -359,6 +359,24 @@ with Srv() as url, sync_playwright() as p:
     pg.wait_for_timeout(1200)
     pg.locator('#quick-sheet .qs-load-svg .qs-plate[data-kg="20"]').click(); pg.wait_for_timeout(500)
     b.ok('barre : toucher un disque retire celui-là', pg.evaluate("QuickInput.state().plates.join()") == '5,10', pg.evaluate("QuickInput.state().plates"))
+    act(pg, 'close')
+    # Mollets machine : disques, pile ou pavé ; la charge suit d'une façon à l'autre
+    ouvrir(pg, SEANCE, 600)
+    ex = 'Mollets machine'
+    pg.evaluate("ex => { const m = document.querySelectorAll('#exercises-list .exercise-item')[0]; m.dataset.ex = ex; }", 'Presse à cuisses')
+    ouvre(pg, 'Presse à cuisses')
+    b.ok('presse : pas de pile proposée', pg.locator('#quick-sheet .qs-pill [data-v="pile"]').count() == 0)
+    act(pg, 'close')
+    pg.evaluate("ex => { const i = document.querySelector('#exercises-list .exercise-item[data-ex=\\'Presse à cuisses\\']'); i.dataset.ex = ex; i.querySelector('.weight-input').value = '40'; }", ex)
+    ouvre(pg, ex)
+    b.ok('Mollets machine : gélule disques, pile, pavé', pg.evaluate("[...document.querySelectorAll('#quick-sheet .qs-pill button')].map(x => x.dataset.v).join()") == 'keys,pile,pad')
+    if pg.evaluate("!!QuickInput.state().pad"): act(pg, 'input-mode', 'keys')
+    act(pg, 'input-mode', 'pile')
+    b.ok('Mollets machine : la pile reprend la charge', pg.locator('#quick-sheet .qs-stack svg').count() == 1 and entete(pg) == '40kg', entete(pg))
+    act(pg, 'close'); ouvre(pg, ex)
+    b.ok('Mollets machine : rouvre sur la pile', pg.locator('#quick-sheet .qs-stack').count() == 1)
+    act(pg, 'input-mode', 'keys')
+    b.ok('Mollets machine : retour aux disques avec la même charge', pg.locator('#quick-sheet .qs-load-svg').count() == 1 and entete(pg) == '40kg', entete(pg))
     act(pg, 'close')
     # Tonnage : × 2 avec deux haltères ou deux côtés (Rowing unilatéral, Curl concentration, 1.8.124), × 1 sinon
     b.ok('tonnage : × 2 pour Curl biceps, Rowing unilatéral et Curl concentration, × 1 pour Squat goblet et Développé couché',
