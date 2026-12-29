@@ -388,7 +388,7 @@ const DATA_WRITER_VERSION = '1.8.320'; // mis à jour par tools/release.py, comm
 // Format des données (champ `schema` du carnet) : ne change que lorsqu'une information nouvelle (ou rangée autrement)
 // entre dans le carnet, pas à chaque version. C'est lui qui décide du blocage ; `writtenBy` ne sert plus que pour un
 // carnet sans `schema`. Le changer demande de compléter tests/test_format_donnees.py, qui échoue quand un champ apparaît.
-const DATA_SCHEMA = 2;
+const DATA_SCHEMA = 3; // 3 : fiche des exercices personnalisés (customExercises[].how / avoid)
 function isNewerData(d) {
   if (d && Number.isInteger(d.schema)) return d.schema > DATA_SCHEMA;
   return isNewerDataVersion(d && d.writtenBy);

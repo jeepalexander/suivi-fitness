@@ -20,6 +20,8 @@ CHAMPS = {2: [
     'programs[].sessions[].exercises', 'programs[].sessions[].exercises[].exId',
     'programs[].sessions[].exercises[].sets', 'programs[].sessions[].key', 'programs[].sessions[].name',
     'programs[].status', 'schema', 'weights', 'weights[].date', 'weights[].weight', 'writtenBy']}
+# 3 : customExercises[].how / avoid (fiche saisie), hors du parcours de ce test (voir test_exercices_perso.py)
+CHAMPS[3] = CHAMPS[2]
 res = []
 
 
