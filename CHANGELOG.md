@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.335] - 2026-12-30
+### Apparence (co-auteur : Claude Sonnet 5.6)
+- Texte courant en Saira agrandi d’un demi-point environ (103,5 %).
+
+---
+
 ## [1.8.334] - 2026-12-30
 ### Apparence (co-auteur : Claude Sonnet 5.6)
 - Une seule police pour l’app : Saira Semi Condensed remplace Figtree (le texte garde les mêmes hauteurs de ligne).

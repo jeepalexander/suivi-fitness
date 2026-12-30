@@ -48,15 +48,16 @@
   src: url('../fonts/caveat-latin-600-normal.woff2') format('woff2');
 }
 
-/* Texte courant : les fichiers Saira, avec les hauteurs de ligne de Figtree (la mise en page ne bouge pas). */
+/* Texte courant : les fichiers Saira, avec les hauteurs de ligne de Figtree (la mise en page ne bouge pas), un demi-point plus grands. */
 
 @font-face {
   font-family: 'Saira Texte';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  ascent-override: 95%;
-  descent-override: 25%;
+  size-adjust: 103.5%;
+  ascent-override: 91.8%;
+  descent-override: 24.2%;
   line-gap-override: 0%;
   src: url('../fonts/saira-semi-condensed-latin-400-normal.woff2') format('woff2');
 }
@@ -66,8 +67,9 @@
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  ascent-override: 95%;
-  descent-override: 25%;
+  size-adjust: 103.5%;
+  ascent-override: 91.8%;
+  descent-override: 24.2%;
   line-gap-override: 0%;
   src: url('../fonts/saira-semi-condensed-latin-500-normal.woff2') format('woff2');
 }
@@ -77,8 +79,9 @@
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  ascent-override: 95%;
-  descent-override: 25%;
+  size-adjust: 103.5%;
+  ascent-override: 91.8%;
+  descent-override: 24.2%;
   line-gap-override: 0%;
   src: url('../fonts/saira-semi-condensed-latin-600-normal.woff2') format('woff2');
 }
@@ -88,8 +91,9 @@
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  ascent-override: 95%;
-  descent-override: 25%;
+  size-adjust: 103.5%;
+  ascent-override: 91.8%;
+  descent-override: 24.2%;
   line-gap-override: 0%;
   src: url('../fonts/saira-semi-condensed-latin-700-normal.woff2') format('woff2');
 }
