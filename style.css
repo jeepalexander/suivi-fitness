@@ -2207,11 +2207,7 @@ nav button#nav-reglages { position: relative; }
 .exf-perso small { font-size: 13px; color: var(--text-muted); }
 
 /* Saisie rapide (co-auteur : Claude) : croix en haut, gélule des façons de saisir ; appoints, pile et réglage des exercices à pile */
-<<<<<<< Updated upstream
-.qs-head .sheet-close { margin-left: auto; align-self: flex-start; background: var(--qs-key); } /* même gris que les autres ronds de la saisie */
-=======
 .qs-head .sheet-close { margin-left: auto; align-self: flex-start; background: var(--qs-key); }  /* sombre : même gris que les autres boutons */
->>>>>>> Stashed changes
 .qs-head .sheet-close ~ .qs-name, .qs-head .qs-name { flex: 1; }
 .qs-apps { display: flex; gap: 8px; min-height: 44px; }
 .qs-apps button { min-width: 62px; height: 44px; padding: 0 8px; border: 0; border-radius: 999px; background: var(--qs-key); color: var(--text); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }

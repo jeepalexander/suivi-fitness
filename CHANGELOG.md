@@ -8,6 +8,14 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.333] - 2026-12-30
+### Présentation (co-auteur : Claude Sonnet 5.6)
+- La page de présentation décrit la sauvegarde Drive actuelle (espace réservé à l'app) et pointe vers app.moncarnetdesalle.fr.
+### Saisie (co-auteur : Claude Sonnet 5.6)
+- Sombre : la croix de la saisie rapide retrouve son gris (restes de conflit git dans style.css depuis la 1.8.332).
+
+---
+
 ## [1.8.332] - 2026-12-30
 ### Séance (co-auteur : Claude Sonnet 5.6)
 - Saisie rapide, thème sombre : le rond gris de la croix se voit à nouveau.
