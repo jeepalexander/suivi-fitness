@@ -254,11 +254,16 @@ const QuickLogic = (() => {
   // Machines chargées de disques qui existent aussi avec une pile à goupille selon la salle : la pile est au choix
   const ALSO_STACK = set(['Mollets machine']);
   const hasStackToo = name => ALSO_STACK.has(norm(name));
-  // Façon de saisir un exercice à pile : 'pile', 'keys' (boutons ±, ou disques) ou 'pad' (pavé)
+  // Exercices à pile qui existent aussi en machine chargée de disques selon la salle : les disques sont au choix
+  // (côtés chargés, comme PLATE_MACHINES ; la pile ou les boutons restent proposés d'office)
+  const ALSO_PLATES = { 'tirage vertical': 2 };
+  const hasPlatesToo = name => Object.prototype.hasOwnProperty.call(ALSO_PLATES, norm(name));
+  const loadedSides = n => plateMachineSides(n) || (hasPlatesToo(n) ? ALSO_PLATES[norm(n)] : 0);
+  // Façon de saisir un exercice à pile : 'pile', 'keys' (boutons ±, ou disques), 'plates' (disques au choix) ou 'pad' (pavé)
   const defaultStackMode = name => (STACKS.has(norm(name)) ? 'pile' : 'keys');
   function stackModeFor(store, name) {
     const v = read(store, PAD_KEY)[name];
-    return v === 'pad' || v === 'keys' || v === 'pile' ? v : defaultStackMode(name);
+    return v === 'pad' || v === 'keys' || v === 'pile' || (v === 'plates' && hasPlatesToo(name)) ? v : defaultStackMode(name);
   }
   function rememberStackMode(store, name, mode) {
     const all = read(store, PAD_KEY);
@@ -315,7 +320,7 @@ const QuickLogic = (() => {
     DUMBBELL_MAX_KG, DUMBBELL_RACK, computeDumbbellRackStart, shiftDumbbellRackStart, buildDumbbellRack, dumbbellTierFor, dumbbellColorFor,
     toSetWeightValue, fromSetWeightValue, DURATION_STEPS, cardioDistanceProfile,
     BAR_KEY, EMPTY_KEY, barWeightFor, rememberBarWeight, machineEmptyFor, rememberMachineEmpty, baseWeightFor,
-    STACK_KEY, STACK_PLATES, LB_PER_KG, stackFor, rememberStack, stackPlate, stackTotal, stackLocate, stackModeFor, rememberStackMode, hasStackToo,
+    STACK_KEY, STACK_PLATES, LB_PER_KG, stackFor, rememberStack, stackPlate, stackTotal, stackLocate, stackModeFor, rememberStackMode, hasStackToo, hasPlatesToo, loadedSides,
     PLATES_KEY, platesFor, rememberPlates, PAD_KEY, padFor, rememberPad, MEMORY_KEYS, adoptMemory, memoryStore,
   };
 })();

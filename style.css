@@ -2241,3 +2241,5 @@ nav button#nav-reglages { position: relative; }
 /* Icônes de la gélule : la barre et le bloc machine vont jusqu'au bord du rond */
 .qs-pill button { width: 48px; overflow: hidden; }
 .qs-pill button svg { overflow: visible; }
+/* Quatre façons de saisir (Tirage vertical) : ronds resserrés pour laisser la place à « Remplir la série » */
+.qs-pill button:first-child:nth-last-child(4), .qs-pill button:first-child:nth-last-child(4) ~ button { width: 40px; }

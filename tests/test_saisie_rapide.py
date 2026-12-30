@@ -380,6 +380,25 @@ with Srv() as url, sync_playwright() as p:
     act(pg, 'input-mode', 'keys')
     b.ok('Mollets machine : retour aux disques avec la même charge', pg.locator('#quick-sheet .qs-load-svg').count() == 1 and entete(pg) == '40kg', entete(pg))
     act(pg, 'close')
+    # Tirage vertical : pile d'office, disques au choix (des deux côtés) ; la charge suit, le choix est gardé
+    ex = 'Tirage vertical'
+    ouvrir(pg, SEANCE, 600)
+    pg.evaluate("ex => { const i = document.querySelector('#exercises-list .exercise-item[data-ex=\\'Tirage horizontal\\']'); i.dataset.ex = ex; i.querySelector('.weight-input').value = '40'; }", ex)
+    MODES[ex] = 'machine'
+    ouvre(pg, ex)
+    gelule = "[...document.querySelectorAll('#quick-sheet .qs-pill button')].map(x => x.dataset.v + (x.classList.contains('on') ? '*' : '')).join()"
+    b.ok('Tirage vertical : gélule disques, pile, boutons, pavé ; pile d\'office', pg.evaluate(gelule) == 'plates,pile*,keys,pad', pg.evaluate(gelule))
+    act(pg, 'input-mode', 'plates')
+    b.ok('Tirage vertical : les disques reprennent la charge (20 par côté)', entete(pg) == '40kg' and pg.evaluate("QuickInput.state().plates.join()") == '20', entete(pg))
+    act(pg, 'plate', 5)
+    b.ok('Tirage vertical : un disque de 5 ajoute 10 kg', entete(pg) == '50kg', entete(pg))
+    act(pg, 'fill'); ouvre(pg, ex)
+    b.ok('Tirage vertical : rouvre sur les disques, 50 kg', pg.evaluate(gelule) == 'plates*,pile,keys,pad' and entete(pg) == '50kg', entete(pg))
+    act(pg, 'input-mode', 'keys')
+    b.ok('Tirage vertical : boutons ± avec la même charge', pg.locator('#quick-sheet [data-act="w"]').count() == 8 and entete(pg) == '50kg', entete(pg))
+    act(pg, 'input-mode', 'pile')
+    b.ok('Tirage vertical : retour à la pile', pg.evaluate(gelule) == 'plates,pile*,keys,pad' and entete(pg) == '50kg', entete(pg))
+    act(pg, 'close')
     # Tonnage : × 2 avec deux haltères ou deux côtés (Rowing unilatéral, Curl concentration, 1.8.124), × 1 sinon
     b.ok('tonnage : × 2 pour Curl biceps, Rowing unilatéral et Curl concentration, × 1 pour Squat goblet et Développé couché',
          pg.evaluate("[tonnageMultiplier('Curl biceps'), tonnageMultiplier('Rowing unilatéral'), tonnageMultiplier('Curl concentration'), tonnageMultiplier('Squat goblet'), tonnageMultiplier('Développé couché')].join()") == '2,2,2,1,1')
