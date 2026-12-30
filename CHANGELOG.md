@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.332] - 2026-12-30
+### Séance (co-auteur : Claude Sonnet 5.6)
+- Saisie rapide, thème sombre : le rond gris de la croix se voit à nouveau.
+
+---
+
 ## [1.8.331] - 2026-12-30
 ### Séance (co-auteur : Claude Opus 5.6)
 - Saisie rapide : la croix de fermeture a le même gris que les autres boutons ronds, bien visible en thème sombre.
