@@ -2,9 +2,8 @@
    SPDX-License-Identifier: PolyForm-Strict-1.0.0 (voir LICENSE et NOTICE) */
 /*
  * Polices locales (mode hors-ligne). Licence SIL Open Font License 1.1.
- * - Saira Semi Condensed 600/700 : titres et chiffres
- * - Figtree 400/500/600 : texte courant
- * Fichiers issus des paquets npm @fontsource/saira-semi-condensed et @fontsource/figtree (sous-ensemble latin).
+ * - Saira Semi Condensed 400/500/600/700 : tout le texte, les titres et les chiffres
+ * Fichiers issus des paquets npm @fontsource/saira-semi-condensed (sous-ensemble latin).
  */
 
 @font-face {
@@ -24,28 +23,21 @@
 }
 
 @font-face {
-  font-family: 'Figtree';
+  font-family: 'Saira Semi Condensed';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('../fonts/figtree-latin-400-normal.woff2') format('woff2');
+  src: url('../fonts/saira-semi-condensed-latin-400-normal.woff2') format('woff2');
 }
 
 @font-face {
-  font-family: 'Figtree';
+  font-family: 'Saira Semi Condensed';
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url('../fonts/figtree-latin-500-normal.woff2') format('woff2');
+  src: url('../fonts/saira-semi-condensed-latin-500-normal.woff2') format('woff2');
 }
 
-@font-face {
-  font-family: 'Figtree';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url('../fonts/figtree-latin-600-normal.woff2') format('woff2');
-}
 
 /* Caveat 600 (1.7.24) : message d'accueil manuscrit. Licence SIL Open Font License 1.1, paquet npm @fontsource/caveat. */
 @font-face {
@@ -54,4 +46,50 @@
   font-weight: 600;
   font-display: swap;
   src: url('../fonts/caveat-latin-600-normal.woff2') format('woff2');
+}
+
+/* Texte courant : les fichiers Saira, avec les hauteurs de ligne de Figtree (la mise en page ne bouge pas). */
+
+@font-face {
+  font-family: 'Saira Texte';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+  src: url('../fonts/saira-semi-condensed-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Saira Texte';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+  src: url('../fonts/saira-semi-condensed-latin-500-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Saira Texte';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+  src: url('../fonts/saira-semi-condensed-latin-600-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Saira Texte';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+  src: url('../fonts/saira-semi-condensed-latin-700-normal.woff2') format('woff2');
 }

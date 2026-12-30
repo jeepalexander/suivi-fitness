@@ -8,6 +8,13 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.334] - 2026-12-30
+### Apparence (co-auteur : Claude Sonnet 5.6)
+- Une seule police pour l’app : Saira Semi Condensed remplace Figtree (le texte garde les mêmes hauteurs de ligne).
+- Petites lignes grises agrandies de 1 px (le nom de l’app reste à 9 px).
+
+---
+
 ## [1.8.333] - 2026-12-30
 ### Présentation (co-auteur : Claude Sonnet 5.6)
 - La page de présentation décrit la sauvegarde Drive actuelle (espace réservé à l'app) et pointe vers app.moncarnetdesalle.fr.
