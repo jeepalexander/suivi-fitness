@@ -411,7 +411,7 @@ function exerciseLastTimeText(exName, occ = 0) {
 // grandissent pendant que la liste des séries se déploie, à vitesse régulière. Pour rester fluide : l'ancien exercice,
 // quand il est au-dessus (donc hors de l'écran), se replie d'un coup sans que rien ne bouge ; image et titre
 // grandissent par « transform » (sans recalcul de la page)
-const OPEN_ANIM = { grow: 300, listAt: 0, list: 460, near: 60, easing: 'cubic-bezier(.3,.7,.2,1)', listEasing: 'linear' };
+const OPEN_ANIM = { grow: 300, listAt: 0, list: 250, near: 60, easing: 'cubic-bezier(.3,.7,.2,1)', listEasing: 'linear' };
 let openAnim = null; // { target, stop } tant que l'ouverture est en cours
 
 function canAnimateOpening() {
