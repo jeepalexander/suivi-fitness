@@ -317,6 +317,8 @@ with Srv() as url, sync_playwright() as p:
     q = lambda js: pg.evaluate(js)
     b.ok('pile : ouverte d\'office, plaque 8 et appoint 2.5 pour 42.5 kg', pg.locator('#quick-sheet .qs-stack svg').count() == 1
          and q("[QuickInput.state().pos.n, QuickInput.state().pos.adds.join()].join()") == '8,a2' and entete(pg) == '42.5kg', (q("JSON.stringify(QuickInput.state().pos)"), entete(pg)))
+    gris = "s => getComputedStyle(document.querySelector('#quick-sheet ' + s)).backgroundColor"
+    b.ok('croix : même gris que les autres ronds', pg.evaluate(gris, '.sheet-close') == pg.evaluate(gris, '.qs-rb'), pg.evaluate(gris, '.sheet-close'))
     b.ok('pile : rien ne déborde, fermeture en haut à droite', not debordements(pg) and pg.locator('#quick-sheet .qs-head [data-act="close"]').count() == 1, debordements(pg))
     act(pg, 'stack-add', 'a1')
     b.ok('pile : deux appoints à la fois', entete(pg) == '43.75kg', entete(pg))
