@@ -8,6 +8,13 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.329] - 2026-12-30
+### Bilan de l'année (co-auteur : Claude Sonnet 5.6)
+- Bilan de l'année : nouveau texte du premier écran.
+- Bilan de l'année : une seule comparaison pour le poids soulevé, avec un animal en image.
+
+---
+
 ## [1.8.328] - 2026-12-29
 ### Séance (co-auteur : Claude Sonnet 5.6)
 - Gélule de la saisie : une icône selon le matériel (demi-barre, bloc de la machine à charger, haltère, ±, pile).
