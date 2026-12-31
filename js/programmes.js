@@ -1063,7 +1063,7 @@ function addListHtml() {
   const inSession = new Set(addTarget().exercises.map(e => e.exId));
   const swap = !!addSheet.day && addSheet.day.swap !== null;
   const q = normalizeSearch(addSheet.query);
-  const items = CATALOGUE.filter(e => !e.hidden && (addSheet.filter === 'Tous' || (addSheet.filter === 'Polyarticulaires' ? !!e.poly : e.group === addSheet.filter)) && (!q || exerciseMatch(e, q).score));
+  const items = CATALOGUE.filter(e => !e.hidden && matchesExerciseFilter(e, addSheet.filter) && (!q || exerciseMatch(e, q).score));
   if (q) items.sort((a, b) => exerciseMatch(b, q).score - exerciseMatch(a, q).score); // le plus proche en tête
   updateTranslationPop(items);
   if (!items.length) {

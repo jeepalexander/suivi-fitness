@@ -79,7 +79,11 @@ const SESSION_TYPE_COLORS = { A: '#1B6FD8', B: '#C2570C', C: '#C62B35', D: '#2E8
 const REST_DURATION = 90; // repos par défaut (s), pour un exercice hors catalogue
 
 // Groupes proposés en filtre dans « Ajouter un exercice »
-const EXERCISE_FILTERS = ['Tous', 'Polyarticulaires', 'Cardio', 'Pectoraux', 'Dos', 'Épaules', 'Jambes', 'Bras', 'Abdos'];
+const EXERCISE_FILTERS = ['Tous', 'Polyarticulaires', 'Poids du corps', 'Cardio', 'Pectoraux', 'Dos', 'Épaules', 'Jambes', 'Bras', 'Abdos'];
+// « Poids du corps » : tractions, pompes, gainage… (lest possible), hors exercices suivis en cardio
+const BODYWEIGHT_MODES = ['bw', 'reps', 'time'];
+const matchesExerciseFilter = (e, f) => f === 'Tous' || (f === 'Polyarticulaires' ? !!e.poly
+  : f === 'Poids du corps' ? !e.cardio && BODYWEIGHT_MODES.includes(e.mode) : e.group === f);
 
 // Couleurs des graphiques : valeurs de repli (thème clair). Elles sont relues depuis
 // les variables --chart-* de style.css à chaque changement de thème (voir readChartColors).

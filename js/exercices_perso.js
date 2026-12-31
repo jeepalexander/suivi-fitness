@@ -438,7 +438,7 @@ let reassignState = null; // { id, query, filter, scope } ; scope null (suppress
 function reassignListHtml() {
   const source = CATALOGUE_BY_ID[reassignState.id], q = normalizeSearch(reassignState.query);
   const f = reassignState.filter;
-  const items = reassignTargets(source).filter(e => (f === 'Tous' || (f === 'Polyarticulaires' ? !!e.poly : e.group === f)) && (!q || exerciseMatch(e, q).score));
+  const items = reassignTargets(source).filter(e => matchesExerciseFilter(e, f) && (!q || exerciseMatch(e, q).score));
   // les exercices créés en tête, puis le même groupe de muscles ; en recherche, le plus proche d'abord
   items.sort((a, b) => (q ? exerciseMatch(b, q).score - exerciseMatch(a, q).score
     : (!!b.custom - !!a.custom) || ((b.group === source.group) - (a.group === source.group))));
