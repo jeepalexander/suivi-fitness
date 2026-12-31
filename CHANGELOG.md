@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.337] - 2026-12-31
+### Programmes (co-auteur : Claude Sonnet 5.6)
+- Filtre « Poids du corps » dans la liste des exercices (« Ajouter » et « Réattribuer à… »).
+
+---
+
 ## [1.8.336] - 2026-12-31
 ### Nouveautés (co-auteur : Claude Sonnet 5.6)
 - Fenêtre « Nouvelle version » : phrases des nouveautés depuis la 1.8.311, relues par elle.
