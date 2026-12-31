@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.339] - 2026-12-31
+### Nouveautés (co-auteur : Claude Sonnet 5.6)
+- Fenêtre « Nouvelle version » : phrases des nouveautés depuis la 1.8.336, relues par elle.
+
+---
+
 ## [1.8.338] - 2026-12-31
 ### Exercices (co-auteur : Claude Sonnet 5.6)
 - Exercice personnalisé : la catégorie allume ses muscles, on éteint ceux qui ne travaillent pas ; les autres muscles sont pâlis et ne réagissent pas.
