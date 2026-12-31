@@ -1929,6 +1929,10 @@ body[data-tab="progression"] header::after { height: 8px; } /* ombre raccourcie 
 .muscle-figs { display: flex; max-width: 296px; margin: 5px auto 0; }
 .muscle-fig { position: relative; width: 50%; aspect-ratio: 300 / 750; }
 .muscle-fig img { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Nouvel exercice : silhouette pâlie, muscles de la catégorie redessinés par-dessus (js/exercices_perso.js) */
+.muscle-fig svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.muscle-fig img.perso-pale { opacity: .18; filter: grayscale(1); }
+:root[data-theme="dark"] .muscle-fig img.perso-pale { opacity: .22; }
 .muscle-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px 13px; margin-top: 8px; font-size: 14px; color: var(--text-muted); }
 .muscle-legend span { display: inline-flex; align-items: center; gap: 5px; }
 .muscle-legend i { width: 8px; height: 8px; border-radius: 50%; }

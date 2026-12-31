@@ -12,7 +12,9 @@
 // fiche reste avec hidden:true (l'historique s'affiche toujours bien) et n'est plus proposée.
 // Fiche (facultative) : « Bien faire » (how) et « À éviter » (avoid), une consigne par ligne ; elle reste dans le carnet
 // et ne part pas avec un programme partagé (le lien et le QR code doivent rester courts).
-// Muscles travaillés : touchés sur la silhouette (facultatif, hors cardio), comptés dans la carte de Progression.
+// Muscles travaillés (hors cardio), comptés dans la carte de Progression : la catégorie allume tous ses muscles, on
+// touche ceux à éteindre (exercice plus ciblé) ; les muscles des autres catégories sont pâlis et ne réagissent pas.
+// Un exercice déjà enregistré avec d'autres muscles les garde tant qu'il n'est pas rouvert dans le formulaire.
 // ============================================================
 const CUSTOM_MIN_ID = 100000;
 const CUSTOM_NAME_MAX = 32;
@@ -24,6 +26,16 @@ const CUSTOM_UNITS = [['kmh', 'km/h'], ['pacekm', 'Allure /km'], ['pace500', 'Al
 const CUSTOM_MUSCLES = { pectoraux: 'Pectoraux', deltoides_avant: 'Épaules (avant)', deltoides_arriere: 'Épaules (arrière)', biceps: 'Biceps', triceps: 'Triceps',
   avant_bras: 'Avant-bras', trapezes: 'Trapèzes', grand_dorsal: 'Grand dorsal', lombaires: 'Lombaires', abdominaux: 'Abdos', fessiers: 'Fessiers',
   quadriceps: 'Quadriceps', ischio: 'Ischio-jambiers', adducteurs: 'Adducteurs', mollets: 'Mollets' };
+// Les muscles possibles de chaque catégorie
+const CUSTOM_GROUP_MUSCLES = {
+  'Pectoraux': ['pectoraux', 'deltoides_avant', 'triceps'],
+  'Dos': ['grand_dorsal', 'trapezes', 'lombaires', 'deltoides_arriere', 'biceps', 'avant_bras'],
+  'Épaules': ['deltoides_avant', 'deltoides_arriere', 'trapezes', 'triceps'],
+  'Jambes': ['quadriceps', 'ischio', 'fessiers', 'adducteurs', 'mollets', 'lombaires'],
+  'Bras': ['biceps', 'triceps', 'avant_bras'],
+  'Abdos': ['abdominaux', 'lombaires'],
+};
+const groupMuscles = group => CUSTOM_GROUP_MUSCLES[group] || [];
 const CUSTOM_REST_STEP = 15, CUSTOM_REST_MIN = 15, CUSTOM_REST_MAX = 300; // pause (s)
 const CUSTOM_CARDIO_REST = 60; // 1.8.194 : pause proposée pour un nouveau cardio
 const MINUS_PAUSE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>';
@@ -157,9 +169,17 @@ let persoForm = null; // { editId, name, group, poly, mode, unit, rest, muscles,
 // --- Silhouette à toucher : muscles travaillés par l'exercice ---
 function customMusclesInner() {
   const dir = muscleImagesDir(), chosen = persoForm.muscles || [];
+  const allowed = groupMuscles(persoForm.group);
+  // Les muscles de la catégorie restent nets : la silhouette redessinée à travers leurs calques (SVG : la CSP refuse les styles écrits)
+  const sharp = v => {
+    const zones = MUSCLE_VUES[v].filter(m => allowed.includes(m));
+    return zones.length ? `<svg viewBox="0 0 300 750" preserveAspectRatio="none" aria-hidden="true"><mask id="perso-mask-${v}" mask-type="alpha">${
+      zones.map(m => `<image href="${dir}${v}/${m}_intense.webp" width="300" height="750" preserveAspectRatio="none"/>`).join('')
+    }</mask><image href="${dir}${v}_base.webp" width="300" height="750" preserveAspectRatio="none" mask="url(#perso-mask-${v})"/></svg>` : '';
+  };
   const fig = v => `<div class="muscle-fig" data-vue="${v}" role="img" aria-label="${v === 'avant' ? 'Silhouette de face' : 'Silhouette de dos'}" data-onclick="tapCustomMuscle(event, '${v}', this)">
-    <img src="${dir}${v}_base.webp" alt="" width="300" height="750">${MUSCLE_VUES[v].filter(m => chosen.includes(m)).map(m => muscleLayer(dir, v, m, 'intense')).join('')}</div>`;
-  return `<p class="perso-label">Muscles travaillés</p><p class="analysis-note">Touche les muscles</p>
+    <img class="perso-pale" src="${dir}${v}_base.webp" alt="" width="300" height="750">${sharp(v)}${MUSCLE_VUES[v].filter(m => chosen.includes(m)).map(m => muscleLayer(dir, v, m, 'intense')).join('')}</div>`;
+  return `<p class="perso-label">Muscles travaillés</p><p class="analysis-note">${allowed.length ? 'Touche les muscles' : 'Choisis d’abord la catégorie'}</p>
     <div class="muscle-figs">${fig('avant')}${fig('arriere')}</div>
     <p class="perso-muscle-names" aria-live="polite">${chosen.map(m => `<span>${CUSTOM_MUSCLES[m]}</span>`).join(' · ')}</p>`;
 }
@@ -177,7 +197,7 @@ async function tapCustomMuscle(event, vue, fig) {
   const c = document.createElement('canvas'); c.width = c.height = side;
   const g = c.getContext('2d', { willReadFrequently: true });
   let best = null, bestD = R * R + 1;
-  for (const m of MUSCLE_VUES[vue]) {
+  for (const m of MUSCLE_VUES[vue].filter(k => groupMuscles(form.group).includes(k))) {
     const img = await muscleImage(`${muscleImagesDir()}${vue}/${m}_intense.webp`);
     if (!img) continue;
     g.clearRect(0, 0, side, side);
@@ -207,10 +227,10 @@ function openCustomForm() {
   if (!addSheet) return;
   const group = CUSTOM_GROUPS.includes(addSheet.filter) ? addSheet.filter : '';
   const name = cleanExerciseName(addSheet.query), old = findExerciseByName(name);
-  persoForm = { name, group, poly: false, mode: group === 'Cardio' ? 'dist' : 'weight', unit: 'kmh' };
+  persoForm = { name, group, poly: false, mode: group === 'Cardio' ? 'dist' : 'weight', unit: 'kmh', muscles: [...groupMuscles(group)] };
   // Un exercice supprimé en gardant ses séries revient avec elles (même fiche, saisie figée)
   const c = old && old.hidden && (state.customExercises || []).find(x => x.id === old.id);
-  if (c) persoForm = { editId: c.id, revive: true, name: c.name, group: c.group, poly: !!c.poly, mode: c.mode, unit: c.unit || 'kmh', rest: c.rest, muscles: [...(c.muscles || [])], how: c.how, avoid: c.avoid, locked: customHasHistory(c.name) };
+  if (c) persoForm = { editId: c.id, revive: true, name: c.name, group: c.group, poly: !!c.poly, mode: c.mode, unit: c.unit || 'kmh', rest: c.rest, muscles: (c.muscles || []).filter(m => groupMuscles(c.group).includes(m)), how: c.how, avoid: c.avoid, locked: customHasHistory(c.name) };
   openSheet(customFormHtml(), { update: true });
 }
 
@@ -242,7 +262,7 @@ function openCustomEditor(id) {
   const c = (state.customExercises || []).find(x => x.id === id);
   if (!c || !canEditCustom(CATALOGUE_BY_ID[id])) return;
   closeFiche();
-  persoForm = { editId: id, name: c.name, group: c.group, poly: !!c.poly, mode: c.mode, unit: c.unit || 'kmh', rest: c.rest, muscles: [...(c.muscles || [])], how: c.how, avoid: c.avoid, locked: customHasHistory(c.name) };
+  persoForm = { editId: id, name: c.name, group: c.group, poly: !!c.poly, mode: c.mode, unit: c.unit || 'kmh', rest: c.rest, muscles: (c.muscles || []).filter(m => groupMuscles(c.group).includes(m)), how: c.how, avoid: c.avoid, locked: customHasHistory(c.name) };
   if (addSheet) { openSheet(customFormHtml(), { update: true }); return; }
   closeSheet();
   openSheet(customFormHtml(), { tall: true, onClose: () => { persoForm = null; } });
@@ -311,6 +331,8 @@ function setCustomField(field, value) {
   if (field === 'poly') persoForm.poly = !persoForm.poly;
   else {
     const wasCardio = persoForm.group === 'Cardio';
+    // Une autre catégorie : tous ses muscles s'allument
+    if (field === 'group' && persoForm.group !== value) persoForm.muscles = [...groupMuscles(value)];
     persoForm[field] = value;
     // Passer de la musculation au cardio (ou l'inverse) change les saisies proposées
     if (field === 'group' && wasCardio !== (value === 'Cardio')) persoForm.mode = value === 'Cardio' ? 'dist' : 'weight';
