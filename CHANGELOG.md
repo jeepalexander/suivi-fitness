@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.336] - 2026-12-31
+### Nouveautés (co-auteur : Claude Sonnet 5.6)
+- Fenêtre « Nouvelle version » : phrases des nouveautés depuis la 1.8.311, relues par elle.
+
+---
+
 ## [1.8.335] - 2026-12-30
 ### Apparence (co-auteur : Claude Sonnet 5.6)
 - Texte courant en Saira agrandi d’un demi-point environ (103,5 %).
