@@ -33,13 +33,13 @@ const QuickInput = (() => {
   }
   function plateSvg(kg, x, w, h, i) {
     const y = 59.5 - h / 2, id = `qs-pg${String(kg).replace('.', '_')}`;
-    let s = `<g class="qs-plate" data-act="plate-at" data-i="${i}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.5" fill="url(#${id})"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.5" fill="url(#qs-cyl)"/>`;
+    let s = `<g class="qs-plate" data-act="plate-at" data-i="${i}" data-kg="${kg}" data-x="${x}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.5" fill="url(#${id})"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.5" fill="url(#qs-cyl)"/>`;
     if (h >= 60) s += `<rect x="${x + 0.5}" y="${y + 1}" width="${w - 1}" height="5" rx="2" fill="#fff" opacity="0.12"/><rect x="${x + 0.5}" y="${y + h - 6}" width="${w - 1}" height="5" rx="2" fill="#000" opacity="0.18"/><rect x="${x + w * 0.3}" y="${y + 18}" width="${w * 0.18}" height="${h - 36}" rx="1" fill="#fff" opacity="0.14"/>`;
     return s + `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.5" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="0.8"/></g>`;
   }
-  // Disques posés, du plus lourd au plus léger ; resserrés s'ils dépassent le manchon
+  // Disques posés dans l'ordre où ils ont été choisis ; resserrés s'ils dépassent le manchon
   function platesSvg(plates, x0, room, small) {
-    const sorted = Q.sortedPlates(plates);
+    const sorted = plates;
     const dims = sorted.map(p => { const [, w, h] = PLATE[p]; return small ? [w - 1, Math.round(h * 0.8)] : [w, h]; });
     const total = dims.reduce((s, d) => s + d[0] + 0.8, 0);
     const k = total > room ? room / total : 1;
@@ -47,7 +47,7 @@ const QuickInput = (() => {
     sorted.forEach((p, i) => { const w = dims[i][0] * k; out += plateSvg(p, Math.round(x * 10) / 10, Math.round(w * 10) / 10, dims[i][1], i); x += w + 0.8 * k; });
     return { svg: out, end: x };
   }
-  const grads = plates => [...new Set(plates)].map(plateGrad).join('');
+  const grads = plates => [...new Set([...plates, ...Object.keys(PLATE).map(Number)])].map(plateGrad).join('');
   const SPRING = '<path d="M70.4 49.5 L70.4 69.5" stroke="#1E1E23" stroke-width="1.6" stroke-linecap="round"/><path d="M73.0 49.5 L73.0 69.5" stroke="#1E1E23" stroke-width="1.6" stroke-linecap="round"/><path d="M75.6 49.5 L75.6 69.5" stroke="#1E1E23" stroke-width="1.6" stroke-linecap="round"/><path d="M78.2 49.5 L78.2 69.5" stroke="#1E1E23" stroke-width="1.6" stroke-linecap="round"/><path d="M80.8 49.5 L80.8 69.5" stroke="#1E1E23" stroke-width="1.6" stroke-linecap="round"/><path d="M83.4 49.5 L83.4 69.5" stroke="#1E1E23" stroke-width="1.6" stroke-linecap="round"/>'
     + [69.1, 71.7, 74.3, 76.9, 79.5, 82.1].map(x => `<path d="M${x} 69.5 Q${(x - 1.2).toFixed(1)} 59.5 ${x} 49.5" fill="none" stroke="#2A2A30" stroke-width="2.4" stroke-linecap="round"/><path d="M${(x - 0.5).toFixed(1)} 66.5 Q${(x - 1.4).toFixed(1)} 59.5 ${(x - 0.5).toFixed(1)} 52.5" fill="none" stroke="#9A9AA3" stroke-width="0.7" stroke-linecap="round" opacity="0.9"/>`).join('')
     + '<path d="M69.1 49.5 L83.6 30.5 M82.1 49.5 L67.6 30.5" stroke="#2A2A30" stroke-width="2.2" stroke-linecap="round"/><path d="M69.1 49.5 L83.6 30.5 M82.1 49.5 L67.6 30.5" stroke="#9A9AA3" stroke-width="0.6" stroke-linecap="round" opacity="0.8" transform="translate(-0.5 0)"/><rect x="80.6" y="20.5" width="6" height="12" rx="3" fill="#C62B35" transform="rotate(37.3 83.6 30.5)"/><rect x="81.6" y="22.0" width="1.6" height="8" rx="0.8" fill="#FFFFFF" opacity="0.35" transform="rotate(37.3 83.6 30.5)"/><rect x="64.6" y="20.5" width="6" height="12" rx="3" fill="#C62B35" transform="rotate(-37.3 67.6 30.5)"/><rect x="65.6" y="22.0" width="1.6" height="8" rx="0.8" fill="#FFFFFF" opacity="0.35" transform="rotate(-37.3 67.6 30.5)"/>';
@@ -63,11 +63,11 @@ const QuickInput = (() => {
       const ez = st.bar === 'ez' || st.bar === 'ez_olympique';
       const d = ez ? 'M-96 59.5 L-4 59.5 L6 52.5 L18 66.5 L28 59.5 L42 59.5' : 'M-96 59.5 L42 59.5';
       const p = platesSvg(plates, 50, 66, true);
-      const clamp = plates.length ? `<g transform="translate(${(p.end - 43.77).toFixed(2)} 19.83) scale(0.6667)">${SPRING}</g>` : '';
+      const clamp = plates.length ? `<g class="qs-clamp" transform="translate(${(p.end - 43.77).toFixed(2)} 19.83) scale(0.6667)">${SPRING}</g>` : '';
       body = `<ellipse cx="80" cy="108" rx="66" ry="5.5" fill="url(#qs-shd)"/><path d="${d}" fill="none" stroke="#4A4A52" stroke-width="9" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#B9B9C1" stroke-width="6.5" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round" opacity="0.85" transform="translate(0 -1.6)"/><rect x="-96" y="55" width="88" height="9" fill="url(#qs-knurl)" opacity="0.8"/><rect x="40" y="48.5" width="7" height="22" rx="1.5" fill="url(#qs-chr)"/><rect x="47" y="53" width="74" height="13" rx="2" fill="url(#qs-chr)"/><rect x="119" y="54.5" width="6" height="10" rx="2.5" fill="url(#qs-chr)"/>${p.svg}${clamp}`;
     } else {
       const p = platesSvg(plates, 61, 109, false)   // 1.8.127 : corne raccourcie de 25 (à sa demande);
-      body = `<ellipse cx="30" cy="114" rx="106" ry="6" fill="url(#qs-shd)"/><rect x="-96" y="8" width="143" height="104" rx="4" fill="url(#qs-frame)"/><rect x="-96" y="8" width="143" height="104" rx="4" fill="url(#qs-cyl)" opacity="0.5"/><circle cx="33" cy="20" r="2.6" fill="#8C8C96"/><circle cx="33" cy="100" r="2.6" fill="#8C8C96"/><rect x="47" y="47" width="10" height="25" rx="2" fill="url(#qs-chr)"/><rect x="57" y="50" width="115" height="19" rx="2.5" fill="url(#qs-chr)"/><rect x="170" y="51.5" width="7" height="16" rx="3" fill="url(#qs-chr)"/>${p.svg}`;
+      body = `<ellipse cx="30" cy="114" rx="106" ry="6" fill="url(#qs-shd)"/><rect class="qs-block" x="-96" y="8" width="143" height="104" rx="4" fill="url(#qs-frame)"/><rect x="-96" y="8" width="143" height="104" rx="4" fill="url(#qs-cyl)" opacity="0.5"/><circle cx="33" cy="20" r="2.6" fill="#8C8C96"/><circle cx="33" cy="100" r="2.6" fill="#8C8C96"/><rect x="47" y="47" width="10" height="25" rx="2" fill="url(#qs-chr)"/><rect x="57" y="50" width="115" height="19" rx="2.5" fill="url(#qs-chr)"/><rect x="170" y="51.5" width="7" height="16" rx="3" fill="url(#qs-chr)"/>${p.svg}`;
     }
     const dim = st.override != null && st.override < st.base ? ' style="opacity:0.55"' : '';
     return `<svg class="qs-load-svg" viewBox="-96 0 300 120" width="274" height="109" aria-hidden="true"${dim}>${DEFS}${grads(plates)}</defs>${body}</svg>`;
@@ -127,8 +127,38 @@ const QuickInput = (() => {
   }
 
   // ── Rendu ─────────────────────────────────────────────────────────────────
+  // 1.8.323 (co-auteur : Claude) : barres et machines à disques, les disques se glissent comme à la salle : nouveaux depuis le bout du manchon, retirés par le même chemin
+  const PLATE_END = { platemachine: 182, barbell: 182, shortbar: 124 };   // bout du manchon
+  function slidePlates(sheet, before) {
+    if (!PLATE_END[st.mode] || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const svg = sheet.querySelector('.qs-load-svg');
+    if (!svg) return;
+    const left = before.slice(), fresh = [];
+    svg.querySelectorAll('.qs-plate').forEach(g => {
+      const i = left.findIndex(o => o.kg === g.dataset.kg);
+      if (i < 0) { fresh.push(g); return; }
+      const dx = left.splice(i, 1)[0].x - Number(g.dataset.x);
+      if (dx) g.animate([{ transform: `translateX(${dx}px)` }, { transform: 'translateX(0)' }], { duration: 260, easing: 'ease-out' });
+    });
+    fresh.forEach((g, n) => {
+      const dx = PLATE_END[st.mode] - Number(g.dataset.x);
+      g.animate([{ transform: `translateX(${dx}px)`, opacity: 0 }, { opacity: 1, offset: 0.15 }, { transform: 'translateX(0)', offset: 0.84, easing: 'ease-out' },
+        { transform: 'translateX(2.5px)', offset: 0.92 }, { transform: 'translateX(0)', opacity: 1 }],
+        { duration: 460, delay: n * 260, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'backwards' });
+    });
+    // barre courte : la bague à ressort se pose une fois les disques en place
+    const clamp = fresh.length && svg.querySelector('.qs-clamp');
+    if (clamp) clamp.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: (fresh.length - 1) * 260 + 400, fill: 'backwards' });
+    left.forEach(o => {
+      const g = o.node; g.style.pointerEvents = 'none'; g.removeAttribute('class'); g.removeAttribute('data-act'); svg.appendChild(g);
+      const a = g.animate([{ transform: 'translateX(0)', opacity: 1 }, { opacity: 1, offset: 0.75 }, { transform: `translateX(${PLATE_END[st.mode] - o.x}px)`, opacity: 0 }],
+        { duration: 340, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'forwards' });
+      a.onfinish = () => g.remove();
+    });
+  }
   function render() {
     const sheet = $('quick-sheet');
+    const before = [...sheet.querySelectorAll('.qs-load-svg .qs-plate')].map(g => ({ kg: g.dataset.kg, x: Number(g.dataset.x), node: g }));
     const name = st.exName;
     let main;
     const [num, unit] = chargeText();
@@ -136,16 +166,15 @@ const QuickInput = (() => {
     if (st.chooser) main = zones(`<div class="qs-zone">${head(label, num, unit)}${chooserHtml()}</div>`, repsCol());
     else if (['barbell', 'shortbar', 'platemachine'].includes(st.mode)) main = zones(`<div class="qs-zone">${head(label, num, unit)}${loadHtml()}</div>`, repsCol());
     else if (st.mode === 'dumbbell') main = zones(`<div class="qs-zone">${head(label, num, unit)}${dumbbellHtml()}</div>`, repsCol());
+    else if (st.mode === 'machine' && st.sub === 'pile') main = zones(`<div class="qs-zone c">${head(label, num, unit)}${pileHtml()}</div>`, repsCol());
     else if (st.mode === 'machine') main = zones(`<div class="qs-zone c">${head(label, num, unit)}<div class="qs-g2">${[-10, 10, -5, 5, -2.5, 2.5, -1, 1].map(d => rb('w', d, sign(d) + fr(Math.abs(d)), { dis: d < 0 && st.weight <= 0 })).join('')}</div></div>`, repsCol());
     else if (st.mode === 'bw') main = zones(`<div class="qs-zone c">${head(label, num, unit)}<div class="qs-g2">${[-5, 5, -2.5, 2.5, -1, 1].map(d => rb('lest', d, sign(d) + fr(Math.abs(d)))).join('')}</div><button type="button" class="qs-pdc${st.lest === 0 ? ' on' : ''}" data-act="pdc">POIDS DU CORPS<br>SEUL</button></div>`, repsCol());
     else if (st.mode === 'reps') main = zones(`<div class="qs-zone c">${head('Réps', st.reps)}<div class="qs-row4">${[-5, -1, 1, 5].map(d => rb('reps', d, sign(d) + Math.abs(d), { dis: d < 0 && st.reps <= 0 })).join('')}</div></div>`);
     else if (st.mode === 'time') main = zones(`<div class="qs-zone c">${head('Durée', formatDurationMS(st.sec))}<div class="qs-g2">${[-30, 30, -15, 15, -5, 5].map(d => rb('sec', d, `${sign(d)}${Math.abs(d)} s`, { dis: d < 0 && st.sec <= 0 })).join('')}</div></div>`);
     else main = zones(cardioDur(), cardioDist());
     if (st.pad) main = padHtml();
-    const sw = st.pad ? rb('pills', 0, I.db, { aria: 'Revenir aux pastilles' }) : rb('kb', 0, I.kb, { aria: 'Passer au pavé numérique' });
-    sheet.innerHTML = `<div class="qs-head"><span class="ex-icon-badge">${getIcon(name, true)}</span><b class="qs-name">${escapeHtml(name)}</b></div>${main}
-      <div class="qs-act">${sw}<button type="button" class="btn qs-fill" data-act="fill">Remplir la série</button>${rb('close', 0, I.close, { aria: 'Fermer' })}</div>`;
-    sheet.setAttribute('aria-label', `Saisie rapide : ${name}`);
+    renderSheet(sheet, name, main);
+    slidePlates(sheet, before);
   }
   function loadHtml() {
     const machine = st.mode === 'platemachine';
@@ -155,6 +184,57 @@ const QuickInput = (() => {
     const rack = Q.rackFor(st.mode).map(p => rb('plate', p, fr(p), { style: `box-shadow:inset 0 0 0 3px ${PLATE[p][0]}`, dis: st.plates.length >= Q.MAX_PLATES })).join('');
     const hint = st.sides === 2 ? 'Ajouter un disque de chaque côté' : 'Ajouter un disque';
     return `<div class="qs-col"><div class="qs-load">${loadSvg()}${lever}</div><div class="qs-g4" aria-label="${hint}" role="group">${rack}${rb('unplate', 0, I.down, { aria: 'Retirer le dernier disque', dis: !st.plates.length })}</div></div>`;
+  }
+  // ── Cadre du volet (co-auteur : Claude) : gélule des façons de saisir propres à l'exercice, croix en haut à droite ──
+  const ICON_PILE = ico('<rect x="4" y="3.5" width="16" height="4.5" rx="1.5"/><rect x="4" y="10" width="16" height="4.5" rx="1.5"/><rect x="4" y="16.5" width="16" height="4.5" rx="1.5"/>');
+  // Icônes par matériel : la demi-barre et le bloc de la machine partent du bord du rond ; ± là où l'on n'a que des boutons
+  const ICON_BAR = ico('<path d="M-10 12h21.5M11.5 4.5v15M15.5 6.5v11M15.5 12h7"/>');
+  const ICON_PLATES = ico('<rect x="-16" y="3" width="22" height="18" fill="currentColor" stroke="none"/><path d="M6 12h5.5M11.5 4.5v15M15.5 6.5v11M15.5 12h7"/>');
+  const ICON_PM = ico('<path d="M3.5 8h7M7 4.5v7M13.5 16h7M18.5 5l-13 14"/>');
+  const KEYS = { barbell: [ICON_BAR, 'Barre et disques'], shortbar: [ICON_BAR, 'Barre et disques'], platemachine: [ICON_PLATES, 'Machine et disques'], dumbbell: [I.db, 'Haltères'] };
+  function sheetModes() {
+    const [icon, label] = KEYS[st.native] || [ICON_PM, 'Boutons plus et moins'];
+    const keys = ['keys', icon, label], pile = ['pile', ICON_PILE, 'Pile de plaques'], pad = ['pad', I.kb, 'Pavé numérique'];
+    if (st.native === 'machine') return [pile, keys, pad];
+    return Q.hasStackToo(st.exName) ? [keys, pile, pad] : [keys, pad];
+  }
+  function renderSheet(sheet, name, main) {
+    const cur = st.pad ? 'pad' : st.mode === 'machine' ? st.sub : 'keys';
+    const pill = `<div class="qs-pill" role="group" aria-label="Façon de saisir">${sheetModes().map(([v, ic, aria]) => `<button type="button" class="${v === cur ? 'on' : ''}" data-act="input-mode" data-v="${v}" aria-label="${aria}" aria-pressed="${v === cur}">${ic}</button>`).join('')}</div>`;
+    const top = `<div class="qs-head"><span class="ex-icon-badge">${getIcon(name, true)}</span><b class="qs-name">${escapeHtml(name)}</b>${st.config ? '' : `<button type="button" class="sheet-close" data-act="close" aria-label="Fermer">${I.close}</button>`}</div>`;
+    sheet.innerHTML = top + (st.config ? stackForm() : `${main}<div class="qs-act pill">${pill}<button type="button" class="btn qs-fill" data-act="fill">Remplir la série</button></div>`);
+    sheet.setAttribute('aria-label', `Saisie rapide : ${name}`);
+    const scene = sheet.querySelector('.qs-stack');
+    if (scene) QuickPile.mount(scene, st.stack, st.pos.n, n => { sheet.querySelector('.qs-num').textContent = fr(Q.stackTotal(st.stack, n, st.pos.adds)); }, n => {
+      st.pos.n = n; st.weight = st.pos.weight = Q.stackTotal(st.stack, n, st.pos.adds);
+      sheet.querySelector('.qs-num').textContent = fr(st.weight);
+    });
+  }
+  function pileHtml() {
+    if (!st.pos || st.pos.weight !== st.weight) st.pos = { ...Q.stackLocate(st.stack, st.weight), weight: st.weight };
+    const apps = ['a1', 'a2'].filter(k => st.stack[k]).map(k => { const on = st.pos.adds.includes(k); return `<button type="button" class="${on ? 'on' : ''}" data-act="stack-add" data-v="${k}" aria-pressed="${on}">+ ${fr(st.stack[k])}</button>`; }).join('');
+    return `<div class="qs-apps">${apps}</div><div class="qs-stack" tabindex="0" role="slider" aria-label="Pile de plaques : glisser ou toucher une plaque"></div><button type="button" class="qs-set" data-act="stack-config">Régler la pile</button>`;
+  }
+  function stackForm() {
+    const c = st.stack, u = c.u;
+    const field = (k, label) => `<label class="qs-f">${label}<span><input class="set-input" name="${k}" inputmode="decimal" autocomplete="off" value="${c[k] ? fr(c[k]) : ''}"><i>${u}</i></span></label>`;
+    return `<form class="qs-config" novalidate><p class="qs-hint">Recopie ce qui est écrit sur la machine. C'est gardé pour cet exercice.</p>
+      <div class="qs-f">Unité sur la machine<span class="qs-units" data-unit="${u}">${['kg', 'lb'].map(x => `<button type="button" class="${x === u ? 'on' : ''}" data-act="stack-unit" data-v="${x}">${x}</button>`).join('')}</span></div>
+      ${field('first', 'Première plaque')}${field('step', 'Écart entre deux plaques')}${field('a1', 'Appoint 1 (facultatif)')}${field('a2', 'Appoint 2 (facultatif)')}
+      <div class="qs-act save"><button type="submit" class="btn qs-fill">Enregistrer</button>${rb('stack-cancel', 0, I.close, { aria: 'Annuler' })}</div></form>`;
+  }
+  function saveStack(e) {
+    const form = e.target.closest('.qs-config');
+    if (!form || !st) return;
+    e.preventDefault();
+    const num = k => { const v = Q.parseQuickNum(form.elements[k].value); return v > 0 && v <= 500 ? v : 0; };
+    const old = st.stack, pos = st.pos;
+    st.stack = { u: form.querySelector('.qs-units').dataset.unit, first: num('first') || old.first, step: num('step') || old.step, a1: num('a1'), a2: num('a2') };
+    Q.rememberStack(mem, st.exName, st.stack);
+    // la plaque et les appoints choisis restent : la charge suit les nouvelles valeurs
+    if (pos && pos.exact) st.weight = Q.stackTotal(st.stack, pos.n, pos.adds.filter(k => st.stack[k]));
+    st.pos = null; st.config = false;
+    render();
   }
   function chooserHtml() {
     const short = st.mode === 'shortbar';
@@ -243,21 +323,29 @@ const QuickInput = (() => {
     const fs = padFields(), P = st.pad;
     const box = f => { const [n, u] = padShow(f); return `<button type="button" class="qs-pf${P.active === f.k ? ' on' : ''}" data-act="pad-field" data-v="${f.k}" aria-pressed="${P.active === f.k}"><span class="qs-lbl">${f.label}</span><span class="qs-w"><span class="qs-num">${escapeHtml(n)}</span>${u ? `<span class="qs-unit">${u}</span>` : ''}</span></button>`; };
     const f = padField(P.active), key = (v, label, dis, aria) => `<button type="button" class="qs-key" data-act="pad-key" data-v="${v}"${dis ? ' disabled' : ''}${aria ? ` aria-label="${aria}"` : ''}>${label}</button>`;
-    const digits = [1, 2, 3, 'del', 4, 5, 6, '.', 7, 8, 9, '+-'].map(d => {
+    const digits = [1, 2, 3, 'del', 4, 5, 6, '.', 7, 8, 9, '+'].map(d => {
       if (d === 'del') return key('del', I.del, !(P[P.active] || '').length, 'Effacer');
       if (d === '.') return key('.', '.', !['dec', 'lest', 'time'].includes(f.kind), f.kind === 'time' ? 'Point : minutes, puis secondes' : 'Point');
-      if (d === '+-') return key('+-', '±', f.kind !== 'lest', 'Lest ou assistance');
+      if (d === '+') return key('+', '+', false, f.kind === 'lest' ? 'Lest' : 'Un de plus');
       return key(d, d);
     }).join('');
-    const next = fs.length > 1 ? fs[(fs.findIndex(x => x.k === P.active) + 1) % fs.length] : null;
     return `<div class="qs-pfs${fs.length > 1 ? '' : ' one'}">${fs.map(box).join('')}</div>
-      <div class="qs-pad">${digits}<button type="button" class="qs-key zero" data-act="pad-key" data-v="0">0</button>${key('next', I.right, !next, next ? `Aller à ${next.label}` : 'Champ suivant')}</div>`;
+      <div class="qs-pad">${digits}<button type="button" class="qs-key zero" data-act="pad-key" data-v="0">0</button>${key('-', MINUS, false, f.kind === 'lest' ? 'Assistance' : 'Un de moins')}</div>`;
+  }
+  // Touches + et − : ajoutent ou retirent 1 ; pour le lest, elles choisissent lest (+) ou assistance (−)
+  function padStep(f, d) {
+    const P = st.pad;
+    if (f.kind === 'lest') { P.sign = d; P.fresh = false; return; }
+    if (f.kind === 'time') {
+      const s = Math.max(0, padSec(P[f.k]) + d);
+      P[f.k] = `${Math.floor(s / 60)}.${String(s % 60).padStart(2, '0')}`;
+    } else P[f.k] = String(Math.max(0, Math.round(((Q.parseQuickNum(P[f.k]) || 0) + d) * 100) / 100));
+    P.fresh = true;
   }
   function padKey(v) {
     const P = st.pad, f = padField(P.active);
     let t = P.fresh ? '' : (P[P.active] || '');
-    if (v === 'next') { const fs = padFields(); P.active = fs[(fs.findIndex(x => x.k === P.active) + 1) % fs.length].k; P.fresh = true; return; }
-    if (v === '+-') { P.sign = -P.sign; P.fresh = false; return; }
+    if (v === '+' || v === '-') { padStep(f, v === '+' ? 1 : -1); return; }
     if (v === 'del') { t = (P[P.active] || '').slice(0, -1); P[P.active] = t; P.fresh = false; return; }
     if (v === '.') { if (t.includes('.')) return; t = (t || '0') + '.'; }
     else {
@@ -285,6 +373,7 @@ const QuickInput = (() => {
     ov.addEventListener('click', e => { if (e.target === ov) close(); });
     ov.querySelector('#quick-sheet').addEventListener('click', onClick);
     ov.querySelector('#quick-sheet').addEventListener('input', onEmptyInput);
+    ov.querySelector('#quick-sheet').addEventListener('submit', saveStack);
   }
   function open(input) {
     const row = input.closest('.set-row'), item = input.closest('.exercise-item');
@@ -294,15 +383,19 @@ const QuickInput = (() => {
     const info = exInfo(exName), mode = Q.quickMode(exName, info);
     const wIn = row.querySelector('.weight-input'), rIn = row.querySelector('.reps-input');
     st = { row, item, exName, info, mode, input };
+    st.native = mode;
+    if (mode === 'platemachine' && Q.hasStackToo(exName) && Q.stackModeFor(mem, exName) === 'pile') st.mode = 'machine';
     setup(wIn ? wIn.value : '', rIn ? rIn.value : '');
-    if (Q.padFor(mem, exName)) padFromQuick();                        // dernier mode choisi pour cet exercice (1.8.122)
+    if (st.mode === 'machine') { st.sub = Q.stackModeFor(mem, exName); if (st.sub === 'pad') padFromQuick(); }
+    else if (Q.padFor(mem, exName)) padFromQuick();                   // dernier mode choisi pour cet exercice (1.8.122)
+    $('quick-sheet').innerHTML = '';
     render();
     $('quick-overlay').classList.add('open');
     document.body.classList.add('qs-open');
   }
   // Valeurs du volet à partir du texte des champs Kg / Réps (ou Durée / Distance)
   function setup(wText, rText) {
-    const { exName, info, mode } = st;
+    const { exName, info, mode } = st;                                // mode : 'machine' pendant la pile de Mollets machine
     const num = v => Q.parseQuickNum(v);
     Object.assign(st, { wText, rText, chooser: false, pad: null, reps: Math.max(0, Math.round(num(rText) || 0)) });
     const w = Math.max(0, num(wText) || 0);
@@ -319,7 +412,7 @@ const QuickInput = (() => {
       st.count = Q.dumbbellCountFor(exName);                         // 1.8.124 : haltères dessinés (2 = quinconce)
       st.unit = Math.min(Q.DUMBBELL_MAX_KG, w);                       // la série garde le poids d'un haltère
       st.rackStart = Q.computeDumbbellRackStart(st.unit, (state && state.lastWeights || {})[exName]);
-    } else if (mode === 'machine') st.weight = w;
+    } else if (mode === 'machine') { st.weight = w; st.stack = Q.stackFor(mem, exName); st.pos = null; st.config = false; }
     else if (mode === 'bw') { const l = parseLest(wText); st.lest = Number.isFinite(l) ? l : 0; }
     else if (mode === 'time') st.sec = Math.max(0, parseDurationInput(wText) || 0);
     else if (mode === 'cardio') {
@@ -363,8 +456,7 @@ const QuickInput = (() => {
       case 'unplate': plateTouch(); st.plates = Q.removeLastPlate(st.plates); break;
       case 'plate-at': {
         plateTouch();
-        const kg = Q.sortedPlates(st.plates)[Number(b.dataset.i)], j = st.plates.lastIndexOf(kg);
-        if (j >= 0) st.plates = Q.removePlateAt(st.plates, j);
+        st.plates = Q.removePlateAt(st.plates, Number(b.dataset.i));
         break;
       }
       case 'chooser': st.chooser = true; break;
@@ -378,8 +470,31 @@ const QuickInput = (() => {
       case 'db': st.unit = Math.min(Q.DUMBBELL_MAX_KG, Math.max(0, st.unit + n)); st.rackStart = Q.computeDumbbellRackStart(st.unit); break;
       case 'db-set': st.unit = n; break;
       case 'rack': st.rackStart = Q.shiftDumbbellRackStart(st.rackStart, n); break;
-      case 'kb': padFromQuick(); Q.rememberPad(mem, st.exName, true); break;
-      case 'pills': padToQuick(); Q.rememberPad(mem, st.exName, false); break;
+      case 'input-mode': {
+        const alt = Q.hasStackToo(st.exName) && st.native === 'platemachine';
+        if (alt && (v === 'pile') !== (st.mode === 'machine') && v !== 'pad') {   // disques ↔ pile : la charge suit
+          const now = st.pad ? { w: padOut('w'), r: padOut('r') } : values();
+          st.mode = v === 'pile' ? 'machine' : st.native;
+          setup(now.w != null ? now.w : st.wText, now.r != null ? now.r : st.rText);
+        } else if (st.pad && v !== 'pad') padToQuick();
+        else if (!st.pad && v === 'pad') padFromQuick();
+        if (st.mode === 'machine' && v !== 'pad') st.sub = v;
+        if (st.native === 'machine' || alt) Q.rememberStackMode(mem, st.exName, v);
+        else Q.rememberPad(mem, st.exName, v === 'pad');
+        break;
+      }
+      case 'stack-add': {
+        const adds = st.pos.adds.includes(v) ? st.pos.adds.filter(k => k !== v) : [...st.pos.adds, v];
+        st.weight = Q.stackTotal(st.stack, st.pos.n, adds); st.pos = { n: st.pos.n, adds, exact: true, weight: st.weight }; break;
+      }
+      case 'stack-config': st.config = true; break;
+      case 'stack-cancel': st.config = false; break;
+      case 'stack-unit': {
+        const box = b.parentNode; box.dataset.unit = v;
+        box.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+        box.closest('form').querySelectorAll('.qs-f i').forEach(i => { i.textContent = v; });
+        return;
+      }
       case 'pad-field': st.pad.active = v; st.pad.fresh = true; break;
       case 'pad-key': padKey(v); break;
       case 'close': return close();

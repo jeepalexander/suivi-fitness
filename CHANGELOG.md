@@ -8,6 +8,165 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.336] - 2026-12-31
+### Nouveautés (co-auteur : Claude Sonnet 5.6)
+- Fenêtre « Nouvelle version » : phrases des nouveautés depuis la 1.8.311, relues par elle.
+
+---
+
+## [1.8.335] - 2026-12-30
+### Apparence (co-auteur : Claude Sonnet 5.6)
+- Texte courant en Saira agrandi d’un demi-point environ (103,5 %).
+
+---
+
+## [1.8.334] - 2026-12-30
+### Apparence (co-auteur : Claude Sonnet 5.6)
+- Une seule police pour l’app : Saira Semi Condensed remplace Figtree (le texte garde les mêmes hauteurs de ligne).
+- Petites lignes grises agrandies de 1 px (le nom de l’app reste à 9 px).
+
+---
+
+## [1.8.333] - 2026-12-30
+### Présentation (co-auteur : Claude Sonnet 5.6)
+- La page de présentation décrit la sauvegarde Drive actuelle (espace réservé à l'app) et pointe vers app.moncarnetdesalle.fr.
+### Saisie (co-auteur : Claude Sonnet 5.6)
+- Sombre : la croix de la saisie rapide retrouve son gris (restes de conflit git dans style.css depuis la 1.8.332).
+
+---
+
+## [1.8.332] - 2026-12-30
+### Séance (co-auteur : Claude Sonnet 5.6)
+- Saisie rapide, thème sombre : le rond gris de la croix se voit à nouveau.
+
+---
+
+## [1.8.331] - 2026-12-30
+### Séance (co-auteur : Claude Opus 5.6)
+- Saisie rapide : la croix de fermeture a le même gris que les autres boutons ronds, bien visible en thème sombre.
+
+---
+
+## [1.8.330] - 2026-12-30
+### Séance (co-auteur : Claude Sonnet 5.6)
+- Ouverture d'un exercice : la liste des séries se déploie en 0,25 s (son réglage).
+
+---
+
+## [1.8.329] - 2026-12-30
+### Bilan de l'année (co-auteur : Claude Sonnet 5.6)
+- Bilan de l'année : nouveau texte du premier écran.
+- Bilan de l'année : une seule comparaison pour le poids soulevé, avec un animal en image.
+
+---
+
+## [1.8.328] - 2026-12-29
+### Séance (co-auteur : Claude Sonnet 5.6)
+- Gélule de la saisie : une icône selon le matériel (demi-barre, bloc de la machine à charger, haltère, ±, pile).
+- Mollets machine : la pile de plaques est proposée en plus des disques.
+
+---
+
+## [1.8.327] - 2026-12-29
+### Séance (co-auteur : Claude Sonnet 5.6)
+- Ouverture d'un exercice : la liste des séries se déploie en même temps que l'image grandit, à vitesse régulière (ses réglages).
+
+---
+
+## [1.8.326] - 2026-12-29
+### Séance (co-auteur : Claude Sonnet 5.6)
+- Saisie rapide : la gélule des façons de saisir est sur tous les exercices (dessin ou boutons, pavé ; la pile en plus sur les exercices à pile), sans flèche, avec la croix en haut à droite.
+- Pavé : + et − à la place de ± et de la flèche (ajoutent ou retirent 1 ; au poids du corps, lest ou assistance).
+- Les disques se posent et se dessinent dans l'ordre où ils sont choisis.
+
+---
+
+## [1.8.325] - 2026-12-29
+### Séance (co-auteur : Claude Sonnet 5.6)
+- Exercices à pile de plaques (poulies et machines à goupille) : la pile est dessinée, on la fait glisser ou on touche une plaque ; un ou deux petits poids d'appoint ; « Régler la pile » (kg ou lb, première plaque, écart, appoints), gardé pour l'exercice. Une gélule passe de la pile aux boutons plus et moins ou au pavé ; la croix est en haut à droite.
+- Les disques se glissent aussi sur la barre olympique et la barre courte.
+- Thème sombre : le bloc de la machine à disques se détache mieux du fond.
+
+---
+
+## [1.8.324] - 2026-12-29
+### Exercices (co-auteur : Claude Sonnet 5.6)
+- Exercice personnalisé : champs « Bien faire » et « À éviter » à la création, affichés sur sa fiche avec la mention « Exercice personnalisé ». Format des données 3.
+
+---
+
+## [1.8.323] - 2026-12-29
+### Séance (co-auteur : Claude Sonnet 5.6)
+- Saisie rapide des machines à disques : les disques se glissent sur la machine comme à la salle (à l'ouverture et à chaque disque ajouté) et repartent par le même chemin quand on les retire. Rien ne bouge si le téléphone demande de réduire les animations.
+
+---
+
+## [1.8.322] - 2026-12-29
+### Séance (co-auteur : Claude Sonnet 5.6)
+- Ouverture d'un exercice réglée par elle : la page remonte d'un coup, image et titre grandissent en 0,3 s, la liste se déploie peu après en accélérant.
+
+---
+
+## [1.8.321] - 2026-12-29
+### Programmes (co-auteur : Claude Sonnet 5.6)
+- « Réattribuer » : texte d’explication réécrit ; la mention « Tu ne pourras pas revenir en arrière » est retirée des deux fenêtres.
+
+---
+
+## [1.8.320] - 2026-12-29
+### Séance (co-auteur : Claude Sonnet 5.6)
+- Ouverture d'un exercice plus fluide : la page monte seule, puis l'exercice s'ouvre sans la faire bouger ; image et titre agrandis par mise à l'échelle.
+
+---
+
+## [1.8.319] - 2026-12-28
+### Séance (co-auteur : Claude Sonnet 5.6)
+- Ouvrir un exercice : la page monte, puis l'image et le titre grandissent, puis la liste des séries se déploie (aussi au passage automatique au suivant).
+
+---
+
+## [1.8.318] - 2026-12-28
+### Fonds d'écran (co-auteur : Claude Sonnet 5.6)
+- 8 nouveaux fonds d’écran faits par elle avec Meta AI : Encre, Cercle d’encre, Jaguar, Louve, Brasier, Comète, Curl (avec personnage) et Magnésie (gros plan).
+
+---
+
+## [1.8.317] - 2026-12-28
+### Présentation (co-auteur : Claude Sonnet 5.6)
+- Ombre sous le bandeau du haut, sur Séance et Progression : 8 px au lieu de 21, même intensité
+
+---
+
+## [1.8.316] - 2026-12-28
+### Accueil (co-auteur : Claude Sonnet 5.6)
+- Sur l'accueil, le post-it « Bilan » est placé juste sous le message d'accueil.
+
+---
+
+## [1.8.315] - 2026-12-28
+### Fond d’écran (co-auteur : Claude Sonnet 5.6)
+- Fond d’écran : les quatre voiles revus par elle avec l’outil « Calque du fond » (Programmes et autres écrans, clair et sombre) : gris très clair ou noir ; hors Programmes, plus de flou, couleurs de l’image à 90 %.
+
+---
+
+## [1.8.314] - 2026-12-28
+### Fond d’écran (co-auteur : Claude Sonnet 5.6)
+- Fond d’écran : nouveau voile sur Séance, Progression, Trophées, Réglages et les pages autres que Programmes, en clair (blanc) et en sombre (noir), image un peu floutée (2 px) et couleurs à 90 % ; réglé par elle avec l’outil « Calque du fond ».
+
+---
+
+## [1.8.313] - 2026-12-28
+### Séance (co-auteur : Claude Sonnet 5.6)
+- Exercice en cours : ombre sous l'athlète (le rond reste sans ombre).
+
+---
+
+## [1.8.312] - 2026-12-28
+### Séance (co-auteur : Claude Sonnet 5.6)
+- Exercice en cours : image agrandie, nom entier, « Dernière fois » dessous, − au-dessus de + à la hauteur de l'image.
+
+---
+
 ## [1.8.311] - 2026-12-27
 ### Progression (co-auteur : Claude Sonnet 5.6)
 - Sans bilan à montrer, Progression ne garde plus de zone vide entre le graphique et « Muscles travaillés ».

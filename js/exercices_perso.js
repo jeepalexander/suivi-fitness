@@ -10,10 +10,13 @@
 // Menu ⋮ d'une ligne : « Réattribuer » (tout exercice déjà noté dans la séance ouverte : cette séance du programme et
 // son historique passent à un autre, noté de la même façon ; les autres séances ne changent pas) et « Supprimer » (exercices créés : séries gardées, transférées ou effacées). Gardées, la
 // fiche reste avec hidden:true (l'historique s'affiche toujours bien) et n'est plus proposée.
+// Fiche (facultative) : « Bien faire » (how) et « À éviter » (avoid), une consigne par ligne ; elle reste dans le carnet
+// et ne part pas avec un programme partagé (le lien et le QR code doivent rester courts).
 // Muscles travaillés : touchés sur la silhouette (facultatif, hors cardio), comptés dans la carte de Progression.
 // ============================================================
 const CUSTOM_MIN_ID = 100000;
 const CUSTOM_NAME_MAX = 32;
+const CUSTOM_FICHE_MAX = 600; // caractères par champ de la fiche
 const CUSTOM_GROUPS = ['Pectoraux', 'Dos', 'Épaules', 'Jambes', 'Bras', 'Abdos', 'Cardio'];
 const CUSTOM_MODES = [['weight', 'Charge × reps'], ['bw', 'Poids du corps'], ['reps', 'Reps'], ['time', 'Durée']];
 const CUSTOM_CARDIO_MODES = [['time', 'Durée'], ['dist', 'Durée + distance'], ['floors', 'Durée + étages']];
@@ -30,7 +33,12 @@ function cleanExerciseName(v) {
   return String(v == null ? '' : v).replace(/'/g, '’').replace(/[<>"`\\&]/g, '').replace(/\s+/g, ' ').trim().slice(0, CUSTOM_NAME_MAX).trim();
 }
 
-// Fiche enregistrée { id, name, group, mode, poly, unit, rest (seulement si la pause a été réglée) } vérifiée champ par champ ; null si elle est inutilisable
+// Consignes de la fiche : une par ligne, sans ligne vide
+function cleanFicheText(v) {
+  return String(v == null ? '' : v).slice(0, CUSTOM_FICHE_MAX).split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n');
+}
+
+// Fiche enregistrée { id, name, group, mode, poly, unit, how, avoid, rest (seulement si la pause a été réglée) } vérifiée champ par champ ; null si elle est inutilisable
 function cleanCustomExercise(x) {
   if (!x || typeof x !== 'object') return null;
   const id = Number(x.id), name = cleanExerciseName(x.name);
@@ -43,6 +51,7 @@ function cleanCustomExercise(x) {
   if (!cardio && x.poly) out.poly = true;
   const muscles = cardio ? [] : Object.keys(CUSTOM_MUSCLES).filter(m => Array.isArray(x.muscles) && x.muscles.includes(m));
   if (muscles.length) out.muscles = muscles;
+  for (const k of ['how', 'avoid']) { const t = cleanFicheText(x[k]); if (t) out[k] = t; }
   if (x.hidden) out.hidden = true; // supprimé en gardant ses séries
   const rest = Math.round(Number(x.rest) / CUSTOM_REST_STEP) * CUSTOM_REST_STEP;
   if (rest >= CUSTOM_REST_MIN && rest <= CUSTOM_REST_MAX) out.rest = rest;
@@ -201,7 +210,7 @@ function openCustomForm() {
   persoForm = { name, group, poly: false, mode: group === 'Cardio' ? 'dist' : 'weight', unit: 'kmh' };
   // Un exercice supprimé en gardant ses séries revient avec elles (même fiche, saisie figée)
   const c = old && old.hidden && (state.customExercises || []).find(x => x.id === old.id);
-  if (c) persoForm = { editId: c.id, revive: true, name: c.name, group: c.group, poly: !!c.poly, mode: c.mode, unit: c.unit || 'kmh', rest: c.rest, muscles: [...(c.muscles || [])], locked: customHasHistory(c.name) };
+  if (c) persoForm = { editId: c.id, revive: true, name: c.name, group: c.group, poly: !!c.poly, mode: c.mode, unit: c.unit || 'kmh', rest: c.rest, muscles: [...(c.muscles || [])], how: c.how, avoid: c.avoid, locked: customHasHistory(c.name) };
   openSheet(customFormHtml(), { update: true });
 }
 
@@ -233,7 +242,7 @@ function openCustomEditor(id) {
   const c = (state.customExercises || []).find(x => x.id === id);
   if (!c || !canEditCustom(CATALOGUE_BY_ID[id])) return;
   closeFiche();
-  persoForm = { editId: id, name: c.name, group: c.group, poly: !!c.poly, mode: c.mode, unit: c.unit || 'kmh', rest: c.rest, muscles: [...(c.muscles || [])], locked: customHasHistory(c.name) };
+  persoForm = { editId: id, name: c.name, group: c.group, poly: !!c.poly, mode: c.mode, unit: c.unit || 'kmh', rest: c.rest, muscles: [...(c.muscles || [])], how: c.how, avoid: c.avoid, locked: customHasHistory(c.name) };
   if (addSheet) { openSheet(customFormHtml(), { update: true }); return; }
   closeSheet();
   openSheet(customFormHtml(), { tall: true, onClose: () => { persoForm = null; } });
@@ -280,12 +289,22 @@ function customFormHtml() {
       ${f.locked ? `<p class="perso-locked"><b>${modes.find(m => m[0] === f.mode)[1]}</b><span>Ne change plus après la première séance enregistrée.</span></p>` : customChipsHtml('mode', modes)}
       ${cardio && f.mode === 'dist' ? `<p class="perso-label">Résultat affiché</p>${customChipsHtml('unit', CUSTOM_UNITS)}` : ''}
       ${customRestHtml()}
+      ${customFicheFieldsHtml()}
     </div>
     <div class="sheet-actions">
       <button type="button" class="btn" data-onclick="confirmCustomExercise()">${editing ? 'Enregistrer' : 'Créer et ajouter'}</button>
       <button type="button" class="btn btn-secondary" data-onclick="backToAddSheet()">Annuler</button>
     </div>`;
 }
+
+function customFicheFieldsHtml() {
+  const area = (k, label, ph) => `<label class="perso-sub" for="perso-${k}">${label}</label>
+    <textarea class="perso-area" id="perso-${k}" rows="6" maxlength="${CUSTOM_FICHE_MAX}" placeholder="${ph}" data-oninput="setCustomFiche('${k}', this.value)">${escapeHtml(persoForm[k] || '')}</textarea>`;
+  return `<p class="perso-label">Fiche (facultatif)</p><p class="analysis-note">Une consigne par ligne</p>
+    ${area('how', 'Bien faire', 'Dos droit, pieds à plat…')}
+    ${area('avoid', 'À éviter', 'Donner un à-coup…')}`;
+}
+function setCustomFiche(k, v) { if (persoForm) persoForm[k] = v; }
 
 function setCustomField(field, value) {
   if (!persoForm) return;
@@ -457,9 +476,9 @@ async function startReassign(id) {
   if (!reassignTargets(source).length) { appAlert('Aucun exercice compatible', 'Aucun autre exercice ne se note de la même façon.', 'info'); return; }
   const name = source.name;
   const where = scope.libre ? 'dans cette séance libre' : `dans la séance ${scope.key} de ce programme`;
-  const after = source.custom && !usedOutside(source, scope) ? `« ${name} » est ensuite retiré de ta liste.` : 'Tes autres séances ne changent pas.';
+  const after = source.custom && !usedOutside(source, scope) ? `« ${name} » est ensuite retiré de ta liste.` : '';
   if (!await askSheet({ tone: 'info', title: 'Réattribuer', ok: 'Choisir l’exercice', cancel: 'Annuler',
-    text: `Ce que tu as noté sous « ${name} » ${where} passe sur un autre exercice.\n\n${after} Tu ne pourras pas revenir en arrière.` })) return;
+    text: `Toutes les saisies de « ${name} » réalisées jusqu’à présent ${where} et uniquement celles-ci vont être réattribuées à un nouvel exercice qui remplace alors « ${name} » pour la suite.${after ? `\n\n${after}` : ''}` })) return;
   openReassignPicker(id, scope);
 }
 
@@ -468,7 +487,7 @@ async function chooseReassignTarget(targetId) {
   if (!source || !target) return;
   const from = source.name, to = target.name, scope = reassignState.scope, n = sessionsWith(from, scope);
   if (!await askSheet({ tone: 'danger', danger: true, title: `Transférer vers « ${to} » ?`, ok: 'Transférer', cancel: 'Annuler',
-    text: `${n} séance${n > 1 ? 's' : ''} : de « ${from} » vers « ${to} ». Tu ne pourras pas revenir en arrière.`
+    text: `${n} séance${n > 1 ? 's' : ''} : de « ${from} » vers « ${to} ».`
       + (source.mode === target.mode && source.unit === target.unit ? '' : `\n\n« ${to} » ne se note pas de la même façon : tes chiffres pourraient ne plus avoir de sens.`) })) return;
   if (CATALOGUE_BY_ID[source.id] !== source) return;
   reassignState = null;

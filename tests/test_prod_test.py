@@ -26,7 +26,7 @@ ok('test : toutes les pages de dev/ portent « noindex » (1.8.25)',
 ok('production : aucune page en « noindex »',
    not any('name="robots"' in _read(n) for n in os.listdir(site) if n.endswith('.html')))
 ok('présentation : la page racine est désignée comme référence (canonique, 1.8.25)',
-   '<link rel="canonical" href="https://jeepalexander.github.io/">' in _read('presentation.html'))
+   '<link rel="canonical" href="https://app.moncarnetdesalle.fr/">' in _read('presentation.html'))
 port = _free_port()
 srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '--bind', '127.0.0.1'], cwd=site,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

@@ -10,7 +10,7 @@ OUT = '/tmp/saisie_rapide'
 os.makedirs(OUT, exist_ok=True)
 EXOS = ['Développé couché', 'Curl barre EZ', 'Presse à cuisses', 'Mollets assis', 'Curl biceps', 'Rowing unilatéral', 'Tirage horizontal',
         'Tractions', 'Pompes', 'Planche', 'Rameur']
-MODES = {'Développé couché': 'barbell', 'Curl barre EZ': 'shortbar', 'Presse à cuisses': 'platemachine', 'Mollets assis': 'platemachine',
+MODES = {'Développé couché': 'barbell', 'Curl barre EZ': 'shortbar', 'Presse à cuisses': 'platemachine', 'Mollets assis': 'platemachine', 'Mollets machine': 'platemachine',
          'Curl biceps': 'dumbbell', 'Rowing unilatéral': 'dumbbell', 'Tirage horizontal': 'machine', 'Tractions': 'bw', 'Pompes': 'reps', 'Planche': 'time', 'Rameur': 'cardio'}
 SEANCE = """(names => {
   const s = state.programs[0].sessions[0];
@@ -55,6 +55,9 @@ def ouvre(pg, ex, rang=0, quoi=None):
 
 
 def act(pg, a, v=None):
+    # la gélule remplace le bouton clavier et le bouton haltère
+    if a in ('kb', 'pills') and pg.locator('#quick-sheet .qs-pill').count():
+        a, v = 'input-mode', 'pad' if a == 'kb' else 'pile' if pg.locator('#quick-sheet .qs-pill [data-v="pile"]').count() else 'keys'
     sel = f'#quick-sheet [data-act="{a}"]' + (f'[data-v="{v}"]' if v is not None else '')
     pg.locator(sel).first.click()
     pg.wait_for_timeout(80)
@@ -211,6 +214,25 @@ with Srv() as url, sync_playwright() as p:
     act(pg, 'fill')
     ouvre(pg, 'Presse à cuisses', 1)
     b.ok('poids à vide retrouvé sur une autre série', pg.locator('#quick-sheet .qs-empty input').input_value() == '40')
+    # Animation des disques (barres et machines) : le disque ajouté se glisse, le disque retiré repart, la barre olympique ne bouge pas
+    glisse = "document.querySelectorAll('#quick-sheet .qs-load-svg .qs-plate, #quick-sheet .qs-load-svg g:not([class])').length && [...document.querySelectorAll('#quick-sheet .qs-load-svg g')].flatMap(g => g.getAnimations()).length"
+    pg.wait_for_timeout(900)
+    act(pg, 'plate', 15)
+    b.ok('presse : le disque ajouté se glisse sur la barre', pg.evaluate(glisse) > 0)
+    pg.wait_for_timeout(900)
+    act(pg, 'unplate')
+    b.ok('presse : le disque retiré reste le temps de repartir', pg.locator('#quick-sheet .qs-load-svg g[data-kg="15"]').count() == 1)
+    pg.wait_for_timeout(900)
+    b.ok('presse : puis il disparaît', pg.locator('#quick-sheet .qs-load-svg g[data-kg="15"]').count() == 0)
+    act(pg, 'close')
+    ouvre(pg, 'Développé couché')
+    act(pg, 'plate', 10)
+    b.ok('barre olympique : le disque se glisse aussi', pg.evaluate(glisse) > 0)
+    act(pg, 'close')
+    ouvre(pg, 'Curl barre EZ')
+    pg.wait_for_timeout(900)
+    act(pg, 'plate', 5)
+    b.ok('barre courte : le disque se glisse aussi', pg.evaluate(glisse) > 0)
     act(pg, 'close')
     ouvre(pg, 'Mollets assis')
     while pg.locator('#quick-sheet [data-act="unplate"]:not([disabled])').count():
@@ -243,11 +265,10 @@ with Srv() as url, sync_playwright() as p:
     pad = lambda: pg.evaluate("!!document.querySelector('#quick-sheet .qs-pad')")
     b.ok('pavé : affiché dans le volet, aucun champ de série modifiable au clavier', pad() and pg.evaluate(
         "[...document.querySelectorAll('#exercises-list .set-input')].every(i => i.type === 'hidden' || i.readOnly)"))
-    b.ok('pavé : bouton « Revenir aux pastilles » à la place du clavier', pg.locator('#quick-sheet [data-act="pills"]').count() == 1
-         and pg.locator('#quick-sheet [data-act="kb"]').count() == 0)
+    b.ok('pavé : la gélule montre le clavier choisi', pg.locator('#quick-sheet .qs-pill button.on[data-v="pad"]').count() == 1)
     b.ok('pavé : rien ne déborde', not debordements(pg), debordements(pg))
     for k in ['4', '2', '.', '5']: act(pg, 'pad-key', k)
-    act(pg, 'pad-key', 'next')
+    act(pg, 'pad-field', 'r')
     for k in ['1', '2']: act(pg, 'pad-key', k)
     act(pg, 'fill')
     b.ok('pavé : 42,5 kg × 12 écrits dans la série', champ(pg, 'Tirage horizontal').input_value() == '42.5'
@@ -263,11 +284,14 @@ with Srv() as url, sync_playwright() as p:
     act(pg, 'close'); ouvre(pg, 'Tirage horizontal')
     b.ok('retour aux pastilles gardé pour l\'exercice', not pad())
     act(pg, 'close')
-    ouvre(pg, 'Tractions'); act(pg, 'kb'); act(pg, 'pad-key', '+-'); act(pg, 'pad-key', '5'); act(pg, 'fill')
+    ouvre(pg, 'Tractions'); act(pg, 'kb'); act(pg, 'pad-key', '-'); act(pg, 'pad-key', '5'); act(pg, 'fill')
     b.ok('pavé : assistance de 5 kg aux tractions (−5)', champ(pg, 'Tractions').input_value() == '-5', champ(pg, 'Tractions').input_value())
     ouvre(pg, 'Planche'); act(pg, 'kb')
     for k in '130': act(pg, 'pad-key', k)
-    b.ok('pavé : ± grisé pour une durée, point permis (minutes, puis secondes)', pg.evaluate("(() => { const k = v => [...document.querySelectorAll('#quick-sheet [data-act=pad-key]')].find(x => x.dataset.v === v); return k('+-').disabled && !k('.').disabled; })()"))
+    b.ok('pavé : + et − actifs pour une durée, point permis (minutes, puis secondes)', pg.evaluate("(() => { const k = v => [...document.querySelectorAll('#quick-sheet [data-act=pad-key]')].find(x => x.dataset.v === v); return !k('+').disabled && !k('-').disabled && !k('.').disabled; })()"))
+    act(pg, 'pad-key', '+'); act(pg, 'pad-key', '+'); act(pg, 'pad-key', '-')
+    b.ok('pavé : + + − sur 1:30 donne 1:31', pg.evaluate("document.querySelector('#quick-sheet .qs-pf.on .qs-num').textContent") == '1:31')
+    act(pg, 'pad-key', '-')
     act(pg, 'fill')
     b.ok('pavé : 1, 3, 0 → durée 1:30', champ(pg, 'Planche').input_value() == '1:30', champ(pg, 'Planche').input_value())
     ouvre(pg, 'Rameur'); act(pg, 'kb')
@@ -285,6 +309,77 @@ with Srv() as url, sync_playwright() as p:
     b.ok('pavé : 1,5 → 1:05 (secondes, pas une fraction de minute)', champ(pg, 'Rameur').input_value() == '1:05', champ(pg, 'Rameur').input_value())
     b.ok('pavé : choix rangé dans la mémoire de la sauvegarde', pg.evaluate("JSON.stringify(state.quickMemory.h49_quick_pad)") == '{"Tractions":"pad","Planche":"pad","Rameur":"pad"}',
          pg.evaluate("JSON.stringify(state.quickMemory.h49_quick_pad)"))
+    # Pile de plaques : plaque retrouvée, appoint, réglage par exercice, boutons et retour, charge hors pile gardée
+    TH = 'Tirage horizontal'
+    ouvrir(pg, SEANCE, 600)
+    pg.evaluate("ex => document.querySelectorAll(`#exercises-list .exercise-item[data-ex=\"${ex}\"] .set-row .weight-input`).forEach(i => i.value = '42.5')", TH)
+    ouvre(pg, TH)
+    q = lambda js: pg.evaluate(js)
+    b.ok('pile : ouverte d\'office, plaque 8 et appoint 2.5 pour 42.5 kg', pg.locator('#quick-sheet .qs-stack svg').count() == 1
+         and q("[QuickInput.state().pos.n, QuickInput.state().pos.adds.join()].join()") == '8,a2' and entete(pg) == '42.5kg', (q("JSON.stringify(QuickInput.state().pos)"), entete(pg)))
+    gris = "s => getComputedStyle(document.querySelector('#quick-sheet ' + s)).backgroundColor"
+    b.ok('croix : même gris que les autres ronds', pg.evaluate(gris, '.sheet-close') == pg.evaluate(gris, '.qs-rb'), pg.evaluate(gris, '.sheet-close'))
+    b.ok('pile : rien ne déborde, fermeture en haut à droite', not debordements(pg) and pg.locator('#quick-sheet .qs-head [data-act="close"]').count() == 1, debordements(pg))
+    act(pg, 'stack-add', 'a1')
+    b.ok('pile : deux appoints à la fois', entete(pg) == '43.75kg', entete(pg))
+    pg.locator('#quick-sheet .qs-stack').press('ArrowDown'); pg.wait_for_timeout(500)
+    b.ok('pile : plaque suivante, la charge suit', entete(pg) == '48.75kg', entete(pg))
+    r = pg.locator('#quick-sheet .qs-stack svg').bounding_box()
+    pg.locator('#quick-sheet .qs-stack').click(position={'x': r['width'] / 2, 'y': r['height'] * 0.2}); pg.wait_for_timeout(500)
+    b.ok('pile : toucher la plaque du dessus la choisit', entete(pg) == '43.75kg', entete(pg))
+    act(pg, 'stack-config')
+    pg.locator('#quick-sheet .qs-config [name="step"]').fill('7')
+    pg.locator('#quick-sheet .qs-config [type="submit"]').click(); pg.wait_for_timeout(200)
+    b.ok('réglage : écart de 7 kg appliqué à la plaque choisie', entete(pg) == '57.75kg', entete(pg))
+    b.ok('réglage : rangé dans la sauvegarde pour cet exercice', q("state.quickMemory.h49_stacks['Tirage horizontal'].step") == 7)
+    act(pg, 'stack-config'); act(pg, 'stack-unit', 'lb')
+    pg.locator('#quick-sheet .qs-config [type="submit"]').click(); pg.wait_for_timeout(200)
+    b.ok('réglage en livres : la charge reste en kg', entete(pg) == '26.2kg', entete(pg))
+    act(pg, 'input-mode', 'keys')
+    b.ok('gélule : boutons plus et moins', pg.locator('#quick-sheet [data-act="w"]').count() == 8)
+    act(pg, 'close'); ouvre(pg, TH)
+    b.ok('gélule : choix gardé pour l\'exercice', pg.locator('#quick-sheet [data-act="w"]').count() == 8)
+    act(pg, 'input-mode', 'pile'); act(pg, 'close')
+    pg.evaluate("ex => { delete state.quickMemory.h49_stacks[ex]; localStorage.removeItem('h49_stacks'); document.querySelectorAll(`#exercises-list .exercise-item[data-ex=\"${ex}\"] .set-row .weight-input`).forEach(i => i.value = '41'); }", TH)
+    ouvre(pg, TH)
+    act(pg, 'fill')
+    b.ok('pile : une charge qui ne tombe pas sur une plaque est gardée telle quelle', champ(pg, TH).input_value() == '41', champ(pg, TH).input_value())
+    # Une seule gélule partout (sans flèche), croix en haut ; les disques restent dans l'ordre choisi
+    ouvrir(pg, SEANCE, 600)
+    for ex, n in [('Développé couché', 2), ('Curl biceps', 2), ('Tractions', 2), ('Planche', 2), ('Rameur', 2), ('Tirage horizontal', 3)]:
+        ouvre(pg, ex)
+        b.ok(f'{ex} : gélule de {n} façons, sans flèche, croix en haut', pg.locator('#quick-sheet .qs-pill button').count() == n
+             and pg.locator('#quick-sheet .qs-head [data-act="close"]').count() == 1 and pg.locator('#quick-sheet [data-act="close"]').count() == 1)
+        act(pg, 'close')
+    ouvre(pg, 'Développé couché')
+    if pg.evaluate("!!QuickInput.state().pad"): act(pg, 'pills')
+    while pg.locator('#quick-sheet [data-act="unplate"]:not([disabled])').count():
+        act(pg, 'unplate')
+    act(pg, 'plate', 5); act(pg, 'plate', 20); act(pg, 'plate', 10)
+    dessin = "[...document.querySelectorAll('#quick-sheet .qs-load-svg .qs-plate')].map(g => g.dataset.kg).join()"
+    b.ok('barre : disques dessinés dans l\'ordre choisi (5, 20, 10)', pg.evaluate(dessin) == '5,20,10', pg.evaluate(dessin))
+    pg.wait_for_timeout(1200)
+    pg.locator('#quick-sheet .qs-load-svg .qs-plate[data-kg="20"]').click(); pg.wait_for_timeout(500)
+    b.ok('barre : toucher un disque retire celui-là', pg.evaluate("QuickInput.state().plates.join()") == '5,10', pg.evaluate("QuickInput.state().plates"))
+    act(pg, 'close')
+    # Mollets machine : disques, pile ou pavé ; la charge suit d'une façon à l'autre
+    ouvrir(pg, SEANCE, 600)
+    ex = 'Mollets machine'
+    pg.evaluate("ex => { const m = document.querySelectorAll('#exercises-list .exercise-item')[0]; m.dataset.ex = ex; }", 'Presse à cuisses')
+    ouvre(pg, 'Presse à cuisses')
+    b.ok('presse : pas de pile proposée', pg.locator('#quick-sheet .qs-pill [data-v="pile"]').count() == 0)
+    act(pg, 'close')
+    pg.evaluate("ex => { const i = document.querySelector('#exercises-list .exercise-item[data-ex=\\'Presse à cuisses\\']'); i.dataset.ex = ex; i.querySelector('.weight-input').value = '40'; }", ex)
+    ouvre(pg, ex)
+    b.ok('Mollets machine : gélule disques, pile, pavé', pg.evaluate("[...document.querySelectorAll('#quick-sheet .qs-pill button')].map(x => x.dataset.v).join()") == 'keys,pile,pad')
+    if pg.evaluate("!!QuickInput.state().pad"): act(pg, 'input-mode', 'keys')
+    act(pg, 'input-mode', 'pile')
+    b.ok('Mollets machine : la pile reprend la charge', pg.locator('#quick-sheet .qs-stack svg').count() == 1 and entete(pg) == '40kg', entete(pg))
+    act(pg, 'close'); ouvre(pg, ex)
+    b.ok('Mollets machine : rouvre sur la pile', pg.locator('#quick-sheet .qs-stack').count() == 1)
+    act(pg, 'input-mode', 'keys')
+    b.ok('Mollets machine : retour aux disques avec la même charge', pg.locator('#quick-sheet .qs-load-svg').count() == 1 and entete(pg) == '40kg', entete(pg))
+    act(pg, 'close')
     # Tonnage : × 2 avec deux haltères ou deux côtés (Rowing unilatéral, Curl concentration, 1.8.124), × 1 sinon
     b.ok('tonnage : × 2 pour Curl biceps, Rowing unilatéral et Curl concentration, × 1 pour Squat goblet et Développé couché',
          pg.evaluate("[tonnageMultiplier('Curl biceps'), tonnageMultiplier('Rowing unilatéral'), tonnageMultiplier('Curl concentration'), tonnageMultiplier('Squat goblet'), tonnageMultiplier('Développé couché')].join()") == '2,2,2,1,1')

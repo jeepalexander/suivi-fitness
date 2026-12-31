@@ -47,7 +47,7 @@
     } catch (e) {}
     // 1.8.236 : Suspension et Carnet WOD retirés : qui les avait passe au fond par défaut « Bienvenue »
     if (w === 'suspension' || w === 'wod') { w = 'bienvenue'; localStorage.setItem('h49_wallpaper', w); }
-    if (/^(bienvenue|barre|halteres|kettlebell|ratelier|squat|poigne|disques|geometrie|salle|cordes|fente|rack|frontsquat|slamball|minimal|saut|desert|kbrouge|doree|turquoise)$/.test(w || '')) document.documentElement.setAttribute('data-wallpaper', w);
+    if (/^(bienvenue|barre|halteres|kettlebell|ratelier|squat|poigne|disques|geometrie|salle|cordes|fente|rack|frontsquat|slamball|minimal|saut|desert|kbrouge|doree|turquoise|encre|cercle|jaguar|louve|brasier|comete|curl|magnesie)$/.test(w || '')) document.documentElement.setAttribute('data-wallpaper', w);
   } catch (e) {}
 })();
 

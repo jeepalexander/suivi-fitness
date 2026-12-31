@@ -93,7 +93,7 @@ const QuickLogic = (() => {
   const rackFor = mode => (mode === 'shortbar' ? SHORT_RACK : OLYMPIC_RACK);
   const shortBar = id => SHORT_BARS.find(b => b.id === id) || SHORT_BARS.find(b => b.id === DEFAULT_SHORT_BAR);
 
-  // Disques posés : gardés dans l'ordre d'ajout (le bouton « retirer » enlève le dernier) ; sortedPlates pour le dessin.
+  // Disques posés : gardés dans l'ordre d'ajout (le bouton « retirer » enlève le dernier) ; le dessin suit ce même ordre.
   const addPlate = (plates, p) => (plates.length >= MAX_PLATES ? plates.slice() : [...plates, p]);
   const removeLastPlate = plates => plates.slice(0, -1);
   const removePlateAt = (plates, i) => plates.filter((_, j) => j !== i);
@@ -220,11 +220,57 @@ const QuickLogic = (() => {
     write(store, PAD_KEY, all);
   }
 
+  // ── Piles de plaques à goupille (co-auteur : Claude) ──────────────────────
+  // Réglage par exercice : unité écrite sur la machine, première plaque, écart, deux petits poids d'appoint (0 = aucun).
+  // La série reste en kg ; une pile en livres est convertie au dixième de kg.
+  const STACK_KEY = 'h49_stacks', STACK_PLATES = 30, LB_PER_KG = 2.20462;
+  const STACK_DEFAULT = { u: 'kg', first: 5, step: 5, a1: 1.25, a2: 2.5 };
+  // Exercices du catalogue à pile : la pile s'ouvre d'office (les autres gardent les boutons, la pile reste au choix)
+  const STACKS = set(['Leg extension', 'Leg extension unilatéral', 'Leg curl', 'Leg curl assis', 'Abductions machine', 'Adductions machine',
+    'Tirage vertical', 'Tirage horizontal', 'Rowing poulie basse', 'Tirage bras tendus', 'Tirage facial', 'Écarté poulie',
+    'Pull-over poulie', 'Développé épaules machine', 'Tirage menton', 'Curl poulie', 'Extension triceps', 'Crunch à la poulie']);
+  function stackFor(store, name) {
+    const v = read(store, STACK_KEY)[name] || {}, ok = (x, min, def) => (typeof x === 'number' && x >= min && x <= 500 ? x : def);
+    return { u: v.u === 'lb' ? 'lb' : 'kg', first: ok(v.first, 0.1, STACK_DEFAULT.first), step: ok(v.step, 0.1, STACK_DEFAULT.step),
+      a1: ok(v.a1, 0, STACK_DEFAULT.a1), a2: ok(v.a2, 0, STACK_DEFAULT.a2) };
+  }
+  function rememberStack(store, name, cfg) { const all = read(store, STACK_KEY); all[name] = cfg; write(store, STACK_KEY, all); }
+  const stackPlate = (cfg, n) => round2(cfg.first + (n - 1) * cfg.step);          // dans l'unité de la machine
+  const stackTotal = (cfg, n, adds = []) => {
+    const v = stackPlate(cfg, n) + adds.reduce((s, k) => s + (cfg[k] || 0), 0);
+    return cfg.u === 'lb' ? Math.round(v / LB_PER_KG * 10) / 10 : round2(v);
+  };
+  // Charge d'une série (kg) → plaque et appoints (le moins d'appoints possible) ; sinon plaque la plus proche, exact = false
+  function stackLocate(cfg, kg) {
+    const t = parseQuickNum(kg) || 0;
+    for (const adds of [[], ['a1'], ['a2'], ['a1', 'a2']]) {
+      if (adds.some(k => !cfg[k])) continue;
+      for (let n = 1; n <= STACK_PLATES; n++) if (Math.abs(stackTotal(cfg, n, adds) - t) < 0.001) return { n, adds, exact: true };
+    }
+    let best = 1;
+    for (let n = 2; n <= STACK_PLATES; n++) if (Math.abs(stackTotal(cfg, n) - t) < Math.abs(stackTotal(cfg, best) - t)) best = n;
+    return { n: best, adds: [], exact: false };
+  }
+  // Machines chargées de disques qui existent aussi avec une pile à goupille selon la salle : la pile est au choix
+  const ALSO_STACK = set(['Mollets machine']);
+  const hasStackToo = name => ALSO_STACK.has(norm(name));
+  // Façon de saisir un exercice à pile : 'pile', 'keys' (boutons ±, ou disques) ou 'pad' (pavé)
+  const defaultStackMode = name => (STACKS.has(norm(name)) ? 'pile' : 'keys');
+  function stackModeFor(store, name) {
+    const v = read(store, PAD_KEY)[name];
+    return v === 'pad' || v === 'keys' || v === 'pile' ? v : defaultStackMode(name);
+  }
+  function rememberStackMode(store, name, mode) {
+    const all = read(store, PAD_KEY);
+    if (mode === defaultStackMode(name)) delete all[name]; else all[name] = mode;
+    write(store, PAD_KEY, all);
+  }
+
   // Mémoire de la saisie rapide dans la sauvegarde (1.8.107) : barre choisie, poids à vide des machines et disques
   // posés vont dans state.quickMemory (sauvegarde téléphone et Drive) et sont recopiés dans localStorage.
   // adoptMemory : au démarrage et après une restauration, complète state.quickMemory avec ce que le téléphone
   // savait déjà (anciennes versions, ou sauvegarde qui n'en a pas) et recopie dans le téléphone ce qu'elle apporte.
-  const MEMORY_KEYS = [BAR_KEY, EMPTY_KEY, PLATES_KEY, PAD_KEY];
+  const MEMORY_KEYS = [BAR_KEY, EMPTY_KEY, PLATES_KEY, PAD_KEY, STACK_KEY];
   const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
   function adoptMemory(s, store) {
     if (!isObj(s)) return;
@@ -269,6 +315,7 @@ const QuickLogic = (() => {
     DUMBBELL_MAX_KG, DUMBBELL_RACK, computeDumbbellRackStart, shiftDumbbellRackStart, buildDumbbellRack, dumbbellTierFor, dumbbellColorFor,
     toSetWeightValue, fromSetWeightValue, DURATION_STEPS, cardioDistanceProfile,
     BAR_KEY, EMPTY_KEY, barWeightFor, rememberBarWeight, machineEmptyFor, rememberMachineEmpty, baseWeightFor,
+    STACK_KEY, STACK_PLATES, LB_PER_KG, stackFor, rememberStack, stackPlate, stackTotal, stackLocate, stackModeFor, rememberStackMode, hasStackToo,
     PLATES_KEY, platesFor, rememberPlates, PAD_KEY, padFor, rememberPad, MEMORY_KEYS, adoptMemory, memoryStore,
   };
 })();

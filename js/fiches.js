@@ -313,17 +313,23 @@ const FICHES = {
 // Couche à part (au-dessus des volets) : la fiche peut s'ouvrir depuis la liste « Ajouter un exercice » sans la fermer.
 function ficheHtml(e) {
   const en = getLang() === 'en';
-  const fiche = FICHES[e.id] ? Object.assign({}, FICHES[e.id], en ? FICHES_EN[e.id] : null) : null;
+  // Exercice personnalisé : la fiche est le texte saisi à sa création (js/exercices_perso.js), sans source
+  const lignes = t => (t ? t.split('\n') : []);
+  const fiche = FICHES[e.id] ? Object.assign({}, FICHES[e.id], en ? FICHES_EN[e.id] : null)
+    : e.custom && (e.how || e.avoid) ? { f: lignes(e.how), e: lignes(e.avoid) } : null;
   const chips = [en ? GROUPS_EN[e.group] || e.group : e.group];
   if (e.poly) chips.push(en ? 'Compound' : 'Polyarticulaire');
   if (!e.cardio && e.rest) chips.push((en ? 'Rest ' : 'Repos ') + formatRestDuration(e.rest));
   else if (e.cardio && e.group !== 'Cardio') chips.push('Cardio');  // 1.8.88 : le groupe dit déjà « Cardio » (pastille en double)
   let html = `<div class="exf-hero"><div class="ex-icon-badge">${getIcon(e.name, true)}</div></div>
     <h2 class="sheet-title center" id="fiche-title">${escapeHtml(exLabel(e.id || e.name))}</h2>${exOtherLabelHtml(e)}
+    ${e.custom ? `<p class="exf-perso"><span>${en ? 'Custom exercise' : 'Exercice personnalisé'}</span>${fiche ? `<small>${en ? 'Guide not checked against a source' : 'Fiche non vérifiée par une source'}</small>` : ''}</p>` : ''}
     <div class="exf-chips">${chips.map(c => `<span class="exf-chip">${escapeHtml(c)}</span>`).join('')}</div>`;
   if (fiche) {
-    html += `<h3 class="exf-h">${en ? 'Do' : 'Bien faire'}</h3><ol class="exf-list">${fiche.f.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ol>`;
-    if (fiche.e && fiche.e.length) html += `<h3 class="exf-h">${en ? 'Avoid' : 'À éviter'}</h3><ul class="exf-list avoid">${fiche.e.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>`;
+    // texte saisi par l'usager : jamais traduit (lang)
+    const own = e.custom ? ' lang="und"' : '';
+    if (fiche.f.length) html += `<h3 class="exf-h">${en ? 'Do' : 'Bien faire'}</h3><ol class="exf-list"${own}>${fiche.f.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ol>`;
+    if (fiche.e && fiche.e.length) html += `<h3 class="exf-h">${en ? 'Avoid' : 'À éviter'}</h3><ul class="exf-list avoid"${own}>${fiche.e.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>`;
     if (fiche.s && fiche.s.length) html += `<div class="exf-src"><span>${fiche.s.length > 1 ? 'Sources' : 'Source'}</span><ul>${fiche.s.map(([t, u]) => `<li><a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t)}</a></li>`).join('')}</ul></div>`;
   }
   // 1.8.19 : « Fermer » fixe en bas, en noir (couleurs inversées), sur un halo comme sous le menu

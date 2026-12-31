@@ -59,7 +59,7 @@ with Srv() as base, sync_playwright() as p:
     last = DATA['history'][-1]['type']
     attendu = {'A': 'B', 'B': 'C', 'C': 'A'}[last]
     check('migration : prochaine séance = celle qui suit la dernière faite', progs[0]['nextKey'] == attendu and st['nextType'] == attendu, f"{progs[0]['nextKey']} (dernière : {last})")
-    check('migration : schéma 2 et déload initialisé', st.get('schema') == 2 and st.get('deload', {}).get('cycle') == 2 and st['deload'].get('postponedAt') is None, st.get('deload'))
+    check('migration : schéma 2 et déload initialisé', st.get('schema') == 3 and st.get('deload', {}).get('cycle') == 2 and st['deload'].get('postponedAt') is None, st.get('deload'))
     pg.reload(); pg.wait_for_timeout(700); pg.evaluate("memListOpen = true; renderProgramOverview()")  # 1.8.97 : liste « En mémoire » dépliée pour les contrôles
     check('migration faite une seule fois (rechargement : rien ne change)', state(pg)['programs'] == state(pg)['programs'] and len(state(pg)['programs']) == 1)
 

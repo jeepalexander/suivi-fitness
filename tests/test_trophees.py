@@ -66,7 +66,7 @@ with Srv() as url, sync_playwright() as p:
     ctx, pg, errs = newpage(br, seed=False)
     pg.add_init_script("""(()=>{const d=new Date();const iso=(m,day)=>{const x=new Date(d.getFullYear(),d.getMonth()-m,day);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
       const s=(m,day,w,sec,mt,extra)=>({id:Date.now()-m*1e7-day,date:iso(m,day),type:'A',isDeload:false,tonnage:0,exercises:[{name:'Squat',sets:[{weight:w,reps:8}],maxWeight:w,totalVolume:w*8},{name:'Rameur',cardio:true,sets:[{seconds:sec,meters:mt}]}].concat(extra||[])});
-      if(!localStorage.getItem('h49_state'))localStorage.setItem('h49_state',JSON.stringify({history:[s(2,5,80,600,2400),s(0,1,85,720,3000,[{name:'Développé couché',sets:[{weight:60,reps:8}],maxWeight:60,totalVolume:480}])],weights:[]}));})()""")
+      if(!localStorage.getItem('h49_state'))localStorage.setItem('h49_state',JSON.stringify({history:[s(2,5,80,600,2400),s(0,d.getDate(),85,720,3000,[{name:'Développé couché',sets:[{weight:60,reps:8}],maxWeight:60,totalVolume:480}])],weights:[]}));})()""")
     pg.goto(url + 'index.html'); pg.wait_for_timeout(500)
     pg.evaluate("switchTab('trophees')"); pg.wait_for_timeout(600)
     r = pg.evaluate("""(()=>{const items=[...document.querySelectorAll('.records-list .record-item:not(.record-volume)')].map(e=>[e.querySelector('.record-exercise').textContent,e.querySelector('.record-value').textContent,e.querySelector('.record-improvement').textContent]);

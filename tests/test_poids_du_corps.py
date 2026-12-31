@@ -21,7 +21,7 @@ trac = lambda reps, lest: {"name": "Tractions", "sets": [{"weight": 80 + lest, "
 seed = [
     sess(0, prev2, [dips([10, 10, 10]), bench, trac([8, 6], 0)]),       # ancienne saisie (pas de lest) : 10 rép.
     sess(1, prev, [dips([14, 12], 0), trac([8], 0)]),                    # 14 rép.
-    sess(2, first + timedelta(days=1) if first + timedelta(days=1) <= today else today, [dips([22, 20, 15], 0), bench, trac([6, 5], 5)]),  # 22 rép. ; tractions lestées
+    sess(2, today, [dips([22, 20, 15], 0), bench, trac([6, 5], 5)]),  # 22 rép. ; tractions lestées
 ]
 with Srv() as url, sync_playwright() as p:
     br = p.chromium.launch()

@@ -406,6 +406,119 @@ function exerciseLastTimeText(exName, occ = 0) {
   return `Première fois · ${n} × ${activePrescription(exName).reps}${info.mode === 'time' ? '' : ' réps'}`;
 }
 
+// 1.8.322 (co-auteur : Claude) : ouverture d'un exercice, réglée par elle avec sa page de réglages : la page remonte
+// d'un coup jusqu'à lui (s'il est déjà presque en haut, elle se recale pendant l'agrandissement), l'image et le titre
+// grandissent pendant que la liste des séries se déploie, à vitesse régulière. Pour rester fluide : l'ancien exercice,
+// quand il est au-dessus (donc hors de l'écran), se replie d'un coup sans que rien ne bouge ; image et titre
+// grandissent par « transform » (sans recalcul de la page)
+const OPEN_ANIM = { grow: 300, listAt: 0, list: 250, near: 60, easing: 'cubic-bezier(.3,.7,.2,1)', listEasing: 'linear' };
+let openAnim = null; // { target, stop } tant que l'ouverture est en cours
+
+function canAnimateOpening() {
+  return !window.__noOpenAnim && typeof Element.prototype.animate === 'function'
+    && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function stopOpening() { if (openAnim) openAnim.stop(); }
+
+// Agrandissement de l'interface (html { zoom }) : les positions lues sont agrandies, le défilement non
+function scrollZoom(scroller) { return scroller.getBoundingClientRect().height / scroller.offsetHeight || 1; }
+
+// Fait défiler de delta (px de défilement) en durée ms, sans rien lire pendant le mouvement
+function glide(scroller, delta, duration, done) {
+  const from = scroller.scrollTop, start = performance.now();
+  let frame = 0;
+  const step = () => {
+    const p = Math.min(1, (performance.now() - start) / duration);
+    scroller.scrollTop = from + delta * p;
+    if (p < 1) frame = requestAnimationFrame(step);
+    else if (done) done();
+  };
+  frame = requestAnimationFrame(step);
+  return () => cancelAnimationFrame(frame);
+}
+
+function startOpening(items, target) {
+  const item = items[target];
+  const scroller = document.getElementById('app-scroll'), tab = document.getElementById('tab-seance');
+  // De la place sous la liste, pour que même le dernier exercice puisse monter en haut (rendue à la fin)
+  tab.style.paddingBottom = scroller.clientHeight + 'px';
+  const goal = () => scroller.getBoundingClientRect().top + (parseFloat(getComputedStyle(item).scrollMarginTop) || 0) * scrollZoom(scroller);
+  const delta = (item.getBoundingClientRect().top - goal()) / scrollZoom(scroller);
+  const near = Math.abs(delta) < OPEN_ANIM.near;
+  let stopGlide = null, timer = 0, anims = [], oldBody = null, grown = false;
+
+  const trim = () => { // on ne garde que la place nécessaire pour ne pas faire sauter la page
+    const spare = scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop;
+    tab.style.paddingBottom = Math.max(0, parseFloat(tab.style.paddingBottom) - spare) + 'px';
+  };
+  const release = () => { if (!grown) grow(); else if (stopGlide) stopGlide(); }; // elle touche l'écran : on lui laisse la main
+  const stop = () => {
+    clearTimeout(timer);
+    if (stopGlide) stopGlide();
+    anims.forEach(a => a.cancel());
+    if (oldBody) oldBody.hidden = !oldBody.closest('.exercise-item').classList.contains('open');
+    scroller.removeEventListener('touchstart', release);
+    scroller.removeEventListener('wheel', release);
+    openAnim = null;
+    if (grown) trim(); else tab.style.paddingBottom = '';
+  };
+
+  const grow = () => {
+    if (grown) return;
+    grown = true;
+    if (stopGlide) stopGlide();
+    if (!item.isConnected || !item.offsetParent) { grown = false; stop(); return; }
+    const old = items.find(it => it.classList.contains('open')) || null;
+    const above = old && items.indexOf(old) < target;
+    const head = item.querySelector('.ex-header'), badge = item.querySelector('.ex-icon-badge');
+    const text = item.querySelector('.ex-text'), name = item.querySelector('.ex-name');
+    const was = { top: item.getBoundingClientRect().top, head: head.offsetHeight, badge: badge.offsetWidth,
+      text: text.getBoundingClientRect().left, font: parseFloat(getComputedStyle(name).fontSize) };
+    const oldHeight = old ? old.querySelector('.ex-body').offsetHeight : 0;
+    applyExerciseStates(items, target);
+    for (let k = 0; k < 3; k++) { // ce qui s'est replié au-dessus ne doit rien déplacer à l'écran
+      const moved = item.getBoundingClientRect().top - was.top;
+      if (Math.abs(moved) < .5) break;
+      scroller.scrollTop += moved / scrollZoom(scroller);
+    }
+    const run = (el, frames, delay, duration, easing = OPEN_ANIM.easing) => anims.push(el.animate(frames, { delay, duration, easing, fill: 'backwards' }));
+    const zoom = scrollZoom(scroller);
+    const shift = (was.text - text.getBoundingClientRect().left) / zoom;
+    const small = was.badge / badge.offsetWidth, letters = was.font / parseFloat(getComputedStyle(name).fontSize);
+    badge.style.transformOrigin = 'left center';
+    name.style.transformOrigin = 'left center';
+    run(head, [{ height: was.head + 'px' }, { height: head.offsetHeight + 'px' }], 0, OPEN_ANIM.grow);
+    run(badge, [{ transform: `scale(${small})` }, { transform: 'none' }], 0, OPEN_ANIM.grow);
+    run(text, [{ transform: `translateX(${shift}px)` }, { transform: 'none' }], 0, OPEN_ANIM.grow);
+    run(name, [{ transform: `scale(${letters})` }, { transform: 'none' }], 0, OPEN_ANIM.grow);
+    const controls = item.querySelector('.ex-controls');
+    if (!controls.hidden) run(controls, [{ opacity: 0 }, { opacity: 1 }], 0, OPEN_ANIM.grow);
+    const list = (body, from, to, delay, duration) => {
+      const margin = getComputedStyle(body).marginTop;
+      const frame = h => ({ height: h + 'px', opacity: h ? 1 : 0, marginTop: h ? margin : '0px', overflow: 'hidden' });
+      run(body, [frame(from), frame(to)], delay, duration, OPEN_ANIM.listEasing);
+    };
+    const body = item.querySelector('.ex-body');
+    list(body, 0, body.offsetHeight, OPEN_ANIM.listAt, OPEN_ANIM.list);
+    if (old && !above && oldHeight) { // en dessous : sa liste se replie sous les yeux
+      oldBody = old.querySelector('.ex-body');
+      oldBody.hidden = false;
+      list(oldBody, oldHeight, 0, 0, OPEN_ANIM.grow);
+      anims[anims.length - 1].onfinish = () => { oldBody.hidden = true; };
+    }
+    const rest = (item.getBoundingClientRect().top - goal()) / zoom;
+    if (Math.abs(rest) > 1) stopGlide = glide(scroller, rest, OPEN_ANIM.grow);
+    timer = setTimeout(stop, Math.max(OPEN_ANIM.grow, OPEN_ANIM.listAt + OPEN_ANIM.list) + 30);
+  };
+
+  openAnim = { target, stop };
+  scroller.addEventListener('touchstart', release, { passive: true });
+  scroller.addEventListener('wheel', release, { passive: true });
+  if (!near) scroller.scrollTop += delta;
+  grow();
+}
+
 // Ouvre un seul exercice à la fois, met en évidence la série en cours et met à jour les libellés
 function refreshExerciseStates() {
   const items = Array.from(document.querySelectorAll('#exercises-list .exercise-item'));
@@ -418,6 +531,30 @@ function refreshExerciseStates() {
     openIdx = items[manualOpenExercise] ? manualOpenExercise : -1;
   }
 
+  // Un autre exercice vient d'être choisi (appui, ou passage automatique au suivant) : l'affichage change après la montée
+  const shown = items.findIndex(it => it.classList.contains('open'));
+  const next = items[openIdx];
+  const animate = scrollOnNextRefresh && next && openIdx !== shown && next.offsetParent && canAnimateOpening();
+  const waiting = openAnim && openAnim.target === openIdx && openIdx !== shown && items[openIdx];
+  if (animate || waiting) {
+    applyExerciseStates(items, shown);
+    if (!waiting) { stopOpening(); startOpening(items, openIdx); }
+  } else {
+    if (openAnim && openAnim.target !== openIdx) stopOpening();
+    applyExerciseStates(items, openIdx);
+    // Passage automatique à l'exercice suivant : on le ramène dans l'écran
+    if (scrollOnNextRefresh && openIdx !== -1 && openIdx !== lastOpenExerciseIdx) {
+      items[openIdx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  // Le chrono de repos suit l'exercice ouvert
+  refreshRestTimerIdle();
+  scrollOnNextRefresh = false;
+  lastOpenExerciseIdx = openIdx;
+}
+
+function applyExerciseStates(items, openIdx) {
   items.forEach((item, i) => {
     const open = i === openIdx;
     const rows = Array.from(item.querySelectorAll('.set-row'));
@@ -434,16 +571,6 @@ function refreshExerciseStates() {
     }
     item.querySelector('.ex-sub').textContent = open ? exerciseLastTimeText(item.dataset.ex, exOccOf(item.dataset)) : exerciseSummaryText(item);
   });
-
-  // Le chrono de repos suit l'exercice ouvert
-  refreshRestTimerIdle();
-
-  // Passage automatique à l'exercice suivant : on le ramène dans l'écran
-  if (scrollOnNextRefresh && openIdx !== -1 && openIdx !== lastOpenExerciseIdx) {
-    items[openIdx].scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-  scrollOnNextRefresh = false;
-  lastOpenExerciseIdx = openIdx;
 }
 
 // Appui sur l'en-tête d'un exercice : l'ouvre (en repliant l'autre) ou le replie
@@ -453,8 +580,9 @@ function toggleExercise(btn) {
   const idx = items.indexOf(item);
   const wasOpen = item.classList.contains('open');
   manualOpenExercise = wasOpen ? -1 : idx;
+  scrollOnNextRefresh = !wasOpen;
+  lastOpenExerciseIdx = null; // un appui ramène toujours l'exercice en haut
   refreshExerciseStates();
-  if (!wasOpen) item.scrollIntoView({ behavior: 'smooth', block: 'start' });
   saveDraft();
 }
 
@@ -669,6 +797,9 @@ function placeWarmupNote() {
 
 function initWorkoutForm(customSession = null, freshWeights = false) {
   resetWorkoutTimer();
+  stopOpening();
+  const tabSeance = document.getElementById('tab-seance');
+  if (tabSeance) tabSeance.style.paddingBottom = '';
   if(!state) return;
 
   const def = customSession ? workoutDefFromHistory(customSession) : buildWorkoutDef();

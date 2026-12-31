@@ -68,7 +68,7 @@ ROLES = {
     'sh-danger': 'bouton rouge de suppression', 'sh-thumb': 'vignettes', 'sh-thumb-lg': 'grandes vignettes', 'sh-badge': 'pastille de l\'éditeur',
     'sh-toast': 'message flottant', 'shadow-sheet': 'volets et fenêtres',
     't-fast': 'retour de toucher', 't-normal': 'changement d\'état',
-    'font-body': 'Figtree : texte, boutons, champs', 'font-display': 'Saira Semi Condensed : titres et chiffres', 'font-hand': 'Caveat : accueil, « Bravo ! », post-it',
+    'font-body': 'Saira Semi Condensed : texte, boutons, champs', 'font-display': 'Saira Semi Condensed : titres et chiffres', 'font-hand': 'Caveat : accueil, « Bravo ! », post-it',
     'gutter': 'marge latérale des pages (20 px sous 380 px)',
     'radius-field': 'champs et encadrés', 'on-color': 'texte sur une couleur pleine',
 }

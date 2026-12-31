@@ -48,6 +48,9 @@ def ouvre(pg, ex, rang=0, quoi=None):
 
 
 def act(pg, a, v=None):
+    # la gélule remplace le bouton clavier et le bouton haltère
+    if a in ('kb', 'pills') and pg.locator('#quick-sheet .qs-pill').count():
+        a, v = 'input-mode', 'pad' if a == 'kb' else 'pile' if pg.locator('#quick-sheet .qs-pill [data-v="pile"]').count() else 'keys'
     sel = f'#quick-sheet [data-act="{a}"]' + (f'[data-v="{v}"]' if v is not None else '')
     pg.locator(sel).first.click()
     pg.wait_for_timeout(80)

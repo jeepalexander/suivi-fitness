@@ -174,7 +174,7 @@ function sessionDotsPlugin(groups, { fill, ink, bars = false }) {
           const y = y0 - j * SESSION_DOT_STEP, txt = sessionDotText(h);
           c.beginPath(); c.arc(pt.x, y, SESSION_DOT_R + 1, 0, 2 * Math.PI); c.fillStyle = ink; c.fill();
           c.beginPath(); c.arc(pt.x, y, SESSION_DOT_R, 0, 2 * Math.PI); c.fillStyle = fill; c.fill();
-          c.fillStyle = ink; c.font = `700 ${txt.length > 1 ? 7.5 : 9}px 'Saira Semi Condensed', 'Figtree', system-ui, sans-serif`;
+          c.fillStyle = ink; c.font = `700 ${txt.length > 1 ? 7.5 : 9}px 'Saira Semi Condensed', system-ui, sans-serif`;
           c.fillText(txt, pt.x, y + 0.5);
         });
       });
@@ -218,7 +218,7 @@ function deloadMarksPlugin(flags, color, { dots = null, barInk = null } = {}) {
 }
 
 if (typeof Chart !== 'undefined') {
-  Chart.defaults.font.family = "'Figtree', system-ui, sans-serif";
+  Chart.defaults.font.family = "'Saira Texte', system-ui, sans-serif";
   Chart.defaults.font.size = 13; // 12 par défaut, +1 comme le reste de l'interface
   // 1.8.247 (accessibilité) : téléphone réglé sur « Supprimer les animations » : graphiques dessinés d'un coup
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) Chart.defaults.animation = false;
@@ -384,11 +384,11 @@ let lastUpdateCheck = 0;
 // 1.8.211 (co-auteur : Claude) : chaque écriture note la version qui l'a faite (`writtenBy`). Test et production partagent
 // le même stockage : une version plus ancienne qui trouve des données d'une version plus récente les affiche sans les
 // réécrire (ni sur l'appareil ni sur Drive), pour ne rien perdre de ce que la plus récente y a mis.
-const DATA_WRITER_VERSION = '1.8.311'; // mis à jour par tools/release.py, comme APP_VERSION de sw.js
+const DATA_WRITER_VERSION = '1.8.336'; // mis à jour par tools/release.py, comme APP_VERSION de sw.js
 // Format des données (champ `schema` du carnet) : ne change que lorsqu'une information nouvelle (ou rangée autrement)
 // entre dans le carnet, pas à chaque version. C'est lui qui décide du blocage ; `writtenBy` ne sert plus que pour un
 // carnet sans `schema`. Le changer demande de compléter tests/test_format_donnees.py, qui échoue quand un champ apparaît.
-const DATA_SCHEMA = 2;
+const DATA_SCHEMA = 3; // 3 : fiche des exercices personnalisés (customExercises[].how / avoid)
 function isNewerData(d) {
   if (d && Number.isInteger(d.schema)) return d.schema > DATA_SCHEMA;
   return isNewerDataVersion(d && d.writtenBy);
