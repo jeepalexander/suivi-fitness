@@ -25,3 +25,5 @@ Production 1.8.307 (27 déc. 2026) : même envoi sur `dev` pour reconstruire la 
 Production 1.8.311 (27 déc. 2026) : même envoi sur `dev` pour reconstruire la racine.
 
 Production 1.8.336 (31 déc. 2026) : même envoi sur `dev` pour reconstruire la racine.
+
+Production 1.8.339 (31 déc. 2026) : même envoi sur `dev` pour reconstruire la racine.
