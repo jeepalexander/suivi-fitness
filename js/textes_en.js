@@ -14,6 +14,7 @@ const TEXTES_EN = {
  "fort": "strong",
  "intense": "intense",
  "Touche les muscles": "Tap the muscles",
+ "Choisis d’abord la catégorie": "Pick the category first",
  "Épaules (avant)": "Front delts",
  "Épaules (arrière)": "Rear delts",
  "Biceps": "Biceps",

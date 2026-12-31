@@ -79,7 +79,11 @@ const SESSION_TYPE_COLORS = { A: '#1B6FD8', B: '#C2570C', C: '#C62B35', D: '#2E8
 const REST_DURATION = 90; // repos par défaut (s), pour un exercice hors catalogue
 
 // Groupes proposés en filtre dans « Ajouter un exercice »
-const EXERCISE_FILTERS = ['Tous', 'Polyarticulaires', 'Cardio', 'Pectoraux', 'Dos', 'Épaules', 'Jambes', 'Bras', 'Abdos'];
+const EXERCISE_FILTERS = ['Tous', 'Polyarticulaires', 'Poids du corps', 'Cardio', 'Pectoraux', 'Dos', 'Épaules', 'Jambes', 'Bras', 'Abdos'];
+// « Poids du corps » : tractions, pompes, gainage… (lest possible), hors exercices suivis en cardio
+const BODYWEIGHT_MODES = ['bw', 'reps', 'time'];
+const matchesExerciseFilter = (e, f) => f === 'Tous' || (f === 'Polyarticulaires' ? !!e.poly
+  : f === 'Poids du corps' ? !e.cardio && BODYWEIGHT_MODES.includes(e.mode) : e.group === f);
 
 // Couleurs des graphiques : valeurs de repli (thème clair). Elles sont relues depuis
 // les variables --chart-* de style.css à chaque changement de thème (voir readChartColors).
@@ -384,7 +388,7 @@ let lastUpdateCheck = 0;
 // 1.8.211 (co-auteur : Claude) : chaque écriture note la version qui l'a faite (`writtenBy`). Test et production partagent
 // le même stockage : une version plus ancienne qui trouve des données d'une version plus récente les affiche sans les
 // réécrire (ni sur l'appareil ni sur Drive), pour ne rien perdre de ce que la plus récente y a mis.
-const DATA_WRITER_VERSION = '1.8.336'; // mis à jour par tools/release.py, comme APP_VERSION de sw.js
+const DATA_WRITER_VERSION = '1.8.339'; // mis à jour par tools/release.py, comme APP_VERSION de sw.js
 // Format des données (champ `schema` du carnet) : ne change que lorsqu'une information nouvelle (ou rangée autrement)
 // entre dans le carnet, pas à chaque version. C'est lui qui décide du blocage ; `writtenBy` ne sert plus que pour un
 // carnet sans `schema`. Le changer demande de compléter tests/test_format_donnees.py, qui échoue quand un champ apparaît.
