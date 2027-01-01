@@ -12,7 +12,8 @@ const QuickLogic = (() => {
     'Rowing barre', 'Shrugs barre', 'Développé couché', 'Développé incliné', 'Développé décliné'];
   const SHORT_BAR_EXERCISES = ['Curl barre EZ', 'Extension triceps couché'];
   // côtés chargés : 2 = disques de chaque côté, 1 = une seule corne
-  const PLATE_MACHINES = { 'presse a cuisses': 2, 'hack squat': 2, 'mollets machine': 2, 'mollets assis': 1 };   // 1.8.93 : Mollets machine
+  const PLATE_MACHINES = { 'presse a cuisses': 2, 'hack squat': 2, 'mollets machine': 2, 'mollets assis': 1,   // 1.8.93 : Mollets machine
+    'hip thrust machine': 2, 'squat ground base': 2, 'poussee de traineau': 1, 'tirage de traineau': 1, 'rowing au traineau': 1 };
   const SINGLE_DUMBBELL_EXERCISES = ['Squat goblet', 'Hip thrust haltères', 'Rowing unilatéral', 'Pull-over', 'Curl concentration',
     'Extension triceps haltère', 'Extension triceps en arrière'];
   const PAIR_DUMBBELL_EXERCISES = ['Développé haltères', 'Développé incliné haltères', 'Écarté haltère', 'Écarté incliné haltères',
@@ -227,7 +228,7 @@ const QuickLogic = (() => {
   const STACK_DEFAULT = { u: 'kg', first: 5, step: 5, a1: 1.25, a2: 2.5 };
   // Exercices du catalogue à pile : la pile s'ouvre d'office (les autres gardent les boutons, la pile reste au choix)
   const STACKS = set(['Leg extension', 'Leg extension unilatéral', 'Leg curl', 'Leg curl assis', 'Abductions machine', 'Adductions machine',
-    'Tirage vertical', 'Tirage horizontal', 'Rowing poulie basse', 'Tirage bras tendus', 'Tirage facial', 'Écarté poulie',
+    'Tirage vertical', 'Tirage horizontal', 'Rowing poulie basse', 'Tirage bras tendus', 'Tirage facial', 'Écarté poulie', 'Kickback à la poulie',
     'Pull-over poulie', 'Développé épaules machine', 'Tirage menton', 'Curl poulie', 'Extension triceps', 'Crunch à la poulie']);
   function stackFor(store, name) {
     const v = read(store, STACK_KEY)[name] || {}, ok = (x, min, def) => (typeof x === 'number' && x >= min && x <= 500 ? x : def);

@@ -243,7 +243,8 @@ def variety(br, base):
           if (!org && freq === 6 && goal !== 'force' && gear === 'salle' && [0, 1, 2].some(i => String(aide.result.sessions[i].exercises.map(e => e.exId)) === String(aide.result.sessions[i + 3].exercises.map(e => e.exId)))) bad.push('D, E, F ' + tag);
         }
       }
-      return { bad: bad.slice(0, 8), n: bad.length, missing: CATALOGUE.filter(e => !reach.has(e.id)).map(e => e.name) };
+      return { bad: bad.slice(0, 8), n: bad.length, // 94 à 112 (élastique, Bosu, traîneau…) : pas proposés par « Avec notre aide », en attente de son choix
+      missing: CATALOGUE.filter(e => !reach.has(e.id) && !(e.id >= 94 && e.id <= 112)).map(e => e.name) };
     }""")
     check(r['n'] == 0, r)
     check(r['missing'] == [], r['missing'])
