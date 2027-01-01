@@ -14,7 +14,7 @@
 //      40 ans, Foster avant 23 ans), trait bleu = moyenne des pratiquants du même âge.
 //   4. Cardio : allure aux 500 m par machine ; test de 12 minutes facultatif (test de Cooper, state.cardioTests).
 //   5. Ta force (1.8.284) : les 3 plus gros gains des 2 dernières semaines (force estimée : au moins +10 %), sinon rien.
-//   6. « À ce rythme… » : tendance des 6 dernières séances d'un exercice pratiqué depuis moins de 3 semaines et proche
+//   6. « À ce rythme… » : tendance des charges soulevées (répétitions au poids du corps) des 6 dernières séances d'un exercice pratiqué depuis moins de 3 semaines et proche
 //      de son record ; date à laquelle la tendance dépasse le record. Le record affiché est la série la plus lourde
 //      réellement faite (comme les Trophées), jamais un 1RM estimé ; même règle pour les bonds.
 // Textes : français dans le code ; l'anglais passe par L(fr, en) (les textes changent avec les nombres).
@@ -216,18 +216,17 @@
       }
     }
 
-    // 5. Projections
+    // 5. Projections : d'après les seules charges réellement soulevées (répétitions au poids du corps)
     const proj = [];
     Object.keys(ser).forEach(n => {
-      const s = ser[n]; if (s.length < 5 || today - s[s.length - 1].n > 21) return;
+      const bw = exMode(n) === 'bw', s = bw ? ser[n] : lourd[n]; if (!s || s.length < 5 || today - s[s.length - 1].n > 21 || !reel[n]) return;
       const pts = s.slice(-6), mx = pts.reduce((a, p) => a + p.n, 0) / pts.length, my = pts.reduce((a, p) => a + p.v, 0) / pts.length;
       const sxx = pts.reduce((a, p) => a + (p.n - mx) ** 2, 0);
       const b = sxx ? pts.reduce((a, p) => a + (p.n - mx) * (p.v - my), 0) / sxx : 0;
-      const rec = Math.max(...s.map(p => p.v)); // force estimée : sert à la date, jamais affichée
+      const rec = bw ? reel[n].r : reel[n].w;
       if (b <= 0 || s[s.length - 1].v < rec * 0.95) return;
-      const cible = exMode(n) === 'bw' ? rec + 1 : rec + 2.5;
-      let when = Math.round((cible - my) / b + mx); if (when < today + 7) when = today + 7;
-      if (when - today <= 120 && reel[n]) proj.push({ n, rec: reel[n], when, bw: exMode(n) === 'bw' });
+      let when = Math.round(((bw ? rec + 1 : rec + 2.5) - my) / b + mx); if (when < today + 7) when = today + 7;
+      if (when - today <= 120) proj.push({ n, rec: reel[n], when, bw });
     });
     proj.sort((a, b) => a.when - b.when);
     const lastIdx = weeks[weeks.length - 1].idx, w8 = weeks[Math.max(0, weeks.length - 9)].idx;
@@ -449,7 +448,7 @@
       html += `<p class="meta-sub">${L('Tu vas probablement battre ton record de :', 'You will probably beat your record on:')}</p><div class="records-list meta-records">`
         + m.proj.slice(0, 4).map(p => `<div class="record-item"><span class="record-exercise">${esc(exLabel(p.n))}<small>${L('record', 'record')} ${recordReel(p)}</small></span><span class="record-value">${vers(p.when)}</span></div>`).join('') + '</div>';
     } else html += `<p class="meta-ask">${L('Pas de record en vue pour l’instant : il faut quelques séances qui montent sur un exercice proche de son record.', 'No record in sight yet: it takes a few rising workouts on an exercise close to its record.')}</p>`;
-    html += `<p class="analysis-note">${L('Le record est la charge la plus lourde que tu as réellement soulevée. La date vient de ta force (charges et répétitions) sur tes 6 dernières séances de chaque exercice ; elle bouge à chaque séance.', 'The record is the heaviest load you actually lifted. The date comes from your strength (loads and reps) over your last 6 workouts of each exercise; it changes with every workout.')}</p>`;
+    html += `<p class="analysis-note">${L('Le record est la charge la plus lourde que tu as réellement soulevée. La date vient des charges de tes 6 dernières séances de chaque exercice ; elle bouge à chaque séance.', 'The record is the heaviest load you actually lifted. The date comes from the loads of your last 6 workouts of each exercise; it changes with every workout.')}</p>`;
     return html;
   }
 
