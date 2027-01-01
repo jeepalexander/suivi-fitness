@@ -195,11 +195,11 @@ const QuickInput = (() => {
   function sheetModes() {
     const [icon, label] = KEYS[st.native] || [ICON_PM, 'Boutons plus et moins'];
     const keys = ['keys', icon, label], pile = ['pile', ICON_PILE, 'Pile de plaques'], pad = ['pad', I.kb, 'Pavé numérique'];
-    if (st.native === 'machine') return [pile, keys, pad];
+    if (st.native === 'machine') return Q.hasPlatesToo(st.exName) ? [['plates', ...KEYS.platemachine], pile, keys, pad] : [pile, keys, pad];
     return Q.hasStackToo(st.exName) ? [keys, pile, pad] : [keys, pad];
   }
   function renderSheet(sheet, name, main) {
-    const cur = st.pad ? 'pad' : st.mode === 'machine' ? st.sub : 'keys';
+    const cur = st.pad ? 'pad' : st.mode === 'machine' ? st.sub : st.native === 'machine' ? 'plates' : 'keys';
     const pill = `<div class="qs-pill" role="group" aria-label="Façon de saisir">${sheetModes().map(([v, ic, aria]) => `<button type="button" class="${v === cur ? 'on' : ''}" data-act="input-mode" data-v="${v}" aria-label="${aria}" aria-pressed="${v === cur}">${ic}</button>`).join('')}</div>`;
     const top = `<div class="qs-head"><span class="ex-icon-badge">${getIcon(name, true)}</span><b class="qs-name">${escapeHtml(name)}</b>${st.config ? '' : `<button type="button" class="sheet-close" data-act="close" aria-label="Fermer">${I.close}</button>`}</div>`;
     sheet.innerHTML = top + (st.config ? stackForm() : `${main}<div class="qs-act pill">${pill}<button type="button" class="btn qs-fill" data-act="fill">Remplir la série</button></div>`);
@@ -385,6 +385,7 @@ const QuickInput = (() => {
     st = { row, item, exName, info, mode, input };
     st.native = mode;
     if (mode === 'platemachine' && Q.hasStackToo(exName) && Q.stackModeFor(mem, exName) === 'pile') st.mode = 'machine';
+    if (mode === 'machine' && Q.stackModeFor(mem, exName) === 'plates') st.mode = 'platemachine';
     setup(wIn ? wIn.value : '', rIn ? rIn.value : '');
     if (st.mode === 'machine') { st.sub = Q.stackModeFor(mem, exName); if (st.sub === 'pad') padFromQuick(); }
     else if (Q.padFor(mem, exName)) padFromQuick();                   // dernier mode choisi pour cet exercice (1.8.122)
@@ -395,12 +396,12 @@ const QuickInput = (() => {
   }
   // Valeurs du volet à partir du texte des champs Kg / Réps (ou Durée / Distance)
   function setup(wText, rText) {
-    const { exName, info, mode } = st;                                // mode : 'machine' pendant la pile de Mollets machine
+    const { exName, info, mode } = st;                                // mode : 'machine' pendant la pile de Mollets machine, 'platemachine' pendant les disques du Tirage vertical
     const num = v => Q.parseQuickNum(v);
     Object.assign(st, { wText, rText, chooser: false, pad: null, reps: Math.max(0, Math.round(num(rText) || 0)) });
     const w = Math.max(0, num(wText) || 0);
     if (mode === 'barbell' || mode === 'shortbar' || mode === 'platemachine') {
-      st.sides = mode === 'platemachine' ? Q.plateMachineSides(exName) : 2;
+      st.sides = mode === 'platemachine' ? Q.loadedSides(exName) : 2;
       if (mode === 'platemachine') { st.empty = Q.machineEmptyFor(mem, exName); st.base = st.empty || 0; }
       else { st.bar = Q.barWeightFor(mem, exName); st.base = Q.baseWeightFor(mem, exName, mode); }
       const kept = Q.platesFor(mem, exName, w, st.base, st.sides);   // disques posés la dernière fois
@@ -472,9 +473,10 @@ const QuickInput = (() => {
       case 'rack': st.rackStart = Q.shiftDumbbellRackStart(st.rackStart, n); break;
       case 'input-mode': {
         const alt = Q.hasStackToo(st.exName) && st.native === 'platemachine';
-        if (alt && (v === 'pile') !== (st.mode === 'machine') && v !== 'pad') {   // disques ↔ pile : la charge suit
+        const next = alt && v === 'pile' ? 'machine' : v === 'plates' ? 'platemachine' : st.native;
+        if (v !== 'pad' && next !== st.mode) {                        // disques ↔ pile ou boutons : la charge suit
           const now = st.pad ? { w: padOut('w'), r: padOut('r') } : values();
-          st.mode = v === 'pile' ? 'machine' : st.native;
+          st.mode = next;
           setup(now.w != null ? now.w : st.wText, now.r != null ? now.r : st.rText);
         } else if (st.pad && v !== 'pad') padToQuick();
         else if (!st.pad && v === 'pad') padFromQuick();

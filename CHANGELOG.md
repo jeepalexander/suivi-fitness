@@ -8,6 +8,16 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.340] - 2027-01-01
+### Progression (co-auteur : Claude Sonnet 5.6)
+- Méta-analyse : les records affichés sont les charges réellement soulevées (plus d'estimation), et la date de prévision suit ces seules charges.
+### Programmes (co-auteur : Claude Sonnet 5.6)
+- Menu d'un exercice : un titre sous chaque icône ronde (Monter, Descendre, Modifier, Réattribuer).
+### Séance (co-auteur : Claude Sonnet 5.6)
+- Tirage vertical : saisie « Machine et disques » au choix.
+
+---
+
 ## [1.8.339] - 2026-12-31
 ### Nouveautés (co-auteur : Claude Sonnet 5.6)
 - Fenêtre « Nouvelle version » : phrases des nouveautés depuis la 1.8.336, relues par elle.

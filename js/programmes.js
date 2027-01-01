@@ -984,13 +984,14 @@ function exerciseMenuHtml(i) {
   const s = draftSession();
   const e = s.exercises[i];
   const info = exInfo(e.exId), name = info.name;
-  const round = (icon, label, onclick, extra = '') => `<button type="button" class="ex-act" ${extra} aria-label="${label}" data-onclick="${onclick}">${MENU_ICONS[icon]}</button>`;
+  // 31 déc. : un petit titre sous chaque icône ronde (le libellé long reste celui lu par les lecteurs d'écran)
+  const round = (icon, label, titre, onclick, extra = '') => `<button type="button" class="ex-act" ${extra} aria-label="${label}" data-onclick="${onclick}"><span class="ex-act-rond">${MENU_ICONS[icon]}</span><span class="ex-act-titre">${titre}</span></button>`;
   const tile = (icon, label, onclick) => `<button type="button" class="ex-tile" data-onclick="${onclick}">${MENU_ICONS[icon]}<span>${label}</span></button>`;
   const acts = [
-    round('up', 'Monter', `moveDraftExercise(${i}, -1)`, `id="ed-move-up" ${i === 0 ? 'disabled' : ''}`),
-    round('down', 'Descendre', `moveDraftExercise(${i}, 1)`, `id="ed-move-down" ${i === s.exercises.length - 1 ? 'disabled' : ''}`),
-    canEditCustom(info) ? round('edit', 'Modifier l’exercice', `openCustomEditor(${e.exId})`) : '',
-    info.id && editingOriginalId === null && menuScope() && sessionsWith(name, menuScope()) ? round('swap', 'Réattribuer les séances', `startReassign(${info.id})`) : ''
+    round('up', 'Monter', 'Monter', `moveDraftExercise(${i}, -1)`, `id="ed-move-up" ${i === 0 ? 'disabled' : ''}`),
+    round('down', 'Descendre', 'Descendre', `moveDraftExercise(${i}, 1)`, `id="ed-move-down" ${i === s.exercises.length - 1 ? 'disabled' : ''}`),
+    canEditCustom(info) ? round('edit', 'Modifier l’exercice', 'Modifier', `openCustomEditor(${e.exId})`) : '',
+    info.id && editingOriginalId === null && menuScope() && sessionsWith(name, menuScope()) ? round('swap', 'Réattribuer les séances', 'Réattribuer', `startReassign(${info.id})`) : ''
   ].filter(Boolean);
   return `
     <h2 class="sheet-title small">${escapeHtml(name)}</h2>
