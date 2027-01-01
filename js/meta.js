@@ -15,7 +15,8 @@
 //   4. Cardio : allure aux 500 m par machine ; test de 12 minutes facultatif (test de Cooper, state.cardioTests).
 //   5. Ta force (1.8.284) : les 3 plus gros gains des 2 dernières semaines (force estimée : au moins +10 %), sinon rien.
 //   6. « À ce rythme… » : tendance des 6 dernières séances d'un exercice pratiqué depuis moins de 3 semaines et proche
-//      de son record ; date à laquelle la tendance dépasse le record.
+//      de son record ; date à laquelle la tendance dépasse le record. Le record affiché est la série la plus lourde
+//      réellement faite (comme les Trophées), jamais un 1RM estimé ; même règle pour les bonds.
 // Textes : français dans le code ; l'anglais passe par L(fr, en) (les textes changent avec les nombres).
 (function () {
   'use strict';
@@ -105,7 +106,7 @@
     if (!all.length) return null;
     // 1.8.284 (choix de l'autrice) : d'une séance de décharge, seuls comptent les exercices qui battent leur record
     const hist = all.filter(h => Array.isArray(h.exercises));
-    const ser = {}, reel = {}, cardio = {}, allure = {};
+    const ser = {}, reel = {}, lourd = {}, cardio = {}, allure = {};
     hist.forEach(h => {
       const day = dayNumOf(h.date);
       mergeExercises(h.exercises).forEach(ex => {
@@ -127,10 +128,10 @@
         if (mode === 'bw') { const b = bestBodyweightSet(sets); v = b ? b.reps : null; }
         else if (mode === 'weight') v = estimateOneRepMax(sets);
         if (v) (ser[n] = ser[n] || []).push({ n: day, v });
-        if (mode === 'weight') sets.forEach(t => {
-          const w = parseFloat(t.weight) || 0, r = Math.round(parseFloat(t.reps) || 0), b = reel[n];
-          if (w > 0 && r > 0 && (!b || w > b.w || (w === b.w && r > b.r))) reel[n] = { w, r };
-        });
+        // Record réellement fait : la série la plus lourde (au poids du corps : plus fort lest, puis répétitions)
+        const top = topSetOf({ exercises: [ex] }, n);
+        if (top && beatsTopSet(top, reel[n])) reel[n] = top;
+        if (top && mode === 'weight') (lourd[n] = lourd[n] || []).push({ n: day, v: top.w });
       });
     });
     const first = dayNumOf(all[0].date), last = dayNumOf(all[all.length - 1].date), today = periodTodayNum();
@@ -222,11 +223,11 @@
       const pts = s.slice(-6), mx = pts.reduce((a, p) => a + p.n, 0) / pts.length, my = pts.reduce((a, p) => a + p.v, 0) / pts.length;
       const sxx = pts.reduce((a, p) => a + (p.n - mx) ** 2, 0);
       const b = sxx ? pts.reduce((a, p) => a + (p.n - mx) * (p.v - my), 0) / sxx : 0;
-      const rec = Math.max(...s.map(p => p.v));
+      const rec = Math.max(...s.map(p => p.v)); // force estimée : sert à la date, jamais affichée
       if (b <= 0 || s[s.length - 1].v < rec * 0.95) return;
       const cible = exMode(n) === 'bw' ? rec + 1 : rec + 2.5;
       let when = Math.round((cible - my) / b + mx); if (when < today + 7) when = today + 7;
-      if (when - today <= 120) proj.push({ n, rec, when, bw: exMode(n) === 'bw' });
+      if (when - today <= 120 && reel[n]) proj.push({ n, rec: reel[n], when, bw: exMode(n) === 'bw' });
     });
     proj.sort((a, b) => a.when - b.when);
     const lastIdx = weeks[weeks.length - 1].idx, w8 = weeks[Math.max(0, weeks.length - 9)].idx;
@@ -251,12 +252,11 @@
       const hausses = weeks.slice(1).filter((x, i) => x.idx > weeks[i].idx + 0.05).length;
       regularite = { r2, paliers, hausses, sur: weeks.length - 1, k: r2 < 0.75 ? 2 : paliers >= 2 ? 1 : 0 };
     }
-    // Bond brutal : 1RM estimé qui dépasse de plus de 10 % le meilleur des séances précédentes (au moins 4), ces 4 dernières
+    // Bond brutal : charge soulevée qui dépasse de plus de 10 % le meilleur des séances précédentes (au moins 4), ces 4 dernières
     // semaines ; une séance faible suivie d'une normale ne compte pas
     const bonds = [];
-    Object.keys(ser).forEach(n => {
-      if (exMode(n) !== 'weight') return;
-      const s = ser[n];
+    Object.keys(lourd).forEach(n => {
+      const s = lourd[n];
       for (let i = s.length - 1; i >= 4 && today - s[i].n <= 28; i--) {
         const rec = Math.max(...s.slice(0, i).map(p => p.v));
         if (s[i].v > rec * 1.1) { bonds.push({ n, gain: s[i].v / rec - 1, j: s[i].n }); break; }
@@ -423,6 +423,12 @@
       </div>`;
   }
 
+  // « 140 kg » ; au poids du corps « 8 rép. », ou « PDC +5 kg × 6 » avec du lest
+  function recordReel(p) {
+    if (!p.bw) return `${fmtNum(p.rec.w)} kg`;
+    return p.rec.w ? `${lestText(p.rec.w)} × ${p.rec.r}` : `${p.rec.r} ${L('rép.', 'reps')}`;
+  }
+
   function rythmeHtml(m) {
     let html = '';
     const v = m.vitesse, r = m.regularite;
@@ -441,9 +447,9 @@
     } else html += `<p class="meta-rythme">${L(`Ta force globale gagne environ <b>${pct(m.rythmeMois)} par mois</b> en ce moment.`, `Your overall strength is gaining about <b>${pct(m.rythmeMois)} a month</b> right now.`)}</p>`;
     if (m.proj.length) {
       html += `<p class="meta-sub">${L('Tu vas probablement battre ton record de :', 'You will probably beat your record on:')}</p><div class="records-list meta-records">`
-        + m.proj.slice(0, 4).map(p => `<div class="record-item"><span class="record-exercise">${esc(exLabel(p.n))}<small>${L('record', 'record')} ${fmtNum(p.rec)} ${p.bw ? L('rép.', 'reps') : 'kg'}</small></span><span class="record-value">${vers(p.when)}</span></div>`).join('') + '</div>';
+        + m.proj.slice(0, 4).map(p => `<div class="record-item"><span class="record-exercise">${esc(exLabel(p.n))}<small>${L('record', 'record')} ${recordReel(p)}</small></span><span class="record-value">${vers(p.when)}</span></div>`).join('') + '</div>';
     } else html += `<p class="meta-ask">${L('Pas de record en vue pour l’instant : il faut quelques séances qui montent sur un exercice proche de son record.', 'No record in sight yet: it takes a few rising workouts on an exercise close to its record.')}</p>`;
-    html += `<p class="analysis-note">${L('Prévision tirée de tes 6 dernières séances de chaque exercice. Elle bouge à chaque séance.', 'Forecast based on your last 6 workouts of each exercise. It changes with every workout.')}</p>`;
+    html += `<p class="analysis-note">${L('Le record est la charge la plus lourde que tu as réellement soulevée. La date vient de ta force (charges et répétitions) sur tes 6 dernières séances de chaque exercice ; elle bouge à chaque séance.', 'The record is the heaviest load you actually lifted. The date comes from your strength (loads and reps) over your last 6 workouts of each exercise; it changes with every workout.')}</p>`;
     return html;
   }
 

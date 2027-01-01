@@ -183,6 +183,16 @@ with Srv() as url, sync_playwright() as p:
     ok('[1.8.284] aucun gain notable : pas de carte', r == [0, False], r)
     ok('[1.8.284] aucune erreur JavaScript', not errs, errs)
     ctx.close()
+    # Records affichés : la charge réellement soulevée, jamais le 1RM estimé
+    ctx, pg, errs = newpage(br, seed=False)
+    pg.add_init_script("localStorage.setItem('h49_state', %s);localStorage.setItem('h49_user_name','Test')" % json.dumps(json.dumps(STATE)))
+    pg.goto(url + 'index.html'); pg.wait_for_timeout(600)
+    pg.evaluate("switchTab('progression'); setStatsScope('meta')"); pg.wait_for_timeout(400)
+    r = pg.evaluate("""() => metaAnalysis().proj.map(p => [p.n, p.bw ? p.rec.r : p.rec.w,
+      Math.max(...state.history.flatMap(h => h.exercises.filter(e => e.name === p.n).flatMap(e => e.sets.map(t => p.bw ? t.reps : t.weight))))])""")
+    ok('[records] charge ou répétitions réellement faites', r and all(x[1] == x[2] for x in r), r)
+    ok('[records] aucune erreur JavaScript', not errs, errs)
+    ctx.close()
     # Anglais
     ctx, pg, errs = newpage(br, seed=False)
     pg.add_init_script("localStorage.setItem('h49_state', %s);localStorage.setItem('h49_user_name','Test');localStorage.setItem('h49_lang','en')" % json.dumps(json.dumps(STATE)))
