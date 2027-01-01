@@ -8,6 +8,12 @@ et ce projet respecte [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ---
 
+## [1.8.341] - 2027-01-01
+### Nouveautés (co-auteur : Claude Sonnet 5.6)
+- Fenêtre « Nouvelle version » : phrases de la 1.8.340, relues par elle.
+
+---
+
 ## [1.8.340] - 2027-01-01
 ### Progression (co-auteur : Claude Sonnet 5.6)
 - Méta-analyse : les records affichés sont les charges réellement soulevées (plus d'estimation), et la date de prévision suit ces seules charges.
